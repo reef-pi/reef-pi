@@ -252,7 +252,6 @@ export class RawSettings extends React.Component {
     }
 
     const https = !!this.state.settings.https
-    const segment = (active, radius) => ({ borderRadius: radius, minWidth: '4.75rem', zIndex: active ? 1 : 0 })
     const saveMessage = this.state.saveState === 'saving'
       ? i18n.t('configuration:saving', { defaultValue: 'Saving' })
       : this.state.saveState === 'saved'
@@ -285,21 +284,21 @@ export class RawSettings extends React.Component {
             {this.toRow('name')}
             {this.toRow('interface')}
             <FormField label={i18n.t('configuration:settings:address')}>
-              <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
-                <div role='group' aria-label={i18n.t('configuration:settings:address')} style={{ display: 'flex', flexShrink: 0 }}>
+              <div className='reefpi-settings-address'>
+                <div className='reefpi-settings-protocol' role='group' aria-label={i18n.t('configuration:settings:address')}>
                   <Button
+                    className='reefpi-settings-protocol__button reefpi-settings-protocol__button--first'
                     variant={https ? 'secondary' : 'primary'}
                     aria-pressed={!https}
-                    style={segment(!https, 'var(--reefpi-radius-sm) 0 0 var(--reefpi-radius-sm)')}
                     onClick={this.handleSetProtocolHttp}
                     type='button'
                   >
                     http://
                   </Button>
                   <Button
+                    className='reefpi-settings-protocol__button reefpi-settings-protocol__button--last'
                     variant={https ? 'primary' : 'secondary'}
                     aria-pressed={https}
-                    style={{ ...segment(https, '0 var(--reefpi-radius-sm) var(--reefpi-radius-sm) 0'), marginLeft: '-1px' }}
                     onClick={this.handleSetProtocolHttps}
                     type='button'
                   >
@@ -357,7 +356,7 @@ export class RawSettings extends React.Component {
             {capabilityCheck('dev_mode')}
           </div>
           {this.showDisplay()}
-          <div style={{ display: 'grid', gap: 'var(--reefpi-space-xxs)' }}>
+          <div className='reefpi-settings-health'>
             {this.showHealthNotify()}
           </div>
         </section>

@@ -1,4 +1,6 @@
 import React, { act } from 'react'
+import fs from 'fs'
+import path from 'path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { render, fireEvent, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -116,21 +118,28 @@ describe('Configuration ui', () => {
     expect(upgrade).toHaveBeenCalledWith('4.0.0')
   })
 
-  it('<Display /> mounts with on:true state', () => {
+  it('<Display /> forwards its current state to toggle and refreshes after success', async () => {
+    const toggle = deferred()
     const props = {
       config: { brightness: 50, on: true },
-      fetchDisplay: jest.fn(),
-      switchDisplay: jest.fn(),
-      setBrightness: jest.fn()
+      fetchDisplay: jest.fn(() => Promise.resolve({ type: 'DISPLAY_LOADED' })),
+      switchDisplay: jest.fn(() => toggle.promise),
+      setBrightness: jest.fn(() => Promise.resolve({ type: 'BRIGHTNESS_SET' }))
     }
-    const component = new RawDisplay(props)
-    patchSetState(component)
-    component.componentDidMount()
-    component.handleToggle()
-    component.handleSetBrightness({ target: { value: '100' } })
-    expect(props.fetchDisplay).toHaveBeenCalled()
-    expect(props.switchDisplay).toHaveBeenCalled()
-    expect(props.setBrightness).toHaveBeenCalledWith(100)
+    render(<RawDisplay {...props} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off' }))
+    expect(props.switchDisplay).toHaveBeenCalledWith(true)
+    expect(props.fetchDisplay).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Turning off…' }).disabled).toBe(true)
+    expect(screen.getByText('Turning display off…')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turning off…' }))
+    expect(props.switchDisplay).toHaveBeenCalledTimes(1)
+
+    await act(async () => toggle.resolve({ type: 'DISPLAY_SWITCHED' }))
+    await waitFor(() => expect(props.fetchDisplay).toHaveBeenCalledTimes(2))
+    expect(screen.getByText('Display turned off')).toBeTruthy()
   })
 
   it('<Display /> mounts with on:false state', () => {
@@ -140,7 +149,7 @@ describe('Configuration ui', () => {
       switchDisplay: jest.fn(),
       setBrightness: jest.fn()
     })
-    expect(component.render().props.className).toBe('reefpi-view')
+    expect(component.render().props.className).toContain('reefpi-view')
   })
 
   it('<Display /> mounts with no config (getDerivedStateFromProps guard)', () => {
@@ -173,6 +182,103 @@ describe('Configuration ui', () => {
     const dangerButton = findButton(rendered)
     expect(dangerButton).not.toBeNull()
     expect(dangerButton.props.variant).toBe('danger')
+  })
+
+  it('<Display /> reports toggle failure without refreshing', async () => {
+    const props = {
+      config: { brightness: 80, on: false },
+      fetchDisplay: jest.fn(() => Promise.resolve({ type: 'DISPLAY_LOADED' })),
+      switchDisplay: jest.fn(() => Promise.resolve(undefined)),
+      setBrightness: jest.fn()
+    }
+    render(<RawDisplay {...props} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }))
+
+    await waitFor(() => expect(screen.getByText('Could not turn display on')).toBeTruthy())
+    expect(props.fetchDisplay).toHaveBeenCalledTimes(1)
+  })
+
+  it('<Display /> only publishes the newest brightness request result', async () => {
+    const first = deferred()
+    const second = deferred()
+    const props = {
+      config: { brightness: 50, on: true },
+      fetchDisplay: jest.fn(),
+      switchDisplay: jest.fn(),
+      setBrightness: jest.fn()
+        .mockImplementationOnce(() => first.promise)
+        .mockImplementationOnce(() => second.promise)
+    }
+    render(<RawDisplay {...props} />)
+    const slider = screen.getByLabelText('Brightness')
+
+    fireEvent.change(slider, { target: { value: '100' } })
+    fireEvent.change(slider, { target: { value: '125' } })
+    expect(screen.getByText('125')).toBeTruthy()
+    expect(props.setBrightness).toHaveBeenNthCalledWith(1, 100)
+    expect(props.setBrightness).toHaveBeenNthCalledWith(2, 125)
+
+    await act(async () => second.resolve({ type: 'BRIGHTNESS_SET' }))
+    await waitFor(() => expect(screen.getByText('Brightness set to 125')).toBeTruthy())
+    await act(async () => first.resolve(undefined))
+    expect(screen.getByText('Brightness set to 125')).toBeTruthy()
+    expect(screen.queryByText('Could not set brightness')).toBeNull()
+  })
+
+  it('<Display /> renders missing config safely with a labeled slider and output', () => {
+    render(
+      <RawDisplay
+        fetchDisplay={jest.fn()}
+        switchDisplay={jest.fn()}
+        setBrightness={jest.fn()}
+      />
+    )
+
+    const slider = screen.getByLabelText('Brightness')
+    expect(slider.getAttribute('min')).toBe('0')
+    expect(slider.getAttribute('max')).toBe('255')
+    expect(screen.getByText('100').tagName).toBe('OUTPUT')
+    expect(screen.getByText('Off')).toBeTruthy()
+  })
+
+  it('<Display /> ignores toggle and brightness completion after unmount', async () => {
+    const toggle = deferred()
+    const brightness = deferred()
+    const component = new RawDisplay({
+      config: { brightness: 50, on: true },
+      fetchDisplay: jest.fn(),
+      switchDisplay: jest.fn(() => toggle.promise),
+      setBrightness: jest.fn(() => brightness.promise)
+    })
+    component.setState = jest.fn(update => {
+      component.state = { ...component.state, ...update }
+    })
+
+    const toggleRequest = component.handleToggle()
+    const brightnessRequest = component.handleSetBrightness({ target: { value: '75' } })
+    component.componentWillUnmount()
+    component.setState.mockClear()
+    toggle.resolve({ type: 'DISPLAY_SWITCHED' })
+    brightness.resolve({ type: 'BRIGHTNESS_SET' })
+    await Promise.all([toggleRequest, brightnessRequest])
+
+    expect(component.setState).not.toHaveBeenCalled()
+  })
+
+  it('uses named configuration layout classes without issue-page inline styles', () => {
+    const displaySource = fs.readFileSync(path.resolve(__dirname, 'display.jsx'), 'utf8')
+    const settingsSource = fs.readFileSync(path.resolve(__dirname, 'settings.jsx'), 'utf8')
+    const issueSources = ['about.jsx', 'errors.jsx', 'admin.jsx', 'display.jsx', 'settings.jsx']
+      .map(file => fs.readFileSync(path.resolve(__dirname, file), 'utf8'))
+      .join('\n')
+
+    expect(displaySource).toContain('reefpi-display-panel')
+    expect(displaySource).toContain("className='reefpi-display-slider-row'")
+    expect(settingsSource).toContain("className='reefpi-settings-address'")
+    expect(settingsSource).toContain("className='reefpi-settings-protocol'")
+    expect(settingsSource).toContain("className='reefpi-settings-health'")
+    expect(issueSources).not.toMatch(/style=\{\{/)
   })
 
   it('<Errors /> fetches and renders repeated alert rows', () => {
@@ -408,7 +514,14 @@ describe('Configuration ui', () => {
     }, previousState)
 
     expect(previousState).toEqual({ brightness: 25, on: false, local: true })
-    expect(derived).toEqual({ brightness: 80, on: true, local: true })
+    expect(derived).toEqual({ brightness: 80, configBrightness: 80, configOn: true, on: true })
+    expect({ ...previousState, ...derived }).toEqual({
+      brightness: 80,
+      configBrightness: 80,
+      configOn: true,
+      local: true,
+      on: true
+    })
     expect(derived).not.toBe(previousState)
   })
 

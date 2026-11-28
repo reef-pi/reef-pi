@@ -206,6 +206,23 @@ configuration:authentication:error_user,You Must Provide a username
 configuration:changes_saved,Changes saved
 configuration:connectors:title_delete,Delete {{name}} ?
 configuration:connectors:warn_delete,This action will delete connector {{name}}
+configuration:display:brightness,Brightness
+configuration:display:brightness_failed,Could not set brightness
+configuration:display:brightness_pending,Setting brightness…
+configuration:display:brightness_success,Brightness set to {{brightness}}
+configuration:display:display,Display
+configuration:display:state_off,Off
+configuration:display:state_on,On
+configuration:display:toggle_failed_off,Could not turn display off
+configuration:display:toggle_failed_on,Could not turn display on
+configuration:display:toggle_pending_off,Turning display off…
+configuration:display:toggle_pending_on,Turning display on…
+configuration:display:toggle_success_off,Display turned off
+configuration:display:toggle_success_on,Display turned on
+configuration:display:turn_off,Turn off
+configuration:display:turn_on,Turn on
+configuration:display:turning_off,Turning off…
+configuration:display:turning_on,Turning on…
 configuration:drivers:provision,Provision
 configuration:drivers:provision_title,Auto-create outlets/inlets/jacks for all pins of this driver
 configuration:drivers:title_delete,Remove driver {{name}}?

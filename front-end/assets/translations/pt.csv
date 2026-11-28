@@ -206,6 +206,23 @@ configuration:authentication:error_user,Tens que inserir um nome de utilizador
 configuration:changes_saved,
 configuration:connectors:title_delete,Apagar
 configuration:connectors:warn_delete,Aviso Apagar
+configuration:display:brightness,
+configuration:display:brightness_failed,
+configuration:display:brightness_pending,
+configuration:display:brightness_success,
+configuration:display:display,
+configuration:display:state_off,
+configuration:display:state_on,
+configuration:display:toggle_failed_off,
+configuration:display:toggle_failed_on,
+configuration:display:toggle_pending_off,
+configuration:display:toggle_pending_on,
+configuration:display:toggle_success_off,
+configuration:display:toggle_success_on,
+configuration:display:turn_off,
+configuration:display:turn_on,
+configuration:display:turning_off,
+configuration:display:turning_on,
 configuration:drivers:provision,
 configuration:drivers:provision_title,
 configuration:drivers:title_delete,Apaga
