@@ -1,13 +1,13 @@
 import React, { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { render, fireEvent, waitFor } from '@testing-library/react'
+import { render, fireEvent, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import { RawAdmin } from './admin'
 import Capabilities from './capabilities'
 import { RawDisplay } from './display'
-import Errors, { RawErrors } from './errors'
+import Errors, { RawErrors, errorModuleLabel } from './errors'
 import About, { RawAbout } from './about'
 import HealthNotify from './health_notify'
 import Main, { configRoutes } from './main'
@@ -16,6 +16,7 @@ import SignIn from 'sign_in'
 import 'isomorphic-fetch'
 import * as Alert from 'utils/alert'
 import i18n from 'utils/i18n'
+import { confirm } from 'utils/confirm'
 
 const mockStore = configureMockStore([])
 
@@ -26,10 +27,7 @@ jest.mock('utils/alert', () => ({
 
 jest.mock('utils/confirm', () => {
   return {
-    confirm: jest
-      .fn()
-      .mockImplementation(() => Promise.resolve(true))
-      .bind(this)
+    confirm: jest.fn(() => Promise.resolve(true))
   }
 })
 
@@ -56,6 +54,16 @@ const patchSetState = component => {
       ...(typeof update === 'function' ? update(component.state) : update)
     }
   }
+}
+
+const deferred = () => {
+  let resolve
+  let reject
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise
+    reject = rejectPromise
+  })
+  return { promise, reject, resolve }
 }
 
 describe('Configuration ui', () => {
@@ -171,7 +179,7 @@ describe('Configuration ui', () => {
     expect(dangerButton.props.variant).toBe('danger')
   })
 
-  it('<Errors /> fetches, renders alert/count badges, deletes, and clears', () => {
+  it('<Errors /> fetches and renders repeated alert rows', () => {
     const props = {
       errors: [
         { id: 'alert:1', time: '10:00', message: 'ATO low', count: 2 },
@@ -191,13 +199,112 @@ describe('Configuration ui', () => {
     expect(html).toContain('ATO low')
     expect(html).toContain('2x')
     expect(html).toContain('alert')
+  })
 
-    const rows = rendered.props.children[0]
-    rows[0].props.children[2].props.children.props.onClick()
-    rendered.props.children[1].props.children.props.onClick()
+  it.each([
+    ['alert:ato-low', 'Alert'],
+    ['ato-1', 'ATO'],
+    ['tc-2', 'Temperature'],
+    ['ph-3', 'pH'],
+    ['camera-capture', 'Camera'],
+    ['telemetry-mqtt', 'Telemetry'],
+    ['driver-subsystem', 'Drivers'],
+    ['health-check', 'Health'],
+    ['custom-probe', 'Custom probe'],
+    [undefined, 'Unknown source']
+  ])('derives the error module for %s', (id, expected) => {
+    expect(errorModuleLabel(id)).toBe(expected)
+  })
 
-    expect(props.delete).toHaveBeenCalledWith('alert:1')
-    expect(props.clear).toHaveBeenCalled()
+  it('renders errors with time, module, message, and named dismiss actions', () => {
+    render(
+      <RawErrors
+        errors={[
+          { id: 'alert:ato-low', time: '10:00', message: 'ATO low', count: 3 },
+          { id: 'camera-capture', time: '11:00', message: 'Capture failed', count: 1 }
+        ]}
+        fetch={jest.fn()}
+        delete={jest.fn()}
+        clear={jest.fn()}
+      />
+    )
+
+    expect(screen.getByText('Time')).toBeTruthy()
+    expect(screen.getByText('Module')).toBeTruthy()
+    expect(screen.getByText('Message')).toBeTruthy()
+    expect(screen.getByText('10:00').classList.contains('reefpi-error-row__time')).toBe(true)
+    expect(screen.getByText('Alert', { selector: '.reefpi-error-row__module' })).toBeTruthy()
+    expect(screen.getByText('ATO low').parentElement.classList.contains('reefpi-error-row__message')).toBe(true)
+    expect(screen.getByText('3x')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Dismiss Alert error' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Dismiss Camera error' })).toBeTruthy()
+  })
+
+  it('renders a localized empty state without a clear-all action', () => {
+    render(<RawErrors errors={[]} fetch={jest.fn()} delete={jest.fn()} clear={jest.fn()} />)
+
+    expect(screen.getByText('No errors recorded')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
+  })
+
+  it('announces a confirmed clear request and its success while preventing duplicates', async () => {
+    const pending = deferred()
+    const clear = jest.fn(() => pending.promise)
+    render(
+      <RawErrors
+        errors={[{ id: 'ato-1', time: '10:00', message: 'Sensor failed', count: 1 }]}
+        fetch={jest.fn()}
+        delete={jest.fn()}
+        clear={clear}
+      />
+    )
+
+    const clearAll = screen.getByRole('button', { name: 'Clear all' })
+    fireEvent.click(clearAll)
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith(
+      'Clear all errors?',
+      expect.objectContaining({ confirmLabel: 'Clear all' })
+    ))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Clearing errors…'))
+    expect(clearAll.disabled).toBe(true)
+    fireEvent.click(clearAll)
+    expect(clear).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve({ type: 'ERRORS_LOADED' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Errors cleared'))
+  })
+
+  it('announces a handled clear failure', async () => {
+    const clear = jest.fn(() => Promise.resolve(undefined))
+    render(
+      <RawErrors
+        errors={[{ id: 'ato-1', time: '10:00', message: 'Sensor failed', count: 1 }]}
+        fetch={jest.fn()}
+        delete={jest.fn()}
+        clear={clear}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Could not clear errors'))
+  })
+
+  it('treats a rejected clear confirmation as cancellation', async () => {
+    confirm.mockRejectedValueOnce(new Error('cancelled'))
+    const clear = jest.fn()
+    render(
+      <RawErrors
+        errors={[{ id: 'ato-1', time: '10:00', message: 'Sensor failed', count: 1 }]}
+        fetch={jest.fn()}
+        delete={jest.fn()}
+        clear={clear}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    await waitFor(() => expect(confirm).toHaveBeenCalled())
+    await waitFor(() => expect(clear).not.toHaveBeenCalled())
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('<About /> renders info and clears polling timer on unmount', () => {
@@ -701,40 +808,40 @@ describe('Configuration ui', () => {
     component.componentWillUnmount()
   })
 
-  it('<Errors /> mounts with error list renders items and handles clear', () => {
-    const clear = jest.fn()
+  it('<Errors /> mounts with error list and exposes readable modules', () => {
     const component = new RawErrors({
       errors: [
         { id: '1', time: '2026-04-18', message: 'something broke', count: 1 },
         { id: 'alert:2', time: '2026-04-18', message: 'alert item', count: 3 }
       ],
-      clear,
+      clear: jest.fn(),
       fetch: jest.fn(),
       delete: jest.fn()
     })
     component.componentDidMount()
-    component.handleClear()
-    expect(clear).toHaveBeenCalled()
-    expect(renderToStaticMarkup(component.render())).toContain('alert item')
+    const html = renderToStaticMarkup(component.render())
+    expect(html).toContain('alert item')
+    expect(html).toContain('Alert')
   })
 
   it('<Errors /> mounts with empty error list', () => {
     const component = new RawErrors({ errors: [], clear: jest.fn(), fetch: jest.fn(), delete: jest.fn() })
     const html = renderToStaticMarkup(component.render())
-    // Design-system Button renders a <button> element with inline styles, no Bootstrap class names
-    expect(html).toContain('<button')
+    expect(html).toContain('No errors recorded')
+    expect(html).not.toContain('Clear all')
   })
 
-  it('<Errors /> delete button dispatches deleteError', () => {
+  it('<Errors /> delete button dispatches deleteError', async () => {
     const deleteError = jest.fn()
-    const component = new RawErrors({
-      errors: [{ id: '1', time: '2026-04-18', message: 'err', count: 1 }],
-      clear: jest.fn(),
-      fetch: jest.fn(),
-      delete: deleteError
-    })
-    const row = component.render().props.children[0][0]
-    row.props.children[2].props.children.props.onClick()
-    expect(deleteError).toHaveBeenCalledWith('1')
+    render(
+      <RawErrors
+        errors={[{ id: 'camera-capture', time: '2026-04-18', message: 'err', count: 1 }]}
+        clear={jest.fn()}
+        fetch={jest.fn()}
+        delete={deleteError}
+      />
+    )
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Dismiss Camera error' })))
+    expect(deleteError).toHaveBeenCalledWith('camera-capture')
   })
 })

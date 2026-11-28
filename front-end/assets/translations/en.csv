@@ -166,6 +166,24 @@ configuration:drivers:title_delete,Remove driver {{name}}?
 configuration:drivers:type,Type
 configuration:drivers:warn_delete,This action will remove the driver for {{name}}
 configuration:errors:alert,Alert
+configuration:errors:clear_all,Clear all
+configuration:errors:clear_description,This removes every recorded error from the controller.
+configuration:errors:clear_failed,Could not clear errors
+configuration:errors:clear_title,Clear all errors?
+configuration:errors:cleared,Errors cleared
+configuration:errors:clearing,Clearing errors…
+configuration:errors:count,{{count}} errors recorded
+configuration:errors:dismiss,Dismiss {{module}} error
+configuration:errors:dismiss_action,Dismiss
+configuration:errors:dismissing,Dismissing…
+configuration:errors:empty_body,Controller errors will appear here when they occur.
+configuration:errors:empty_title,No errors recorded
+configuration:errors:history,Error history
+configuration:errors:message,Message
+configuration:errors:module,Module
+configuration:errors:time,Time
+configuration:errors:title,Errors
+configuration:errors:unknown_source,Unknown source
 configuration:save_changes,Save changes
 configuration:save_failed,Save failed
 configuration:saving,Saving
