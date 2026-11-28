@@ -148,12 +148,52 @@ configuration:about:status,پیکربندی:در باره: وضعیت
 configuration:about:uptime,پیکربندی:در باره: زمان فعلی
 configuration:about:version,پیکربندی:در باره: نسخه
 configuration:about:website,پیکربندی:در باره: سایت اینترنتی
+configuration:admin:account_description,
 configuration:admin:db_export,
 configuration:admin:db_import,
+configuration:admin:db_import_description,
+configuration:admin:db_import_failed,
+configuration:admin:db_import_pending,
+configuration:admin:db_import_pending_button,
+configuration:admin:db_import_success,
+configuration:admin:db_import_title,
+configuration:admin:install,
 configuration:admin:poweroff,پیکربندی:مدیر: خاموش
+configuration:admin:poweroff_description,
+configuration:admin:poweroff_failed,
+configuration:admin:poweroff_pending,
+configuration:admin:poweroff_pending_button,
+configuration:admin:poweroff_success,
+configuration:admin:poweroff_title,
 configuration:admin:reboot,پیکربندی:مدیر: راه اندازی مجدد
+configuration:admin:reboot_description,
+configuration:admin:reboot_failed,
+configuration:admin:reboot_pending,
+configuration:admin:reboot_pending_button,
+configuration:admin:reboot_success,
+configuration:admin:reboot_title,
 configuration:admin:reload,پیکربندی:مدیر: بارگیری مجدد
+configuration:admin:reload_description,
+configuration:admin:reload_failed,
+configuration:admin:reload_pending,
+configuration:admin:reload_pending_button,
+configuration:admin:reload_success,
+configuration:admin:reload_title,
+configuration:admin:section_account,
+configuration:admin:section_controller,
+configuration:admin:section_database,
+configuration:admin:section_power,
+configuration:admin:section_software,
+configuration:admin:select_database,
+configuration:admin:selected_file,
 configuration:admin:sign_out,پیکربندی:مدیر: خروج
+configuration:admin:upgrade_description,
+configuration:admin:upgrade_failed,
+configuration:admin:upgrade_pending,
+configuration:admin:upgrade_pending_button,
+configuration:admin:upgrade_success,
+configuration:admin:upgrade_title,
+configuration:admin:version,
 configuration:authentication:credentials,پیکربندی: احراز هویت: اعتبارنامه
 configuration:authentication:error_pass,پیکربندی: احراز هویت:خطای عبور
 configuration:authentication:error_user,پیکربندی: احراز هویت :خطای کاربر

@@ -93,31 +93,27 @@ describe('Configuration ui', () => {
     expect(links.every(link => link.className === 'nav-link')).toBe(true)
   })
 
-  it('<Admin />', () => {
-    const reload = jest.fn()
-    const reboot = jest.fn()
-    const powerOff = jest.fn()
+  it('<Admin />', async () => {
+    const reload = jest.fn(() => Promise.resolve({ type: 'RELOADED' }))
+    const reboot = jest.fn(() => Promise.resolve({ type: 'REBOOTED' }))
+    const powerOff = jest.fn(() => Promise.resolve({ type: 'POWER_OFFED' }))
     const dbImport = jest.fn().mockReturnValue(jest.fn())
-    const upgrade = jest.fn()
+    const upgrade = jest.fn(() => Promise.resolve({ type: 'UPGRADED' }))
     const m = new RawAdmin({ reload, reboot, powerOff, dbImport, upgrade })
     patchSetState(m)
     SignIn.logout = jest.fn().mockImplementation(() => true)
 
-    m.handleReload()
-    m.handlePowerOff()
-    m.handleReboot()
+    await m.handleReload()
+    await m.handlePowerOff()
+    await m.handleReboot()
     m.handleSignout()
     m.handleVersionChange({ target: { value: '4.0.0' } })
-    m.handleInstall()
+    await m.handleInstall()
     expect(SignIn.logout).toHaveBeenCalled()
-
-    return Promise.resolve().then(() => {
-      expect(reload).toHaveBeenCalled()
-      expect(reboot).toHaveBeenCalled()
-      expect(powerOff).toHaveBeenCalled()
-      expect(upgrade).toHaveBeenCalledWith('4.0.0')
-      expect(Alert.showUpdateSuccessful).toHaveBeenCalled()
-    })
+    expect(reload).toHaveBeenCalled()
+    expect(reboot).toHaveBeenCalled()
+    expect(powerOff).toHaveBeenCalled()
+    expect(upgrade).toHaveBeenCalledWith('4.0.0')
   })
 
   it('<Display /> mounts with on:true state', () => {

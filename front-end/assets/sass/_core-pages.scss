@@ -25,6 +25,116 @@
   margin-bottom: 0;
 }
 
+.reefpi-admin-section__header {
+  display: grid;
+  gap: var(--reefpi-space-xxs);
+}
+
+.reefpi-admin-section__header h2,
+.reefpi-admin-section__header p,
+.reefpi-admin-action p,
+.reefpi-admin-file__selected {
+  margin: 0;
+}
+
+.reefpi-admin-section__header h2 {
+  font-size: var(--reefpi-font-size-section);
+}
+
+.reefpi-admin-section__header p,
+.reefpi-admin-action p,
+.reefpi-admin-file__selected {
+  color: var(--reefpi-color-text-muted);
+}
+
+.reefpi-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--reefpi-space-sm);
+}
+
+.reefpi-admin-action-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--reefpi-space-sm);
+}
+
+.reefpi-admin-action {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+  padding: var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-sm);
+  background: var(--reefpi-color-surface);
+}
+
+.reefpi-admin-database,
+.reefpi-admin-upgrade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-admin-file {
+  display: grid;
+  gap: var(--reefpi-space-xs);
+  min-width: 0;
+}
+
+.reefpi-admin-file input[type='file'] {
+  width: 100%;
+  min-height: var(--reefpi-tap-target-min);
+  color: var(--reefpi-color-text);
+  font-family: var(--reefpi-font-app);
+}
+
+.reefpi-admin-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--reefpi-tap-target-min);
+  min-height: var(--reefpi-tap-target-min);
+  padding: 0 var(--reefpi-space-md);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-sm);
+  background: var(--reefpi-color-surface-elevated);
+  color: var(--reefpi-color-text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.reefpi-admin-download:hover {
+  border-color: var(--reefpi-color-brand);
+  color: var(--reefpi-color-brand-dark);
+}
+
+.reefpi-admin-status {
+  margin: 0;
+  padding: var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-sm);
+  background: var(--reefpi-color-pending-bg);
+  color: var(--reefpi-color-text);
+}
+
+.reefpi-admin-status--success {
+  border-color: var(--reefpi-color-success);
+  background: var(--reefpi-color-success-bg);
+  color: var(--reefpi-color-success-strong);
+}
+
+.reefpi-admin-status--error {
+  border-color: var(--reefpi-color-error);
+  background: var(--reefpi-color-error-bg);
+  color: var(--reefpi-color-error);
+}
+
 .reefpi-page-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -602,6 +712,22 @@
 
   .reefpi-settings-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reefpi-admin-action-group,
+  .reefpi-admin-database,
+  .reefpi-admin-upgrade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reefpi-admin-actions,
+  .reefpi-admin-actions .reefpi-button,
+  .reefpi-admin-action,
+  .reefpi-admin-action .reefpi-button,
+  .reefpi-admin-database .reefpi-button,
+  .reefpi-admin-upgrade .reefpi-button,
+  .reefpi-admin-download {
+    width: 100%;
   }
 
   .reefpi-error-list__header {

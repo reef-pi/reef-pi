@@ -2,20 +2,63 @@ import React from 'react'
 import FormData from 'form-data'
 import SignIn from 'sign_in'
 import { confirm } from 'utils/confirm'
-import { showError, showUpdateSuccessful } from 'utils/alert'
+import { showError } from 'utils/alert'
 import { upgrade, reload, reboot, powerOff, dbImport } from 'redux/actions/admin'
 import { connect } from 'react-redux'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
+const adminText = (key, defaultValue, options = {}) => i18n.t('configuration:admin:' + key, {
+  defaultValue,
+  ...options
+})
+
+const actionCopy = key => ({
+  reload: {
+    pending: adminText('reload_pending', 'Reloading reef-pi…'),
+    pendingButton: adminText('reload_pending_button', 'Reloading…'),
+    success: adminText('reload_success', 'reef-pi reloaded'),
+    failure: adminText('reload_failed', 'Could not reload reef-pi')
+  },
+  reboot: {
+    pending: adminText('reboot_pending', 'Rebooting controller…'),
+    pendingButton: adminText('reboot_pending_button', 'Rebooting…'),
+    success: adminText('reboot_success', 'Controller reboot requested'),
+    failure: adminText('reboot_failed', 'Could not reboot controller')
+  },
+  powerOff: {
+    pending: adminText('poweroff_pending', 'Powering off controller…'),
+    pendingButton: adminText('poweroff_pending_button', 'Powering off…'),
+    success: adminText('poweroff_success', 'Controller power-off requested'),
+    failure: adminText('poweroff_failed', 'Could not power off controller')
+  },
+  dbImport: {
+    pending: adminText('db_import_pending', 'Importing database…'),
+    pendingButton: adminText('db_import_pending_button', 'Importing…'),
+    success: adminText('db_import_success', 'Database import requested'),
+    failure: adminText('db_import_failed', 'Could not import database')
+  },
+  upgrade: {
+    pending: adminText('upgrade_pending', 'Installing reef-pi…'),
+    pendingButton: adminText('upgrade_pending_button', 'Installing…'),
+    success: adminText('upgrade_success', 'reef-pi installation requested'),
+    failure: adminText('upgrade_failed', 'Could not install reef-pi')
+  }
+})[key]
+
 export class RawAdmin extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
       dbFile: null,
-      version: null
+      version: null,
+      activeAction: null,
+      actionPhase: 'idle',
+      actionMessage: ''
     }
+    this.actionInFlight = false
+    this.unmounted = false
     this.handlePowerOff = this.handlePowerOff.bind(this)
     this.handleReboot = this.handleReboot.bind(this)
     this.handleReload = this.handleReload.bind(this)
@@ -24,16 +67,70 @@ export class RawAdmin extends React.Component {
     this.handleDBFileChange = this.handleDBFileChange.bind(this)
     this.handleInstall = this.handleInstall.bind(this)
     this.handleVersionChange = this.handleVersionChange.bind(this)
+    this.runAction = this.runAction.bind(this)
+    this.runConfirmedAction = this.runConfirmedAction.bind(this)
+  }
+
+  componentWillUnmount () {
+    this.unmounted = true
+  }
+
+  runAction (key, request) {
+    if (this.actionInFlight || this.state.activeAction !== null) {
+      return Promise.resolve(undefined)
+    }
+
+    const copy = actionCopy(key)
+    this.actionInFlight = true
+    this.setState({ activeAction: key, actionPhase: 'pending', actionMessage: copy.pending })
+
+    let result
+    try {
+      result = request()
+    } catch (error) {
+      result = Promise.reject(error)
+    }
+
+    return Promise.resolve(result).then(
+      response => {
+        this.actionInFlight = false
+        if (!this.unmounted) {
+          this.setState({
+            activeAction: null,
+            actionPhase: response ? 'success' : 'error',
+            actionMessage: response ? copy.success : copy.failure
+          })
+        }
+        return response
+      },
+      () => {
+        this.actionInFlight = false
+        if (!this.unmounted) {
+          this.setState({ activeAction: null, actionPhase: 'error', actionMessage: copy.failure })
+        }
+        return undefined
+      }
+    )
+  }
+
+  runConfirmedAction ({ key, title, description, confirmLabel, request }) {
+    return confirm(title, { description, confirmLabel }).then(
+      confirmed => confirmed === false ? undefined : this.runAction(key, request),
+      () => undefined
+    )
   }
 
   handleInstall () {
     if (!this.state.version) {
       showError(i18n.t('validation:entry_required'))
-      return
+      return undefined
     }
-    confirm(i18n.t('are_you_sure')).then(() => {
-      this.props.upgrade(this.state.version)
-      showUpdateSuccessful()
+    return this.runConfirmedAction({
+      key: 'upgrade',
+      title: adminText('upgrade_title', 'Install reef-pi {{version}}?', { version: this.state.version }),
+      description: adminText('upgrade_description', 'Install a reef-pi release by version. The controller service will restart.'),
+      confirmLabel: adminText('install', 'Install'),
+      request: () => this.props.upgrade(this.state.version)
     })
   }
 
@@ -48,19 +145,16 @@ export class RawAdmin extends React.Component {
   handleDBFileImport () {
     if (this.state.dbFile === null) {
       showError(i18n.t('select_file'))
-      return
+      return undefined
     }
     const formData = new FormData()
-    // Update the formData object
-    formData.append(
-      'dbImport',
-      this.state.dbFile,
-      this.state.dbFile.name
-    )
-    confirm(i18n.t('are_you_sure')).then(confirmed => {
-      if (confirmed) {
-        this.props.dbImport(formData)
-      }
+    formData.append('dbImport', this.state.dbFile, this.state.dbFile.name)
+    return this.runConfirmedAction({
+      key: 'dbImport',
+      title: adminText('db_import_title', 'Replace current database?'),
+      description: adminText('db_import_description', 'Replace the current database with the selected backup.'),
+      confirmLabel: adminText('db_import', 'Import database'),
+      request: () => this.props.dbImport(formData)
     })
   }
 
@@ -69,77 +163,144 @@ export class RawAdmin extends React.Component {
   }
 
   handleReload () {
-    confirm(i18n.t('are_you_sure')).then(this.props.reload)
+    return this.runConfirmedAction({
+      key: 'reload',
+      title: adminText('reload_title', 'Reload reef-pi?'),
+      description: adminText('reload_description', 'Restart the reef-pi service without rebooting the host.'),
+      confirmLabel: adminText('reload', 'Reload'),
+      request: this.props.reload
+    })
   }
 
   handlePowerOff () {
-    confirm(i18n.t('are_you_sure')).then(this.props.powerOff)
+    return this.runConfirmedAction({
+      key: 'powerOff',
+      title: adminText('poweroff_title', 'Power off controller?'),
+      description: adminText('poweroff_description', 'Shut down the host. Physical access may be required to start it again.'),
+      confirmLabel: adminText('poweroff', 'Power off'),
+      request: this.props.powerOff
+    })
   }
 
   handleReboot () {
-    confirm(i18n.t('are_you_sure')).then(this.props.reboot)
+    return this.runConfirmedAction({
+      key: 'reboot',
+      title: adminText('reboot_title', 'Reboot controller?'),
+      description: adminText('reboot_description', 'Restart the host operating system. Control will be unavailable while it restarts.'),
+      confirmLabel: adminText('reboot', 'Reboot'),
+      request: this.props.reboot
+    })
+  }
+
+  buttonLabel (key, label) {
+    return this.state.activeAction === key ? actionCopy(key).pendingButton : label
   }
 
   render () {
+    const busy = this.state.activeAction !== null
     return (
-      <div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
-          <Button variant='danger' onClick={this.handleSignout} type='button'>
-            {i18n.t('configuration:admin:sign_out')}
-          </Button>
-          <Button variant='danger' onClick={this.handleReload} type='button'>
-            {i18n.t('configuration:admin:reload')}
-          </Button>
-          <Button variant='danger' onClick={this.handleReboot} type='button'>
-            {i18n.t('configuration:admin:reboot')}
-          </Button>
-          <Button variant='danger' onClick={this.handlePowerOff} type='button'>
-            {i18n.t('configuration:admin:poweroff')}
-          </Button>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
-          <div>
-            <a href='/api/admin/reef-pi.db' download>{i18n.t('configuration:admin:db_export')}</a>
+      <div className='reefpi-core-page reefpi-admin-page'>
+        <section className='reefpi-section-card reefpi-admin-section' aria-labelledby='admin-account-title'>
+          <div className='reefpi-admin-section__header'>
+            <h2 id='admin-account-title'>{adminText('section_account', 'Account')}</h2>
+            <p>{adminText('account_description', 'End the current reef-pi session on this device.')}</p>
           </div>
-          <div>
-            <label htmlFor='dbImportFile' style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--reefpi-color-text)', display: 'block', marginBottom: 'var(--reefpi-space-xxs)' }}>
-              {i18n.t('select_file')}
-            </label>
-            <input type='file' id='dbImportFile' onChange={this.handleDBFileChange} style={{ display: 'block', width: '100%' }} />
+          <div className='reefpi-admin-actions'>
+            <Button variant='secondary' onClick={this.handleSignout} type='button'>
+              {adminText('sign_out', 'Sign out')}
+            </Button>
           </div>
-          <Button variant='danger' onClick={this.handleDBFileImport} type='button'>
-            {i18n.t('configuration:admin:db_import')}
-          </Button>
-        </div>
+        </section>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
-          <div>
-            <label>{i18n.t('upgrade_reef_pi')}</label>
+        <section className='reefpi-section-card reefpi-admin-section' aria-labelledby='admin-controller-title'>
+          <div className='reefpi-admin-section__header'>
+            <h2 id='admin-controller-title'>{adminText('section_controller', 'Controller service')}</h2>
+            <p>{adminText('reload_description', 'Restart the reef-pi service without rebooting the host.')}</p>
           </div>
-          <FormField>
-            <Input onChange={this.handleVersionChange} type='text' id='reef-pi-version' />
-          </FormField>
-          <Button variant='danger' onClick={this.handleInstall} type='button'>
-            {i18n.t('install')}
-          </Button>
-        </div>
+          <div className='reefpi-admin-actions'>
+            <Button variant='secondary' disabled={busy} onClick={this.handleReload} type='button'>
+              {this.buttonLabel('reload', adminText('reload', 'Reload'))}
+            </Button>
+          </div>
+        </section>
+
+        <section className='reefpi-section-card reefpi-admin-section' aria-labelledby='admin-power-title'>
+          <div className='reefpi-admin-section__header'>
+            <h2 id='admin-power-title'>{adminText('section_power', 'System power')}</h2>
+          </div>
+          <div className='reefpi-admin-action-group'>
+            <div className='reefpi-admin-action'>
+              <p>{adminText('reboot_description', 'Restart the host operating system. Control will be unavailable while it restarts.')}</p>
+              <Button variant='danger' disabled={busy} onClick={this.handleReboot} type='button'>
+                {this.buttonLabel('reboot', adminText('reboot', 'Reboot'))}
+              </Button>
+            </div>
+            <div className='reefpi-admin-action'>
+              <p>{adminText('poweroff_description', 'Shut down the host. Physical access may be required to start it again.')}</p>
+              <Button variant='danger' disabled={busy} onClick={this.handlePowerOff} type='button'>
+                {this.buttonLabel('powerOff', adminText('poweroff', 'Power off'))}
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section className='reefpi-section-card reefpi-admin-section' aria-labelledby='admin-database-title'>
+          <div className='reefpi-admin-section__header'>
+            <h2 id='admin-database-title'>{adminText('section_database', 'Database')}</h2>
+            <p>{adminText('db_import_description', 'Replace the current database with the selected backup.')}</p>
+          </div>
+          <div className='reefpi-admin-database'>
+            <a className='reefpi-admin-download' href='/api/admin/reef-pi.db' download>
+              {adminText('db_export', 'Download current database')}
+            </a>
+            <div className='reefpi-admin-file'>
+              <FormField label={adminText('select_database', 'Select database backup')}>
+                <input type='file' id='dbImportFile' onChange={this.handleDBFileChange} />
+              </FormField>
+              {this.state.dbFile && (
+                <p className='reefpi-admin-file__selected'>
+                  {adminText('selected_file', 'Selected: {{name}}', { name: this.state.dbFile.name })}
+                </p>
+              )}
+            </div>
+            <Button variant='danger' disabled={busy} onClick={this.handleDBFileImport} type='button'>
+              {this.buttonLabel('dbImport', adminText('db_import', 'Import database'))}
+            </Button>
+          </div>
+        </section>
+
+        <section className='reefpi-section-card reefpi-admin-section' aria-labelledby='admin-update-title'>
+          <div className='reefpi-admin-section__header'>
+            <h2 id='admin-update-title'>{adminText('section_software', 'Software update')}</h2>
+            <p>{adminText('upgrade_description', 'Install a reef-pi release by version. The controller service will restart.')}</p>
+          </div>
+          <div className='reefpi-admin-upgrade'>
+            <FormField label={adminText('version', 'Version')}>
+              <Input onChange={this.handleVersionChange} type='text' id='reef-pi-version' />
+            </FormField>
+            <Button variant='danger' disabled={busy} onClick={this.handleInstall} type='button'>
+              {this.buttonLabel('upgrade', adminText('install', 'Install'))}
+            </Button>
+          </div>
+        </section>
+
+        {this.state.actionMessage && (
+          <p className={'reefpi-admin-status reefpi-admin-status--' + this.state.actionPhase} role='status'>
+            {this.state.actionMessage}
+          </p>
+        )}
       </div>
     )
   }
 }
 
-const mapDispatchToProps = dispatch => {
-  return {
-    reload: () => dispatch(reload()),
-    reboot: () => dispatch(reboot()),
-    powerOff: () => dispatch(powerOff()),
-    dbImport: (fd) => dispatch(dbImport(fd)),
-    upgrade: (v) => dispatch(upgrade(v))
-  }
-}
+const mapDispatchToProps = dispatch => ({
+  reload: () => dispatch(reload()),
+  reboot: () => dispatch(reboot()),
+  powerOff: () => dispatch(powerOff()),
+  dbImport: fd => dispatch(dbImport(fd)),
+  upgrade: version => dispatch(upgrade(version))
+})
 
-const Admin = connect(
-  null,
-  mapDispatchToProps
-)(RawAdmin)
+const Admin = connect(null, mapDispatchToProps)(RawAdmin)
 export default Admin
