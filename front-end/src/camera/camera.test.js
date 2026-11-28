@@ -215,6 +215,14 @@ describe('Camera module', () => {
     expect(findAll(tree, node => node.props?.role === 'alert')).toHaveLength(status === 'error' ? 1 : 0)
   })
 
+  it('<Capture /> announces the pending state politely', () => {
+    const tree = new RawCapture({ status: 'loading', error: null, onCapture: jest.fn() }).render()
+    const status = findAll(tree, node => node.props?.role === 'status')[0]
+
+    expect(status.props['aria-live']).toBe('polite')
+    expect(status.props.children).toBe('Capturing…')
+  })
+
   it('<Capture /> calls capture for ready and retry states while ignoring clicks when pending', () => {
     const onCapture = jest.fn()
     const ready = new RawCapture({ status: 'ready', error: null, onCapture })

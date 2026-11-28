@@ -39,6 +39,11 @@ export class RawCapture extends React.Component {
         >
           {label}
         </Button>
+        {pending && (
+          <span className='reefpi-camera__capture-live' role='status' aria-live='polite'>
+            {label}
+          </span>
+        )}
         {failed && (
           <span className='reefpi-camera__capture-error' role='alert'>
             {i18next.t('camera:capture_error', { defaultValue: 'Image capture failed.' })}
