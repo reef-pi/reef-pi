@@ -142,8 +142,14 @@ capabilities:timers,计时器
 collapsible:delete,删除
 collapsible:edit,编辑
 color_picker:choose,选择
+configuration:about:controller_status,
+configuration:about:copyright,
 configuration:about:current_time,当前时间
+configuration:about:github,
+configuration:about:ip_address,
 configuration:about:modifications,
+configuration:about:product,
+configuration:about:raspberry_pi,
 configuration:about:status,状态
 configuration:about:uptime,运行时间
 configuration:about:version,版本

@@ -142,8 +142,14 @@ capabilities:timers,Timers
 collapsible:delete,Verwijderen
 collapsible:edit,Bewerken
 color_picker:choose,Kies
+configuration:about:controller_status,
+configuration:about:copyright,
 configuration:about:current_time,Huidige tijd
+configuration:about:github,
+configuration:about:ip_address,
 configuration:about:modifications,
+configuration:about:product,
+configuration:about:raspberry_pi,
 configuration:about:status,Status
 configuration:about:uptime,Uptime
 configuration:about:version,Versie

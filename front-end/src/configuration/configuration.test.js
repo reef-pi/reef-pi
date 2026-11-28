@@ -328,6 +328,55 @@ describe('Configuration ui', () => {
     clearInterval.mockRestore()
   })
 
+  it('<About /> presents product and controller status summaries', () => {
+    const setInterval = jest.spyOn(window, 'setInterval').mockReturnValue(124)
+    const view = render(
+      <RawAbout
+        fetchInfo={jest.fn()}
+        info={{
+          version: '5.0',
+          current_time: '2026-11-28 10:30',
+          uptime: '4 days',
+          ip: '192.168.1.25',
+          model: 'Raspberry Pi 5'
+        }}
+      />
+    )
+    const sections = view.container.querySelectorAll('.reefpi-controller-summary__section')
+
+    expect(sections).toHaveLength(2)
+    expect(sections[0].querySelector('h3').textContent).toBe('Product')
+    expect(Array.from(sections[0].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
+      'Version', 'Website', 'GitHub', 'Copyright'
+    ])
+    expect(screen.getByRole('link', { name: 'reef-pi.com' }).getAttribute('href')).toBe('http://reef-pi.com')
+    expect(screen.getByRole('link', { name: 'github.com/reef-pi/reef-pi' }).getAttribute('href')).toBe('https://github.com/reef-pi/reef-pi')
+    expect(sections[0].textContent).toContain('Ranjib Dey')
+
+    expect(sections[1].querySelector('h3').textContent).toBe('Controller status')
+    expect(Array.from(sections[1].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
+      'Current time', 'Uptime', 'IP address', 'Raspberry Pi'
+    ])
+    expect(sections[1].textContent).toContain('192.168.1.25')
+    expect(sections[1].textContent).toContain('Raspberry Pi 5')
+
+    view.unmount()
+    setInterval.mockRestore()
+  })
+
+  it('<About /> renders missing controller values as em dashes', () => {
+    const setInterval = jest.spyOn(window, 'setInterval').mockReturnValue(125)
+    const view = render(<RawAbout fetchInfo={jest.fn()} info={{}} />)
+    const missingValues = Array.from(view.container.querySelectorAll('dd'))
+      .filter(node => node.textContent === '—')
+
+    expect(missingValues).toHaveLength(5)
+    expect(view.container.textContent).not.toContain('undefined')
+
+    view.unmount()
+    setInterval.mockRestore()
+  })
+
   it('<Errors /> connected component maps state.errors and dispatch props', () => {
     const store = mockStore({
       errors: [{ id: 'alert:1', time: '10:00', message: 'Tank low', count: 2 }]

@@ -142,8 +142,14 @@ capabilities:timers,
 collapsible:delete,
 collapsible:edit,
 color_picker:choose,
+configuration:about:controller_status,
+configuration:about:copyright,
 configuration:about:current_time,پیکربندی:در باره:
+configuration:about:github,
+configuration:about:ip_address,
 configuration:about:modifications,
+configuration:about:product,
+configuration:about:raspberry_pi,
 configuration:about:status,پیکربندی:در باره: وضعیت
 configuration:about:uptime,پیکربندی:در باره: زمان فعلی
 configuration:about:version,پیکربندی:در باره: نسخه

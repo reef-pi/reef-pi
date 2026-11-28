@@ -142,8 +142,14 @@ capabilities:timers,Timers
 collapsible:delete,Delete
 collapsible:edit,Edit
 color_picker:choose,Choose
+configuration:about:controller_status,Controller status
+configuration:about:copyright,Copyright
 configuration:about:current_time,Current time
+configuration:about:github,GitHub
+configuration:about:ip_address,IP address
 configuration:about:modifications,Modifications by
+configuration:about:product,Product
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Status
 configuration:about:uptime,Uptime
 configuration:about:version,Version
