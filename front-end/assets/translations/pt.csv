@@ -102,10 +102,17 @@ ato:title_delete,Apagar
 ato:total_seconds_pump_on,Número de segundos para ligar a a bomba
 ato:warn_delete,Avisar apagar
 ato:warn_reset,Avisar reninciar
+camera:capture_error,
 camera:capture_flags,Apanhar a bandeira
+camera:capture_pending,
 camera:empty_body,
 camera:empty_title,
 camera:enable,Activar
+camera:images_error,
+camera:images_loading,
+camera:latest_image_alt,
+camera:retry_capture,
+camera:retry_images,
 camera:take_photo,Tirar Foto
 camera:target_dir,Directoria
 camera:tick_interval,Tempo de intervalo
@@ -323,11 +330,16 @@ health_chart:cpu_memory,CPU/Memory
 health_chart:current,Atual
 health_chart:historical,Historico
 instances:warn_delete,Aviso apagar
+journal:actions,
 journal:add_entry,Adicionar entrada
 journal:comment,Comentário
 journal:description,descrição
+journal:details,
 journal:empty_body,
 journal:empty_title,
+journal:no_recent_entries,
+journal:recent_entries,
+journal:recent_entry,
 journal:timestamp,selo temporal
 journal:title_delete,Apagar
 journal:unit,Unidades

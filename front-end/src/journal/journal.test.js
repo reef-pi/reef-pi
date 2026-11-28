@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import Journal from './journal'
 import { useDispatch } from 'react-redux'
-import { fetchJournal, fetchJournalUsage, recordJournal, updateJournal } from 'redux/actions/journal'
+import { fetchJournalUsage, recordJournal } from 'redux/actions/journal'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -16,29 +16,14 @@ jest.mock('react-redux', () => ({
 }))
 
 jest.mock('redux/actions/journal', () => ({
-  fetchJournal: jest.fn(id => ({ type: 'FETCH_JOURNAL', id })),
   fetchJournalUsage: jest.fn(id => ({ type: 'FETCH_JOURNAL_USAGE', id })),
-  recordJournal: jest.fn((id, payload) => ({ type: 'RECORD_JOURNAL', id, payload })),
-  updateJournal: jest.fn((id, payload) => ({ type: 'UPDATE_JOURNAL', id, payload }))
+  recordJournal: jest.fn((id, payload) => ({ type: 'RECORD_JOURNAL', id, payload }))
 }))
 
-jest.mock('./form', () => {
+jest.mock('./journal_summary', () => {
   const React = require('react')
-  return function MockJournalForm (props) {
-    return React.createElement(
-      'button',
-      {
-        type: 'button',
-        'data-testid': 'journal-form-submit',
-        onClick: () => props.onSubmit({
-          id: props.data.id,
-          name: 'Updated Journal',
-          description: 'updated description',
-          unit: 'dKH'
-        })
-      },
-      'journal-form'
-    )
+  return function MockJournalSummary (props) {
+    return React.createElement('div', { 'data-testid': 'journal-summary', 'data-journal-id': props.journal.id })
   }
 })
 
@@ -89,11 +74,12 @@ describe('<Journal />', () => {
     }
   }
 
-  it('renders the chart and add entry button', () => {
+  it('renders the summary, chart, and add entry button', () => {
     const { container, unmount } = renderJournal()
 
-    expect(container.querySelector('[data-testid="journal-chart"]')).toBeDefined()
-    expect(container.querySelector('#add_entry')).toBeDefined()
+    expect(container.querySelector('[data-testid="journal-summary"]')).not.toBeNull()
+    expect(container.querySelector('[data-testid="journal-chart"]')).not.toBeNull()
+    expect(container.querySelector('#add_entry')).not.toBeNull()
 
     unmount()
   })
@@ -108,33 +94,6 @@ describe('<Journal />', () => {
 
     expect(addEntryButton.getAttribute('aria-expanded')).toBe('true')
     expect(container.querySelector('[data-testid="entry-form-submit"]')).toBeDefined()
-
-    unmount()
-  })
-
-  it('dispatches update and reload when the journal form submits', () => {
-    const { container, unmount } = renderJournal()
-
-    act(() => {
-      container.querySelector('[data-testid="journal-form-submit"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
-
-    expect(updateJournal).toHaveBeenCalledWith('1', {
-      name: 'Updated Journal',
-      description: 'updated description',
-      unit: 'dKH'
-    })
-    expect(fetchJournal).toHaveBeenCalledWith('1')
-    expect(dispatch).toHaveBeenNthCalledWith(1, {
-      type: 'UPDATE_JOURNAL',
-      id: '1',
-      payload: {
-        name: 'Updated Journal',
-        description: 'updated description',
-        unit: 'dKH'
-      }
-    })
-    expect(dispatch).toHaveBeenNthCalledWith(2, { type: 'FETCH_JOURNAL', id: '1' })
 
     unmount()
   })

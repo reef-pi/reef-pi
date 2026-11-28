@@ -22,17 +22,46 @@ test.beforeEach(async ({ baseURL }) => {
   }
 })
 
-test('camera opens from navigation without fatal or console errors', async ({ page }) => {
+test('camera moves from initial loading to the empty state', async ({ page }) => {
   const errors = observeConsoleErrors(page)
   const navBar = new NavBar(page)
   const camera = new CameraPage(page, navBar)
-  await camera.installApiFixture()
+  await camera.installApiFixture({ imageDelayMs: 300 })
+
+  await page.goto('/')
+  await navBar.expectShell()
+  errors.length = 0
+  await camera.open()
+  await camera.expectLoadingThenEmpty()
+  expect(errors).toEqual([])
+})
+
+test('camera retries an image-list failure without losing the route', async ({ page }) => {
+  const errors = observeConsoleErrors(page)
+  const navBar = new NavBar(page)
+  const camera = new CameraPage(page, navBar)
+  await camera.installApiFixture({ imageFailures: 1 })
+
+  await page.goto('/')
+  await navBar.expectShell()
+  errors.length = 0
+  await camera.open()
+  await camera.expectImageFailureAndRetry(async () => { errors.length = 0 })
+  expect(errors).toEqual([])
+})
+
+test('camera retries capture and refreshes the gallery and latest image', async ({ page }) => {
+  const errors = observeConsoleErrors(page)
+  const navBar = new NavBar(page)
+  const camera = new CameraPage(page, navBar)
+  await camera.installApiFixture({ captureFailures: 1 })
 
   await page.goto('/')
   await navBar.expectShell()
   errors.length = 0
   await camera.open()
   await camera.expectLandingState()
+  await camera.captureWithRetry(async () => { errors.length = 0 })
   expect(errors).toEqual([])
 })
 
@@ -47,6 +76,10 @@ test('journal opens from navigation with the seeded entry', async ({ page }) => 
   errors.length = 0
   await journal.open()
   await journal.expectSeededEntry()
+  const row = await journal.openSummary()
+  await journal.expectNewestThree(row)
+  await journal.openEditor(row)
+  await journal.cancelEditor(row)
   expect(errors).toEqual([])
 })
 

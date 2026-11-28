@@ -102,10 +102,17 @@ ato:title_delete,{{name}} löschen?
 ato:total_seconds_pump_on,gesamte Laufzeit der Pumpe
 ato:warn_delete,Wollen Sie ATO {{name}} wirklich löschen?
 ato:warn_reset,Wollen Sie den Verlauf von {{name}} wirklich löschen?
+camera:capture_error,
 camera:capture_flags,Aufnahmeoptionen
+camera:capture_pending,
 camera:empty_body,
 camera:empty_title,
 camera:enable,Aktiv
+camera:images_error,
+camera:images_loading,
+camera:latest_image_alt,
+camera:retry_capture,
+camera:retry_images,
 camera:take_photo,Aufnahme!
 camera:target_dir,Zielverzeichnis
 camera:tick_interval,Aufnahmeintervall (min)
@@ -323,11 +330,16 @@ health_chart:cpu_memory,CPU / Speicher
 health_chart:current,aktuell
 health_chart:historical,Verlauf
 instances:warn_delete,Wollen Sie die Instanz {{name}} wirklich löschen?
+journal:actions,
 journal:add_entry,Neuer Eintrag
 journal:comment,Kommentar
 journal:description,Beschreibung
+journal:details,
 journal:empty_body,
 journal:empty_title,
+journal:no_recent_entries,
+journal:recent_entries,
+journal:recent_entry,
 journal:timestamp,Datum
 journal:title_delete,Notiz {{name}} löschen?
 journal:unit,Einheit

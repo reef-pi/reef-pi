@@ -774,6 +774,111 @@
   }
 }
 
+// ── Camera (#3310) ─────────────────────────────────────────────────────────
+.reefpi-camera {
+  display: grid;
+  gap: var(--reefpi-space-lg);
+  min-width: 0;
+}
+
+.reefpi-camera__actions,
+.reefpi-camera__capture,
+.reefpi-camera__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+}
+
+.reefpi-camera__configuration {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--reefpi-space-md);
+  padding: var(--reefpi-space-md);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-md);
+  background: var(--reefpi-color-surface-elevated);
+}
+
+.reefpi-camera__configuration-actions {
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+}
+
+.reefpi-camera__gallery-panel,
+.reefpi-camera__latest {
+  display: grid;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-camera__status {
+  margin: 0;
+  color: var(--reefpi-color-text-muted);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.reefpi-camera__error {
+  justify-content: space-between;
+  padding: var(--reefpi-space-sm) var(--reefpi-space-md);
+  border: 1px solid var(--reefpi-color-error-border);
+  border-radius: var(--reefpi-radius-md);
+  background: var(--reefpi-color-error-bg);
+  color: var(--reefpi-color-error);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.reefpi-camera__capture-error {
+  color: var(--reefpi-color-error);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.reefpi-camera__capture-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.reefpi-camera__latest {
+  padding: var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-md);
+  background: var(--reefpi-color-surface-sunken);
+}
+
+.reefpi-camera__latest-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  border-radius: var(--reefpi-radius-md);
+  object-fit: contain;
+}
+
+@media screen and (max-width: 480px) {
+  .reefpi-camera__actions > .reefpi-button,
+  .reefpi-camera__capture,
+  .reefpi-camera__capture > .reefpi-button,
+  .reefpi-camera__error > .reefpi-button {
+    width: 100%;
+  }
+
+  .reefpi-camera__capture {
+    flex: 1 1 100%;
+  }
+
+  .reefpi-camera__configuration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 // ── Dosing pump calibration (#3303) ────────────────────────────────────────
 .doser-calibration {
   display: grid;

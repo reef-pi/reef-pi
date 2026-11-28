@@ -21,6 +21,32 @@ export const imagesLoaded = (s) => {
   })
 }
 
+export const imagesLoading = () => ({
+  type: 'CAMERA_IMAGES_LOADING'
+})
+
+export const imagesFailed = (error = true) => ({
+  type: 'CAMERA_IMAGES_FAILED',
+  payload: error
+})
+
+export const captureLoading = () => ({
+  type: 'CAMERA_CAPTURE_LOADING'
+})
+
+export const captureSucceeded = () => ({
+  type: 'CAMERA_CAPTURE_SUCCEEDED'
+})
+
+export const captureFailed = (error = true) => ({
+  type: 'CAMERA_CAPTURE_FAILED',
+  payload: error
+})
+
+const imageCaptured = () => ({
+  type: 'CAMERA_IMAGE_CAPTURED'
+})
+
 export const fetchConfig = () => {
   return getAction(['camera', 'config'], configLoaded)
 }
@@ -30,7 +56,20 @@ export const updateConfig = (a) => {
 }
 
 export const takeImage = () => {
-  return postAction(['camera', 'shoot'], {}, listImages)
+  return async dispatch => {
+    dispatch(captureLoading())
+    const captured = await dispatch(postAction(['camera', 'shoot'], {}, imageCaptured))
+    if (captured?.type !== 'CAMERA_IMAGE_CAPTURED') {
+      return dispatch(captureFailed())
+    }
+
+    const images = await dispatch(listImages())
+    const latest = await dispatch(getLatestImage())
+    if (images?.type !== 'IMAGES_LOADED' || latest?.type !== 'LATEST_IMAGE_LOADED') {
+      return dispatch(captureFailed())
+    }
+    return dispatch(captureSucceeded())
+  }
 }
 
 export const getLatestImage = () => {
@@ -38,5 +77,10 @@ export const getLatestImage = () => {
 }
 
 export const listImages = () => {
-  return getAction(['camera', 'images'], imagesLoaded)
+  return async dispatch => {
+    dispatch(imagesLoading())
+    const result = await dispatch(getAction(['camera', 'images'], imagesLoaded))
+    if (result?.type === 'IMAGES_LOADED') return result
+    return dispatch(imagesFailed())
+  }
 }

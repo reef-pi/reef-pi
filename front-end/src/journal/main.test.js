@@ -2,6 +2,8 @@ import React from 'react'
 import { RawJournalMain } from './main'
 import Collapsible from '../ui_components/collapsible'
 import New from './new'
+import Journal from './journal'
+import JournalForm from './form'
 import { confirm } from 'utils/confirm'
 import 'isomorphic-fetch'
 
@@ -33,7 +35,7 @@ describe('<Main />', () => {
   })
 
   it('renders journal panels in name order without mutating props', () => {
-    const main = new RawJournalMain({ journals, delete: jest.fn() })
+    const main = new RawJournalMain({ journals, delete: jest.fn(), update: jest.fn() })
     const originalJournals = journals.map(journal => ({ ...journal }))
     const rendered = main.render()
     const panels = findAll(rendered, node => node.type === Collapsible)
@@ -42,7 +44,26 @@ describe('<Main />', () => {
     expect(panels.map(panel => panel.props.name)).toEqual(['panel-journal-2', 'panel-journal-1'])
     expect(panels.map(panel => panel.props.item.name)).toEqual(['Alkalinity', 'pH Log'])
     expect(panels.map(panel => panel.props.onDelete)).toEqual([main.handleDelete, main.handleDelete])
+    expect(panels.every(panel => panel.props.separateEdit)).toBe(true)
+    expect(panels.every(panel => panel.props.overflowActions)).toBe(true)
+    expect(panels.map(panel => panel.props.actionsLabel)).toEqual(['Actions for Alkalinity', 'Actions for pH Log'])
+    expect(panels.map(panel => panel.props.title.props.children)).toEqual([
+      [expect.objectContaining({ props: expect.objectContaining({ children: 'Alkalinity' }) }), expect.objectContaining({ props: expect.objectContaining({ children: 'dKH' }) })],
+      [expect.objectContaining({ props: expect.objectContaining({ children: 'pH Log' }) }), expect.objectContaining({ props: expect.objectContaining({ children: 'pH' }) })]
+    ])
+    expect(React.Children.toArray(panels[0].props.children).map(child => child.type)).toEqual([Journal, JournalForm])
     expect(journals).toEqual(originalJournals)
+  })
+
+  it('updates a journal with the row id and editable values', () => {
+    const update = jest.fn()
+    const main = new RawJournalMain({ journals, delete: jest.fn(), update })
+    const panel = findAll(main.render(), node => node.type === Collapsible)[0]
+    const form = React.Children.toArray(panel.props.children)[1]
+
+    form.props.onSubmit({ name: 'Alk', description: 'updated', unit: 'ppm' })
+
+    expect(update).toHaveBeenCalledWith('2', { name: 'Alk', description: 'updated', unit: 'ppm' })
   })
 
   it('renders with empty journal list', () => {
