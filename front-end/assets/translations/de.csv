@@ -323,11 +323,16 @@ health_chart:cpu_memory,CPU / Speicher
 health_chart:current,aktuell
 health_chart:historical,Verlauf
 instances:warn_delete,Wollen Sie die Instanz {{name}} wirklich löschen?
+journal:actions,
 journal:add_entry,Neuer Eintrag
 journal:comment,Kommentar
 journal:description,Beschreibung
+journal:details,
 journal:empty_body,
 journal:empty_title,
+journal:no_recent_entries,
+journal:recent_entries,
+journal:recent_entry,
 journal:timestamp,Datum
 journal:title_delete,Notiz {{name}} löschen?
 journal:unit,Einheit

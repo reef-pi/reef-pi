@@ -323,11 +323,16 @@ health_chart:cpu_memory,CPU/Memory
 health_chart:current,current
 health_chart:historical,historical
 instances:warn_delete,This action will delete instance {{name}}
+journal:actions,Actions for {{name}}
 journal:add_entry,Add entry
 journal:comment,Comment
 journal:description,Description
+journal:details,Details
 journal:empty_body,"Log observations, parameter changes, and livestock additions."
 journal:empty_title,No journal entries
+journal:no_recent_entries,No recent entries
+journal:recent_entries,Recent entries
+journal:recent_entry,Entry {{number}}
 journal:timestamp,Date
 journal:title_delete,Delete journal {{name}} ?
 journal:unit,Unit

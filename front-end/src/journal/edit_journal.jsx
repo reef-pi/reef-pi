@@ -1,11 +1,9 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 import { ErrorFor, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import { Field } from 'formik'
 import i18next from 'i18next'
-import { useDispatch } from 'react-redux'
-import { fetchJournalUsage } from 'redux/actions/journal'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
@@ -22,16 +20,9 @@ const EditJournal = ({
   submitForm,
   isValid,
   dirty,
-  readOnly
+  readOnly,
+  onCancel
 }) => {
-  const dispatch = useDispatch()
-
-  useEffect(() => {
-    if (values.id !== undefined) {
-      dispatch(fetchJournalUsage(values.id))
-    }
-  }, [])
-
   const handleSubmit = event => {
     event.preventDefault()
     if (dirty === false || isValid === true) {
@@ -73,7 +64,17 @@ const EditJournal = ({
       </div>
 
       {!readOnly && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-xxs)' }}>
+        <div className='reefpi-controller-form__actions'>
+          {onCancel && (
+            <Button
+              type='button'
+              variant='secondary'
+              onClick={onCancel}
+              data-testid='journal-cancel-btn'
+            >
+              {i18next.t('cancel')}
+            </Button>
+          )}
           <Button
             type='submit'
             variant={dirty ? 'primary' : 'secondary'}
@@ -94,6 +95,7 @@ EditJournal.propTypes = {
   touched: PropTypes.object,
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
+  onCancel: PropTypes.func,
   onDelete: PropTypes.func,
   handleChange: PropTypes.func
 }

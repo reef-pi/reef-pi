@@ -323,11 +323,16 @@ health_chart:cpu_memory,CPU/Memória
 health_chart:current,Atual
 health_chart:historical,Histórico
 instances:warn_delete,Aviso de exclusão
+journal:actions,
 journal:add_entry,Adicionar entrada
 journal:comment,Comentário
 journal:description,descrição
+journal:details,
 journal:empty_body,
 journal:empty_title,
+journal:no_recent_entries,
+journal:recent_entries,
+journal:recent_entry,
 journal:timestamp,registro de tempo
 journal:title_delete,Excluir
 journal:unit,Unidades
