@@ -40,9 +40,9 @@ export function RawJournalSummary ({ journal, readings }) {
   const entries = recentEntries(readings)
   const entryItems = entries.length > 0
     ? entries.map(({ entry }, index) => ({
-        label: i18next.t('journal:recent_entry', { number: index + 1, defaultValue: `Entry ${index + 1}` }),
-        value: entryValue(entry, journal.unit)
-      }))
+      label: i18next.t('journal:recent_entry', { number: index + 1, defaultValue: `Entry ${index + 1}` }),
+      value: entryValue(entry, journal.unit)
+    }))
     : [{ label: i18next.t('journal:no_recent_entries', { defaultValue: 'No recent entries' }), value: null }]
 
   return (
