@@ -102,10 +102,17 @@ ato:title_delete,Apagar
 ato:total_seconds_pump_on,Número de segundos para ligar a a bomba
 ato:warn_delete,Avisar apagar
 ato:warn_reset,Avisar reninciar
+camera:capture_error,
 camera:capture_flags,Apanhar a bandeira
+camera:capture_pending,
 camera:empty_body,
 camera:empty_title,
 camera:enable,Activar
+camera:images_error,
+camera:images_loading,
+camera:latest_image_alt,
+camera:retry_capture,
+camera:retry_images,
 camera:take_photo,Tirar Foto
 camera:target_dir,Directoria
 camera:tick_interval,Tempo de intervalo

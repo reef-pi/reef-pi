@@ -58,13 +58,13 @@ export default class Config extends React.Component {
   render () {
     if (this.state.config.enable === undefined) {
       return (
-        <div>
+        <div className='reefpi-camera__status' role='status'>
           {i18next.t('loading')}
         </div>
       )
     }
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(14rem, 1fr))', gap: 'var(--reefpi-space-md)' }}>
+      <div className='reefpi-camera__configuration'>
         <FormField label={i18next.t('camera:enable')}>
           <input type='checkbox' id='camera_enable' defaultChecked={this.state.config.enable} onClick={this.updateBool('enable')} />
         </FormField>
@@ -80,7 +80,7 @@ export default class Config extends React.Component {
         <FormField label={i18next.t('camera:to_gdrive')}>
           <input type='checkbox' id='camera_gdrive' defaultChecked={this.state.config.upload} onClick={this.updateBool('upload')} />
         </FormField>
-        <div>
+        <div className='reefpi-camera__configuration-actions'>
           <Button
             data-testid='camera-save-btn'
             id='updateCamera'

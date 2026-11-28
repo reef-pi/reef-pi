@@ -102,10 +102,17 @@ ato:title_delete,Delete {{name}} ?
 ato:total_seconds_pump_on,Total number of seconds ato pump is on
 ato:warn_delete,This action will delete ATO {{name}}
 ato:warn_reset,This action will reset usage data for ATO {{name}}
+camera:capture_error,Image capture failed.
 camera:capture_flags,Capture flags
+camera:capture_pending,Capturing…
 camera:empty_body,Capture an image to get started.
 camera:empty_title,No images yet
 camera:enable,Enable
+camera:images_error,Images could not be loaded.
+camera:images_loading,Loading images…
+camera:latest_image_alt,Latest camera image
+camera:retry_capture,Retry capture
+camera:retry_images,Retry
 camera:take_photo,Take Photo!
 camera:target_dir,Image Directory
 camera:tick_interval,Tick Interval (in minutes)

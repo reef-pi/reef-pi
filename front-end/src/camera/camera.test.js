@@ -1,6 +1,6 @@
 import React from 'react'
 import { RawCamera } from './main'
-import { RawCapture, cameraImageURL } from './capture'
+import Capture, { RawCapture, cameraImageURL } from './capture'
 import Config from './config'
 import Gallery from './gallery'
 import Motion from './motion'
@@ -11,7 +11,13 @@ import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
 
 const cameraState = {
-  camera: { config: { tick_interval: 60, enable: false }, images: [{ name: 'foo.jpg' }, { name: 'bar.jpg' }] }
+  camera: {
+    config: { tick_interval: 60, enable: false },
+    images: [{ name: 'foo.jpg' }, { name: 'bar.jpg' }],
+    latest: { image: 'latest.jpg' },
+    imagesStatus: 'ready',
+    imagesError: null
+  }
 }
 
 const countByType = (node, predicate) => {
@@ -51,6 +57,26 @@ const findAllByType = (node, type) => {
   return matches
 }
 
+const findAll = (node, predicate, matches = []) => {
+  if (!node || typeof node !== 'object') return matches
+  if (predicate(node)) matches.push(node)
+  React.Children.toArray(node.props?.children).forEach(child => findAll(child, predicate, matches))
+  return matches
+}
+
+const cameraProps = (overrides = {}) => ({
+  config: cameraState.camera.config,
+  images: cameraState.camera.images,
+  latest: cameraState.camera.latest,
+  imagesStatus: cameraState.camera.imagesStatus,
+  imagesError: cameraState.camera.imagesError,
+  fetchConfig: jest.fn(),
+  listImages: jest.fn(),
+  getLatestImage: jest.fn(),
+  updateConfig: jest.fn(),
+  ...overrides
+})
+
 describe('Camera module', () => {
   beforeEach(() => {
     fetchMock.mockGlobal()
@@ -66,17 +92,13 @@ describe('Camera module', () => {
     const fetchConfig = jest.fn()
     const listImages = jest.fn()
     const updateConfig = jest.fn()
-    const camera = new RawCamera({
-      config: cameraState.camera.config,
-      images: cameraState.camera.images,
-      fetchConfig,
-      listImages,
-      updateConfig
-    })
+    const getLatestImage = jest.fn()
+    const camera = new RawCamera(cameraProps({ fetchConfig, listImages, getLatestImage, updateConfig }))
 
     camera.componentDidMount()
     expect(fetchConfig).toHaveBeenCalled()
     expect(listImages).toHaveBeenCalled()
+    expect(getLatestImage).toHaveBeenCalled()
 
     const rendered = camera.render()
     expect(rendered.type).toBe('div')
@@ -88,37 +110,49 @@ describe('Camera module', () => {
   })
 
   it('<Main /> mounts with empty state', () => {
-    const camera = new RawCamera({
-      config: {},
-      images: [],
-      fetchConfig: jest.fn(),
-      listImages: jest.fn(),
-      updateConfig: jest.fn()
-    })
+    const camera = new RawCamera(cameraProps({ config: {}, images: [], imagesStatus: 'idle', latest: undefined }))
 
     expect(() => camera.render()).not.toThrow()
   })
 
-  it('<Main /> renders EmptyState when images is empty', () => {
-    const camera = new RawCamera({
-      config: {},
-      images: [],
-      fetchConfig: jest.fn(),
-      listImages: jest.fn(),
-      updateConfig: jest.fn()
-    })
+  it('<Main /> renders EmptyState when a ready gallery is empty', () => {
+    const camera = new RawCamera(cameraProps({ config: {}, images: [], imagesStatus: 'ready', latest: undefined }))
     const tree = camera.render()
     expect(findByType(tree, EmptyState)).toBeDefined()
   })
 
+  it.each(['idle', 'loading'])('<Main /> renders a polite loading state for %s without images', imagesStatus => {
+    const camera = new RawCamera(cameraProps({ images: [], imagesStatus, latest: undefined }))
+    const status = findAll(camera.render(), node => node.props?.role === 'status')[0]
+
+    expect(status.props['aria-live']).toBe('polite')
+    expect(status.props['data-testid']).toBe('camera-images-loading')
+    expect(findByType(camera.render(), Gallery)).toBeUndefined()
+  })
+
+  it('renders an image error with Retry when no cached images exist', () => {
+    const listImages = jest.fn()
+    const camera = new RawCamera(cameraProps({ images: [], imagesStatus: 'error', imagesError: true, latest: undefined, listImages }))
+    const tree = camera.render()
+    const error = findAll(tree, node => node.props?.role === 'alert')[0]
+    const retry = findAllByType(tree, Button).find(node => node.props['data-testid'] === 'camera-images-retry')
+
+    retry.props.onClick()
+    expect(error.props['data-testid']).toBe('camera-images-error')
+    expect(retry.props.variant).toBe('secondary')
+    expect(listImages).toHaveBeenCalledTimes(1)
+    expect(findByType(tree, Gallery)).toBeUndefined()
+  })
+
+  it('retains the cached gallery when refreshing images fails', () => {
+    const tree = new RawCamera(cameraProps({ imagesStatus: 'error', imagesError: true })).render()
+
+    expect(findByType(tree, Gallery)).toBeDefined()
+    expect(findAll(tree, node => node.props?.role === 'alert')).toHaveLength(1)
+  })
+
   it('<Main /> renders the configuration toggle with the design-system Button', () => {
-    const camera = new RawCamera({
-      config: {},
-      images: [],
-      fetchConfig: jest.fn(),
-      listImages: jest.fn(),
-      updateConfig: jest.fn()
-    })
+    const camera = new RawCamera(cameraProps({ config: {}, images: [], imagesStatus: 'ready', latest: undefined }))
     const button = findAllByType(camera.render(), Button).find(node => node.props['data-testid'] === 'smoke-camera-config-toggle')
 
     expect(button).toBeDefined()
@@ -127,13 +161,7 @@ describe('Camera module', () => {
 
   it('<Main /> toggles config form rendering', () => {
     const updateConfig = jest.fn()
-    const camera = new RawCamera({
-      config: cameraState.camera.config,
-      images: [],
-      fetchConfig: jest.fn(),
-      listImages: jest.fn(),
-      updateConfig
-    })
+    const camera = new RawCamera(cameraProps({ images: [], updateConfig }))
     camera.setState = next => {
       camera.state = { ...camera.state, ...next }
     }
@@ -151,25 +179,19 @@ describe('Camera module', () => {
   })
 
   it('<Main /> renders motion preview only when motion config is available', () => {
-    const camera = new RawCamera({
-      config: {},
-      images: [],
-      fetchConfig: jest.fn(),
-      listImages: jest.fn(),
-      updateConfig: jest.fn()
-    })
+    const camera = new RawCamera(cameraProps({ config: {}, images: [], latest: undefined }))
 
     expect(camera.motion()).toBeUndefined()
 
-    camera.state.config = {
+    const motionCamera = new RawCamera(cameraProps({ config: {
       motion: {
         width: 320,
         height: 240,
         url: '/motion'
       }
-    }
+    } }))
 
-    const motion = camera.motion()
+    const motion = motionCamera.motion()
     expect(motion.type).toBe(Motion)
     expect(motion.props).toEqual({
       width: 320,
@@ -178,44 +200,57 @@ describe('Camera module', () => {
     })
   })
 
-  it('<Capture />', () => {
-    const getLatestImage = jest.fn()
-    const capture = new RawCapture({ latest: '', getLatestImage, takeImage: jest.fn() })
+  it.each([
+    ['idle', false, 'take_photo'],
+    ['ready', false, 'take_photo'],
+    ['loading', true, 'Capturing…'],
+    ['error', false, 'Retry capture']
+  ])('<Capture /> renders %s lifecycle state', (status, disabled, label) => {
+    const capture = new RawCapture({ status, error: status === 'error', onCapture: jest.fn() })
+    const tree = capture.render()
+    const button = findByType(tree, Button)
 
-    capture.componentDidMount()
-    expect(getLatestImage).toHaveBeenCalled()
-    expect(capture.render().type).toBe('div')
+    expect(button.props.disabled).toBe(disabled)
+    expect(button.props.children).toBe(label)
+    expect(findAll(tree, node => node.props?.role === 'alert')).toHaveLength(status === 'error' ? 1 : 0)
   })
 
-  it('<Capture /> renders the latest image route URL', () => {
-    const capture = new RawCapture({
-      latest: { image: 'latest.jpg' },
-      getLatestImage: jest.fn(),
-      takeImage: jest.fn()
-    })
+  it('<Capture /> calls capture for ready and retry states while ignoring clicks when pending', () => {
+    const onCapture = jest.fn()
+    const ready = new RawCapture({ status: 'ready', error: null, onCapture })
+    findByType(ready.render(), Button).props.onClick()
+    const failed = new RawCapture({ status: 'error', error: true, onCapture })
+    findByType(failed.render(), Button).props.onClick()
+    const pending = new RawCapture({ status: 'loading', error: null, onCapture })
+    const pendingButton = findByType(pending.render(), Button)
+    pendingButton.props.onClick()
+    pendingButton.props.onClick()
 
-    const image = findByType(capture.render(), 'img')
+    expect(onCapture).toHaveBeenCalledTimes(2)
+  })
+
+  it('<Main /> renders an accessible latest image preview and Camera action bar', () => {
+    const tree = new RawCamera(cameraProps()).render()
+    const image = findAll(tree, node => node.type === 'img' && node.props.className === 'reefpi-camera__latest-image')[0]
+    const actions = findAll(tree, node => node.props?.className === 'reefpi-camera__actions')[0]
 
     expect(image.props.src).toBe('/images/latest.jpg')
+    expect(image.props.alt).toBe('Latest camera image')
+    expect(findAllByType(actions, Capture)).toHaveLength(1)
+    expect(findAllByType(actions, Button).some(node => node.props['data-testid'] === 'smoke-camera-config-toggle')).toBe(true)
   })
 
-  it('<Capture /> handles take image click and empty latest state', () => {
-    const takeImage = jest.fn()
-    const capture = new RawCapture({
-      latest: undefined,
-      getLatestImage: jest.fn(),
-      takeImage
-    })
+  it('uses Camera route classes instead of inline layout styles', () => {
+    const mainTree = new RawCamera(cameraProps()).render()
+    const captureTree = new RawCapture({ status: 'idle', error: null, onCapture: jest.fn() }).render()
+    const configTree = new Config({ config: { tick_interval: 1, enable: true }, update: jest.fn() }).render()
 
-    const rendered = capture.render()
-    const button = findByType(rendered, Button)
-    const placeholder = rendered.props.children[1].props.children
-
-    button.props.onClick()
-
-    expect(takeImage).toHaveBeenCalled()
-    expect(button.props.id).toBe('captureImage')
-    expect(placeholder.props.className).toBe('reefpi-view')
+    expect(findAll(mainTree, node => node.props?.style !== undefined)).toHaveLength(0)
+    expect(findAll(captureTree, node => node.props?.style !== undefined)).toHaveLength(0)
+    expect(findAll(configTree, node => node.props?.style !== undefined)).toHaveLength(0)
+    expect(mainTree.props.className).toContain('reefpi-camera')
+    expect(captureTree.props.className).toBe('reefpi-camera__capture')
+    expect(configTree.props.className).toBe('reefpi-camera__configuration')
   })
 
   it('cameraImageURL prefixes image route', () => {
