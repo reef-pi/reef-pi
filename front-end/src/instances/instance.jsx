@@ -16,6 +16,7 @@ export default class Instance extends React.Component {
     this.handleDelete = this.handleDelete.bind(this)
     this.handleSubmit = this.handleSubmit.bind(this)
     this.handleUpdate = this.handleUpdate.bind(this)
+    this.handleCancel = this.handleCancel.bind(this)
   }
 
   handleToggleEdit (e) {
@@ -58,12 +59,16 @@ export default class Instance extends React.Component {
     this.props.update()
   }
 
+  handleCancel () {
+    this.setState({ readOnly: true })
+  }
+
   render () {
     return (
       <ListItem>
         {this.state.readOnly === true
           ? <ViewInstance instance={this.props.instance} onEdit={this.handleToggleEdit} onDelete={this.handleDelete} onStateChange={this.handleUpdate} />
-          : <InstanceForm instance={this.props.instance} actionLabel={i18next.t('save')} onSubmit={this.handleSubmit} onUpdate={this.handleUpdate} onDelete={this.handleDelete} />}
+          : <InstanceForm instance={this.props.instance} actionLabel={i18next.t('save')} onSubmit={this.handleSubmit} onUpdate={this.handleUpdate} onCancel={this.handleCancel} />}
       </ListItem>
     )
   }

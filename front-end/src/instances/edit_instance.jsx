@@ -13,7 +13,7 @@ const EditInstance = ({
   actionLabel,
   handleBlur,
   submitForm,
-  onDelete,
+  onCancel,
   handleChange,
   isValid,
   dirty
@@ -29,27 +29,9 @@ const EditInstance = ({
     }
   }
 
-  const deleteAction = () => {
-    if (values.id) {
-      return (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            type='button'
-            variant='danger'
-            onClick={onDelete}
-          >
-            {i18next.t('delete')}
-          </Button>
-        </div>
-      )
-    }
-    return ''
-  }
-
   return (
-    <form onSubmit={handleSubmit}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)' }}>
-        {deleteAction()}
+    <form className='reefpi-instance-form' onSubmit={handleSubmit}>
+      <div className='reefpi-instance-form__grid'>
         <FormField label={i18next.t('name')} error={ShowError('name', touched, errors) ? errors.name : undefined}>
           <Input
             type='text'
@@ -71,7 +53,7 @@ const EditInstance = ({
           />
         </FormField>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
+      <div className='reefpi-instance-form__grid'>
         <FormField label={i18next.t('user')} error={ShowError('user', touched, errors) ? errors.user : undefined}>
           <Input
             type='text'
@@ -93,7 +75,12 @@ const EditInstance = ({
           />
         </FormField>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-sm)' }}>
+      <div className='reefpi-form-actions'>
+        {onCancel && (
+          <Button type='button' variant='secondary' onClick={onCancel}>
+            {i18next.t('cancel')}
+          </Button>
+        )}
         <Button
           type='submit'
           variant={dirty ? 'primary' : 'secondary'}
@@ -113,6 +100,7 @@ EditInstance.propTypes = {
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
   onDelete: PropTypes.func,
+  onCancel: PropTypes.func,
   handleChange: PropTypes.func
 }
 

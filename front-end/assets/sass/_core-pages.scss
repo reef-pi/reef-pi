@@ -1165,6 +1165,189 @@
   }
 }
 
+// Connectors, drivers, telemetry, and remote instances share this compact
+// integration-page language: readable summaries first, forms only while editing.
+.reefpi-integrations-page {
+  max-width: 72rem;
+}
+
+.reefpi-integration-section__header {
+  display: grid;
+  gap: var(--reefpi-space-xxs);
+  min-width: 0;
+}
+
+.reefpi-integration-section__header h3,
+.reefpi-integration-section__header p {
+  margin: 0;
+}
+
+.reefpi-integration-section__header p {
+  max-width: 68ch;
+  color: var(--reefpi-color-text-muted);
+}
+
+.reefpi-page-toolbar--actions-only {
+  justify-content: flex-end;
+}
+
+.reefpi-integration-section {
+  display: grid;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-integration-section__header h3 {
+  color: var(--reefpi-color-text);
+  font-size: var(--reefpi-font-size-section);
+}
+
+.reefpi-driver-summary {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(6rem, auto) minmax(10rem, auto);
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-driver-summary strong,
+.reefpi-driver-summary span,
+.reefpi-driver-summary small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reefpi-driver-summary span,
+.reefpi-driver-summary small {
+  color: var(--reefpi-color-text-muted);
+}
+
+.reefpi-driver-summary span {
+  font-family: var(--reefpi-font-mono);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.reefpi-driver-dependencies ul {
+  margin: var(--reefpi-space-xs) 0 0;
+  padding-left: var(--reefpi-space-md);
+}
+
+.reefpi-driver-form-grid,
+.reefpi-instance-form__grid,
+.reefpi-telemetry-limits,
+.reefpi-telemetry-mailer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--reefpi-space-sm) var(--reefpi-space-md);
+  min-width: 0;
+}
+
+.reefpi-driver-form-grid + .reefpi-driver-form-grid,
+.reefpi-instance-form__grid + .reefpi-instance-form__grid {
+  margin-top: var(--reefpi-space-sm);
+}
+
+.reefpi-driver-field {
+  display: grid;
+  gap: var(--reefpi-space-xxs);
+  min-width: 0;
+}
+
+.reefpi-driver-field label {
+  color: var(--reefpi-color-text);
+  font-size: var(--reefpi-font-size-label);
+  font-weight: var(--reefpi-font-weight-semibold);
+}
+
+.reefpi-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--reefpi-space-sm);
+  margin-top: var(--reefpi-space-sm);
+}
+
+.reefpi-instance-form {
+  display: grid;
+  gap: var(--reefpi-space-sm);
+}
+
+.reefpi-instance-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-instance-summary__identity {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(10rem, auto);
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-instance-summary__identity span {
+  color: var(--reefpi-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.reefpi-telemetry-section {
+  gap: var(--reefpi-space-sm);
+}
+
+.reefpi-telemetry-toggle {
+  margin-bottom: var(--reefpi-space-sm);
+}
+
+.reefpi-check-row,
+.reefpi-inline-control {
+  display: flex;
+  align-items: center;
+  gap: var(--reefpi-space-xs);
+  min-height: var(--reefpi-tap-target-min);
+  margin: 0;
+  color: var(--reefpi-color-text);
+}
+
+.telemetry-notification-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--reefpi-space-md);
+  margin-top: var(--reefpi-space-sm);
+}
+
+.reefpi-telemetry-save {
+  position: sticky;
+  bottom: calc(var(--reefpi-mobile-nav-height, 0px) + var(--reefpi-space-sm));
+  z-index: 10;
+  padding: var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-md);
+  background: var(--reefpi-color-surface-elevated);
+}
+
+.reefpi-request-status--pending {
+  color: var(--reefpi-color-pending);
+}
+
+.reefpi-request-status--success {
+  color: var(--reefpi-color-success-strong);
+}
+
+@media screen and (max-width: 767.98px) {
+  .reefpi-driver-summary,
+  .reefpi-instance-summary__identity {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--reefpi-space-xxs);
+  }
+
+  .reefpi-form-actions .reefpi-button {
+    flex: 1 1 auto;
+  }
+}
+
 // ── Camera (#3310) ─────────────────────────────────────────────────────────
 .reefpi-camera {
   display: grid;

@@ -1,7 +1,7 @@
 import React from 'react'
 import ConnectorForm, { kindsForDriver } from './connector_form'
 import i18n from 'utils/i18n'
-import { FaChevronDown, FaChevronUp } from 'react-icons/fa6'
+import { FaChevronDown, FaChevronUp, FaEllipsisVertical } from 'react-icons/fa6'
 import { confirm } from 'utils/confirm'
 import { connect } from 'react-redux'
 import { fetchDrivers } from 'redux/actions/drivers'
@@ -11,6 +11,8 @@ import { fetchJacks, deleteJack, updateJack, createJack } from 'redux/actions/ja
 import { fetchAnalogInputs, deleteAnalogInput, updateAnalogInput, createAnalogInput } from 'redux/actions/analog_inputs'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
+import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
+import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 
 const CONNECTOR_KINDS = {
   inlet: { label: 'Inlet', deleteProp: 'deleteInlet', updateProp: 'updateInlet', createProp: 'createInlet' },
@@ -154,6 +156,8 @@ class connectors extends React.Component {
     this.handleBatchMove = this.handleBatchMove.bind(this)
     this.openCreate = this.openCreate.bind(this)
     this.handleOpenEdit = this.handleOpenEdit.bind(this)
+    this.handleEditChannel = this.handleEditChannel.bind(this)
+    this.handleDeleteChannel = this.handleDeleteChannel.bind(this)
     this.handleCloseForm = this.handleCloseForm.bind(this)
     this.handleFormSubmit = this.handleFormSubmit.bind(this)
     this.handleChannelClick = this.handleChannelClick.bind(this)
@@ -270,6 +274,37 @@ class connectors extends React.Component {
     })
   }
 
+  handleEditChannel (channel) {
+    this.setState({
+      selected: { [selectedKey(channel)]: channel },
+      form: {
+        mode: 'edit',
+        kind: channel.kind,
+        key: selectedKey(channel),
+        channel,
+        initial: {
+          name: channel.name,
+          driver: channel.driver,
+          pin: channel.pin,
+          pins: channel.pins,
+          reverse: channel.reverse,
+          equipment: channel.equipment
+        }
+      }
+    })
+  }
+
+  handleDeleteChannel (channel) {
+    const message = <div><p>Delete connector {channel.name}?</p></div>
+    confirm('Delete connector?', { description: message }).then(() => {
+      const deleteProp = CONNECTOR_KINDS[channel.kind].deleteProp
+      this.props[deleteProp](channel.id)
+      const selected = { ...this.state.selected }
+      delete selected[selectedKey(channel)]
+      this.setState({ selected })
+    })
+  }
+
   handleCloseForm () {
     this.setState({ form: null })
   }
@@ -376,29 +411,42 @@ class connectors extends React.Component {
 
   renderChannelList (channels) {
     return (
-      <div className='connector-channel-list'>
+      <List className='connector-channel-list' density='compact'>
         {channels.map(channel => {
           const selected = !!this.state.selected[selectedKey(channel)]
           return (
-            <button
-              type='button'
+            <ListItem
               key={selectedKey(channel)}
-              className={'connector-list-row' + (selected ? ' selected' : '') + (channel.conflict ? ' connector-conflict' : '')}
-              data-testid={'smoke-connector-row-' + channel.name}
-              aria-pressed={selected}
-              onClick={() => this.toggleSelection(channel)}
+              action={(
+                <Menu
+                  buttonAriaLabel={'Actions for ' + channel.name}
+                  buttonLabel={<span aria-hidden='true'><FaEllipsisVertical /></span>}
+                  items={[
+                    { label: i18n.t('edit'), onSelect: () => this.handleEditChannel(channel) },
+                    { label: i18n.t('delete'), onSelect: () => this.handleDeleteChannel(channel) }
+                  ]}
+                />
+              )}
             >
-              <span className='connector-status-dot' />
-              <span className='connector-list-main'>
-                <strong>{channel.name}</strong>
-                <small>{CONNECTOR_KINDS[channel.kind].label} - pin {(channel.pins || []).join(', ')}</small>
-              </span>
-              {channel.equipment ? <span className='connector-badge'>in use</span> : <span className='connector-badge available'>available</span>}
-              {channel.conflict ? <span className='connector-badge warning'>conflict</span> : null}
-            </button>
+              <button
+                type='button'
+                className={'connector-list-row' + (selected ? ' selected' : '') + (channel.conflict ? ' connector-conflict' : '')}
+                data-testid={'smoke-connector-row-' + channel.name}
+                aria-pressed={selected}
+                onClick={() => this.toggleSelection(channel)}
+              >
+                <span className='connector-status-dot' />
+                <span className='connector-list-main'>
+                  <strong>{channel.name}</strong>
+                  <small>{CONNECTOR_KINDS[channel.kind].label} - pin {(channel.pins || []).join(', ')}</small>
+                </span>
+                {channel.equipment ? <span className='connector-badge'>in use</span> : <span className='connector-badge available'>available</span>}
+                {channel.conflict ? <span className='connector-badge warning'>conflict</span> : null}
+              </button>
+            </ListItem>
           )
         })}
-      </div>
+      </List>
     )
   }
 
