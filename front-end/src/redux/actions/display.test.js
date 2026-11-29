@@ -44,6 +44,14 @@ describe('display actions', () => {
     })
   })
 
+  it('switches an active display off', () => {
+    fetchMock.postOnce('/api/display/off', {})
+    const store = mockStore()
+    return store.dispatch(switchDisplay(true)).then(() => {
+      expect(store.getActions()).toEqual([displaySwitched({})])
+    })
+  })
+
   it('setBrightness', () => {
     fetchMock.postOnce('/api/display', {})
     const store = mockStore()

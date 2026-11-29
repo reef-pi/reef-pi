@@ -142,30 +142,111 @@ capabilities:timers,Timers
 collapsible:delete,Delete
 collapsible:edit,Edit
 color_picker:choose,Choose
+configuration:about:controller_status,Controller status
+configuration:about:copyright,Copyright
 configuration:about:current_time,Current time
+configuration:about:github,GitHub
+configuration:about:ip_address,IP address
 configuration:about:modifications,Modifications by
+configuration:about:product,Product
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Status
 configuration:about:uptime,Uptime
 configuration:about:version,Version
 configuration:about:website,Website
+configuration:admin:account_description,End the current reef-pi session on this device.
 configuration:admin:db_export,Download current database
 configuration:admin:db_import,Import database
-configuration:admin:poweroff,Power Off
+configuration:admin:db_import_description,Replace the current database with the selected backup.
+configuration:admin:db_import_failed,Could not import database
+configuration:admin:db_import_pending,Importing database…
+configuration:admin:db_import_pending_button,Importing…
+configuration:admin:db_import_success,Database import requested
+configuration:admin:db_import_title,Replace current database?
+configuration:admin:install,Install
+configuration:admin:poweroff,Power off
+configuration:admin:poweroff_description,Shut down the host. Physical access may be required to start it again.
+configuration:admin:poweroff_failed,Could not power off controller
+configuration:admin:poweroff_pending,Powering off controller…
+configuration:admin:poweroff_pending_button,Powering off…
+configuration:admin:poweroff_success,Controller power-off requested
+configuration:admin:poweroff_title,Power off controller?
 configuration:admin:reboot,Reboot
+configuration:admin:reboot_description,Restart the host operating system. Control will be unavailable while it restarts.
+configuration:admin:reboot_failed,Could not reboot controller
+configuration:admin:reboot_pending,Rebooting controller…
+configuration:admin:reboot_pending_button,Rebooting…
+configuration:admin:reboot_success,Controller reboot requested
+configuration:admin:reboot_title,Reboot controller?
 configuration:admin:reload,Reload
-configuration:admin:sign_out,Sign Out
+configuration:admin:reload_description,Restart the reef-pi service without rebooting the host.
+configuration:admin:reload_failed,Could not reload reef-pi
+configuration:admin:reload_pending,Reloading reef-pi…
+configuration:admin:reload_pending_button,Reloading…
+configuration:admin:reload_success,reef-pi reloaded
+configuration:admin:reload_title,Reload reef-pi?
+configuration:admin:section_account,Account
+configuration:admin:section_controller,Controller service
+configuration:admin:section_database,Database
+configuration:admin:section_power,System power
+configuration:admin:section_software,Software update
+configuration:admin:select_database,Select database backup
+configuration:admin:selected_file,Selected: {{name}}
+configuration:admin:sign_out,Sign out
+configuration:admin:upgrade_description,Install a reef-pi release by version. The controller service will restart.
+configuration:admin:upgrade_failed,Could not install reef-pi
+configuration:admin:upgrade_pending,Installing reef-pi…
+configuration:admin:upgrade_pending_button,Installing…
+configuration:admin:upgrade_success,reef-pi installation requested
+configuration:admin:upgrade_title,Install reef-pi {{version}}?
+configuration:admin:version,Version
 configuration:authentication:credentials,Credentials
 configuration:authentication:error_pass,You Must Provide a password
 configuration:authentication:error_user,You Must Provide a username
 configuration:changes_saved,Changes saved
 configuration:connectors:title_delete,Delete {{name}} ?
 configuration:connectors:warn_delete,This action will delete connector {{name}}
+configuration:display:brightness,Brightness
+configuration:display:brightness_failed,Could not set brightness
+configuration:display:brightness_pending,Setting brightness…
+configuration:display:brightness_success,Brightness set to {{brightness}}
+configuration:display:display,Display
+configuration:display:state_off,Off
+configuration:display:state_on,On
+configuration:display:toggle_failed_off,Could not turn display off
+configuration:display:toggle_failed_on,Could not turn display on
+configuration:display:toggle_pending_off,Turning display off…
+configuration:display:toggle_pending_on,Turning display on…
+configuration:display:toggle_success_off,Display turned off
+configuration:display:toggle_success_on,Display turned on
+configuration:display:turn_off,Turn off
+configuration:display:turn_on,Turn on
+configuration:display:turning_off,Turning off…
+configuration:display:turning_on,Turning on…
 configuration:drivers:provision,Provision
 configuration:drivers:provision_title,Auto-create outlets/inlets/jacks for all pins of this driver
 configuration:drivers:title_delete,Remove driver {{name}}?
 configuration:drivers:type,Type
 configuration:drivers:warn_delete,This action will remove the driver for {{name}}
 configuration:errors:alert,Alert
+configuration:errors:clear_all,Clear all
+configuration:errors:clear_description,This removes every recorded error from the controller.
+configuration:errors:clear_failed,Could not clear errors
+configuration:errors:clear_title,Clear all errors?
+configuration:errors:cleared,Errors cleared
+configuration:errors:clearing,Clearing errors…
+configuration:errors:count,{{count}} errors recorded
+configuration:errors:dismiss,Dismiss {{module}} error
+configuration:errors:dismiss_action,Dismiss
+configuration:errors:dismissing,Dismissing…
+configuration:errors:empty_body,Controller errors will appear here when they occur.
+configuration:errors:empty_title,No errors recorded
+configuration:errors:history,Error history
+configuration:errors:message,Message
+configuration:errors:module,Module
+configuration:errors:time,Time
+configuration:errors:title,Errors
+configuration:errors:unknown_source,Unknown source
 configuration:save_changes,Save changes
 configuration:save_failed,Save failed
 configuration:saving,Saving

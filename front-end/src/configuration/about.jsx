@@ -2,6 +2,9 @@ import React from 'react'
 import { fetchInfo } from 'redux/actions/info'
 import { connect } from 'react-redux'
 import i18n from 'utils/i18n'
+import ControllerSummary from '../ui_components/controller_summary'
+
+const aboutText = (key, defaultValue) => i18n.t('configuration:about:' + key, { defaultValue })
 
 class about extends React.Component {
   constructor (props) {
@@ -18,36 +21,40 @@ class about extends React.Component {
   }
 
   render () {
+    const info = this.props.info || {}
+    const sections = [
+      {
+        title: aboutText('product', 'Product'),
+        items: [
+          { label: aboutText('version', 'Version'), value: info.version },
+          {
+            label: aboutText('website', 'Website'),
+            value: <a className='reefpi-about-link' href='http://reef-pi.com'>reef-pi.com</a>
+          },
+          {
+            label: aboutText('github', 'GitHub'),
+            value: <a className='reefpi-about-link' href='https://github.com/reef-pi/reef-pi'>github.com/reef-pi/reef-pi</a>
+          },
+          {
+            label: aboutText('copyright', 'Copyright'),
+            value: `© ${new Date().getFullYear()} Ranjib Dey`
+          }
+        ]
+      },
+      {
+        title: aboutText('controller_status', 'Controller status'),
+        items: [
+          { label: aboutText('current_time', 'Current time'), value: info.current_time },
+          { label: aboutText('uptime', 'Uptime'), value: info.uptime },
+          { label: aboutText('ip_address', 'IP address'), value: info.ip },
+          { label: aboutText('raspberry_pi', 'Raspberry Pi'), value: info.model }
+        ]
+      }
+    ]
+
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--reefpi-space-md)' }}>
-        <div style={{ border: '1px solid var(--reefpi-color-border)', borderRadius: 'var(--reefpi-radius-md)', background: 'var(--reefpi-color-surface-elevated)', maxWidth: '32rem', width: '100%' }}>
-          <div style={{ padding: 'var(--reefpi-space-md)', borderBottom: '1px solid var(--reefpi-color-border)' }}>
-            <h4 style={{ margin: 0, fontWeight: 400, textAlign: 'center' }}>reef-pi</h4>
-          </div>
-          <div style={{ padding: 'var(--reefpi-space-md)' }}>
-            <ul style={{ listStyle: 'none', margin: '0 0 var(--reefpi-space-md)', padding: 0 }}>
-              <li>
-                {i18n.t('configuration:about:version')}: {this.props.info.version}
-              </li>
-              <li>
-                {i18n.t('configuration:about:website')}: <a href='http://reef-pi.com'>http://reef-pi.com</a>
-              </li>
-              <li>
-                Github: <a href='https://github.com/reef-pi/reef-pi'>https://github.com/reef-pi/reef-pi</a>
-              </li>
-              <li>Copyright © {new Date().getFullYear()} Ranjib Dey</li>
-            </ul>
-            <h2 style={{ fontSize: '1.25rem' }}>{i18n.t('configuration:about:status')}</h2>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              <li>{i18n.t('configuration:about:current_time')}: {this.props.info.current_time}</li>
-              <li>{i18n.t('configuration:about:uptime')}: {this.props.info.uptime}</li>
-              <li>IP: {this.props.info.ip}</li>
-              <li>
-                {i18n.t('configuration:about:pi')}: {this.props.info.model}
-              </li>
-            </ul>
-          </div>
-        </div>
+      <div className='reefpi-core-page reefpi-about-page'>
+        <ControllerSummary sections={sections} />
       </div>
     )
   }
