@@ -32,7 +32,9 @@ class telemetry extends React.Component {
           to: []
         }
       },
-      updated: false
+      updated: false,
+      saveStatus: 'idle',
+      testStatus: 'idle'
     }
     this.showAdafruitIO = this.showAdafruitIO.bind(this)
     this.showMqtt = this.showMqtt.bind(this)
@@ -58,8 +60,16 @@ class telemetry extends React.Component {
   }
 
   handleTestMessage () {
-    this.props.sendTestMessage()
-    showSuccess(i18n.t('telemetry:main:test-message-sent'))
+    this.setState({ testStatus: 'pending' })
+    Promise.resolve(this.props.sendTestMessage())
+      .then(() => {
+        this.setState({ testStatus: 'success' })
+        showSuccess(i18n.t('telemetry:main:test-message-sent'))
+      })
+      .catch(() => {
+        this.setState({ testStatus: 'error' })
+        showError(i18n.t('telemetry:main:test-message-failed', { defaultValue: 'Test message could not be sent. Check the mailer settings and try again.' }))
+      })
   }
 
   static getDerivedStateFromProps (props, state) {
@@ -117,7 +127,10 @@ class telemetry extends React.Component {
     }
     c.current_limit = parseInt(c.current_limit)
     c.historical_limit = parseInt(c.historical_limit)
-    this.props.update(c)
+    this.setState({ saveStatus: 'pending' })
+    Promise.resolve(this.props.update(c))
+      .then(() => this.setState({ saveStatus: 'success' }))
+      .catch(() => this.setState({ saveStatus: 'error' }))
     showUpdateSuccessful()
     this.setState({ updated: false, config: c })
   }
@@ -170,7 +183,7 @@ class telemetry extends React.Component {
       return
     }
     return (
-      <div className='telemetry-notification-row' style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
+      <div className='telemetry-notification-row'>
         <NotificationSettings mailer={this.state.config.mailer} update={this.updateMailer} />
         <div>
           <FormField label={i18n.t('telemetry:main:limit-per-hour')}>
@@ -181,7 +194,7 @@ class telemetry extends React.Component {
               onChange={this.handleUpdateThrottle}
             />
           </FormField>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-sm)' }}>
+          <div className='reefpi-form-actions'>
             <Button
               variant='secondary'
               onClick={this.handleTestMessage}
@@ -189,6 +202,7 @@ class telemetry extends React.Component {
             >{i18n.t('telemetry:main:send-test-message')}
             </Button>
           </div>
+          {this.renderStatus('test')}
         </div>
       </div>
     )
@@ -225,13 +239,70 @@ class telemetry extends React.Component {
     })
   }
 
+  renderStatus (kind) {
+    const status = kind === 'test' ? this.state.testStatus : this.state.saveStatus
+    if (!status || status === 'idle') return null
+    const labels = kind === 'test'
+      ? {
+          pending: i18n.t('telemetry:main:test-pending', { defaultValue: 'Sending test message…' }),
+          success: i18n.t('telemetry:main:test-success', { defaultValue: 'Test message sent.' }),
+          error: i18n.t('telemetry:main:test-error', { defaultValue: 'Test message failed. Check the mailer settings and try again.' })
+        }
+      : {
+          pending: i18n.t('telemetry:main:save-pending', { defaultValue: 'Saving telemetry settings…' }),
+          success: i18n.t('telemetry:main:save-success', { defaultValue: 'Telemetry settings saved.' }),
+          error: i18n.t('telemetry:main:save-error', { defaultValue: 'Telemetry settings could not be saved. Try again.' })
+        }
+    return <p className={'reefpi-request-status reefpi-request-status--' + status} role='status' aria-live='polite'>{labels[status]}</p>
+  }
+
   render () {
     return (
-      <div className='reefpi-view'>
-        <div style={{ marginBottom: 'var(--reefpi-space-sm)' }}>{this.showAdafruitIO()}</div>
-        <div style={{ marginBottom: 'var(--reefpi-space-sm)' }}>{this.showMqtt()}</div>
-        <div style={{ marginBottom: 'var(--reefpi-space-sm)' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-xs)' }}>
+      <div className='reefpi-view reefpi-core-page reefpi-integrations-page'>
+        <section className='reefpi-section-card reefpi-telemetry-section'>
+          <div className='reefpi-integration-section__header'>
+            <h3>{i18n.t('telemetry:main:adafruit-title', { defaultValue: 'Adafruit.IO' })}</h3>
+            <p>{i18n.t('telemetry:main:adafruit-description', { defaultValue: 'Publish reef-pi measurements to an Adafruit IO feed.' })}</p>
+          </div>
+          {this.showAdafruitIO()}
+        </section>
+        <section className='reefpi-section-card reefpi-telemetry-section'>
+          <div className='reefpi-integration-section__header'>
+            <h3>{i18n.t('telemetry:main:mqtt-title', { defaultValue: 'MQTT' })}</h3>
+            <p>{i18n.t('telemetry:main:mqtt-description', { defaultValue: 'Publish controller data to an MQTT broker.' })}</p>
+          </div>
+          {this.showMqtt()}
+        </section>
+        <section className='reefpi-section-card reefpi-telemetry-section'>
+          <div className='reefpi-integration-section__header'>
+            <h3>{i18n.t('telemetry:main:prometheus-title', { defaultValue: 'Prometheus and retention' })}</h3>
+            <p>{i18n.t('telemetry:main:prometheus-description', { defaultValue: 'Set the number of recent and historical measurements retained for metrics.' })}</p>
+          </div>
+          <div className='reefpi-telemetry-limits'>
+            <FormField label={i18n.t('telemetry:main:current-limit')}>
+              <Input
+                type='text'
+                onChange={this.updateLimit('current_limit')}
+                id='updateCurrentLimit'
+                value={this.state.config.current_limit}
+              />
+            </FormField>
+            <FormField label={i18n.t('telemetry:main:historical-limit')}>
+              <Input
+                type='text'
+                onChange={this.updateLimit('historical_limit')}
+                id='updatetLimit'
+                value={this.state.config.historical_limit}
+              />
+            </FormField>
+          </div>
+        </section>
+        <section className='reefpi-section-card reefpi-telemetry-section'>
+          <div className='reefpi-integration-section__header'>
+            <h3>{i18n.t('telemetry:main:mailer-title', { defaultValue: 'Email notifications' })}</h3>
+            <p>{i18n.t('telemetry:main:mailer-description', { defaultValue: 'Send alert email through the configured mail server.' })}</p>
+          </div>
+          <label className='reefpi-check-row'>
             <input
               type='checkbox'
               id='enable-mailer'
@@ -241,28 +312,9 @@ class telemetry extends React.Component {
             <b>{i18n.t('telemetry:main:email-alerts')}</b>
           </label>
           {this.notification()}
-        </div>
-        <div style={{ display: 'flex', gap: 'var(--reefpi-space-md)', marginBottom: 'var(--reefpi-space-sm)' }}>
-          <div>
-            <label>{i18n.t('telemetry:main:current-limit')} </label>
-            <input
-              type='text'
-              onChange={this.updateLimit('current_limit')}
-              id='updateCurrentLimit'
-              defaultValue={this.state.config.current_limit}
-            />
-          </div>
-          <div>
-            <label>{i18n.t('telemetry:main:historical-limit')} </label>
-            <input
-              type='text'
-              onChange={this.updateLimit('historical_limit')}
-              id='updatetLimit'
-              defaultValue={this.state.config.historical_limit}
-            />
-          </div>
-        </div>
-        <div>
+        </section>
+        <div className='reefpi-form-actions reefpi-telemetry-save'>
+          {this.renderStatus('save')}
           <Button
             variant={this.state.updated ? 'primary' : 'secondary'}
             onClick={this.handleSave}

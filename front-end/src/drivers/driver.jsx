@@ -4,7 +4,9 @@ import { confirm } from 'utils/confirm'
 import { showUpdateSuccessful } from 'utils/alert'
 import i18n from 'utils/i18n'
 import DriverForm from './driver_form'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
+import { FaEllipsisV } from 'react-icons/fa'
+import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
+import { ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 
 export default class Driver extends React.Component {
   constructor (props) {
@@ -15,17 +17,25 @@ export default class Driver extends React.Component {
     }
     this.handleSave = this.handleSave.bind(this)
     this.handleEdit = this.handleEdit.bind(this)
+    this.handleCancel = this.handleCancel.bind(this)
     this.editUI = this.editUI.bind(this)
     this.ui = this.ui.bind(this)
     this.handleRemove = this.handleRemove.bind(this)
   }
 
   handleRemove (driver) {
+    const dependencies = this.props.dependencies || []
     const message = (
       <div>
         <p>
           {i18n.t('configuration:drivers:warn_delete', { name: driver.name })}
         </p>
+        {dependencies.length > 0 && (
+          <div className='reefpi-driver-dependencies'>
+            <strong>{i18n.t('configuration:drivers:used_by', { defaultValue: 'Used by' })}</strong>
+            <ul>{dependencies.map(item => <li key={item.kind + item.name}>{item.kind}: {item.name}</li>)}</ul>
+          </div>
+        )}
       </div>
     )
     confirm(i18n.t('configuration:drivers:title_delete', { name: driver.name }), { description: message }).then(
@@ -44,6 +54,10 @@ export default class Driver extends React.Component {
         })
       }
     }
+  }
+
+  handleCancel () {
+    this.setState({ edit: false, lbl: i18n.t('edit') })
   }
 
   handleSave (values, { setErrors }) {
@@ -84,6 +98,7 @@ export default class Driver extends React.Component {
         data={this.props.driver}
         mode='edit'
         onSubmit={this.handleSave}
+        onCancel={this.handleCancel}
         driverOptions={this.props.driverOptions}
       />
     )
@@ -91,62 +106,43 @@ export default class Driver extends React.Component {
 
   ui () {
     return (
-      <div style={{ display: 'flex', gap: 'var(--reefpi-space-sm)' }}>
-        <div style={{ flex: '1 1 0', minWidth: 0 }}>{this.props.driver.name}</div>
-        <div>
-          <label className='small'>
-            {this.props.driver.type}
-          </label>
-        </div>
+      <div className='reefpi-driver-summary'>
+        <strong>{this.props.driver.name}</strong>
+        <span>{this.props.driver.type}</span>
+        <small>
+          {(this.props.dependencies || []).length > 0
+            ? i18n.t('configuration:drivers:connector_count', { defaultValue: '{{count}} dependent connector', count: this.props.dependencies.length })
+            : i18n.t('configuration:drivers:no_connectors', { defaultValue: 'No dependent connectors' })}
+        </small>
       </div>
     )
   }
 
   render () {
-    let btnEdit = null
-    let btnDelete = null
-    let btnProvision = null
-
-    if (this.props.read_only !== true) {
-      if (!this.state.edit) {
-        btnEdit = (
-          <Button
-            variant='secondary'
-            className='edit-outlet'
-            onClick={this.handleEdit}
-          >{this.state.lbl}
-          </Button>
+    const actions = this.props.read_only === true || this.state.edit
+      ? null
+      : (
+        <Menu
+          buttonAriaLabel={i18n.t('configuration:drivers:actions', { defaultValue: 'Driver actions' })}
+          buttonLabel={<span aria-hidden='true'><FaEllipsisV /></span>}
+          items={[
+            { label: i18n.t('edit'), onSelect: this.handleEdit },
+            {
+              label: i18n.t('configuration:drivers:provision'),
+              onSelect: () => {
+                this.props.provision(this.props.driver.id)
+                showUpdateSuccessful()
+              }
+            },
+            { label: i18n.t('delete'), onSelect: () => this.handleRemove(this.props.driver) }
+          ]}
+        />
         )
-        btnProvision = (
-          <Button
-            variant='secondary'
-            title={i18n.t('configuration:drivers:provision_title')}
-            onClick={() => {
-              this.props.provision(this.props.driver.id)
-              showUpdateSuccessful()
-            }}
-          >{i18n.t('configuration:drivers:provision')}
-          </Button>
-        )
-      }
-      btnDelete = (
-        <Button
-          variant='danger'
-          onClick={() => { this.handleRemove(this.props.driver) }}
-        >X
-        </Button>
-      )
-    }
 
     return (
-      <div style={{ display: 'flex', gap: 'var(--reefpi-space-sm)', alignItems: 'center', borderBottom: '1px solid var(--reefpi-color-border)', padding: 'var(--reefpi-space-xs) 0' }}>
-        <div style={{ flex: '1 1 0', minWidth: 0 }}>{this.state.edit ? this.editUI() : this.ui()}</div>
-        <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', flexShrink: 0 }}>
-          {btnDelete}
-          {btnEdit}
-          {btnProvision}
-        </div>
-      </div>
+      <ListItem action={actions} footer={this.state.edit ? this.editUI() : null}>
+        {this.state.edit ? null : this.ui()}
+      </ListItem>
     )
   }
 }
@@ -156,5 +152,6 @@ Driver.propTypes = {
   remove: PropTypes.func.isRequired,
   update: PropTypes.func.isRequired,
   provision: PropTypes.func.isRequired,
-  driverOptions: PropTypes.object
+  driverOptions: PropTypes.object,
+  dependencies: PropTypes.array
 }

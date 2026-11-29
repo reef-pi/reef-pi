@@ -70,7 +70,7 @@ export default class NotificationSettings extends React.Component {
 
   render () {
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)' }}>
+      <div className='reefpi-telemetry-mailer-grid'>
         {this.inputGroup('server')}
         {this.inputGroup('port')}
         {this.inputGroup('from')}

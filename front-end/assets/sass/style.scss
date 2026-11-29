@@ -622,12 +622,16 @@ textarea:focus,
 }
 
 .connector-channel-list {
-  display: grid;
-  gap: 1px;
-  background: var(--reefpi-color-border);
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.connector-channel-list .reefpi-list-item > div:first-of-type {
+  overflow: visible !important;
 }
 
 .connector-list-row {
+  width: 100%;
   min-height: var(--reefpi-tap-target-min);
   display: grid;
   grid-template-columns: auto minmax(8rem, 1fr) auto auto;

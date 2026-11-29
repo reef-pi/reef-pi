@@ -18,7 +18,8 @@ const EditDriver = ({
   isValid,
   dirty,
   readOnly,
-  driverOptions
+  driverOptions,
+  onCancel
 }) => {
   const handleSubmit = event => {
     event.preventDefault()
@@ -54,8 +55,8 @@ const EditDriver = ({
         const fieldName = 'config.' + item.name.toLowerCase()
         const hasError = ShowError(fieldName, touched, errors)
         const param = (
-          <div key={item.name} style={{ display: 'grid', gap: 'var(--reefpi-space-xxs)', minWidth: 0 }}>
-            <label htmlFor={fieldName} style={{ fontSize: '0.875rem', fontWeight: 600 }}>{item.name}</label>
+          <div className='reefpi-driver-field' key={item.name}>
+            <label htmlFor={fieldName}>{item.name}</label>
             <Input
               name={fieldName}
               disabled={readOnly}
@@ -74,7 +75,7 @@ const EditDriver = ({
 
     if (readOnly) return null
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginBottom: 'var(--reefpi-space-sm)' }}>
+      <div className='reefpi-driver-form-grid'>
         {params}
       </div>
     )
@@ -93,7 +94,7 @@ const EditDriver = ({
   return (
     <form onSubmit={handleSubmit}>
       {!readOnly && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginBottom: 'var(--reefpi-space-sm)' }}>
+        <div className='reefpi-driver-form-grid'>
           <FormField label={i18n.t('name')}>
             <Input
               name='name'
@@ -125,7 +126,12 @@ const EditDriver = ({
       )}
       {driverConfig()}
       {!readOnly && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-sm)' }}>
+        <div className='reefpi-form-actions'>
+          {onCancel && (
+            <Button type='button' variant='secondary' onClick={onCancel}>
+              {i18n.t('cancel')}
+            </Button>
+          )}
           <Button
             type='submit'
             data-testid='smoke-driver-submit'
@@ -149,7 +155,8 @@ EditDriver.propTypes = {
   onDelete: PropTypes.func,
   handleChange: PropTypes.func,
   setValues: PropTypes.func,
-  driverOptions: PropTypes.object
+  driverOptions: PropTypes.object,
+  onCancel: PropTypes.func
 }
 
 export default EditDriver

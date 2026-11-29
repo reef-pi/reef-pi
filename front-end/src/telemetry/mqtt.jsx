@@ -54,14 +54,14 @@ export default class Mqtt extends React.Component {
   render () {
     return (
       <>
-        <div style={{ marginBottom: 'var(--reefpi-space-sm)' }} key='telemetry-mqtt-enable'>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-xs)' }}>
+        <div className='reefpi-telemetry-toggle' key='telemetry-mqtt-enable'>
+          <label className='reefpi-check-row'>
             <input
               type='checkbox'
               defaultChecked={this.state.config.enable}
               onClick={this.handleUpdateEnable}
             />
-            <b>MQTT</b>
+            <b>Enable MQTT</b>
           </label>
         </div>
         {this.toRow('server', 'Server', 'text')}

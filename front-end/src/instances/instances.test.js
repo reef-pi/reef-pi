@@ -263,7 +263,7 @@ describe('Instance', () => {
     expect(form.props.actionLabel).toBe('save')
     expect(form.props.onSubmit).toBe(instance.handleSubmit)
     expect(form.props.onUpdate).toBe(instance.handleUpdate)
-    expect(form.props.onDelete).toBe(instance.handleDelete)
+    expect(form.props.onCancel).toBe(instance.handleCancel)
   })
 
   it('submits instance updates and returns to readOnly mode', async () => {
@@ -336,19 +336,12 @@ describe('ViewInstance', () => {
       onStateChange: fn
     })
 
-    expect(findNode(view, node => node.type === 'b' && node.props.children === instanceData.name)).not.toBeNull()
-    expect(findNode(view, node => node.type === 'b' && node.props.children === instanceData.address)).not.toBeNull()
+    expect(findNode(view, node => node.type === 'strong' && node.props.children === instanceData.name)).not.toBeNull()
+    expect(findNode(view, node => node.type === 'span' && node.props.children === instanceData.address)).not.toBeNull()
 
-    // Find Button components (design-system primitive) and trigger their handlers
-    const buttons = findAll(view, node => node.props && node.props.onClick)
-    const editButton = buttons.find(node => node.props.onClick === onEdit)
-    const deleteButton = buttons.find(node => node.props.onClick === onDelete)
-
-    expect(editButton).not.toBeUndefined()
-    expect(deleteButton).not.toBeUndefined()
-
-    editButton.props.onClick()
-    deleteButton.props.onClick()
+    const menu = view.props.children[1]
+    menu.props.items[0].onSelect()
+    menu.props.items[1].onSelect()
 
     expect(onDelete).toHaveBeenCalled()
     expect(onEdit).toHaveBeenCalled()

@@ -4,7 +4,7 @@ import { updateInstance, fetchInstances, createInstance, deleteInstance } from '
 import { connect } from 'react-redux'
 import InstanceForm from './instance_form'
 import i18next from 'i18next'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import AddToggle from '../ui_components/add_toggle'
 
 export class RawInstancesMain extends React.Component {
@@ -46,24 +46,24 @@ export class RawInstancesMain extends React.Component {
       nEq = <InstanceForm onSubmit={this.handleCreate} actionLabel={i18next.t('save')} />
     }
     return (
-      <List data-testid={this.props.instances.length > 0 ? 'smoke-instances-list' : 'smoke-instances-empty'}>
-        {this.props.instances.slice().sort((a, b) => parseInt(b.id) - parseInt(a.id)).map(item => {
-          return (
-            <Instance
-              key={item.id}
-              instance={item}
-              update={this.props.update}
-              delete={this.props.delete}
-            />
-          )
-        })}
-        <ListItem>
-          <div>
-            <AddToggle id='add_instance' testId='smoke-instances-add-toggle' open={this.state.add} onClick={this.handleToggle} />
-          </div>
-          {nEq}
-        </ListItem>
-      </List>
+      <div className='reefpi-core-page reefpi-integrations-page'>
+        <div className='reefpi-page-toolbar reefpi-page-toolbar--actions-only'>
+          <AddToggle id='add_instance' testId='smoke-instances-add-toggle' open={this.state.add} onClick={this.handleToggle} />
+        </div>
+        {nEq && this.state.add ? <section className='reefpi-section-card'>{nEq}</section> : null}
+        <List density='compact' empty={i18next.t('instances:empty', { defaultValue: 'No instances configured.' })} data-testid={this.props.instances.length > 0 ? 'smoke-instances-list' : 'smoke-instances-empty'}>
+          {this.props.instances.slice().sort((a, b) => parseInt(b.id) - parseInt(a.id)).map(item => {
+            return (
+              <Instance
+                key={item.id}
+                instance={item}
+                update={this.props.update}
+                delete={this.props.delete}
+              />
+            )
+          })}
+        </List>
+      </div>
     )
   }
 }
