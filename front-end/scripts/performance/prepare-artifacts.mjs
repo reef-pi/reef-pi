@@ -3,7 +3,6 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
 import {
   prepareVariantArtifact,
   requireImmutableCandidateRef,
@@ -46,10 +45,6 @@ function parseArguments (argv) {
   return options
 }
 
-function npmVersion () {
-  return execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim()
-}
-
 function prepare (options) {
   if (!options.candidate || !options.workRoot) throw new Error('--candidate and --work-root are required')
   const repoRoot = fs.realpathSync(path.resolve(options.repoRoot))
@@ -66,11 +61,7 @@ function prepare (options) {
     throw new Error('candidate SHA did not resolve to the requested commit')
   }
   const baselineSha = resolveImmutableRef(repoRoot, options.baseline)
-  const toolVersions = { node: process.version, npm: npmVersion() }
-  const commands = {
-    installCommand: { file: 'npm', args: ['ci'], display: 'npm ci' },
-    buildCommand: { file: 'npm', args: ['run', 'build'], display: 'npm run build' }
-  }
+  const toolVersions = { node: process.version }
 
   try {
     prepareVariantArtifact({
@@ -80,8 +71,7 @@ function prepare (options) {
       ref: options.baseline,
       sha: baselineSha,
       resume: options.resume,
-      toolVersions,
-      ...commands
+      toolVersions
     })
   } catch (error) {
     if (options.baseline === '6.0') {
@@ -97,8 +87,7 @@ function prepare (options) {
     ref: candidateRef,
     sha: candidateSha,
     resume: options.resume,
-    toolVersions,
-    ...commands
+    toolVersions
   })
 
   process.stdout.write(`Prepared baseline and candidate artifacts in ${workRoot}\n`)

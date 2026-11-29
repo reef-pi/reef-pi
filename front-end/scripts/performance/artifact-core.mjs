@@ -133,6 +133,22 @@ function runCommand (command, cwd) {
   })
 }
 
+export function packageCommandsForCheckout (checkout) {
+  if (fs.existsSync(path.join(checkout, 'package-lock.json'))) {
+    return {
+      installCommand: { file: 'npm', args: ['ci'], display: 'npm ci' },
+      buildCommand: { file: 'npm', args: ['run', 'build'], display: 'npm run build' }
+    }
+  }
+  if (fs.existsSync(path.join(checkout, 'yarn.lock'))) {
+    return {
+      installCommand: { file: 'yarn', args: ['install', '--frozen-lockfile'], display: 'yarn install --frozen-lockfile' },
+      buildCommand: { file: 'yarn', args: ['build'], display: 'yarn build' }
+    }
+  }
+  throw new Error('checkout has neither package-lock.json nor yarn.lock')
+}
+
 export function prepareVariantArtifact ({
   repoRoot,
   workRoot,
@@ -163,8 +179,13 @@ export function prepareVariantArtifact ({
       stdio: ['ignore', 'pipe', 'pipe']
     })
     worktreeAdded = true
-    runCommand(installCommand, worktreePath)
-    runCommand(buildCommand, worktreePath)
+    const selectedCommands = installCommand === undefined || buildCommand === undefined
+      ? packageCommandsForCheckout(worktreePath)
+      : null
+    const resolvedInstallCommand = installCommand === undefined ? selectedCommands.installCommand : installCommand
+    const resolvedBuildCommand = buildCommand === undefined ? selectedCommands.buildCommand : buildCommand
+    runCommand(resolvedInstallCommand, worktreePath)
+    runCommand(resolvedBuildCommand, worktreePath)
 
     const sourceUi = path.join(worktreePath, 'ui')
     const inventory = inventoryUi(sourceUi)
@@ -177,7 +198,8 @@ export function prepareVariantArtifact ({
       ref,
       sha,
       toolVersions,
-      buildCommand: buildCommand.display,
+      installCommand: resolvedInstallCommand?.display || null,
+      buildCommand: resolvedBuildCommand.display,
       generatedAt,
       inventory
     }

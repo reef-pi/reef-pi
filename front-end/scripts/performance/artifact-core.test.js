@@ -126,6 +126,34 @@ describe('performance artifact safety', () => {
     ])
   })
 
+  it('selects the lockfile-native package manager for each detached ref', () => {
+    const npmCheckout = temporaryDirectory()
+    const yarnCheckout = temporaryDirectory()
+    fs.writeFileSync(path.join(npmCheckout, 'package-lock.json'), '{}\n')
+    fs.writeFileSync(path.join(yarnCheckout, 'yarn.lock'), '# lock\n')
+
+    const result = runCore(`
+      const selected = [input.npmCheckout, input.yarnCheckout].map(core.packageCommandsForCheckout);
+      let missing;
+      try { core.packageCommandsForCheckout(input.missing) } catch (error) { missing = error.message }
+      console.log(JSON.stringify({ selected, missing }));
+    `, { npmCheckout, yarnCheckout, missing: temporaryDirectory() })
+
+    expect(result).toEqual({
+      selected: [
+        {
+          installCommand: { file: 'npm', args: ['ci'], display: 'npm ci' },
+          buildCommand: { file: 'npm', args: ['run', 'build'], display: 'npm run build' }
+        },
+        {
+          installCommand: { file: 'yarn', args: ['install', '--frozen-lockfile'], display: 'yarn install --frozen-lockfile' },
+          buildCommand: { file: 'yarn', args: ['build'], display: 'yarn build' }
+        }
+      ],
+      missing: 'checkout has neither package-lock.json nor yarn.lock'
+    })
+  })
+
   it('rejects unsafe artifact work roots', () => {
     const repo = temporaryRepository()
     const safe = temporaryDirectory()
