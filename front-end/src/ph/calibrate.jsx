@@ -28,6 +28,7 @@ export const Calibrate = ({ values, errors, touched, label, submitForm, readOnly
   return (
     <form className='ph-calibration-step__form' onSubmit={handleSubmit}>
       <FormField
+        id={'ph-calibration-value-' + (point || 'buffer')}
         label={label}
         error={ShowError('value', touched, errors) ? ErrorMessage(errors, 'value') : undefined}
         helpText={i18n.t('ph:buffer_help', { defaultValue: 'pH of the buffer solution' })}
@@ -35,6 +36,7 @@ export const Calibrate = ({ values, errors, touched, label, submitForm, readOnly
         <FormikField name='value'>
           {({ field }) => (
             <Input
+              id={'ph-calibration-value-' + (point || 'buffer')}
               {...field}
               type='number'
               step='any'

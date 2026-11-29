@@ -100,7 +100,7 @@ class ConnectorsPage {
       return { nav: top('[data-testid="smoke-nav"]') }
     })
     expect(covered).toEqual({ nav: true })
-    await dialog.locator('button[role="confirm"]').click()
+    await dialog.locator('button[data-action="confirm"]').click()
     await expect(dialog).toHaveCount(0)
     await expect(this.page.getByTestId(`smoke-connector-row-${name}`)).toHaveCount(0)
   }

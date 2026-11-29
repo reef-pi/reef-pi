@@ -132,6 +132,8 @@ function EquipmentItem ({ item, isLast, onToggle }) {
       <a
         href={`/equipment?edit=${item.id}`}
         style={{
+          alignItems: 'center',
+          display: 'inline-flex',
           fontSize: '0.78rem',
           fontWeight: 500,
           color: 'var(--reefpi-color-text)',
@@ -141,6 +143,9 @@ function EquipmentItem ({ item, isLast, onToggle }) {
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           maxWidth: '96px',
+          minHeight: 'var(--reefpi-tap-target-min)',
+          minWidth: 'var(--reefpi-tap-target-min)',
+          justifyContent: 'center',
           textAlign: 'center'
         }}
         title={item.name}

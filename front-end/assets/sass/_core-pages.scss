@@ -524,6 +524,7 @@
 
 .reefpi-about-link {
   align-items: center;
+  color: var(--reefpi-color-brand-dark);
   display: inline-flex;
   min-height: var(--reefpi-tap-target-min);
   min-width: var(--reefpi-tap-target-min);
@@ -1039,7 +1040,7 @@
 }
 
 .ph-calibration-reading__label {
-  color: var(--reefpi-color-text-muted);
+  color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-label);
   font-weight: var(--reefpi-font-weight-semibold);
 }
@@ -1054,7 +1055,7 @@
 
 .ph-calibration-reading__unit,
 .ph-calibration-reading__waiting {
-  color: var(--reefpi-color-text-muted);
+  color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-body);
   font-weight: var(--reefpi-font-weight-medium);
 }
@@ -1493,7 +1494,7 @@
 }
 
 .doser-calibration__rate-label {
-  color: var(--reefpi-color-text-muted);
+  color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-label);
   font-weight: var(--reefpi-font-weight-semibold);
 }
@@ -1507,7 +1508,7 @@
 }
 
 .doser-calibration__rate-missing {
-  color: var(--reefpi-color-text-muted);
+  color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-body);
 }
 

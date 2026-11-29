@@ -17,8 +17,9 @@ const Cron = ({ values, errors, touched, readOnly, handleChange, handleBlur }) =
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(8rem, 1fr))', gap: 'var(--reefpi-space-sm)' }}>
       {fields.map(field => (
-        <FormField key={field.name} label={field.label}>
+        <FormField key={field.name} id={'cron-' + field.name} label={field.label}>
           <Input
+            id={'cron-' + field.name}
             name={field.name}
             data-testid={field.testId}
             disabled={readOnly}

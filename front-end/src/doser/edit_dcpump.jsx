@@ -128,9 +128,10 @@ const EditDcPump = ({
           </FormField>
           )
         : (
-          <FormField label={i18n.t('doser:duration')} error={ShowError('duration', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='duration' /> : undefined}>
+          <FormField id='doser-duration' label={i18n.t('doser:duration')} error={ShowError('duration', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='duration' /> : undefined}>
             <div style={{ display: 'inline-flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
               <Input
+                id='doser-duration'
                 name='duration'
                 data-testid='smoke-doser-duration'
                 readOnly={readOnly}
@@ -146,9 +147,10 @@ const EditDcPump = ({
           )
       )}
 
-      <FormField label={i18n.t('doser:speed')} error={ShowError('speed', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='speed' /> : undefined}>
+      <FormField id='doser-speed' label={i18n.t('doser:speed')} error={ShowError('speed', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='speed' /> : undefined}>
         <div style={{ display: 'inline-flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
           <Percent
+            id='doser-speed'
             type='number'
             data-testid='smoke-doser-speed'
             invalid={ShowError('speed', touched, errors)}
@@ -162,9 +164,10 @@ const EditDcPump = ({
         </div>
       </FormField>
 
-      <FormField label={i18n.t('doser:soft_start')} error={ShowError('soft_start', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='soft_start' /> : undefined}>
+      <FormField id='doser-soft-start' label={i18n.t('doser:soft_start')} error={ShowError('soft_start', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='soft_start' /> : undefined}>
         <div style={{ display: 'inline-flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
           <Input
+            id='doser-soft-start'
             name='soft_start'
             data-testid='smoke-doser-soft-start'
             readOnly={readOnly}

@@ -154,7 +154,7 @@ export default function BottomNav ({
           <aside role='dialog' aria-modal='true' aria-label={l.drawer} data-testid='smoke-nav' className='reefpi-drawer' ref={drawerRef} tabIndex={-1}>
             <div className='reefpi-drawer-head'>
               <span data-testid='smoke-brand' className='reefpi-brand'>
-                <span className='reefpi-brand-mark' aria-hidden='true'>rp</span>
+                <span className='reefpi-brand-mark' aria-hidden='true'>rp </span>
                 <span className='reefpi-brand-name'>reef-pi</span>
               </span>
               <button

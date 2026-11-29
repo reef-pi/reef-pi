@@ -91,7 +91,7 @@ export default function ThemePicker ({ onSessionOverride } = {}) {
                 <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--reefpi-color-text)' }}>
                   {opt.label}
                 </span>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--reefpi-color-text-muted)' }}>
+                <span style={{ fontSize: '0.8125rem', color: selected ? 'var(--reefpi-color-text)' : 'var(--reefpi-color-text-muted)' }}>
                   {opt.desc}
                 </span>
               </span>

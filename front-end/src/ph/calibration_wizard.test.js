@@ -48,7 +48,7 @@ describe('<CalibrationWizard />', () => {
     expect(step('second').dataset.status).toBe('locked')
     expect(step('low').dataset.status).toBe('locked')
     expect(runButton('second').disabled).toBe(true)
-    expect(dialog().querySelector('[role="abort"]')).not.toBeNull()
+    expect(dialog().querySelector('[data-action="abort"]')).not.toBeNull()
     view.cleanup()
   })
 
@@ -83,7 +83,7 @@ describe('<CalibrationWizard />', () => {
     expect(step('mid').dataset.status).toBe('stored')
     expect(step('second').dataset.status).toBe('ready')
     // Once a point is stored, closing is "Done": stopping here is the supported skip.
-    expect(dialog().querySelector('[role="abort"]')).toBeNull()
+    expect(dialog().querySelector('[data-action="abort"]')).toBeNull()
     view.cleanup()
   })
 
@@ -119,9 +119,9 @@ describe('<CalibrationWizard />', () => {
   it('cancels and confirms through the props', () => {
     const props = makeProps()
     const view = render(props)
-    act(() => dialog().querySelector('[role="abort"]').click())
+    act(() => dialog().querySelector('[data-action="abort"]').click())
     expect(props.cancel).toHaveBeenCalled()
-    act(() => dialog().querySelector('[role="confirm"]').click())
+    act(() => dialog().querySelector('[data-action="confirm"]').click())
     expect(props.confirm).toHaveBeenCalled()
     view.cleanup()
   })

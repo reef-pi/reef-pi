@@ -60,6 +60,10 @@ describe('<CalibrationModal /> (#3303)', () => {
 
     expect(q('input[name="speed"]').value).toBe('70')
     expect(q('input[name="duration"]').value).toBe('15')
+    expect(q('label[for="doser-calibration-speed"]')).not.toBeNull()
+    expect(q('input[name="speed"]').id).toBe('doser-calibration-speed')
+    expect(q('label[for="doser-calibration-duration"]')).not.toBeNull()
+    expect(q('input[name="duration"]').id).toBe('doser-calibration-duration')
     expect(q('[data-unit="speed"]').textContent).toBe('%')
     expect(q('[data-unit="duration"]').textContent).toBe('s')
     const close = q('[data-testid="smoke-doser-calibration-close"]')

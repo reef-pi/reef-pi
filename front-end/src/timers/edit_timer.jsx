@@ -86,6 +86,7 @@ const EditTimer = ({
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='name'>{i18n.t('name')}</label>
             <FormikField
+              id='name'
               name='name'
               data-testid='smoke-timer-name'
               disabled={readOnly}
@@ -99,6 +100,7 @@ const EditTimer = ({
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='enable'>{i18n.t('status')}</label>
             <FormikField
+              id='enable'
               name='enable'
               component={BooleanSelect}
               disabled={readOnly}
@@ -117,6 +119,7 @@ const EditTimer = ({
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='type'>{i18n.t('timers:function')}</label>
             <FormikField
+              id='type'
               name='type'
               component='select'
               data-testid='smoke-timer-type'

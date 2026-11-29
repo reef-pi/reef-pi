@@ -39,7 +39,7 @@ export class CalibrationForm extends React.Component {
         actions={
           <div style={{ display: 'flex', gap: 'var(--reefpi-space-sm)' }}>
             <Button
-              role='abort'
+              data-action='abort'
               type='button'
               variant='secondary'
               onClick={this.handleCancel}
@@ -47,7 +47,7 @@ export class CalibrationForm extends React.Component {
               {i18n.t('cancel')}
             </Button>
             <Button
-              role='confirm'
+              data-action='confirm'
               type='submit'
               variant='primary'
               onClick={this.props.handleSubmit}
