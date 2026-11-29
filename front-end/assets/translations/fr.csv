@@ -13,7 +13,7 @@ charts,
 clear,Vider
 columns,
 configure,Configurer
-configured,
+configured,Configuré
 delete,
 devmode_warning,
 disabled,
@@ -44,7 +44,7 @@ minimum,
 name,Nom
 no,
 none,
-not_configured,
+not_configured,Non configuré
 off,
 ok,
 on,
@@ -74,10 +74,10 @@ update,Mettre à jour
 upgrade_reef_pi,
 width,
 yes,
-ato:actions,
-ato:add_ato,
+ato:actions,Actions pour {{name}}
+ato:add_ato,Ajouter un ATO
 ato:alert_after,
-ato:alert_summary,
+ato:alert_summary,Après {{seconds}} s de marche de la pompe
 ato:ato_usage,
 ato:chk_freq,
 ato:control,
@@ -87,32 +87,32 @@ ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
 ato:disable_on_alert,
-ato:empty_body,
-ato:empty_title,
-ato:empty_usage,
-ato:helper_pump,
-ato:helper_safety,
-ato:helper_sensor,
-ato:no_automatic_control,
-ato:pump_control,
+ato:empty_body,Connectez un capteur de niveau d'eau pour automatiser le dosage de complément.
+ato:empty_title,Aucun ATO configuré
+ato:empty_usage,Aucune utilisation de complément pour le moment. L'utilisation apparaît après que reef-pi a commandé la cible configurée.
+ato:helper_pump,Choisissez ce que reef-pi commande lorsque l'entrée demande un complément. La cible reste indisponible jusqu'à ce qu'un type de contrôle soit sélectionné.
+ato:helper_safety,Les alertes utilisent le temps cumulé de marche de la pompe. Désactiver sur alerte arrête ce contrôleur après que le seuil d'alerte est atteint.
+ato:helper_sensor,Choisissez l'entrée du capteur de niveau et comment reef-pi filtre les lectures répétées.
+ato:no_automatic_control,Aucun contrôle automatique
+ato:pump_control,Contrôle de la pompe
 ato:reset_usage,
-ato:safety_alerts,
-ato:sensor_timing,
+ato:safety_alerts,Sécurité et alertes
+ato:sensor_timing,Capteur et minutage
 ato:title_delete,
 ato:total_seconds_pump_on,
 ato:warn_delete,
 ato:warn_reset,
-camera:capture_error,
+camera:capture_error,Échec de la capture d'image.
 camera:capture_flags,
-camera:capture_pending,
-camera:empty_body,
-camera:empty_title,
+camera:capture_pending,Capture en cours…
+camera:empty_body,Capturez une image pour commencer.
+camera:empty_title,Aucune image pour le moment
 camera:enable,
-camera:images_error,
-camera:images_loading,
-camera:latest_image_alt,
-camera:retry_capture,
-camera:retry_images,
+camera:images_error,Impossible de charger les images.
+camera:images_loading,Chargement des images…
+camera:latest_image_alt,Dernière image de la caméra
+camera:retry_capture,Réessayer la capture
+camera:retry_images,Réessayer
 camera:take_photo,
 camera:target_dir,
 camera:tick_interval,
@@ -142,118 +142,118 @@ capabilities:timers,Minuteries
 collapsible:delete,
 collapsible:edit,
 color_picker:choose,
-configuration:about:controller_status,
-configuration:about:copyright,
+configuration:about:controller_status,État du contrôleur
+configuration:about:copyright,Droits d'auteur
 configuration:about:current_time,Heure actuelle
-configuration:about:github,
-configuration:about:ip_address,
+configuration:about:github,GitHub
+configuration:about:ip_address,Adresse IP
 configuration:about:modifications,
-configuration:about:product,
-configuration:about:raspberry_pi,
+configuration:about:product,Produit
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Statut
 configuration:about:uptime,Durée de fonctionnement
 configuration:about:version,Version
 configuration:about:website,Site Web
-configuration:admin:account_description,
+configuration:admin:account_description,Mettre fin à la session reef-pi actuelle sur cet appareil.
 configuration:admin:db_export,
 configuration:admin:db_import,
-configuration:admin:db_import_description,
-configuration:admin:db_import_failed,
-configuration:admin:db_import_pending,
-configuration:admin:db_import_pending_button,
-configuration:admin:db_import_success,
-configuration:admin:db_import_title,
-configuration:admin:install,
+configuration:admin:db_import_description,Remplacer la base de données actuelle par la sauvegarde sélectionnée.
+configuration:admin:db_import_failed,Impossible d'importer la base de données
+configuration:admin:db_import_pending,Importation de la base de données…
+configuration:admin:db_import_pending_button,Importation…
+configuration:admin:db_import_success,Importation de la base de données demandée
+configuration:admin:db_import_title,Remplacer la base de données actuelle ?
+configuration:admin:install,Installer
 configuration:admin:poweroff,Arrêt
-configuration:admin:poweroff_description,
-configuration:admin:poweroff_failed,
-configuration:admin:poweroff_pending,
-configuration:admin:poweroff_pending_button,
-configuration:admin:poweroff_success,
-configuration:admin:poweroff_title,
+configuration:admin:poweroff_description,Éteindre l'hôte. Un accès physique peut être nécessaire pour le redémarrer.
+configuration:admin:poweroff_failed,Impossible d'éteindre le contrôleur
+configuration:admin:poweroff_pending,Extinction du contrôleur…
+configuration:admin:poweroff_pending_button,Extinction…
+configuration:admin:poweroff_success,Extinction du contrôleur demandée
+configuration:admin:poweroff_title,Éteindre le contrôleur ?
 configuration:admin:reboot,Rédémarrage
-configuration:admin:reboot_description,
-configuration:admin:reboot_failed,
-configuration:admin:reboot_pending,
-configuration:admin:reboot_pending_button,
-configuration:admin:reboot_success,
-configuration:admin:reboot_title,
+configuration:admin:reboot_description,Redémarrer le système d'exploitation de l'hôte. Le contrôle sera indisponible pendant le redémarrage.
+configuration:admin:reboot_failed,Impossible de redémarrer le contrôleur
+configuration:admin:reboot_pending,Redémarrage du contrôleur…
+configuration:admin:reboot_pending_button,Redémarrage…
+configuration:admin:reboot_success,Redémarrage du contrôleur demandé
+configuration:admin:reboot_title,Redémarrer le contrôleur ?
 configuration:admin:reload,Rechargement
-configuration:admin:reload_description,
-configuration:admin:reload_failed,
-configuration:admin:reload_pending,
-configuration:admin:reload_pending_button,
-configuration:admin:reload_success,
-configuration:admin:reload_title,
-configuration:admin:section_account,
-configuration:admin:section_controller,
-configuration:admin:section_database,
-configuration:admin:section_power,
-configuration:admin:section_software,
-configuration:admin:select_database,
-configuration:admin:selected_file,
+configuration:admin:reload_description,Redémarrer le service reef-pi sans redémarrer l'hôte.
+configuration:admin:reload_failed,Impossible de recharger reef-pi
+configuration:admin:reload_pending,Rechargement de reef-pi…
+configuration:admin:reload_pending_button,Rechargement…
+configuration:admin:reload_success,reef-pi rechargé
+configuration:admin:reload_title,Recharger reef-pi ?
+configuration:admin:section_account,Compte
+configuration:admin:section_controller,Service du contrôleur
+configuration:admin:section_database,Base de données
+configuration:admin:section_power,Alimentation système
+configuration:admin:section_software,Mise à jour logicielle
+configuration:admin:select_database,Sélectionner une sauvegarde de base de données
+configuration:admin:selected_file,Sélectionné : {{name}}
 configuration:admin:sign_out,Déconnexion
-configuration:admin:upgrade_description,
-configuration:admin:upgrade_failed,
-configuration:admin:upgrade_pending,
-configuration:admin:upgrade_pending_button,
-configuration:admin:upgrade_success,
-configuration:admin:upgrade_title,
-configuration:admin:version,
+configuration:admin:upgrade_description,Installer une version de reef-pi. Le service du contrôleur redémarrera.
+configuration:admin:upgrade_failed,Impossible d'installer reef-pi
+configuration:admin:upgrade_pending,Installation de reef-pi…
+configuration:admin:upgrade_pending_button,Installation…
+configuration:admin:upgrade_success,Installation de reef-pi demandée
+configuration:admin:upgrade_title,Installer reef-pi {{version}} ?
+configuration:admin:version,Version
 configuration:authentication:credentials,Informations d'identification
 configuration:authentication:error_pass,Vous devez fournir un mot de passe
 configuration:authentication:error_user,Vous devez fournir un nom d'utilisateur
-configuration:changes_saved,
+configuration:changes_saved,Modifications enregistrées
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,
-configuration:display:brightness,
-configuration:display:brightness_failed,
-configuration:display:brightness_pending,
-configuration:display:brightness_success,
-configuration:display:display,
-configuration:display:state_off,
-configuration:display:state_on,
-configuration:display:toggle_failed_off,
-configuration:display:toggle_failed_on,
-configuration:display:toggle_pending_off,
-configuration:display:toggle_pending_on,
-configuration:display:toggle_success_off,
-configuration:display:toggle_success_on,
-configuration:display:turn_off,
-configuration:display:turn_on,
-configuration:display:turning_off,
-configuration:display:turning_on,
+configuration:display:brightness,Luminosité
+configuration:display:brightness_failed,Impossible de définir la luminosité
+configuration:display:brightness_pending,Définition de la luminosité…
+configuration:display:brightness_success,Luminosité réglée sur {{brightness}}
+configuration:display:display,Affichage
+configuration:display:state_off,Désactivé
+configuration:display:state_on,Activé
+configuration:display:toggle_failed_off,Impossible de désactiver l'affichage
+configuration:display:toggle_failed_on,Impossible d'activer l'affichage
+configuration:display:toggle_pending_off,Désactivation de l'affichage…
+configuration:display:toggle_pending_on,Activation de l'affichage…
+configuration:display:toggle_success_off,Affichage désactivé
+configuration:display:toggle_success_on,Affichage activé
+configuration:display:turn_off,Désactiver
+configuration:display:turn_on,Activer
+configuration:display:turning_off,Désactivation…
+configuration:display:turning_on,Activation…
 configuration:drivers:provision,
 configuration:drivers:provision_title,
 configuration:drivers:title_delete,
 configuration:drivers:type,
 configuration:drivers:warn_delete,
 configuration:errors:alert,Alert
-configuration:errors:clear_all,
-configuration:errors:clear_description,
-configuration:errors:clear_failed,
-configuration:errors:clear_title,
-configuration:errors:cleared,
-configuration:errors:clearing,
-configuration:errors:count,
-configuration:errors:dismiss,
-configuration:errors:dismiss_action,
-configuration:errors:dismissing,
-configuration:errors:empty_body,
-configuration:errors:empty_title,
-configuration:errors:history,
-configuration:errors:message,
-configuration:errors:module,
-configuration:errors:time,
-configuration:errors:title,
-configuration:errors:unknown_source,
-configuration:save_changes,
-configuration:save_failed,
-configuration:saving,
-configuration:section_advanced,
-configuration:section_appearance,
-configuration:section_capabilities,
-configuration:section_controller,
+configuration:errors:clear_all,Tout effacer
+configuration:errors:clear_description,Cette action supprime toutes les erreurs enregistrées par le contrôleur.
+configuration:errors:clear_failed,Impossible d'effacer les erreurs
+configuration:errors:clear_title,Effacer toutes les erreurs ?
+configuration:errors:cleared,Erreurs effacées
+configuration:errors:clearing,Effacement des erreurs…
+configuration:errors:count,{{count}} erreurs enregistrées
+configuration:errors:dismiss,Ignorer l'erreur {{module}}
+configuration:errors:dismiss_action,Ignorer
+configuration:errors:dismissing,Ignorance…
+configuration:errors:empty_body,Les erreurs du contrôleur s'afficheront ici lorsqu'elles se produiront.
+configuration:errors:empty_title,Aucune erreur enregistrée
+configuration:errors:history,Historique des erreurs
+configuration:errors:message,Message
+configuration:errors:module,Module
+configuration:errors:time,Heure
+configuration:errors:title,Erreurs
+configuration:errors:unknown_source,Source inconnue
+configuration:save_changes,Enregistrer les modifications
+configuration:save_failed,Échec de l'enregistrement
+configuration:saving,Enregistrement
+configuration:section_advanced,Avancé
+configuration:section_appearance,Apparence
+configuration:section_capabilities,Fonctionnalités
+configuration:section_controller,Contrôleur
 configuration:settings:address,Adresse
 configuration:settings:alert_health_check,Alerte de santé du système
 configuration:settings:brightness,
@@ -284,68 +284,68 @@ configuration:tab:drivers,Drivers
 configuration:tab:errors,Erreurs
 configuration:tab:settings,Paramètres
 configuration:tab:telemetry,Télémétrie
-configuration:unsaved_changes,
-cron:daily_at,
-cron:daily_fields,
+configuration:unsaved_changes,Modifications non enregistrées
+cron:daily_at,Tous les jours à {{time}}
+cron:daily_fields,"Tous les jours : heure {{hour}}, minute {{minute}}, seconde {{second}}"
 cron:day_of_month,
 cron:hour,
 cron:minute,
 cron:month,
-cron:schedule_fields,
+cron:schedule_fields,"Jour {{day}}, mois {{month}}, jour de la semaine {{week}} : heure {{hour}}, minute {{minute}}, seconde {{second}}"
 cron:second,
 cron:week,
 dashboard:back_to_dashboard,Retour au Tableau de bord
 dashboard:blank_panel,
-dashboard:setup_ato,
-dashboard:setup_ato_description,
-dashboard:setup_equipment,
-dashboard:setup_equipment_description,
-dashboard:setup_heading,
-dashboard:setup_intro,
-dashboard:setup_ph,
-dashboard:setup_ph_description,
-dashboard:setup_temperature,
-dashboard:setup_temperature_description,
-doser:actions,
-doser:add_pump,
+dashboard:setup_ato,Configurer l'ATO
+dashboard:setup_ato_description,Ajouter un contrôleur de remplissage automatique.
+dashboard:setup_equipment,Ajouter un équipement
+dashboard:setup_equipment_description,"Connecter des pompes, des chauffages ou d'autres équipements contrôlés par sortie."
+dashboard:setup_heading,Finaliser la configuration
+dashboard:setup_intro,Ajouter les fonctionnalités du contrôleur que vous prévoyez d'utiliser.
+dashboard:setup_ph,Configurer le pH
+dashboard:setup_ph_description,Ajouter et calibrer une sonde de pH.
+dashboard:setup_temperature,Configurer la température
+dashboard:setup_temperature_description,Ajouter une sonde de température pour des mesures en direct.
+doser:actions,Actions pour {{name}}
+doser:add_pump,Ajouter une pompe de dosage
 doser:calibrate,
 doser:calibration:current_rate,
-doser:calibration:dispensing,
-doser:calibration:duration_help,
-doser:calibration:intro,
-doser:calibration:intro_stepper,
-doser:calibration:measured_help,
+doser:calibration:dispensing,Dosage de {{volume}} mL. Vérifiez le cylindre une fois la pompe arrêtée.
+doser:calibration:duration_help,"Durée de fonctionnement de la pompe, en secondes"
+doser:calibration:intro,"Placez la sortie de la pompe dans un cylindre gradué, faites fonctionner la pompe, puis saisissez le volume dosé. reef-pi l'utilise pour calculer le nombre de mL dosés par seconde."
+doser:calibration:intro_stepper,"Placez la sortie de la pompe dans un cylindre gradué et dosez un volume connu. Si le cylindre indique un volume différent, ajustez le volume par rotation de la pompe."
+doser:calibration:measured_help,Dosé en {{duration}} s à {{speed}} %
 doser:calibration:measured_volume,
-doser:calibration:measured_volume_label,
-doser:calibration:not_calibrated,
+doser:calibration:measured_volume_label,Volume mesuré
+doser:calibration:not_calibrated,Pas encore calibré
 doser:calibration:rate,
 doser:calibration:run,
-doser:calibration:run_failed,
-doser:calibration:run_hint,
-doser:calibration:run_hint_stepper,
-doser:calibration:running,
-doser:calibration:save_failed,
+doser:calibration:run_failed,La pompe n'a pas démarré. Vérifiez la pompe et réessayez.
+doser:calibration:run_hint,Fonctionne à {{speed}} % pendant {{duration}} s
+doser:calibration:run_hint_stepper,Dose {{volume}} mL
+doser:calibration:running,Démarrage de la pompe…
+doser:calibration:save_failed,Non enregistré. Vérifiez le volume et réessayez.
 doser:calibration:save_result,
-doser:calibration:saved,
-doser:calibration:saving,
-doser:calibration:schedule_on,
-doser:calibration:speed_help,
-doser:calibration:started,
-doser:calibration:step_dispense,
-doser:calibration:step_measure,
-doser:calibration:step_run,
-doser:calibration:volume_help,
-doser:connection,
+doser:calibration:saved,Enregistré
+doser:calibration:saving,Enregistrement…
+doser:calibration:schedule_on,"Le planning de cette pompe est activé, un dosage programmé pourrait se produire pendant la mesure. Désactivez d'abord la pompe pour un résultat précis."
+doser:calibration:speed_help,"Pourcentage de la vitesse maximale, 1–100"
+doser:calibration:started,Pompe démarrée pour {{duration}} s. Mesurez le volume une fois qu'elle s'arrête.
+doser:calibration:step_dispense,Doser un volume
+doser:calibration:step_measure,Saisir le volume mesuré
+doser:calibration:step_run,Faire fonctionner la pompe
+doser:calibration:volume_help,"Volume à doser, en mL"
+doser:connection,Connexion
 doser:continuous,
-doser:continuous_mode,
+doser:continuous_mode,Continu
 doser:delay,
 doser:direction,
 doser:direction_pin,
 doser:doser_usage,
-doser:dosing_section,
+doser:dosing_section,Dosage
 doser:duration,
-doser:empty_body,
-doser:empty_title,
+doser:empty_body,"Ajoutez une pompe pour automatiser le dosage de deux parties, du calcium ou du kalkwasser."
+doser:empty_title,Aucune pompe de dosage
 doser:microstep:1/16,
 doser:microstep:1/2,
 doser:microstep:1/32,
@@ -356,32 +356,32 @@ doser:microstepping,
 doser:ms_pin_a,
 doser:ms_pin_b,
 doser:ms_pin_c,
-doser:pump_section,
+doser:pump_section,Pompe
 doser:soft_start,
 doser:speed,
 doser:spr,
 doser:step_pin,
 doser:title_delete,
 doser:type,
-doser:type_dcpump,
-doser:type_stepper,
+doser:type_dcpump,Moteur CC
+doser:type_stepper,Pas à pas
 doser:volume,
 doser:volume_ml,
 doser:vpr,
 doser:warn_delete,
 doser:warn_reset,
-equipment:actions,
-equipment:add,
+equipment:actions,Actions sur l'équipement
+equipment:add,Ajouter un équipement
 equipment:boot_delay,
 equipment:chart:barchart,
 equipment:chart:ctrlpanel,
-equipment:command_failed,
-equipment:command_pending,
-equipment:command_state_unknown,
-equipment:commanded_off,
-equipment:commanded_on,
-equipment:no_equipment,
-equipment:no_equipment_body,
+equipment:command_failed,Échec de la commande
+equipment:command_pending,Commande en attente
+equipment:command_state_unknown,État de la commande inconnu
+equipment:commanded_off,Arrêt commandé
+equipment:commanded_on,Démarrage commandé
+equipment:no_equipment,Aucun équipement
+equipment:no_equipment_body,"Ajoutez votre première pompe, chauffeur ou skimmer."
 equipment:sort,Sort
 equipment:sort_name_az,Name (A→Z)
 equipment:sort_name_za,Name (Z→A)
@@ -411,16 +411,16 @@ health_chart:cpu_memory,
 health_chart:current,
 health_chart:historical,
 instances:warn_delete,
-journal:actions,
+journal:actions,Actions pour {{name}}
 journal:add_entry,
 journal:comment,
 journal:description,
-journal:details,
-journal:empty_body,
-journal:empty_title,
-journal:no_recent_entries,
-journal:recent_entries,
-journal:recent_entry,
+journal:details,Détails
+journal:empty_body,"Notez les observations, les changements de paramètres et les ajouts de population."
+journal:empty_title,Aucune entrée de journal
+journal:no_recent_entries,Aucune entrée récente
+journal:recent_entries,Entrées récentes
+journal:recent_entry,Entrée {{number}}
 journal:timestamp,
 journal:title_delete,
 journal:unit,
@@ -438,69 +438,69 @@ language:nl,Nederlands
 language:pt,
 language:pt-BR,Português (Brasil)
 language:zh,
-lighting:actions,
-lighting:add_light,
+lighting:actions,Actions
+lighting:add_light,Ajouter un éclairage
 lighting:add_point,
 lighting:change_mode,
-lighting:channel,
+lighting:channel,Canal lumineux
 lighting:channel_name,
-lighting:channels_summary,
+lighting:channels_summary,Canaux
 lighting:chart_color,
-lighting:configured_intensity,
-lighting:control_mode,
-lighting:controller_actions,
-lighting:current_intensity,
+lighting:configured_intensity,Configurée
+lighting:control_mode,Mode de contrôle
+lighting:controller_actions,Actions pour {{name}}
+lighting:current_intensity,Actuelle
 lighting:cyclic_period,
 lighting:cyclic_phase_shift,
-lighting:empty_body,
-lighting:empty_title,
-lighting:fixture_help,
-lighting:fixture_settings,
-lighting:fixture_summary,
-lighting:intensity_at,
-lighting:intensity_limit,
-lighting:intensity_percent,
-lighting:intensity_slider,
-lighting:interval_preview,
-lighting:interval_preview_caption,
-lighting:interval_preview_description,
+lighting:empty_body,Ajoutez un luminaire LED ou un canal lumineux pour automatiser votre programme d'éclairage récifal.
+lighting:empty_title,Aucun éclairage configuré
+lighting:fixture_help,"Nommez le luminaire, choisissez sa prise et configurez chaque canal PWM ci-dessous."
+lighting:fixture_settings,Paramètres d'éclairage
+lighting:fixture_summary,Luminaire
+lighting:intensity_at,Intensité à {{time}} (%)
+lighting:intensity_limit,Plage d'intensité : 0–100 %
+lighting:intensity_percent,Intensité (%)
+lighting:intensity_slider,Curseur d'intensité
+lighting:interval_preview,Aperçu de l'intensité sur 24 heures
+lighting:interval_preview_caption,Intensité (%) selon l'heure locale. Les valeurs exactes sont listées ci-dessous.
+lighting:interval_preview_description,"{{count}} points de planification de {{start}} à {{end}}, avec une intensité de 0 à 100 %."
 lighting:jack,Jack
 lighting:lightning_flash_slot,
 lighting:lightning_frequency,
 lighting:lightning_intensity,
-lighting:maximum_percent,
-lighting:minimum_percent,
+lighting:maximum_percent,Maximum (%)
+lighting:minimum_percent,Minimum (%)
 lighting:mode_auto,
 lighting:mode_manual,
 lighting:mode_mixed,
-lighting:pin,
-lighting:profile_circadian,
-lighting:profile_cyclic,
-lighting:profile_diurnal,
-lighting:profile_fixed,
-lighting:profile_help_circadian,
-lighting:profile_help_cyclic,
-lighting:profile_help_diurnal,
-lighting:profile_help_fixed,
-lighting:profile_help_interval,
-lighting:profile_help_lightning,
-lighting:profile_help_lunar,
-lighting:profile_help_random,
-lighting:profile_help_sine,
-lighting:profile_help_solar,
-lighting:profile_interval,
-lighting:profile_lightning,
-lighting:profile_lunar,
-lighting:profile_random,
-lighting:profile_sine,
-lighting:profile_solar,
+lighting:pin,Broche
+lighting:profile_circadian,Circadien
+lighting:profile_cyclic,Cyclique
+lighting:profile_diurnal,Diurne
+lighting:profile_fixed,Fixe
+lighting:profile_help_circadian,Fondu des intensités de l'aube et du midi sur un cycle quotidien.
+lighting:profile_help_cyclic,Répéter un cycle en utilisant sa période et son déphasage.
+lighting:profile_help_diurnal,Augmenter et diminuer l'intensité sur une fenêtre de lumière du jour.
+lighting:profile_help_fixed,Maintenir une intensité unique pendant la plage horaire configurée.
+lighting:profile_help_interval,Interpoler uniformément entre des points d'intensité précis sur la plage horaire configurée.
+lighting:profile_help_lightning,Générer des éclairs configurés pendant une plage horaire.
+lighting:profile_help_lunar,Suivre le cycle lunaire à partir d'une date de pleine lune connue.
+lighting:profile_help_random,Varier l'intensité aléatoirement pendant la plage horaire configurée.
+lighting:profile_help_sine,Suivre une onde sinusoïdale lisse pendant la plage horaire configurée.
+lighting:profile_help_solar,Suivre l'heure solaire pour la latitude et la longitude configurées.
+lighting:profile_interval,Intervalle
+lighting:profile_lightning,Éclair
+lighting:profile_lunar,Lunaire
+lighting:profile_random,Aléatoire
+lighting:profile_sine,Sinusoïde
+lighting:profile_solar,Solaire
 lighting:remove,
-lighting:schedule_help,
-lighting:schedule_points,
+lighting:schedule_help,Les heures sont réparties uniformément entre le début et la fin. Saisissez chaque intensité exacte de 0 à 100 %.
+lighting:schedule_points,Points d'horaire
 lighting:solar_latitude,
 lighting:solar_longitude,
-lighting:time,
-lighting:time_not_set,
+lighting:time,Heure
+lighting:time_not_set,heure non définie
 lighting:title_delete,
 lighting:warn_change,
 lighting:warn_delete,
@@ -509,13 +509,13 @@ log:emitter,Émetteur
 log:time,Heure
 log:type,Type
 macro:action,
-macro:actions,
-macro:add_macro,
+macro:actions,Actions pour {{name}}
+macro:add_macro,Ajouter une macro
 macro:alert:message,
 macro:alert:title,
 macro:drag_to_reorder,Drag to reorder
-macro:empty_body,
-macro:empty_title,
+macro:empty_body,Créez une macro pour exécuter plusieurs actions d'équipement en séquence.
+macro:empty_title,Aucune macro pour le moment
 macro:one_step_required,
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
@@ -525,101 +525,101 @@ macro:reverting,
 macro:run,
 macro:running,
 macro:steps,
-macro:summary_section,
+macro:summary_section,Macro
 macro:system,
 macro:title_delete,
 macro:turn_off,
 macro:turn_on,
 macro:wait:duration,
 macro:warn_delete,
-nav:collapse,
-nav:configure,
-nav:expand,
-nav:main,
-nav:more,
-nav:observe,
-nav:operate,
-nav:sign_out,
-nav:skip_to_content,
-nav:tagline,
-page:ato,
-page:camera,
-page:configuration,
-page:dashboard,
-page:doser,
-page:equipment,
-page:journal,
-page:lighting,
-page:macro,
-page:manager,
-page:ph,
-page:temperature,
-page:timers,
-ph:actions,
-ph:add_probe,
+nav:collapse,Réduire la navigation
+nav:configure,Configurer
+nav:expand,Développer la navigation
+nav:main,Navigation principale
+nav:more,Plus
+nav:observe,Observer
+nav:operate,Opérer
+nav:sign_out,Se déconnecter
+nav:skip_to_content,Aller au contenu principal
+nav:tagline,Contrôleur d'aquarium
+page:ato,Détection du niveau d'eau et remplissage automatique
+page:camera,Photos du bac capturées selon un horaire
+page:configuration,Paramètres du contrôleur et matériel connecté
+page:dashboard,Mesures en direct et équipements de ce contrôleur
+page:doser,Pompes de dosage et leurs horaires
+page:equipment,Prises et équipements alimentés
+page:journal,Notes et mesures manuelles pour votre bac
+page:lighting,Canaux de lumière et leurs profils quotidiens
+page:macro,Routines multi-étapes exécutables à la demande
+page:manager,Autres contrôleurs reef-pi sur votre réseau
+page:ph,Sondes pH et leur étalonnage
+page:temperature,Sondes de température avec contrôle du chauffage et du refroidissement
+page:timers,Actions planifiées pour les équipements et les macros
+ph:actions,Actions pour {{name}}
+ph:add_probe,Ajouter une sonde pH
 ph:alert_above,
 ph:alert_below,
-ph:alert_range,
-ph:buffer_help,
+ph:alert_range,Plage d'alerte
+ph:buffer_help,pH de la solution tampon
 ph:calibrate,
-ph:calibrate_requires_off,
-ph:calibration_intro,
+ph:calibrate_requires_off,Désactivez la sonde pour l'étalonner
+ph:calibration_intro,Rincez la sonde et placez-la dans chaque solution tampon. Attendez que la lecture se stabilise avant d'enregistrer le point. Le point médian vient en premier ; les points haut et bas sont facultatifs.
 ph:chart:current,
 ph:chart:historical,
 ph:chart:usage,
-ph:chart_alerts,
+ph:chart_alerts,Graphique et alertes
 ph:chart_color,
-ph:chart_range,
+ph:chart_range,Plage du graphique
 ph:chart_unit,
 ph:chart_ymax,
 ph:chart_ymin,
 ph:check_frequency,
 ph:control,
-ph:control_dependency,
-ph:control_section,
+ph:control_dependency,Choisissez un équipement ou une macro pour définir les seuils et les mécanismes.
+ph:control_section,Contrôle
 ph:controlequipment,
 ph:controlmacro,
 ph:controlnothing,
 ph:current_reading,
-ph:empty_body,
-ph:empty_readings,
-ph:empty_title,
-ph:helper_chart,
-ph:helper_control,
-ph:helper_probe,
+ph:empty_body,Ajoutez une sonde pour surveiller et contrôler le pH du récif.
+ph:empty_readings,Aucune lecture pH pour le moment. Les données apparaîtront après le premier échantillon réussi.
+ph:empty_title,Aucune sonde pH pour le moment
+ph:helper_chart,Comment les lectures sont affichées et la plage au-delà de laquelle reef-pi envoie une alerte.
+ph:helper_control,Équipement ou macro qui augmente ou diminue le pH lorsqu'une lecture franchit un seuil. L'hystérésis empêche les basculements répétés près d'un seuil.
+ph:helper_probe,L'entrée analogique à laquelle la sonde est connectée et la fréquence à laquelle reef-pi la lit.
 ph:hysteresis,
 ph:hysteresis_less_than,
 ph:low_point,
 ph:lower_function,
 ph:lower_threshold,
 ph:midpoint,
-ph:monitoring_only,
-ph:optional,
-ph:probe_sampling,
+ph:monitoring_only,Surveillance uniquement
+ph:optional,facultatif
+ph:probe_sampling,Sonde et échantillonnage
 ph:run_calibration,
 ph:second_point,
-ph:step_failed,
-ph:step_locked,
-ph:step_stored,
-ph:step_storing,
+ph:step_failed,Non enregistré. Vérifiez la sonde et réessayez.
+ph:step_locked,Enregistrez d'abord le point précédent.
+ph:step_stored,Enregistré
+ph:step_storing,Enregistrement…
 ph:transformer,
 ph:upper_function,
 ph:upper_threshold,
-ph:waiting_reading,
+ph:waiting_reading,En attente d'une lecture de la sonde…
 ph:warn_delete,
 ph:warn_reset,
 signin:invalidcredentials,Nom d'utilisateur ou mot de passe invalide
 signin:password,Mot de passe
 signin:signin,Connexion
 signin:username,Nom d'utilisateur
-status:details,
-status:error_count,
-status:ip,
-status:no_errors,
-status:time,
-status:title,
-status:uptime,
-status:version,
+status:details,Détails du système
+status:error_count,Erreurs : {{count}}
+status:ip,Adresse IP
+status:no_errors,Aucune erreur enregistrée
+status:time,Heure du contrôleur
+status:title,État du contrôleur
+status:uptime,En ligne depuis
+status:version,Version
 telemetry:main:current-limit,
 telemetry:main:email-alerts,
 telemetry:main:historical-limit,
@@ -632,10 +632,10 @@ telemetry:notification:port,
 telemetry:notification:server,
 telemetry:notification:to,
 telemetry:notification:username,
-temperature:actions,
+temperature:actions,Actions pour {{name}}
 temperature:alert_above,
 temperature:alert_below,
-temperature:alert_range,
+temperature:alert_range,Plage d'alerte
 temperature:analog_input,
 temperature:calibrate,
 temperature:calibration:apply,
@@ -646,65 +646,65 @@ temperature:chart:down,
 temperature:chart:historical,
 temperature:chart:up,
 temperature:chart_color,
-temperature:chart_range,
+temperature:chart_range,Plage du graphique
 temperature:chart_ymax,
 temperature:chart_ymin,
 temperature:check_frequency,
 temperature:control,
-temperature:control_safety,
+temperature:control_safety,Contrôle et sécurité
 temperature:controlequipment,
 temperature:controlmacro,
 temperature:controlnothing,
 temperature:current_reading,
-temperature:empty_readings,
+temperature:empty_readings,Aucune lecture de température pour le moment. Les données apparaîtront après le premier échantillon réussi.
 temperature:fahrenheit,
 temperature:fail_safe,Fail safe (disable heater on sensor error)
 temperature:heater_cooler,
-temperature:helper_control,
-temperature:helper_sensor,
-temperature:helper_visualization,
+temperature:helper_control,Choisissez une cible de contrôle avant de définir les seuils du chauffage ou du refroidissement. La sécurité coupe le contrôle du chauffage si le capteur signale une erreur.
+temperature:helper_sensor,Choisissez une source de température et la fréquence à laquelle reef-pi l'échantillonne.
+temperature:helper_visualization,Définissez la plage du graphique et les seuils de notification facultatifs.
 temperature:hysteresis,
 temperature:hysteresis_less_than,
 temperature:lower_function,
 temperature:lower_threshold,
-temperature:monitoring_only,
+temperature:monitoring_only,Surveillance uniquement
 temperature:sensor,
-temperature:sensor_sampling,
-temperature:source,
+temperature:sensor_sampling,Capteur et échantillonnage
+temperature:source,Source
 temperature:temperature,
 temperature:unit,
 temperature:upper_function,
 temperature:upper_threshold,
-temperature:visualization_alerts,
+temperature:visualization_alerts,Visualisation et alertes
 temperature:warn_delete,
 temperature:warn_reset,
 timers:action,
-timers:action_section,
-timers:actions,
-timers:add_timer,
+timers:action_section,Action
+timers:actions,Actions pour {{name}}
+timers:add_timer,Ajouter un minuteur
 timers:after,
 timers:and_then,
 timers:duration,
-timers:empty_body,
-timers:empty_title,
+timers:empty_body,Planifiez les événements d'allumage/extinction des équipements en créant un minuteur.
+timers:empty_title,Aucun minuteur pour le moment
 timers:function,
 timers:message,
 timers:reverse,
 timers:revert,
 timers:run,
-timers:schedule_section,
+timers:schedule_section,Planification
 timers:sec,
 timers:stay_off,
 timers:stay_on,
 timers:subject,
-timers:target,
+timers:target,Cible
 timers:title_delete,
 timers:turn_back_off,
 timers:turn_back_on,
 timers:turn_off,
 timers:turn_on,
 timers:warn_delete,
-timers:when,
+timers:when,Quand
 validation:a_must_be_greater_than_b,
 validation:a_must_be_less_than_b,
 validation:a_must_differ_from_b,
