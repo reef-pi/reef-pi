@@ -4,10 +4,7 @@ import ThresholdGauge from '../primitives/ThresholdGauge'
 import Sparkline from '../primitives/Sparkline'
 import RangeSelector from '../primitives/RangeSelector'
 import { useTimeSeries } from '../hooks/useTimeSeries'
-
-const SAFE = [76, 80]
-const WARN = [74, 82]
-const CRIT = [70, 86]
+import TelemetryStatus from './TelemetryStatus'
 
 function delta (points) {
   if (!points || points.length < 2) return null
@@ -28,7 +25,7 @@ function alertRelTime (ts) {
   return Math.floor(s / 3600) + 'h'
 }
 
-export default function TemperatureTile ({ metric = 'temperature.display', unit = '°F', label = '', alert, onAlertClick, refreshEquipment }) {
+export default function TemperatureTile ({ metric = 'temperature.display', unit = '', label = '', safe, warn, critical, period = 60, alert, onAlertClick, refreshEquipment }) {
   const [range, setRange] = useState('1d')
   const [hoverValue, setHoverValue] = useState(null)
 
@@ -89,15 +86,21 @@ export default function TemperatureTile ({ metric = 'temperature.display', unit 
           {!loading && !error && !points.length && <EmptyState />}
           {points.length > 0 && (
             <>
+              {label && (
+                <div style={{ color: 'var(--reefpi-color-text-muted)', fontSize: '0.75rem' }}>{label}</div>
+              )}
+
               {/* ThresholdGauge */}
-              <ThresholdGauge
-                value={display ?? 78}
-                safe={SAFE}
-                warn={WARN}
-                critical={CRIT}
-                unit={unit}
-                label={label}
-              />
+              {(safe || warn || critical) && (
+                <ThresholdGauge
+                  value={display}
+                  safe={safe}
+                  warn={warn}
+                  critical={critical}
+                  unit={unit}
+                  label={label}
+                />
+              )}
 
               {/* Numeric readout */}
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
@@ -129,12 +132,21 @@ export default function TemperatureTile ({ metric = 'temperature.display', unit 
                 )}
               </div>
 
+              <TelemetryStatus points={points} period={period} loading={loading} error={error} onRetry={refetch} />
+
+              {safe && (
+                <div style={{ color: 'var(--reefpi-color-text-muted)', fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}>
+                  Target {safe[0]}–{safe[1]} {unit}
+                  {warn && <> · Alert {warn[0]}–{warn[1]} {unit}</>}
+                </div>
+              )}
+
               {/* Sparkline — fills remaining height */}
               <div style={{ flex: '1 1 auto', minHeight: '80px' }}>
                 <Sparkline
                   points={points}
                   fill='gradient'
-                  band={SAFE}
+                  band={safe}
                   bandColor='var(--reefpi-color-band-safe)'
                   hover
                   onHover={pt => setHoverValue(pt ? pt.v : null)}
@@ -266,6 +278,10 @@ TemperatureTile.propTypes = {
   metric: PropTypes.string,
   unit: PropTypes.string,
   label: PropTypes.string,
+  safe: PropTypes.arrayOf(PropTypes.number),
+  warn: PropTypes.arrayOf(PropTypes.number),
+  critical: PropTypes.arrayOf(PropTypes.number),
+  period: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   alert: PropTypes.shape({ severity: PropTypes.string, message: PropTypes.string, at: PropTypes.number }),
   refreshEquipment: PropTypes.func,
   onAlertClick: PropTypes.func

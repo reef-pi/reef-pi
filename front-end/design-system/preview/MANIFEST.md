@@ -93,7 +93,7 @@ All stories live under `preview/dashboard/`. Open with `?theme=dark` or `?theme=
 | Component | Stories | Preview card |
 |---|---|---|
 | `SystemStrip` | live / warning / critical / offline | [dashboard/system-strip.html](dashboard/system-strip.html) |
-| `TemperatureTile` | within range / too high / too low / loading | [dashboard/temperature-tile.html](dashboard/temperature-tile.html) |
+| `TemperatureTile` | configured units + thresholds / current / stale / loading / empty / error | [dashboard/temperature-tile.html](dashboard/temperature-tile.html) |
 | `PhTile` + `AtoTile` | nominal / warning / critical / loading | [dashboard/ph-ato-tiles.html](dashboard/ph-ato-tiles.html) |
 | `EquipmentStrip` | mixed states / 12-item overflow / empty | [dashboard/equipment-strip.html](dashboard/equipment-strip.html) |
 

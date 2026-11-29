@@ -104,6 +104,20 @@ function tileStateFor (config, resource, items) {
   return { configured: false, orphan: { resource, id: String(subscription.id) } }
 }
 
+function configuredItemFor (config, resource, items = []) {
+  const subscription = subscriptionFor(config, resource)
+  if (subscription?.id != null && subscription.id !== '') {
+    return items.find(item => String(item.id) === String(subscription.id)) || null
+  }
+  return items[0] || null
+}
+
+function configuredRange (minimum, maximum) {
+  return minimum != null && maximum != null && Number.isFinite(Number(minimum)) && Number.isFinite(Number(maximum))
+    ? [Number(minimum), Number(maximum)]
+    : null
+}
+
 function pruneDashboardConfig (config, orphans) {
   if (!config || !orphans.length) return { config, changed: false }
   const orphaned = new Set(orphans.map(item => `${item.resource}:${item.id}`))
@@ -166,6 +180,9 @@ export default function DashboardV2 ({
   const tempState = tileStateFor(dashboardConfig, 'temperature', temperatureControllers)
   const phState = tileStateFor(dashboardConfig, 'ph', phProbes)
   const atoState = tileStateFor(dashboardConfig, 'ato', atos)
+  const temperatureController = configuredItemFor(dashboardConfig, 'temperature', temperatureControllers)
+  const phProbe = configuredItemFor(dashboardConfig, 'ph', phProbes)
+  const ato = configuredItemFor(dashboardConfig, 'ato', atos)
   const orphans = [tempState.orphan, phState.orphan, atoState.orphan].filter(Boolean)
 
   useEffect(() => {
@@ -221,12 +238,32 @@ export default function DashboardV2 ({
         <div className='row' style={{ margin: 0, gap: '1rem', display: 'flex', flexWrap: 'wrap' }}>
           {tempState.configured && (
             <div style={{ flex: '2 1 300px', minWidth: 0 }}>
-              <div data-testid='dashboard-tile-temperature'><TemperatureTile globalRange={globalRange} label={temperatureControllers?.[0]?.name} alert={tempAlert} refreshEquipment={refreshEquipment} /></div>
+              <div data-testid='dashboard-tile-temperature'>
+                <TemperatureTile
+                  globalRange={globalRange}
+                  label={temperatureController?.name}
+                  unit={temperatureController?.fahrenheit === false ? '°C' : '°F'}
+                  safe={configuredRange(temperatureController?.min, temperatureController?.max)}
+                  warn={temperatureController?.notify?.enable ? configuredRange(temperatureController.notify.min, temperatureController.notify.max) : undefined}
+                  critical={configuredRange(temperatureController?.chart?.ymin, temperatureController?.chart?.ymax)}
+                  period={temperatureController?.period}
+                  alert={tempAlert}
+                  refreshEquipment={refreshEquipment}
+                />
+              </div>
             </div>
           )}
           {phState.configured && (
             <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-              <div data-testid='dashboard-tile-ph'><PhTile globalRange={globalRange} alert={phAlert} /></div>
+              <div data-testid='dashboard-tile-ph'>
+                <PhTile
+                  globalRange={globalRange}
+                  band={configuredRange(phProbe?.min, phProbe?.max)}
+                  unit={phProbe?.chart?.unit || ''}
+                  period={phProbe?.period}
+                  alert={phAlert}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -236,7 +273,7 @@ export default function DashboardV2 ({
       {atoState.configured && (
         <div className='row' style={{ margin: 0 }}>
           <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-            <div data-testid='dashboard-tile-ato'><AtoTile globalRange={globalRange} targetLevel={targetAtoLevel} alert={atoAlert} /></div>
+            <div data-testid='dashboard-tile-ato'><AtoTile globalRange={globalRange} targetLevel={targetAtoLevel} period={ato?.period} alert={atoAlert} /></div>
           </div>
         </div>
       )}

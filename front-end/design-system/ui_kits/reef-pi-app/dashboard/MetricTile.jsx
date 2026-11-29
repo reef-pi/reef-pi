@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import Sparkline from '../primitives/Sparkline'
 import RangeSelector from '../primitives/RangeSelector'
 import { useTimeSeries } from '../hooks/useTimeSeries'
+import TelemetryStatus from './TelemetryStatus'
 
 const ALERT_BORDER_COLOR = {
   critical: 'var(--reefpi-color-error)',
@@ -26,6 +27,7 @@ export default function MetricTile ({
   label,
   unit = '',
   band,
+  period = 60,
   globalRange, // lifted range from parent (optional)
   defaultRange = '1d',
   formatValue = v => v.toFixed(2),
@@ -139,6 +141,19 @@ export default function MetricTile ({
                 <TrendArrow trend={parseFloat(trend)} precision={trendPrecision} />
               )}
             </div>
+
+            <TelemetryStatus points={points} period={period} loading={loading} error={error} onRetry={refetch} />
+
+            {band && (
+              <div style={{
+                color: 'var(--reefpi-color-text-muted)',
+                fontSize: '0.7rem',
+                fontVariantNumeric: 'tabular-nums'
+              }}
+              >
+                Target {band[0]}–{band[1]}{unit ? ` ${unit}` : ''}
+              </div>
+            )}
 
             {/* Custom slot (e.g. sub-label from PhTile/AtoTile) */}
             {children?.({ value: displayValue, points, hoverValue })}
@@ -316,6 +331,7 @@ MetricTile.propTypes = {
   label: PropTypes.string.isRequired,
   unit: PropTypes.string,
   band: PropTypes.arrayOf(PropTypes.number),
+  period: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   globalRange: PropTypes.string,
   defaultRange: PropTypes.string,
   formatValue: PropTypes.func,

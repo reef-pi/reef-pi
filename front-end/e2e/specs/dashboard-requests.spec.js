@@ -26,3 +26,30 @@ test('loading the dashboard makes no failing requests and no tile shows an error
   expect(failed).toEqual([])
   await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0)
 })
+
+test('configured tiles distinguish stale, failed, and empty telemetry responses', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api)
+  } finally {
+    await api.dispose()
+  }
+
+  await page.route('**/api/telemetry/temperature.display?range=*', route => route.fulfill({
+    json: [{ t: Date.now() - 5 * 60 * 1000, v: 78.2 }]
+  }))
+  await page.route('**/api/telemetry/ph.display?range=*', route => route.fulfill({
+    status: 500,
+    json: { error: 'test failure' }
+  }))
+  await page.route('**/api/telemetry/ato.reservoir?range=*', route => route.fulfill({ json: [] }))
+
+  await page.goto('/')
+  await new NavBar(page).expectShell()
+
+  await expect(page.getByTestId('dashboard-tile-temperature').getByTestId('telemetry-status')).toHaveAttribute('data-state', 'stale')
+  await expect(page.getByTestId('dashboard-tile-temperature')).toContainText(/Last reading \d+m ago/)
+  await expect(page.getByTestId('dashboard-tile-ph')).toContainText('HTTP 500')
+  await expect(page.getByTestId('dashboard-tile-ph').getByRole('button', { name: 'Retry' })).toBeVisible()
+  await expect(page.getByTestId('dashboard-tile-ato')).toContainText('No ATO data yet')
+})

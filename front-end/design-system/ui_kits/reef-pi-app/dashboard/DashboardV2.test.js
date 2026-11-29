@@ -21,10 +21,10 @@ jest.mock('./AlertCenter', () => ({
   AlertCenter: props => <section data-testid='alert-center' data-open={props.open ? 'yes' : 'no'} />
 }))
 jest.mock('./TemperatureTile', () => function MockTemperatureTile (props) {
-  return <section data-testid='temperature-tile' data-global-range={props.globalRange} data-label={props.label} data-alert={JSON.stringify(props.alert || null)} />
+  return <section data-testid='temperature-tile' data-global-range={props.globalRange} data-label={props.label} data-config={JSON.stringify({ unit: props.unit, safe: props.safe, warn: props.warn, critical: props.critical, period: props.period })} data-alert={JSON.stringify(props.alert || null)} />
 })
 jest.mock('./PhTile', () => function MockPhTile (props) {
-  return <section data-testid='ph-tile' data-global-range={props.globalRange} data-alert={JSON.stringify(props.alert || null)} />
+  return <section data-testid='ph-tile' data-global-range={props.globalRange} data-config={JSON.stringify({ unit: props.unit, band: props.band, period: props.period })} data-alert={JSON.stringify(props.alert || null)} />
 })
 jest.mock('./AtoTile', () => function MockAtoTile (props) {
   return <section data-testid='ato-tile' data-global-range={props.globalRange} data-target-level={props.targetLevel} data-alert={JSON.stringify(props.alert || null)} />
@@ -179,6 +179,37 @@ describe('design-system DashboardV2', () => {
     })
 
     expect(container.querySelector('[data-testid="temperature-tile"]').getAttribute('data-label')).toBe('AdafruitTempSensor')
+    cleanup()
+  })
+
+  it('passes selected controller units, thresholds, and check frequencies to telemetry tiles', () => {
+    window.localStorage.setItem('dashboard_config', JSON.stringify({
+      subscriptions: [
+        { resource: 'temperature', id: 'temp-2' },
+        { resource: 'ph', id: 'ph-2' }
+      ]
+    }))
+    const { container, cleanup } = renderDashboard({
+      equipment: [],
+      temperatureControllers: [
+        { id: 'temp-1', name: 'Wrong controller', fahrenheit: true, period: 60 },
+        { id: 'temp-2', name: 'Sump', fahrenheit: false, period: 15, min: 24, max: 27, notify: { enable: true, min: 22, max: 29 }, chart: { ymin: 20, ymax: 32 } }
+      ],
+      phProbes: [
+        { id: 'ph-1', period: 60 },
+        { id: 'ph-2', period: 30, min: 7.8, max: 8.4, chart: { unit: 'pH' } }
+      ],
+      atos: []
+    })
+
+    const temperature = container.querySelector('[data-testid="temperature-tile"]')
+    expect(temperature.getAttribute('data-label')).toBe('Sump')
+    expect(JSON.parse(temperature.getAttribute('data-config'))).toEqual({
+      unit: '°C', safe: [24, 27], warn: [22, 29], critical: [20, 32], period: 15
+    })
+    expect(JSON.parse(container.querySelector('[data-testid="ph-tile"]').getAttribute('data-config'))).toEqual({
+      unit: 'pH', band: [7.8, 8.4], period: 30
+    })
     cleanup()
   })
 
