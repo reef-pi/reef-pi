@@ -29,11 +29,11 @@ class about extends React.Component {
           { label: aboutText('version', 'Version'), value: info.version },
           {
             label: aboutText('website', 'Website'),
-            value: <a href='http://reef-pi.com'>reef-pi.com</a>
+            value: <a className='reefpi-about-link' href='http://reef-pi.com'>reef-pi.com</a>
           },
           {
             label: aboutText('github', 'GitHub'),
-            value: <a href='https://github.com/reef-pi/reef-pi'>github.com/reef-pi/reef-pi</a>
+            value: <a className='reefpi-about-link' href='https://github.com/reef-pi/reef-pi'>github.com/reef-pi/reef-pi</a>
           },
           {
             label: aboutText('copyright', 'Copyright'),

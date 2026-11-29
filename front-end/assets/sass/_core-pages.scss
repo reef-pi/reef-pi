@@ -522,6 +522,13 @@
   overflow-wrap: anywhere;
 }
 
+.reefpi-about-link {
+  align-items: center;
+  display: inline-flex;
+  min-height: var(--reefpi-tap-target-min);
+  min-width: var(--reefpi-tap-target-min);
+}
+
 .reefpi-controller-title {
   display: inline-flex;
   flex-wrap: wrap;
