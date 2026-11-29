@@ -181,6 +181,18 @@ a11y:
 ui-audit:
 	npm run ui-audit
 
+.PHONY: perf-prepare
+perf-prepare:
+	npm run perf:prepare -- $(ARGS)
+
+.PHONY: perf-phone
+perf-phone:
+	npm run perf:phone -- $(ARGS)
+
+.PHONY: perf-report
+perf-report:
+	npm run perf:report -- $(ARGS)
+
 .PHONY: guide-screenshots
 guide-screenshots:
 	make go

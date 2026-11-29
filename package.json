@@ -86,6 +86,7 @@
     "font-policy-check": "node front-end/design-system/scripts/font-policy-check.mjs",
     "perf:prepare": "node front-end/scripts/performance/prepare-artifacts.mjs",
     "perf:phone": "node front-end/scripts/performance/measure-phone.mjs",
+    "perf:report": "node front-end/scripts/performance/generate-report.mjs",
     "lint:no-bootstrap": "eslint front-end/src"
   },
   "repository": {
