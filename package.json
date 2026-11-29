@@ -72,6 +72,7 @@
     "jest-update-snapshot": "cross-env NODE_ENV=testing jest --coverage --all --updateSnapshot --env=jsdom",
     "test": "cross-env NODE_ENV=testing jest --all --updateSnapshot --no-cache --coverage --env=jsdom",
     "sass-lint": "sass-lint 'front-end/assets/sass/**/*.scss' --verbose",
+    "a11y": "playwright test front-end/e2e/specs/accessibility --project=a11y-chromium",
     "smoke": "playwright test --project=smoke-chromium",
     "pw-smoke": "playwright test --project=smoke-chromium",
     "pw-smoke:headed": "playwright test --project=smoke-chromium --headed",

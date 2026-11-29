@@ -173,6 +173,10 @@ api-doc:
 smoke:
 	npm run smoke
 
+.PHONY: a11y
+a11y:
+	npm run a11y
+
 .PHONY: ui-audit
 ui-audit:
 	npm run ui-audit
