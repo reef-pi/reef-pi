@@ -47,6 +47,14 @@ describe('seeded screen catalog', () => {
     }
   })
 
+  it('preserves the full seeded readiness anchors for configuration screens', () => {
+    const screens = Object.fromEntries(SEEDED_LANDING_SCREENS.map(screen => [screen.id, screen]))
+
+    expect(screens['configuration-drivers'].expectedText).toEqual(['Drivers', 'pca9685', 'ph', 'hs103'])
+    expect(screens['configuration-connectors'].expectedText).toEqual(['Add connector', 'O1', 'O8', 'I1', 'I3', 'J0', 'J1', 'AI1', 'AI2'])
+    expect(screens['configuration-telemetry'].expectedText).toEqual(['Telemetry', 'Adafruit.IO', 'MQTT'])
+  })
+
   it('rejects duplicate catalog IDs', () => {
     expect(() => validateSeededLandingScreens([
       { id: 'same', kind: 'module', route: '/one', expectedText: ['One'] },

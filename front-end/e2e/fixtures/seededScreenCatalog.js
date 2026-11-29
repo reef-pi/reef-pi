@@ -24,9 +24,9 @@ const REQUIRED_LANDING_SCREEN_IDS = [
 const SEEDED_LANDING_SCREENS = [
   { id: 'dashboard', kind: 'dashboard', route: '/', expectedText: ['Temperature', 'pH', 'ATO'] },
   { id: 'configuration-settings', kind: 'configuration', route: '/configuration', tab: '#config-nomatch', expectedText: ['Interface', 'Language'] },
-  { id: 'configuration-drivers', kind: 'configuration', route: '/configuration', tab: '#config-drivers', expectedText: ['pca9685'] },
-  { id: 'configuration-connectors', kind: 'configuration', route: '/configuration', tab: '#config-connectors', expectedText: ['O1'] },
-  { id: 'configuration-telemetry', kind: 'configuration', route: '/configuration', tab: '#config-telemetry', expectedText: ['Adafruit.IO', 'MQTT'] },
+  { id: 'configuration-drivers', kind: 'configuration', route: '/configuration', tab: '#config-drivers', expectedText: ['Drivers', 'pca9685', 'ph', 'hs103'] },
+  { id: 'configuration-connectors', kind: 'configuration', route: '/configuration', tab: '#config-connectors', expectedText: ['Add connector', 'O1', 'O8', 'I1', 'I3', 'J0', 'J1', 'AI1', 'AI2'] },
+  { id: 'configuration-telemetry', kind: 'configuration', route: '/configuration', tab: '#config-telemetry', expectedText: ['Telemetry', 'Adafruit.IO', 'MQTT'] },
   { id: 'configuration-authentication', kind: 'configuration', route: '/configuration', tab: '#config-authentication', expectedText: ['Credentials', 'Username'] },
   { id: 'configuration-errors', kind: 'configuration', route: '/configuration', tab: '#config-errors', expectedText: ['No errors recorded'] },
   { id: 'configuration-admin', kind: 'configuration', route: '/configuration', tab: '#config-admin', expectedText: ['Reload', 'Download current database'] },

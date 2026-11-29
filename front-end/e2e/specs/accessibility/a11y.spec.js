@@ -17,6 +17,7 @@ const {
   runAxeScan,
   writeAccessibilityReport
 } = require('../../fixtures/accessibilityScan')
+const { sortFindings } = require('../../fixtures/accessibilityPolicy')
 const baseline = require('../../accessibility/baseline.json')
 
 const reportPath = path.join(process.cwd(), 'test-results', 'accessibility', 'axe-report.json')
@@ -145,7 +146,7 @@ test.describe('seeded accessibility matrix', () => {
 
     expect(comparison, formatPolicyFailure(comparison)).toEqual({
       blocking: [],
-      matched: findings,
+      matched: sortFindings(findings),
       newLowerImpact: [],
       staleBaseline: []
     })
