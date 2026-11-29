@@ -13,7 +13,7 @@ charts,
 clear,واضح
 columns,
 configure,پیکربندی
-configured,
+configured,پیکربندی شده
 delete,حذف
 devmode_warning,
 disabled,غیرفعال شده
@@ -44,7 +44,7 @@ minimum,
 name,نام
 no,
 none,هیچ یک
-not_configured,
+not_configured,پیکربندی نشده
 off,
 ok,خوب
 on,
@@ -74,10 +74,10 @@ update,به روز رسانی
 upgrade_reef_pi,
 width,
 yes,
-ato:actions,
-ato:add_ato,
+ato:actions,عملیات برای {{name}}
+ato:add_ato,افزودن ATO
 ato:alert_after,
-ato:alert_summary,
+ato:alert_summary,پس از {{seconds}} ثانیه زمان روشن بودن پمپ
 ato:ato_usage,
 ato:chk_freq,
 ato:control,
@@ -87,32 +87,32 @@ ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
 ato:disable_on_alert,
-ato:empty_body,
-ato:empty_title,
-ato:empty_usage,
-ato:helper_pump,
-ato:helper_safety,
-ato:helper_sensor,
-ato:no_automatic_control,
-ato:pump_control,
+ato:empty_body,برای خودکارسازی دوزینگ پر کردن سطح آب، یک سنسور سطح آب را متصل کنید.
+ato:empty_title,ATO پیکربندی نشده است
+ato:empty_usage,هنوز مصرفی برای پر کردن سطح آب ثبت نشده است. مصرف پس از دستور reef-pi برای رسیدن به هدف پیکربندی‌شده نمایش داده می‌شود.
+ato:helper_pump,انتخاب کنید که reef-pi چه کاری را هنگام درخواست پر کردن سطح آب توسط ورودی انجام دهد. هدف تا زمانی که نوع کنترل انتخاب نشود، در دسترس نخواهد بود.
+ato:helper_safety,هشدارها از زمان تجمعی روشن بودن پمپ استفاده می‌کنند. غیرفعال کردن در هشدار، این کنترلر را پس از رسیدن به آستانه هشدار متوقف می‌کند.
+ato:helper_sensor,ورودی سطح آب را انتخاب کنید و مشخص کنید که reef-pi چگونه خوانش‌های تکراری را فیلتر می‌کند.
+ato:no_automatic_control,بدون کنترل خودکار
+ato:pump_control,کنترل پمپ
 ato:reset_usage,
-ato:safety_alerts,
-ato:sensor_timing,
+ato:safety_alerts,ایمنی و هشدارها
+ato:sensor_timing,سنسور و زمان‌بندی
 ato:title_delete,
 ato:total_seconds_pump_on,
 ato:warn_delete,
 ato:warn_reset,
-camera:capture_error,
+camera:capture_error,عکس‌برداری ناموفق بود.
 camera:capture_flags,
-camera:capture_pending,
-camera:empty_body,
-camera:empty_title,
+camera:capture_pending,در حال عکس‌برداری…
+camera:empty_body,برای شروع، یک تصویر ثبت کنید.
+camera:empty_title,هنوز تصویری وجود ندارد
 camera:enable,
-camera:images_error,
-camera:images_loading,
-camera:latest_image_alt,
-camera:retry_capture,
-camera:retry_images,
+camera:images_error,تصاویر بارگذاری نشدند.
+camera:images_loading,در حال بارگذاری تصاویر…
+camera:latest_image_alt,آخرین تصویر دوربین
+camera:retry_capture,تلاش مجدد برای عکس‌برداری
+camera:retry_images,تلاش مجدد
 camera:take_photo,
 camera:target_dir,
 camera:tick_interval,
@@ -142,118 +142,118 @@ capabilities:timers,
 collapsible:delete,
 collapsible:edit,
 color_picker:choose,
-configuration:about:controller_status,
-configuration:about:copyright,
+configuration:about:controller_status,وضعیت کنترلر
+configuration:about:copyright,کپی‌رایت
 configuration:about:current_time,پیکربندی:در باره:
-configuration:about:github,
-configuration:about:ip_address,
+configuration:about:github,GitHub
+configuration:about:ip_address,آدرس IP
 configuration:about:modifications,
-configuration:about:product,
-configuration:about:raspberry_pi,
+configuration:about:product,محصول
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,پیکربندی:در باره: وضعیت
 configuration:about:uptime,پیکربندی:در باره: زمان فعلی
 configuration:about:version,پیکربندی:در باره: نسخه
 configuration:about:website,پیکربندی:در باره: سایت اینترنتی
-configuration:admin:account_description,
+configuration:admin:account_description,جلسه فعلی reef-pi را روی این دستگاه پایان دهید.
 configuration:admin:db_export,
 configuration:admin:db_import,
-configuration:admin:db_import_description,
-configuration:admin:db_import_failed,
-configuration:admin:db_import_pending,
-configuration:admin:db_import_pending_button,
-configuration:admin:db_import_success,
-configuration:admin:db_import_title,
-configuration:admin:install,
+configuration:admin:db_import_description,پایگاه داده فعلی را با پشتیبان‌بندی انتخاب‌شده جایگزین کنید.
+configuration:admin:db_import_failed,امکان وارد کردن پایگاه داده وجود ندارد
+configuration:admin:db_import_pending,در حال وارد کردن پایگاه داده…
+configuration:admin:db_import_pending_button,در حال وارد کردن…
+configuration:admin:db_import_success,درخواست وارد کردن پایگاه داده ثبت شد
+configuration:admin:db_import_title,پایگاه داده فعلی جایگزین شود؟
+configuration:admin:install,نصب
 configuration:admin:poweroff,پیکربندی:مدیر: خاموش
-configuration:admin:poweroff_description,
-configuration:admin:poweroff_failed,
-configuration:admin:poweroff_pending,
-configuration:admin:poweroff_pending_button,
-configuration:admin:poweroff_success,
-configuration:admin:poweroff_title,
+configuration:admin:poweroff_description,میزبان را خاموش کنید. برای راه‌اندازی مجدد ممکن است به دسترسی فیزیکی نیاز باشد.
+configuration:admin:poweroff_failed,امکان خاموش کردن کنترلر وجود ندارد
+configuration:admin:poweroff_pending,در حال خاموش کردن کنترلر…
+configuration:admin:poweroff_pending_button,در حال خاموش کردن…
+configuration:admin:poweroff_success,درخواست خاموش کردن کنترلر ثبت شد
+configuration:admin:poweroff_title,کنترلر خاموش شود؟
 configuration:admin:reboot,پیکربندی:مدیر: راه اندازی مجدد
-configuration:admin:reboot_description,
-configuration:admin:reboot_failed,
-configuration:admin:reboot_pending,
-configuration:admin:reboot_pending_button,
-configuration:admin:reboot_success,
-configuration:admin:reboot_title,
+configuration:admin:reboot_description,سیستم عامل میزبان را راه‌اندازی مجدد کنید. کنترل در طول راه‌اندازی مجدد در دسترس نخواهد بود.
+configuration:admin:reboot_failed,امکان راه‌اندازی مجدد کنترلر وجود ندارد
+configuration:admin:reboot_pending,در حال راه‌اندازی مجدد کنترلر…
+configuration:admin:reboot_pending_button,در حال راه‌اندازی مجدد…
+configuration:admin:reboot_success,درخواست راه‌اندازی مجدد کنترلر ثبت شد
+configuration:admin:reboot_title,کنترلر راه‌اندازی مجدد شود؟
 configuration:admin:reload,پیکربندی:مدیر: بارگیری مجدد
-configuration:admin:reload_description,
-configuration:admin:reload_failed,
-configuration:admin:reload_pending,
-configuration:admin:reload_pending_button,
-configuration:admin:reload_success,
-configuration:admin:reload_title,
-configuration:admin:section_account,
-configuration:admin:section_controller,
-configuration:admin:section_database,
-configuration:admin:section_power,
-configuration:admin:section_software,
-configuration:admin:select_database,
-configuration:admin:selected_file,
+configuration:admin:reload_description,سرویس reef-pi را بدون راه‌اندازی مجدد میزبان راه‌اندازی مجدد کنید.
+configuration:admin:reload_failed,امکان بارگذاری مجدد reef-pi وجود ندارد
+configuration:admin:reload_pending,در حال بارگذاری مجدد reef-pi…
+configuration:admin:reload_pending_button,در حال بارگذاری مجدد…
+configuration:admin:reload_success,reef-pi بارگذاری مجدد شد
+configuration:admin:reload_title,آیا reef-pi را بارگذاری مجدد می‌کنید؟
+configuration:admin:section_account,حساب کاربری
+configuration:admin:section_controller,سرویس کنترلر
+configuration:admin:section_database,پایگاه داده
+configuration:admin:section_power,تغذیه سیستم
+configuration:admin:section_software,به‌روزرسانی نرم‌افزار
+configuration:admin:select_database,انتخاب پشتیبان‌گیری از پایگاه داده
+configuration:admin:selected_file,انتخاب شده: {{name}}
 configuration:admin:sign_out,پیکربندی:مدیر: خروج
-configuration:admin:upgrade_description,
-configuration:admin:upgrade_failed,
-configuration:admin:upgrade_pending,
-configuration:admin:upgrade_pending_button,
-configuration:admin:upgrade_success,
-configuration:admin:upgrade_title,
-configuration:admin:version,
+configuration:admin:upgrade_description,نصب نسخه reef-pi بر اساس شماره نسخه. سرویس کنترلر راه‌اندازی مجدد می‌شود.
+configuration:admin:upgrade_failed,نصب reef-pi ناموفق بود
+configuration:admin:upgrade_pending,در حال نصب reef-pi…
+configuration:admin:upgrade_pending_button,در حال نصب…
+configuration:admin:upgrade_success,درخواست نصب reef-pi ثبت شد
+configuration:admin:upgrade_title,نصب reef-pi {{version}}؟
+configuration:admin:version,نسخه
 configuration:authentication:credentials,پیکربندی: احراز هویت: اعتبارنامه
 configuration:authentication:error_pass,پیکربندی: احراز هویت:خطای عبور
 configuration:authentication:error_user,پیکربندی: احراز هویت :خطای کاربر
-configuration:changes_saved,
+configuration:changes_saved,تغییرات ذخیره شد
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,
-configuration:display:brightness,
-configuration:display:brightness_failed,
-configuration:display:brightness_pending,
-configuration:display:brightness_success,
-configuration:display:display,
-configuration:display:state_off,
-configuration:display:state_on,
-configuration:display:toggle_failed_off,
-configuration:display:toggle_failed_on,
-configuration:display:toggle_pending_off,
-configuration:display:toggle_pending_on,
-configuration:display:toggle_success_off,
-configuration:display:toggle_success_on,
-configuration:display:turn_off,
-configuration:display:turn_on,
-configuration:display:turning_off,
-configuration:display:turning_on,
+configuration:display:brightness,روشنایی
+configuration:display:brightness_failed,تنظیم روشنایی ناموفق بود
+configuration:display:brightness_pending,در حال تنظیم روشنایی…
+configuration:display:brightness_success,روشنایی روی {{brightness}} تنظیم شد
+configuration:display:display,نمایشگر
+configuration:display:state_off,خاموش
+configuration:display:state_on,روشن
+configuration:display:toggle_failed_off,خاموش کردن نمایشگر ناموفق بود
+configuration:display:toggle_failed_on,روشن کردن نمایشگر ناموفق بود
+configuration:display:toggle_pending_off,در حال خاموش کردن نمایشگر…
+configuration:display:toggle_pending_on,در حال روشن کردن نمایشگر…
+configuration:display:toggle_success_off,نمایشگر خاموش شد
+configuration:display:toggle_success_on,نمایشگر روشن شد
+configuration:display:turn_off,خاموش کردن
+configuration:display:turn_on,روشن کردن
+configuration:display:turning_off,در حال خاموش کردن…
+configuration:display:turning_on,در حال روشن کردن…
 configuration:drivers:provision,
 configuration:drivers:provision_title,
 configuration:drivers:title_delete,
 configuration:drivers:type,
 configuration:drivers:warn_delete,
 configuration:errors:alert,Alert
-configuration:errors:clear_all,
-configuration:errors:clear_description,
-configuration:errors:clear_failed,
-configuration:errors:clear_title,
-configuration:errors:cleared,
-configuration:errors:clearing,
-configuration:errors:count,
-configuration:errors:dismiss,
-configuration:errors:dismiss_action,
-configuration:errors:dismissing,
-configuration:errors:empty_body,
-configuration:errors:empty_title,
-configuration:errors:history,
-configuration:errors:message,
-configuration:errors:module,
-configuration:errors:time,
-configuration:errors:title,
-configuration:errors:unknown_source,
-configuration:save_changes,
-configuration:save_failed,
-configuration:saving,
-configuration:section_advanced,
-configuration:section_appearance,
-configuration:section_capabilities,
-configuration:section_controller,
+configuration:errors:clear_all,پاک کردن همه
+configuration:errors:clear_description,این کار همه خطاهای ثبت‌شده را از کنترلر حذف می‌کند.
+configuration:errors:clear_failed,پاک کردن خطاها ناموفق بود
+configuration:errors:clear_title,پاک کردن همه خطاها؟
+configuration:errors:cleared,خطاها پاک شدند
+configuration:errors:clearing,در حال پاک کردن خطاها…
+configuration:errors:count,{{count}} خطا ثبت شده است
+configuration:errors:dismiss,بستن خطای {{module}}
+configuration:errors:dismiss_action,بستن
+configuration:errors:dismissing,در حال بستن…
+configuration:errors:empty_body,خطاهای کنترلر در اینجا نمایش داده می‌شوند.
+configuration:errors:empty_title,خطایی ثبت نشده است
+configuration:errors:history,تاریخچه خطاها
+configuration:errors:message,پیام
+configuration:errors:module,ماژول
+configuration:errors:time,زمان
+configuration:errors:title,خطاها
+configuration:errors:unknown_source,منبع ناشناخته
+configuration:save_changes,ذخیره تغییرات
+configuration:save_failed,ذخیره‌سازی ناموفق بود
+configuration:saving,در حال ذخیره‌سازی
+configuration:section_advanced,پیشرفته
+configuration:section_appearance,ظاهر
+configuration:section_capabilities,قابلیت‌ها
+configuration:section_controller,کنترلر
 configuration:settings:address,
 configuration:settings:alert_health_check,
 configuration:settings:brightness,
@@ -284,68 +284,68 @@ configuration:tab:drivers,پیکربندی:برگه: احراز هویت
 configuration:tab:errors,پیکربندی:برگه: خطاها
 configuration:tab:settings,پیکربندی:برگه: تنظیمات
 configuration:tab:telemetry,پیکربندی:برگه: تله متری
-configuration:unsaved_changes,
-cron:daily_at,
-cron:daily_fields,
+configuration:unsaved_changes,تغییرات ذخیره‌نشده
+cron:daily_at,هر روز در ساعت {{time}}
+cron:daily_fields,"هر روز: ساعت {{hour}}, دقیقه {{minute}}, ثانیه {{second}}"
 cron:day_of_month,
 cron:hour,
 cron:minute,
 cron:month,
-cron:schedule_fields,
+cron:schedule_fields,"روز {{day}}, ماه {{month}}, روز هفته {{week}}: ساعت {{hour}}, دقیقه {{minute}}, ثانیه {{second}}"
 cron:second,
 cron:week,
 dashboard:back_to_dashboard,
 dashboard:blank_panel,
-dashboard:setup_ato,
-dashboard:setup_ato_description,
-dashboard:setup_equipment,
-dashboard:setup_equipment_description,
-dashboard:setup_heading,
-dashboard:setup_intro,
-dashboard:setup_ph,
-dashboard:setup_ph_description,
-dashboard:setup_temperature,
-dashboard:setup_temperature_description,
-doser:actions,
-doser:add_pump,
+dashboard:setup_ato,راه‌اندازی ATO
+dashboard:setup_ato_description,یک کنترلر پر کردن خودکار اضافه کنید.
+dashboard:setup_equipment,افزودن تجهیزات
+dashboard:setup_equipment_description,پمپ‌ها، گرم‌کن‌ها یا سایر تجهیزات کنترل‌شده با خروجی را متصل کنید.
+dashboard:setup_heading,تکمیل راه‌اندازی
+dashboard:setup_intro,قابلیت‌های کنترلر که قصد استفاده از آن‌ها را دارید اضافه کنید.
+dashboard:setup_ph,راه‌اندازی pH
+dashboard:setup_ph_description,یک پروب pH اضافه و کالیبره کنید.
+dashboard:setup_temperature,راه‌اندازی دما
+dashboard:setup_temperature_description,یک پروب دما برای خوانش زنده اضافه کنید.
+doser:actions,عملیات برای {{name}}
+doser:add_pump,افزودن پمپ دوزینگ
 doser:calibrate,
 doser:calibration:current_rate,
-doser:calibration:dispensing,
-doser:calibration:duration_help,
-doser:calibration:intro,
-doser:calibration:intro_stepper,
-doser:calibration:measured_help,
+doser:calibration:dispensing,در حال دوزینگ {{volume}} mL. پس از توقف پمپ، استوانه را بررسی کنید.
+doser:calibration:duration_help,مدت زمان کارکرد پمپ، به ثانیه
+doser:calibration:intro,خروجی پمپ را در یک استوانه مدرج قرار دهید، پمپ را اجرا کنید و سپس حجم دوز شده را وارد کنید. reef-pi از آن برای محاسبه تعداد mL دوز شده در ثانیه استفاده می‌کند.
+doser:calibration:intro_stepper,خروجی پمپ را در یک استوانه مدرج قرار دهید و حجم مشخصی را دوز کنید. اگر استوانه حجم متفاوتی نشان داد، حجم پمپ در هر دور را تنظیم کنید.
+doser:calibration:measured_help,دوز شده در {{duration}} ثانیه با سرعت {{speed}} %
 doser:calibration:measured_volume,
-doser:calibration:measured_volume_label,
-doser:calibration:not_calibrated,
+doser:calibration:measured_volume_label,حجم اندازه‌گیری شده
+doser:calibration:not_calibrated,هنوز کالیبره نشده است
 doser:calibration:rate,
 doser:calibration:run,
-doser:calibration:run_failed,
-doser:calibration:run_hint,
-doser:calibration:run_hint_stepper,
-doser:calibration:running,
-doser:calibration:save_failed,
+doser:calibration:run_failed,پمپ شروع به کار نکرد. پمپ را بررسی کرده و دوباره تلاش کنید.
+doser:calibration:run_hint,با سرعت {{speed}} % به مدت {{duration}} ثانیه اجرا می‌شود
+doser:calibration:run_hint_stepper,{{volume}} mL دوز می‌کند
+doser:calibration:running,در حال راه‌اندازی پمپ…
+doser:calibration:save_failed,ذخیره نشد. حجم را بررسی کرده و دوباره تلاش کنید.
 doser:calibration:save_result,
-doser:calibration:saved,
-doser:calibration:saving,
-doser:calibration:schedule_on,
-doser:calibration:speed_help,
-doser:calibration:started,
-doser:calibration:step_dispense,
-doser:calibration:step_measure,
-doser:calibration:step_run,
-doser:calibration:volume_help,
-doser:connection,
+doser:calibration:saved,ذخیره شد
+doser:calibration:saving,در حال ذخیره‌سازی…
+doser:calibration:schedule_on,زمان‌بندی این پمپ فعال است، بنابراین ممکن است یک دوز زمان‌بندی شده در حین اندازه‌گیری اجرا شود. برای نتیجه دقیق، ابتدا پمپ را خاموش کنید.
+doser:calibration:speed_help,درصد سرعت کامل، ۱ تا ۱۰۰
+doser:calibration:started,پمپ برای {{duration}} ثانیه شروع شد. پس از توقف، حجم را اندازه‌گیری کنید.
+doser:calibration:step_dispense,دوز کردن حجم
+doser:calibration:step_measure,ورود حجم اندازه‌گیری شده
+doser:calibration:step_run,اجرای پمپ
+doser:calibration:volume_help,حجم دوز شده، به mL
+doser:connection,اتصال
 doser:continuous,
-doser:continuous_mode,
+doser:continuous_mode,مداوم
 doser:delay,
 doser:direction,
 doser:direction_pin,
 doser:doser_usage,
-doser:dosing_section,
+doser:dosing_section,تزریق
 doser:duration,
-doser:empty_body,
-doser:empty_title,
+doser:empty_body,یک پمپ اضافه کنید تا تزریق دو جزئی، کلسیم یا کالک‌واصر را خودکار کنید.
+doser:empty_title,هنوز پمپ تزریقی وجود ندارد
 doser:microstep:1/16,
 doser:microstep:1/2,
 doser:microstep:1/32,
@@ -356,32 +356,32 @@ doser:microstepping,
 doser:ms_pin_a,
 doser:ms_pin_b,
 doser:ms_pin_c,
-doser:pump_section,
+doser:pump_section,پمپ
 doser:soft_start,
 doser:speed,
 doser:spr,
 doser:step_pin,
 doser:title_delete,
 doser:type,
-doser:type_dcpump,
-doser:type_stepper,
+doser:type_dcpump,موتور DC
+doser:type_stepper,استپر
 doser:volume,
 doser:volume_ml,
 doser:vpr,
 doser:warn_delete,
 doser:warn_reset,
-equipment:actions,
-equipment:add,
+equipment:actions,عملیات تجهیزات
+equipment:add,افزودن تجهیزات
 equipment:boot_delay,
 equipment:chart:barchart,
 equipment:chart:ctrlpanel,
-equipment:command_failed,
-equipment:command_pending,
-equipment:command_state_unknown,
-equipment:commanded_off,
-equipment:commanded_on,
-equipment:no_equipment,
-equipment:no_equipment_body,
+equipment:command_failed,دستور ناموفق بود
+equipment:command_pending,دستور در انتظار
+equipment:command_state_unknown,وضعیت دستور نامشخص
+equipment:commanded_off,خاموش شد
+equipment:commanded_on,روشن شد
+equipment:no_equipment,هنوز تجهیزاتی وجود ندارد
+equipment:no_equipment_body,اولین پمپ، آبگرم‌کن یا اسکیمر خود را اضافه کنید.
 equipment:sort,Sort
 equipment:sort_name_az,Name (A→Z)
 equipment:sort_name_za,Name (Z→A)
@@ -411,16 +411,16 @@ health_chart:cpu_memory,
 health_chart:current,
 health_chart:historical,
 instances:warn_delete,
-journal:actions,
+journal:actions,عملیات برای {{name}}
 journal:add_entry,
 journal:comment,
 journal:description,
-journal:details,
-journal:empty_body,
-journal:empty_title,
-journal:no_recent_entries,
-journal:recent_entries,
-journal:recent_entry,
+journal:details,جزئیات
+journal:empty_body,مشاهدات، تغییرات پارامترها و افزودن موجودات زنده را ثبت کنید.
+journal:empty_title,موردی در دفترچه ثبت نشده است
+journal:no_recent_entries,مورد اخیر وجود ندارد
+journal:recent_entries,موارد اخیر
+journal:recent_entry,مورد {{number}}
 journal:timestamp,
 journal:title_delete,
 journal:unit,واحد
@@ -438,69 +438,69 @@ language:nl,Nederlands
 language:pt,Portuguesa
 language:pt-BR,Português (Brasil)
 language:zh,中文
-lighting:actions,
-lighting:add_light,
+lighting:actions,عملیات
+lighting:add_light,افزودن چراغ
 lighting:add_point,
 lighting:change_mode,
-lighting:channel,
+lighting:channel,کانال نور
 lighting:channel_name,
-lighting:channels_summary,
+lighting:channels_summary,کانال‌ها
 lighting:chart_color,
-lighting:configured_intensity,
-lighting:control_mode,
-lighting:controller_actions,
-lighting:current_intensity,
+lighting:configured_intensity,پیکربندی شده
+lighting:control_mode,حالت کنترل
+lighting:controller_actions,عملیات برای {{name}}
+lighting:current_intensity,جاری
 lighting:cyclic_period,
 lighting:cyclic_phase_shift,
-lighting:empty_body,
-lighting:empty_title,
-lighting:fixture_help,
-lighting:fixture_settings,
-lighting:fixture_summary,
-lighting:intensity_at,
-lighting:intensity_limit,
-lighting:intensity_percent,
-lighting:intensity_slider,
-lighting:interval_preview,
-lighting:interval_preview_caption,
-lighting:interval_preview_description,
+lighting:empty_body,یک چراغ LED یا کانال نور اضافه کنید تا برنامه روشنایی مرجان خود را خودکار کنید.
+lighting:empty_title,چراغی پیکربندی نشده است
+lighting:fixture_help,نام چراغ را مشخص کنید، جک آن را انتخاب کنید و هر کانال PWM را در زیر پیکربندی کنید.
+lighting:fixture_settings,تنظیمات چراغ
+lighting:fixture_summary,چراغ
+lighting:intensity_at,شدت در {{time}} (%)
+lighting:intensity_limit,محدوده شدت: ۰–۱۰۰٪
+lighting:intensity_percent,شدت (%)
+lighting:intensity_slider,اسلایدر شدت
+lighting:interval_preview,پیش‌نمایش شدت ۲۴ ساعته
+lighting:interval_preview_caption,شدت (%) در طول زمان محلی. مقادیر دقیق در زیر فهرست شده است.
+lighting:interval_preview_description,{{count}} نقطه برنامه از {{start}} تا {{end}}، با شدت از ۰ تا ۱۰۰ درصد.
 lighting:jack,Jack
 lighting:lightning_flash_slot,
 lighting:lightning_frequency,
 lighting:lightning_intensity,
-lighting:maximum_percent,
-lighting:minimum_percent,
+lighting:maximum_percent,حداکثر (%)
+lighting:minimum_percent,حداقل (%)
 lighting:mode_auto,
 lighting:mode_manual,
 lighting:mode_mixed,
-lighting:pin,
-lighting:profile_circadian,
-lighting:profile_cyclic,
-lighting:profile_diurnal,
-lighting:profile_fixed,
-lighting:profile_help_circadian,
-lighting:profile_help_cyclic,
-lighting:profile_help_diurnal,
-lighting:profile_help_fixed,
-lighting:profile_help_interval,
-lighting:profile_help_lightning,
-lighting:profile_help_lunar,
-lighting:profile_help_random,
-lighting:profile_help_sine,
-lighting:profile_help_solar,
-lighting:profile_interval,
-lighting:profile_lightning,
-lighting:profile_lunar,
-lighting:profile_random,
-lighting:profile_sine,
-lighting:profile_solar,
+lighting:pin,پین
+lighting:profile_circadian,ریتم شبانه‌روزی
+lighting:profile_cyclic,چرخه‌ای
+lighting:profile_diurnal,روزی
+lighting:profile_fixed,ثابت
+lighting:profile_help_circadian,ترکیب شدت‌های سپیده‌دم و نیمروز در یک چرخهٔ روزانه.
+lighting:profile_help_cyclic,تکرار یک چرخه با استفاده از دوره و جابه‌جایی فاز آن.
+lighting:profile_help_diurnal,افزایش و کاهش تدریجی شدت در طول بازهٔ زمانی روز.
+lighting:profile_help_fixed,حفظ یک شدت ثابت در طول بازهٔ زمانی تنظیم‌شده.
+lighting:profile_help_interval,درج تدریجی یکنواخت بین نقاط دقیق شدت در طول بازهٔ زمانی تنظیم‌شده.
+lighting:profile_help_lightning,تولید فلاش‌های رعد و برق تنظیم‌شده در طول یک بازهٔ زمانی.
+lighting:profile_help_lunar,پیروی از چرخهٔ ماه بر اساس تاریخ شناخته‌شدهٔ ماه کامل.
+lighting:profile_help_random,تغییر تصادفی شدت در طول بازهٔ زمانی تنظیم‌شده.
+lighting:profile_help_sine,پیروی از یک موج سینوسی نرم در طول بازهٔ زمانی تنظیم‌شده.
+lighting:profile_help_solar,پیروی از زمان‌بندی خورشیدی برای عرض و طول جغرافیایی تنظیم‌شده.
+lighting:profile_interval,فاصله
+lighting:profile_lightning,رعد و برق
+lighting:profile_lunar,ماه
+lighting:profile_random,تصادفی
+lighting:profile_sine,سینوسی
+lighting:profile_solar,خورشیدی
 lighting:remove,
-lighting:schedule_help,
-lighting:schedule_points,
+lighting:schedule_help,زمان‌ها به‌طور یکنواخت بین شروع و پایان توزیع می‌شوند. هر شدت دقیق را از 0 تا 100٪ وارد کنید.
+lighting:schedule_points,نقاط زمان‌بندی
 lighting:solar_latitude,
 lighting:solar_longitude,
-lighting:time,
-lighting:time_not_set,
+lighting:time,زمان
+lighting:time_not_set,زمان تنظیم نشده
 lighting:title_delete,
 lighting:warn_change,
 lighting:warn_delete,
@@ -509,13 +509,13 @@ log:emitter,
 log:time,
 log:type,
 macro:action,
-macro:actions,
-macro:add_macro,
+macro:actions,عملیات برای {{name}}
+macro:add_macro,افزودن ماکرو
 macro:alert:message,
 macro:alert:title,
 macro:drag_to_reorder,Drag to reorder
-macro:empty_body,
-macro:empty_title,
+macro:empty_body,یک ماکرو بسازید تا چندین عملیات تجهیزات را به‌توالی اجرا کنید.
+macro:empty_title,هنوز ماکرویی وجود ندارد
 macro:one_step_required,
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
@@ -525,101 +525,101 @@ macro:reverting,
 macro:run,
 macro:running,
 macro:steps,
-macro:summary_section,
+macro:summary_section,ماکرو
 macro:system,
 macro:title_delete,
 macro:turn_off,
 macro:turn_on,
 macro:wait:duration,
 macro:warn_delete,
-nav:collapse,
-nav:configure,
-nav:expand,
-nav:main,
-nav:more,
-nav:observe,
-nav:operate,
-nav:sign_out,
-nav:skip_to_content,
-nav:tagline,
-page:ato,
-page:camera,
-page:configuration,
-page:dashboard,
-page:doser,
-page:equipment,
-page:journal,
-page:lighting,
-page:macro,
-page:manager,
-page:ph,
-page:temperature,
-page:timers,
-ph:actions,
-ph:add_probe,
+nav:collapse,جمع‌کردن ناوبری
+nav:configure,پیکربندی
+nav:expand,بازکردن ناوبری
+nav:main,ناوبری اصلی
+nav:more,بیشتر
+nav:observe,مشاهده
+nav:operate,عملیات
+nav:sign_out,خروج
+nav:skip_to_content,پرش به محتوای اصلی
+nav:tagline,کنترلر آکواریوم
+page:ato,سنجش سطح آب و پرکردن خودکار
+page:camera,عکس‌های استخر که بر اساس زمان‌بندی گرفته می‌شوند
+page:configuration,تنظیمات کنترلر و سخت‌افزار متصل
+page:dashboard,خوانش‌های زنده و تجهیزات این کنترلر
+page:doser,پمپ‌های دوزینگ و زمان‌بندی آن‌ها
+page:equipment,خروجی‌ها و تجهیزاتی که توسط آن‌ها تغذیه می‌شوند
+page:journal,یادداشت‌ها و اندازه‌گیری‌های دستی برای استخر شما
+page:lighting,کانال‌های نور و پروفایل‌های روزانه آن‌ها
+page:macro,روتین‌های چندمرحله‌ای که می‌توانید در صورت نیاز اجرا کنید
+page:manager,کنترلرهای reef-pi دیگر در شبکهٔ شما
+page:ph,سنجگرهای pH و کالیبراسیون آن‌ها
+page:temperature,سنجگرهای دما با کنترل گرمایش و سرمایش
+page:timers,عملیات زمان‌بندی‌شده برای تجهیزات و ماکروها
+ph:actions,عملیات برای {{name}}
+ph:add_probe,افزودن سنسور pH
 ph:alert_above,
 ph:alert_below,
-ph:alert_range,
-ph:buffer_help,
+ph:alert_range,محدوده هشدار
+ph:buffer_help,pH محلول بافر
 ph:calibrate,
-ph:calibrate_requires_off,
-ph:calibration_intro,
+ph:calibrate_requires_off,برای کالیبراسیون، سنسور را خاموش کنید
+ph:calibration_intro,سنسور را بشویید و در هر محلول بافر قرار دهید. قبل از ذخیره‌سازی نقطه، صبر کنید تا خوانش ثابت شود. نقطه میانی اول است؛ نقاط دوم و پایین اختیاری هستند.
 ph:chart:current,
 ph:chart:historical,
 ph:chart:usage,
-ph:chart_alerts,
+ph:chart_alerts,نمودار و هشدارها
 ph:chart_color,
-ph:chart_range,
+ph:chart_range,محدوده نمودار
 ph:chart_unit,
 ph:chart_ymax,
 ph:chart_ymin,
 ph:check_frequency,
 ph:control,
-ph:control_dependency,
-ph:control_section,
+ph:control_dependency,برای تنظیم آستانه‌ها و مکانیزم‌ها، تجهیزات یا یک ماکرو را انتخاب کنید.
+ph:control_section,کنترل
 ph:controlequipment,
 ph:controlmacro,
 ph:controlnothing,
 ph:current_reading,
-ph:empty_body,
-ph:empty_readings,
-ph:empty_title,
-ph:helper_chart,
-ph:helper_control,
-ph:helper_probe,
+ph:empty_body,برای پایش و کنترل pH ریف، یک سنسور اضافه کنید.
+ph:empty_readings,هنوز خوانش pH وجود ندارد. داده‌ها پس از اولین نمونه‌برداری موفق ظاهر می‌شوند.
+ph:empty_title,هنوز هیچ پروب pH پیکربندی نشده است
+ph:helper_chart,نحوه ترسیم خوانش‌ها و محدوده‌ای که خارج از آن reef-pi هشدار ارسال می‌کند.
+ph:helper_control,تجهیزات یا ماکرویی که هنگام عبور خوانش از آستانه، pH را بالا یا پایین می‌آورد. هیسترزیس از جابجایی مکرر نزدیک آستانه جلوگیری می‌کند.
+ph:helper_probe,ورودی آنالوگی که سنسور به آن متصل است و فرکانس خوانش آن توسط reef-pi.
 ph:hysteresis,
 ph:hysteresis_less_than,
 ph:low_point,
 ph:lower_function,
 ph:lower_threshold,
 ph:midpoint,
-ph:monitoring_only,
-ph:optional,
-ph:probe_sampling,
+ph:monitoring_only,فقط پایش
+ph:optional,اختیاری
+ph:probe_sampling,سنسور و نمونه‌برداری
 ph:run_calibration,
 ph:second_point,
-ph:step_failed,
-ph:step_locked,
-ph:step_stored,
-ph:step_storing,
+ph:step_failed,ذخیره نشد. سنسور را بررسی کرده و دوباره تلاش کنید.
+ph:step_locked,ابتدا نقطه قبلی را ذخیره کنید.
+ph:step_stored,ذخیره شد
+ph:step_storing,در حال ذخیره‌سازی…
 ph:transformer,
 ph:upper_function,
 ph:upper_threshold,
-ph:waiting_reading,
+ph:waiting_reading,در انتظار خوانش از سنسور…
 ph:warn_delete,
 ph:warn_reset,
 signin:invalidcredentials,
 signin:password,
 signin:signin,
 signin:username,
-status:details,
-status:error_count,
-status:ip,
-status:no_errors,
-status:time,
-status:title,
-status:uptime,
-status:version,
+status:details,جزئیات سیستم
+status:error_count,خطاها: {{count}}
+status:ip,آدرس IP
+status:no_errors,هیچ خطایی ثبت نشده است
+status:time,زمان کنترلر
+status:title,وضعیت کنترلر
+status:uptime,فعال از
+status:version,نسخه
 telemetry:main:current-limit,
 telemetry:main:email-alerts,
 telemetry:main:historical-limit,
@@ -632,10 +632,10 @@ telemetry:notification:port,
 telemetry:notification:server,
 telemetry:notification:to,
 telemetry:notification:username,
-temperature:actions,
+temperature:actions,عملیات برای {{name}}
 temperature:alert_above,
 temperature:alert_below,
-temperature:alert_range,
+temperature:alert_range,محدوده هشدار
 temperature:analog_input,ورودی آنالوگ
 temperature:calibrate,
 temperature:calibration:apply,
@@ -646,65 +646,65 @@ temperature:chart:down,
 temperature:chart:historical,
 temperature:chart:up,
 temperature:chart_color,
-temperature:chart_range,
+temperature:chart_range,محدوده نمودار
 temperature:chart_ymax,
 temperature:chart_ymin,
 temperature:check_frequency,
 temperature:control,
-temperature:control_safety,
+temperature:control_safety,کنترل و ایمنی
 temperature:controlequipment,
 temperature:controlmacro,
 temperature:controlnothing,
 temperature:current_reading,
-temperature:empty_readings,
+temperature:empty_readings,هنوز خوانش دما وجود ندارد. داده‌ها پس از اولین نمونه‌برداری موفق ظاهر می‌شوند.
 temperature:fahrenheit,
 temperature:fail_safe,Fail safe (disable heater on sensor error)
 temperature:heater_cooler,
-temperature:helper_control,
-temperature:helper_sensor,
-temperature:helper_visualization,
+temperature:helper_control,قبل از تنظیم آستانه‌های آبگرم‌کن یا خنک‌کن، یک هدف کنترل را انتخاب کنید. حالت ایمن (Fail-safe) کنترل آبگرم‌کن را هنگام گزارش خطا توسط سنسور غیرفعال می‌کند.
+temperature:helper_sensor,یک منبع دما و فرکانس نمونه‌برداری آن توسط reef-pi را انتخاب کنید.
+temperature:helper_visualization,محدوده نمودار و آستانه‌های اختیاری اعلان را تنظیم کنید.
 temperature:hysteresis,
 temperature:hysteresis_less_than,
 temperature:lower_function,
 temperature:lower_threshold,
-temperature:monitoring_only,
+temperature:monitoring_only,فقط پایش
 temperature:sensor,
-temperature:sensor_sampling,
-temperature:source,
+temperature:sensor_sampling,سنسور و نمونه‌برداری
+temperature:source,منبع
 temperature:temperature,
 temperature:unit,واحد
 temperature:upper_function,
 temperature:upper_threshold,
-temperature:visualization_alerts,
+temperature:visualization_alerts,بصری‌سازی و هشدارها
 temperature:warn_delete,
 temperature:warn_reset,
 timers:action,
-timers:action_section,
-timers:actions,
-timers:add_timer,
+timers:action_section,عملیات
+timers:actions,عملیات برای {{name}}
+timers:add_timer,افزودن تایمر
 timers:after,
 timers:and_then,
 timers:duration,
-timers:empty_body,
-timers:empty_title,
+timers:empty_body,با ایجاد تایمر، رویدادهای روشن/خاموش تجهیزات را زمان‌بندی کنید.
+timers:empty_title,هنوز تایمری وجود ندارد
 timers:function,
 timers:message,
 timers:reverse,
 timers:revert,
 timers:run,
-timers:schedule_section,
+timers:schedule_section,زمان‌بندی
 timers:sec,
 timers:stay_off,
 timers:stay_on,
 timers:subject,
-timers:target,
+timers:target,هدف
 timers:title_delete,
 timers:turn_back_off,
 timers:turn_back_on,
 timers:turn_off,
 timers:turn_on,
 timers:warn_delete,
-timers:when,
+timers:when,زمان
 validation:a_must_be_greater_than_b,
 validation:a_must_be_less_than_b,
 validation:a_must_differ_from_b,

@@ -13,7 +13,7 @@ charts,
 clear,
 columns,
 configure,
-configured,
+configured,कॉन्फ़िगर किया गया
 delete,
 devmode_warning,
 disabled,
@@ -44,7 +44,7 @@ minimum,
 name,
 no,
 none,
-not_configured,
+not_configured,कॉन्फ़िगर नहीं किया गया
 off,
 ok,
 on,
@@ -74,10 +74,10 @@ update,
 upgrade_reef_pi,
 width,
 yes,
-ato:actions,
-ato:add_ato,
+ato:actions,{{name}} के लिए क्रियाएँ
+ato:add_ato,ATO जोड़ें
 ato:alert_after,
-ato:alert_summary,
+ato:alert_summary,{{seconds}} सेकंड पंप-ऑन समय के बाद
 ato:ato_usage,
 ato:chk_freq,
 ato:control,
@@ -87,32 +87,32 @@ ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
 ato:disable_on_alert,
-ato:empty_body,
-ato:empty_title,
-ato:empty_usage,
-ato:helper_pump,
-ato:helper_safety,
-ato:helper_sensor,
-ato:no_automatic_control,
-ato:pump_control,
+ato:empty_body,टॉप-ऑफ़ डोज़िंग को स्वचालित करने के लिए एक वॉटर लेवल सेंसर कनेक्ट करें।
+ato:empty_title,कोई ATO कॉन्फ़िगर नहीं किया गया
+ato:empty_usage,अभी तक कोई टॉप-ऑफ़ उपयोग नहीं। उपयोग तब दिखाई देगा जब reef-pi कॉन्फ़िगर किए गए टारगेट का कमांड देगा।
+ato:helper_pump,चुनें कि reef-pi इनलेट टॉप-ऑफ़ का अनुरोध करने पर क्या कमांड देगा। टारगेट तब तक अनुपलब्ध रहेगा जब तक कोई कंट्रोल टाइप चुना नहीं जाता।
+ato:helper_safety,अलर्ट संचित पंप-ऑन समय का उपयोग करते हैं। अलर्ट पर निष्क्रिय करने से उस अलर्ट थ्रेशोल्ड को पार करने के बाद यह कंट्रोलर बंद हो जाता है।
+ato:helper_sensor,वॉटर-लेवल इनलेट चुनें और reef-pi बार-बार पढ़े गए रीडिंग्स को कैसे फ़िल्टर करता है।
+ato:no_automatic_control,कोई स्वचालित नियंत्रण नहीं
+ato:pump_control,पंप नियंत्रण
 ato:reset_usage,
-ato:safety_alerts,
-ato:sensor_timing,
+ato:safety_alerts,सुरक्षा और अलर्ट
+ato:sensor_timing,सेंसर और टाइमिंग
 ato:title_delete,
 ato:total_seconds_pump_on,
 ato:warn_delete,
 ato:warn_reset,
-camera:capture_error,
+camera:capture_error,इमेज कैप्चर विफल रहा।
 camera:capture_flags,
-camera:capture_pending,
-camera:empty_body,
-camera:empty_title,
+camera:capture_pending,कैप्चर हो रहा है…
+camera:empty_body,शुरू करने के लिए एक इमेज कैप्चर करें।
+camera:empty_title,अभी तक कोई इमेज नहीं
 camera:enable,
-camera:images_error,
-camera:images_loading,
-camera:latest_image_alt,
-camera:retry_capture,
-camera:retry_images,
+camera:images_error,इमेज लोड नहीं की जा सकीं।
+camera:images_loading,इमेज लोड हो रही हैं…
+camera:latest_image_alt,नवीनतम कैमरा इमेज
+camera:retry_capture,कैप्चर दोहराएं
+camera:retry_images,दोहराएं
 camera:take_photo,
 camera:target_dir,
 camera:tick_interval,
@@ -142,118 +142,118 @@ capabilities:timers,
 collapsible:delete,
 collapsible:edit,
 color_picker:choose,
-configuration:about:controller_status,
-configuration:about:copyright,
+configuration:about:controller_status,कंट्रोलर स्थिति
+configuration:about:copyright,कॉपीराइट
 configuration:about:current_time,
-configuration:about:github,
-configuration:about:ip_address,
+configuration:about:github,GitHub
+configuration:about:ip_address,IP पता
 configuration:about:modifications,
-configuration:about:product,
-configuration:about:raspberry_pi,
+configuration:about:product,उत्पाद
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,
 configuration:about:uptime,
 configuration:about:version,
 configuration:about:website,
-configuration:admin:account_description,
+configuration:admin:account_description,इस डिवाइस पर वर्तमान reef-pi सत्र समाप्त करें।
 configuration:admin:db_export,
 configuration:admin:db_import,
-configuration:admin:db_import_description,
-configuration:admin:db_import_failed,
-configuration:admin:db_import_pending,
-configuration:admin:db_import_pending_button,
-configuration:admin:db_import_success,
-configuration:admin:db_import_title,
-configuration:admin:install,
+configuration:admin:db_import_description,चुनी गई बैकअप से वर्तमान डेटाबेस को बदलें।
+configuration:admin:db_import_failed,डेटाबेस इम्पोर्ट नहीं किया जा सका
+configuration:admin:db_import_pending,डेटाबेस इम्पोर्ट हो रहा है…
+configuration:admin:db_import_pending_button,इम्पोर्ट हो रहा है…
+configuration:admin:db_import_success,डेटाबेस इम्पोर्ट अनुरोध किया गया
+configuration:admin:db_import_title,वर्तमान डेटाबेस बदलें?
+configuration:admin:install,इंस्टॉल करें
 configuration:admin:poweroff,
-configuration:admin:poweroff_description,
-configuration:admin:poweroff_failed,
-configuration:admin:poweroff_pending,
-configuration:admin:poweroff_pending_button,
-configuration:admin:poweroff_success,
-configuration:admin:poweroff_title,
+configuration:admin:poweroff_description,होस्ट को शट डाउन करें। इसे फिर से शुरू करने के लिए भौतिक पहुंच की आवश्यकता हो सकती है।
+configuration:admin:poweroff_failed,कंट्रोलर को पावर ऑफ़ नहीं किया जा सका
+configuration:admin:poweroff_pending,कंट्रोलर पावर ऑफ़ हो रहा है…
+configuration:admin:poweroff_pending_button,पावर ऑफ़ हो रहा है…
+configuration:admin:poweroff_success,कंट्रोलर पावर-ऑफ़ अनुरोध किया गया
+configuration:admin:poweroff_title,कंट्रोलर पावर ऑफ़ करें?
 configuration:admin:reboot,
-configuration:admin:reboot_description,
-configuration:admin:reboot_failed,
-configuration:admin:reboot_pending,
-configuration:admin:reboot_pending_button,
-configuration:admin:reboot_success,
-configuration:admin:reboot_title,
+configuration:admin:reboot_description,होस्ट ऑपरेटिंग सिस्टम को रीस्टार्ट करें। रीस्टार्ट के दौरान नियंत्रण अनुपलब्ध रहेगा।
+configuration:admin:reboot_failed,कंट्रोलर को रीबूट नहीं किया जा सका
+configuration:admin:reboot_pending,कंट्रोलर रीबूट हो रहा है…
+configuration:admin:reboot_pending_button,रीबूट हो रहा है…
+configuration:admin:reboot_success,कंट्रोलर रीबूट अनुरोध किया गया
+configuration:admin:reboot_title,कंट्रोलर रीबूट करें?
 configuration:admin:reload,
-configuration:admin:reload_description,
-configuration:admin:reload_failed,
-configuration:admin:reload_pending,
-configuration:admin:reload_pending_button,
-configuration:admin:reload_success,
-configuration:admin:reload_title,
-configuration:admin:section_account,
-configuration:admin:section_controller,
-configuration:admin:section_database,
-configuration:admin:section_power,
-configuration:admin:section_software,
-configuration:admin:select_database,
-configuration:admin:selected_file,
+configuration:admin:reload_description,होस्ट को रीबूट किए बिना reef-pi सेवा को रीस्टार्ट करें।
+configuration:admin:reload_failed,reef-pi को रीलोड नहीं किया जा सका
+configuration:admin:reload_pending,reef-pi पुनः लोड हो रहा है…
+configuration:admin:reload_pending_button,पुनः लोड हो रहा है…
+configuration:admin:reload_success,reef-pi पुनः लोड हो गया
+configuration:admin:reload_title,क्या reef-pi पुनः लोड करें?
+configuration:admin:section_account,खाता
+configuration:admin:section_controller,कंट्रोलर सेवा
+configuration:admin:section_database,डेटाबेस
+configuration:admin:section_power,सिस्टम पावर
+configuration:admin:section_software,सॉफ्टवेयर अपडेट
+configuration:admin:select_database,डेटाबेस बैकअप चुनें
+configuration:admin:selected_file,चयनित: {{name}}
 configuration:admin:sign_out,
-configuration:admin:upgrade_description,
-configuration:admin:upgrade_failed,
-configuration:admin:upgrade_pending,
-configuration:admin:upgrade_pending_button,
-configuration:admin:upgrade_success,
-configuration:admin:upgrade_title,
-configuration:admin:version,
+configuration:admin:upgrade_description,संस्करण के अनुसार reef-pi रिलीज़ इंस्टॉल करें। कंट्रोलर सेवा पुनः आरंभ होगी।
+configuration:admin:upgrade_failed,reef-pi इंस्टॉल नहीं किया जा सका
+configuration:admin:upgrade_pending,reef-pi इंस्टॉल हो रहा है…
+configuration:admin:upgrade_pending_button,इंस्टॉल हो रहा है…
+configuration:admin:upgrade_success,reef-pi इंस्टॉलेशन अनुरोधित
+configuration:admin:upgrade_title,क्या reef-pi {{version}} इंस्टॉल करें?
+configuration:admin:version,संस्करण
 configuration:authentication:credentials,
 configuration:authentication:error_pass,
 configuration:authentication:error_user,
-configuration:changes_saved,
+configuration:changes_saved,परिवर्तन सहेजे गए
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,
-configuration:display:brightness,
-configuration:display:brightness_failed,
-configuration:display:brightness_pending,
-configuration:display:brightness_success,
-configuration:display:display,
-configuration:display:state_off,
-configuration:display:state_on,
-configuration:display:toggle_failed_off,
-configuration:display:toggle_failed_on,
-configuration:display:toggle_pending_off,
-configuration:display:toggle_pending_on,
-configuration:display:toggle_success_off,
-configuration:display:toggle_success_on,
-configuration:display:turn_off,
-configuration:display:turn_on,
-configuration:display:turning_off,
-configuration:display:turning_on,
+configuration:display:brightness,चमक
+configuration:display:brightness_failed,चमक सेट नहीं की जा सकी
+configuration:display:brightness_pending,चमक सेट हो रही है…
+configuration:display:brightness_success,चमक {{brightness}} पर सेट की गई
+configuration:display:display,डिस्प्ले
+configuration:display:state_off,बंद
+configuration:display:state_on,चालू
+configuration:display:toggle_failed_off,डिस्प्ले बंद नहीं किया जा सका
+configuration:display:toggle_failed_on,डिस्प्ले चालू नहीं किया जा सका
+configuration:display:toggle_pending_off,डिस्प्ले बंद हो रहा है…
+configuration:display:toggle_pending_on,डिस्प्ले चालू हो रहा है…
+configuration:display:toggle_success_off,डिस्प्ले बंद कर दिया गया
+configuration:display:toggle_success_on,डिस्प्ले चालू कर दिया गया
+configuration:display:turn_off,बंद करें
+configuration:display:turn_on,चालू करें
+configuration:display:turning_off,बंद हो रहा है…
+configuration:display:turning_on,चालू हो रहा है…
 configuration:drivers:provision,
 configuration:drivers:provision_title,
 configuration:drivers:title_delete,
 configuration:drivers:type,
 configuration:drivers:warn_delete,
 configuration:errors:alert,Alert
-configuration:errors:clear_all,
-configuration:errors:clear_description,
-configuration:errors:clear_failed,
-configuration:errors:clear_title,
-configuration:errors:cleared,
-configuration:errors:clearing,
-configuration:errors:count,
-configuration:errors:dismiss,
-configuration:errors:dismiss_action,
-configuration:errors:dismissing,
-configuration:errors:empty_body,
-configuration:errors:empty_title,
-configuration:errors:history,
-configuration:errors:message,
-configuration:errors:module,
-configuration:errors:time,
-configuration:errors:title,
-configuration:errors:unknown_source,
-configuration:save_changes,
-configuration:save_failed,
-configuration:saving,
-configuration:section_advanced,
-configuration:section_appearance,
-configuration:section_capabilities,
-configuration:section_controller,
+configuration:errors:clear_all,सभी साफ़ करें
+configuration:errors:clear_description,इससे कंट्रोलर से सभी दर्ज त्रुटियां हटा दी जाएंगी।
+configuration:errors:clear_failed,त्रुटियां साफ़ नहीं की जा सकीं
+configuration:errors:clear_title,क्या सभी त्रुटियां साफ़ करें?
+configuration:errors:cleared,त्रुटियां साफ़ कर दी गईं
+configuration:errors:clearing,त्रुटियां साफ़ हो रही हैं…
+configuration:errors:count,{{count}} त्रुटियां दर्ज की गईं
+configuration:errors:dismiss,{{module}} त्रुटि नज़रअंदाज़ करें
+configuration:errors:dismiss_action,नज़रअंदाज़ करें
+configuration:errors:dismissing,नज़रअंदाज़ हो रहा है…
+configuration:errors:empty_body,"जब त्रुटियां होती हैं, तो वे यहाँ दिखाई देंगी।"
+configuration:errors:empty_title,कोई त्रुटि दर्ज नहीं की गई
+configuration:errors:history,त्रुटि इतिहास
+configuration:errors:message,संदेश
+configuration:errors:module,मॉड्यूल
+configuration:errors:time,समय
+configuration:errors:title,त्रुटियाँ
+configuration:errors:unknown_source,अज्ञात स्रोत
+configuration:save_changes,परिवर्तन सहेजें
+configuration:save_failed,सहेजने में विफल
+configuration:saving,सहेजा जा रहा है
+configuration:section_advanced,उन्नत
+configuration:section_appearance,दिखावट
+configuration:section_capabilities,क्षमताएँ
+configuration:section_controller,कंट्रोलर
 configuration:settings:address,
 configuration:settings:alert_health_check,
 configuration:settings:brightness,
@@ -284,68 +284,68 @@ configuration:tab:drivers,
 configuration:tab:errors,
 configuration:tab:settings,
 configuration:tab:telemetry,
-configuration:unsaved_changes,
-cron:daily_at,
-cron:daily_fields,
+configuration:unsaved_changes,असहेजे परिवर्तन
+cron:daily_at,हर दिन {{time}} पर
+cron:daily_fields,"हर दिन: घंटा {{hour}}, मिनट {{minute}}, सेकंड {{second}}"
 cron:day_of_month,
 cron:hour,
 cron:minute,
 cron:month,
-cron:schedule_fields,
+cron:schedule_fields,"दिन {{day}}, माह {{month}}, सप्ताह का दिन {{week}}: घंटा {{hour}}, मिनट {{minute}}, सेकंड {{second}}"
 cron:second,
 cron:week,
 dashboard:back_to_dashboard,
 dashboard:blank_panel,
-dashboard:setup_ato,
-dashboard:setup_ato_description,
-dashboard:setup_equipment,
-dashboard:setup_equipment_description,
-dashboard:setup_heading,
-dashboard:setup_intro,
-dashboard:setup_ph,
-dashboard:setup_ph_description,
-dashboard:setup_temperature,
-dashboard:setup_temperature_description,
-doser:actions,
-doser:add_pump,
+dashboard:setup_ato,ATO सेटअप करें
+dashboard:setup_ato_description,स्वचालित टॉप-ऑफ़ कंट्रोलर जोड़ें।
+dashboard:setup_equipment,उपकरण जोड़ें
+dashboard:setup_equipment_description,"पंप, हीटर या अन्य आउटलेट-नियंत्रित उपकरण जोड़ें।"
+dashboard:setup_heading,सेटअप पूरा करें
+dashboard:setup_intro,वह कंट्रोलर फ़ीचर जोड़ें जिन्हें आप उपयोग करने का इरादा रखते हैं।
+dashboard:setup_ph,pH सेटअप करें
+dashboard:setup_ph_description,pH प्रोब जोड़ें और कैलिब्रेट करें।
+dashboard:setup_temperature,तापमान सेटअप करें
+dashboard:setup_temperature_description,लाइव रीडिंग के लिए तापमान प्रोब जोड़ें।
+doser:actions,{{name}} के लिए कार्रवाएँ
+doser:add_pump,डोज़िंग पंप जोड़ें
 doser:calibrate,
 doser:calibration:current_rate,
-doser:calibration:dispensing,
-doser:calibration:duration_help,
-doser:calibration:intro,
-doser:calibration:intro_stepper,
-doser:calibration:measured_help,
+doser:calibration:dispensing,{{volume}} mL डोज़ किया जा रहा है। पंप रुकने के बाद सिलिंडर की जाँच करें।
+doser:calibration:duration_help,"पंप कितनी देर चलेगा, सेकंड में"
+doser:calibration:intro,"पंप आउटलेट को मापने वाले सिलिंडर में रखें, पंप चलाएँ, फिर डोज़ किया गया आयतन दर्ज करें। reef-pi इसका उपयोग यह निर्धारित करने के लिए करता है कि पंप प्रति सेकंड कितने mL डोज़ करता है।"
+doser:calibration:intro_stepper,"पंप आउटलेट को मापने वाले सिलिंडर में रखें और एक ज्ञात आयतन डोज़ करें। यदि सिलिंडर में आयतन अलग दिखाई देता है, तो पंप के प्रति घूर्णन आयतन को समायोजित करें।"
+doser:calibration:measured_help,{{duration}} s में {{speed}} % पर डोज़ किया गया
 doser:calibration:measured_volume,
-doser:calibration:measured_volume_label,
-doser:calibration:not_calibrated,
+doser:calibration:measured_volume_label,मापा गया आयतन
+doser:calibration:not_calibrated,अभी तक कैलिब्रेट नहीं किया गया
 doser:calibration:rate,
 doser:calibration:run,
-doser:calibration:run_failed,
-doser:calibration:run_hint,
-doser:calibration:run_hint_stepper,
-doser:calibration:running,
-doser:calibration:save_failed,
+doser:calibration:run_failed,पंप शुरू नहीं हुआ। पंप की जाँच करें और पुनः प्रयास करें।
+doser:calibration:run_hint,{{speed}} % पर {{duration}} s के लिए चलेगा
+doser:calibration:run_hint_stepper,{{volume}} mL डोज़ करेगा
+doser:calibration:running,पंप शुरू हो रहा है…
+doser:calibration:save_failed,सहेजा नहीं गया। आयतन की जाँच करें और पुनः प्रयास करें।
 doser:calibration:save_result,
-doser:calibration:saved,
-doser:calibration:saving,
-doser:calibration:schedule_on,
-doser:calibration:speed_help,
-doser:calibration:started,
-doser:calibration:step_dispense,
-doser:calibration:step_measure,
-doser:calibration:step_run,
-doser:calibration:volume_help,
-doser:connection,
+doser:calibration:saved,सहेजा गया
+doser:calibration:saving,सहेजा जा रहा है…
+doser:calibration:schedule_on,"इस पंप का शेड्यूल चालू है, इसलिए माप के दौरान एक शेड्यूल किया गया डोज़ चला सकता है। सटीक परिणाम के लिए पहले पंप बंद करें।"
+doser:calibration:speed_help,"पूर्ण गति का प्रतिशत, 1–100"
+doser:calibration:started,पंप {{duration}} s के लिए शुरू किया गया। रुकने के बाद आयतन मापें।
+doser:calibration:step_dispense,एक आयतन डोज़ करें
+doser:calibration:step_measure,मापा गया आयतन दर्ज करें
+doser:calibration:step_run,पंप चलाएँ
+doser:calibration:volume_help,"डोज़ करने के लिए आयतन, mL में"
+doser:connection,कनेक्शन
 doser:continuous,
-doser:continuous_mode,
+doser:continuous_mode,सतत
 doser:delay,
 doser:direction,
 doser:direction_pin,
 doser:doser_usage,
-doser:dosing_section,
+doser:dosing_section,डोज़िंग
 doser:duration,
-doser:empty_body,
-doser:empty_title,
+doser:empty_body,"टू-पार्ट, कैल्शियम या काल्कवासर डोज़िंग को स्वचालित करने के लिए एक पंप जोड़ें।"
+doser:empty_title,अभी तक कोई डोज़िंग पंप नहीं
 doser:microstep:1/16,
 doser:microstep:1/2,
 doser:microstep:1/32,
@@ -356,32 +356,32 @@ doser:microstepping,
 doser:ms_pin_a,
 doser:ms_pin_b,
 doser:ms_pin_c,
-doser:pump_section,
+doser:pump_section,पंप
 doser:soft_start,
 doser:speed,
 doser:spr,
 doser:step_pin,
 doser:title_delete,
 doser:type,
-doser:type_dcpump,
-doser:type_stepper,
+doser:type_dcpump,DC मोटर
+doser:type_stepper,स्टेपर
 doser:volume,
 doser:volume_ml,
 doser:vpr,
 doser:warn_delete,
 doser:warn_reset,
-equipment:actions,
-equipment:add,
+equipment:actions,उपकरण क्रियाएँ
+equipment:add,उपकरण जोड़ें
 equipment:boot_delay,
 equipment:chart:barchart,
 equipment:chart:ctrlpanel,
-equipment:command_failed,
-equipment:command_pending,
-equipment:command_state_unknown,
-equipment:commanded_off,
-equipment:commanded_on,
-equipment:no_equipment,
-equipment:no_equipment_body,
+equipment:command_failed,कमांड विफल
+equipment:command_pending,कमांड लंबित
+equipment:command_state_unknown,कमांड स्थिति अज्ञात
+equipment:commanded_off,बंद करने का आदेश दिया गया
+equipment:commanded_on,चालू करने का आदेश दिया गया
+equipment:no_equipment,अभी तक कोई उपकरण नहीं
+equipment:no_equipment_body,"अपना पहला पंप, हीटर या स्किमर जोड़ें।"
 equipment:sort,Sort
 equipment:sort_name_az,Name (A→Z)
 equipment:sort_name_za,Name (Z→A)
@@ -411,16 +411,16 @@ health_chart:cpu_memory,
 health_chart:current,
 health_chart:historical,
 instances:warn_delete,
-journal:actions,
+journal:actions,{{name}} के लिए क्रियाएँ
 journal:add_entry,
 journal:comment,
 journal:description,
-journal:details,
-journal:empty_body,
-journal:empty_title,
-journal:no_recent_entries,
-journal:recent_entries,
-journal:recent_entry,
+journal:details,विवरण
+journal:empty_body,"प्रेक्षण, पैरामीटर परिवर्तन और जीवों के जोड़ का रिकॉर्ड करें।"
+journal:empty_title,कोई जर्नल प्रविष्टि नहीं
+journal:no_recent_entries,कोई हाल की प्रविष्टि नहीं
+journal:recent_entries,हाल की प्रविष्टियाँ
+journal:recent_entry,प्रविष्टि {{number}}
 journal:timestamp,
 journal:title_delete,
 journal:unit,
@@ -438,69 +438,69 @@ language:nl,Nederlands
 language:pt,
 language:pt-BR,Português (Brasil)
 language:zh,
-lighting:actions,
-lighting:add_light,
+lighting:actions,क्रियाएँ
+lighting:add_light,लाइट जोड़ें
 lighting:add_point,
 lighting:change_mode,
-lighting:channel,
+lighting:channel,लाइट चैनल
 lighting:channel_name,
-lighting:channels_summary,
+lighting:channels_summary,चैनल
 lighting:chart_color,
-lighting:configured_intensity,
-lighting:control_mode,
-lighting:controller_actions,
-lighting:current_intensity,
+lighting:configured_intensity,कॉन्फ़िगर किया गया
+lighting:control_mode,नियंत्रण मोड
+lighting:controller_actions,{{name}} के लिए क्रियाएँ
+lighting:current_intensity,वर्तमान
 lighting:cyclic_period,
 lighting:cyclic_phase_shift,
-lighting:empty_body,
-lighting:empty_title,
-lighting:fixture_help,
-lighting:fixture_settings,
-lighting:fixture_summary,
-lighting:intensity_at,
-lighting:intensity_limit,
-lighting:intensity_percent,
-lighting:intensity_slider,
-lighting:interval_preview,
-lighting:interval_preview_caption,
-lighting:interval_preview_description,
+lighting:empty_body,अपने रीफ लाइटिंग शेड्यूल को स्वचालित करने के लिए एक LED फिक्सचर या लाइट चैनल जोड़ें।
+lighting:empty_title,कोई लाइट कॉन्फ़िगर नहीं
+lighting:fixture_help,"फिक्सचर का नाम दें, उसका जैक चुनें, और नीचे प्रत्येक PWM चैनल कॉन्फ़िगर करें।"
+lighting:fixture_settings,लाइट सेटिंग्स
+lighting:fixture_summary,फिक्सचर
+lighting:intensity_at,{{time}} पर तीव्रता (%)
+lighting:intensity_limit,तीव्रता सीमा: 0–100%
+lighting:intensity_percent,तीव्रता (%)
+lighting:intensity_slider,तीव्रता स्लाइडर
+lighting:interval_preview,24-घंटे तीव्रता पूर्वावलोकन
+lighting:interval_preview_caption,स्थानीय समय के अनुसार तीव्रता (%)। सटीक मान नीचे सूचीबद्ध हैं।
+lighting:interval_preview_description,"{{start}} से {{end}} तक {{count}} शेड्यूल बिंदु, तीव्रता 0 से 100 प्रतिशत तक।"
 lighting:jack,Jack
 lighting:lightning_flash_slot,
 lighting:lightning_frequency,
 lighting:lightning_intensity,
-lighting:maximum_percent,
-lighting:minimum_percent,
+lighting:maximum_percent,अधिकतम (%)
+lighting:minimum_percent,न्यूनतम (%)
 lighting:mode_auto,
 lighting:mode_manual,
 lighting:mode_mixed,
-lighting:pin,
-lighting:profile_circadian,
-lighting:profile_cyclic,
-lighting:profile_diurnal,
-lighting:profile_fixed,
-lighting:profile_help_circadian,
-lighting:profile_help_cyclic,
-lighting:profile_help_diurnal,
-lighting:profile_help_fixed,
-lighting:profile_help_interval,
-lighting:profile_help_lightning,
-lighting:profile_help_lunar,
-lighting:profile_help_random,
-lighting:profile_help_sine,
-lighting:profile_help_solar,
-lighting:profile_interval,
-lighting:profile_lightning,
-lighting:profile_lunar,
-lighting:profile_random,
-lighting:profile_sine,
-lighting:profile_solar,
+lighting:pin,पिन
+lighting:profile_circadian,सर्कैडियन
+lighting:profile_cyclic,चक्रीय
+lighting:profile_diurnal,दैनिक
+lighting:profile_fixed,स्थिर
+lighting:profile_help_circadian,दैनिक चक्र में उषा और मध्याह्न तीव्रता को मिलाएं।
+lighting:profile_help_cyclic,अपनी अवधि और फेज़ शिफ्ट का उपयोग करके एक चक्र दोहराएं।
+lighting:profile_help_diurnal,प्रकाश-काल विंडो में तीव्रता को बढ़ाएं और घटाएं।
+lighting:profile_help_fixed,कॉन्फ़िगर किए गए समय सीमा में एक तीव्रता बनाए रखें।
+lighting:profile_help_interval,कॉन्फ़िगर किए गए समय सीमा में सटीक तीव्रता बिंदुओं के बीच समान रूप से इंटरपोलेट करें।
+lighting:profile_help_lightning,समय सीमा के दौरान कॉन्फ़िगर किए गए बिजली के झटके उत्पन्न करें।
+lighting:profile_help_lunar,एक ज्ञात पूर्णिमा तिथि से चंद्र चक्र का पालन करें।
+lighting:profile_help_random,कॉन्फ़िगर किए गए समय सीमा में तीव्रता को यादृच्छिक रूप से बदलें।
+lighting:profile_help_sine,कॉन्फ़िगर किए गए समय सीमा में एक सुगम साइन तरंग का पालन करें।
+lighting:profile_help_solar,कॉन्फ़िगर किए गए अक्षांश और देशांतर के लिए सौर समय का पालन करें।
+lighting:profile_interval,अंतराल
+lighting:profile_lightning,बिजली
+lighting:profile_lunar,चंद्र
+lighting:profile_random,यादृच्छिक
+lighting:profile_sine,साइन
+lighting:profile_solar,सौर
 lighting:remove,
-lighting:schedule_help,
-lighting:schedule_points,
+lighting:schedule_help,समय शुरुआत और अंत के बीच समान रूप से वितरित होते हैं। 0 से 100% तक प्रत्येक सटीक तीव्रता दर्ज करें।
+lighting:schedule_points,शेड्यूल बिंदु
 lighting:solar_latitude,
 lighting:solar_longitude,
-lighting:time,
-lighting:time_not_set,
+lighting:time,समय
+lighting:time_not_set,समय सेट नहीं है
 lighting:title_delete,
 lighting:warn_change,
 lighting:warn_delete,
@@ -509,13 +509,13 @@ log:emitter,
 log:time,
 log:type,
 macro:action,
-macro:actions,
-macro:add_macro,
+macro:actions,{{name}} के लिए क्रियाएँ
+macro:add_macro,मैक्रो जोड़ें
 macro:alert:message,
 macro:alert:title,
 macro:drag_to_reorder,Drag to reorder
-macro:empty_body,
-macro:empty_title,
+macro:empty_body,कई उपकरण क्रियाओं को क्रम में चलाने के लिए एक मैक्रो बनाएं।
+macro:empty_title,अभी तक कोई मैक्रो नहीं
 macro:one_step_required,
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
@@ -525,101 +525,101 @@ macro:reverting,
 macro:run,
 macro:running,
 macro:steps,
-macro:summary_section,
+macro:summary_section,मैक्रो
 macro:system,
 macro:title_delete,
 macro:turn_off,
 macro:turn_on,
 macro:wait:duration,
 macro:warn_delete,
-nav:collapse,
-nav:configure,
-nav:expand,
-nav:main,
-nav:more,
-nav:observe,
-nav:operate,
-nav:sign_out,
-nav:skip_to_content,
-nav:tagline,
-page:ato,
-page:camera,
-page:configuration,
-page:dashboard,
-page:doser,
-page:equipment,
-page:journal,
-page:lighting,
-page:macro,
-page:manager,
-page:ph,
-page:temperature,
-page:timers,
-ph:actions,
-ph:add_probe,
+nav:collapse,नेविगेशन संकुचित करें
+nav:configure,कॉन्फ़िगर करें
+nav:expand,नेविगेशन विस्तारित करें
+nav:main,मुख्य नेविगेशन
+nav:more,और
+nav:observe,परीक्षण करें
+nav:operate,संचालित करें
+nav:sign_out,साइन आउट
+nav:skip_to_content,मुख्य सामग्री पर जाएं
+nav:tagline,एक्वैरियम कंट्रोलर
+page:ato,जल स्तर संवेदन और स्वचालित टॉप-ऑफ
+page:camera,शेड्यूल पर कैप्चर किए गए टैंक फोटो
+page:configuration,कंट्रोलर सेटिंग्स और कनेक्टेड हार्डवेयर
+page:dashboard,इस कंट्रोलर के लिए लाइव रीडिंग्स और उपकरण
+page:doser,डोजिंग पंप और उनके शेड्यूल
+page:equipment,आउटलेट और वे उपकरण जो उनसे संचालित होते हैं
+page:journal,आपके टैंक के लिए नोट्स और मैनुअल माप
+page:lighting,लाइट चैनल और उनके दैनिक प्रोफ़ाइल
+page:macro,मल्टी-स्टेप रूटीन जिन्हें आप मांग पर चला सकते हैं
+page:manager,आपके नेटवर्क पर अन्य reef-pi कंट्रोलर
+page:ph,pH प्रोब और उनकी कैलिब्रेशन
+page:temperature,हीटर और चिलर नियंत्रण के साथ तापमान प्रोब
+page:timers,उपकरण और मैक्रो के लिए शेड्यूल किए गए क्रियाएँ
+ph:actions,{{name}} के लिए क्रियाएँ
+ph:add_probe,pH प्रोब जोड़ें
 ph:alert_above,
 ph:alert_below,
-ph:alert_range,
-ph:buffer_help,
+ph:alert_range,चेतावनी सीमा
+ph:buffer_help,बफर विलयन का pH
 ph:calibrate,
-ph:calibrate_requires_off,
-ph:calibration_intro,
+ph:calibrate_requires_off,कैलिब्रेट करने के लिए प्रोब बंद करें
+ph:calibration_intro,प्रोब को धोएं और इसे प्रत्येक बफर विलयन में रखें। बिंदु संग्रहीत करने से पहले पठन के स्थिर होने की प्रतीक्षा करें। मध्य बिंदु पहले आता है; दूसरा और निम्न बिंदु वैकल्पिक हैं।
 ph:chart:current,
 ph:chart:historical,
 ph:chart:usage,
-ph:chart_alerts,
+ph:chart_alerts,चार्ट और चेतावनियाँ
 ph:chart_color,
-ph:chart_range,
+ph:chart_range,चार्ट सीमा
 ph:chart_unit,
 ph:chart_ymax,
 ph:chart_ymin,
 ph:check_frequency,
 ph:control,
-ph:control_dependency,
-ph:control_section,
+ph:control_dependency,थ्रेशोल्ड और तंत्र सेट करने के लिए उपकरण या मैक्रो चुनें।
+ph:control_section,नियंत्रण
 ph:controlequipment,
 ph:controlmacro,
 ph:controlnothing,
 ph:current_reading,
-ph:empty_body,
-ph:empty_readings,
-ph:empty_title,
-ph:helper_chart,
-ph:helper_control,
-ph:helper_probe,
+ph:empty_body,रीफ pH की निगरानी और नियंत्रण के लिए एक प्रोब जोड़ें।
+ph:empty_readings,अभी तक कोई pH पठन नहीं है। पहली सफल नमूना लेने के बाद डेटा दिखाई देगा।
+ph:empty_title,अभी तक कोई pH प्रोब नहीं
+ph:helper_chart,पठन कैसे चार्ट किए जाते हैं और reef-pi किस सीमा के बाहर चेतावनी भेजता है।
+ph:helper_control,उपकरण या मैक्रो जो थ्रेशोल्ड पार होने पर pH बढ़ाता या घटाता है। हिस्टेरेसिस थ्रेशोल्ड के पास बार-बार स्विचिंग को रोकता है।
+ph:helper_probe,प्रोब किस एनालॉग इनपुट से जुड़ी है और reef-pi इसे कितनी बार पढ़ता है।
 ph:hysteresis,
 ph:hysteresis_less_than,
 ph:low_point,
 ph:lower_function,
 ph:lower_threshold,
 ph:midpoint,
-ph:monitoring_only,
-ph:optional,
-ph:probe_sampling,
+ph:monitoring_only,केवल निगरानी
+ph:optional,वैकल्पिक
+ph:probe_sampling,प्रोब और सैंपलिंग
 ph:run_calibration,
 ph:second_point,
-ph:step_failed,
-ph:step_locked,
-ph:step_stored,
-ph:step_storing,
+ph:step_failed,संग्रहीत नहीं हुआ। प्रोब की जाँच करें और पुनः प्रयास करें।
+ph:step_locked,पहले पिछला बिंदु संग्रहीत करें।
+ph:step_stored,संग्रहीत
+ph:step_storing,संग्रहीत हो रहा है…
 ph:transformer,
 ph:upper_function,
 ph:upper_threshold,
-ph:waiting_reading,
+ph:waiting_reading,प्रोब से पठन के लिए प्रतीक्षा कर रहा है…
 ph:warn_delete,
 ph:warn_reset,
 signin:invalidcredentials,
 signin:password,
 signin:signin,
 signin:username,
-status:details,
-status:error_count,
-status:ip,
-status:no_errors,
-status:time,
-status:title,
-status:uptime,
-status:version,
+status:details,सिस्टम विवरण
+status:error_count,त्रुटियाँ: {{count}}
+status:ip,IP पता
+status:no_errors,कोई त्रुटि दर्ज नहीं हुई
+status:time,कंट्रोलर समय
+status:title,कंट्रोलर स्थिति
+status:uptime,चालू से
+status:version,संस्करण
 telemetry:main:current-limit,
 telemetry:main:email-alerts,
 telemetry:main:historical-limit,
@@ -632,10 +632,10 @@ telemetry:notification:port,
 telemetry:notification:server,
 telemetry:notification:to,
 telemetry:notification:username,
-temperature:actions,
+temperature:actions,{{name}} के लिए क्रियाएँ
 temperature:alert_above,
 temperature:alert_below,
-temperature:alert_range,
+temperature:alert_range,चेतावनी सीमा
 temperature:analog_input,
 temperature:calibrate,
 temperature:calibration:apply,
@@ -646,65 +646,65 @@ temperature:chart:down,
 temperature:chart:historical,
 temperature:chart:up,
 temperature:chart_color,
-temperature:chart_range,
+temperature:chart_range,चार्ट सीमा
 temperature:chart_ymax,
 temperature:chart_ymin,
 temperature:check_frequency,
 temperature:control,
-temperature:control_safety,
+temperature:control_safety,नियंत्रण और सुरक्षा
 temperature:controlequipment,
 temperature:controlmacro,
 temperature:controlnothing,
 temperature:current_reading,
-temperature:empty_readings,
+temperature:empty_readings,अभी तक कोई तापमान पठन नहीं है। पहली सफल नमूना लेने के बाद डेटा दिखाई देगा।
 temperature:fahrenheit,
 temperature:fail_safe,Fail safe (disable heater on sensor error)
 temperature:heater_cooler,
-temperature:helper_control,
-temperature:helper_sensor,
-temperature:helper_visualization,
+temperature:helper_control,हीटर या चिलर थ्रेशोल्ड सेट करने से पहले एक नियंत्रण लक्ष्य चुनें। फेल-सेफ सेंसर त्रुटि रिपोर्ट करने पर हीटर नियंत्रण को अक्षम कर देता है।
+temperature:helper_sensor,एक तापमान स्रोत चुनें और reef-pi इसे कितनी बार सैंपल करता है।
+temperature:helper_visualization,चार्ट सीमा और वैकल्पिक सूचना थ्रेशोल्ड सेट करें।
 temperature:hysteresis,
 temperature:hysteresis_less_than,
 temperature:lower_function,
 temperature:lower_threshold,
-temperature:monitoring_only,
+temperature:monitoring_only,केवल निगरानी
 temperature:sensor,
-temperature:sensor_sampling,
-temperature:source,
+temperature:sensor_sampling,सेंसर और सैंपलिंग
+temperature:source,स्रोत
 temperature:temperature,
 temperature:unit,
 temperature:upper_function,
 temperature:upper_threshold,
-temperature:visualization_alerts,
+temperature:visualization_alerts,विज़ुअलाइज़ेशन और चेतावनियाँ
 temperature:warn_delete,
 temperature:warn_reset,
 timers:action,
-timers:action_section,
-timers:actions,
-timers:add_timer,
+timers:action_section,क्रिया
+timers:actions,{{name}} के लिए क्रियाएँ
+timers:add_timer,टाइमर जोड़ें
 timers:after,
 timers:and_then,
 timers:duration,
-timers:empty_body,
-timers:empty_title,
+timers:empty_body,टाइमर बनाकर उपकरण के चालू/बंद इवेंट शेड्यूल करें।
+timers:empty_title,अभी तक कोई टाइमर नहीं
 timers:function,
 timers:message,
 timers:reverse,
 timers:revert,
 timers:run,
-timers:schedule_section,
+timers:schedule_section,शेड्यूल
 timers:sec,
 timers:stay_off,
 timers:stay_on,
 timers:subject,
-timers:target,
+timers:target,लक्ष्य
 timers:title_delete,
 timers:turn_back_off,
 timers:turn_back_on,
 timers:turn_off,
 timers:turn_on,
 timers:warn_delete,
-timers:when,
+timers:when,कब
 validation:a_must_be_greater_than_b,
 validation:a_must_be_less_than_b,
 validation:a_must_differ_from_b,
