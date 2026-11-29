@@ -20,6 +20,16 @@ let unexpectedDoserCalibrationRequests
 let holdDoserRun
 let releaseDoserRun
 let failFirstDoserSave
+let browserErrors
+
+function observeBrowserErrors (page) {
+  const errors = []
+  page.on('pageerror', error => errors.push(`pageerror: ${error.message}`))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+  return errors
+}
 
 async function openPhSummary (page) {
   await page.goto('/ph')
@@ -83,42 +93,40 @@ test.beforeEach(async ({ page, baseURL }) => {
   holdDoserRun = false
   releaseDoserRun = undefined
   failFirstDoserSave = false
+  browserErrors = observeBrowserErrors(page)
   await page.route('**/api/phprobes/*/read', route => route.fulfill({ json: { value: 8.12 } }))
   await page.route('**/api/phprobes/*/calibratepoint', async route => {
     phCalibrationCalls.push(await route.request().postDataJSON())
     await route.fulfill({ json: {} })
   })
-  await page.route('**/api/doser/pumps/*/calibrate/**', route => {
+  await page.route('**/api/doser/pumps/**', async route => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
-    return route.abort()
-  })
-  await page.route('**/api/doser/pumps/*/calibrate', async route => {
-    const request = route.request()
-    const pathname = new URL(request.url()).pathname
-    if (request.method() !== 'POST') {
-      unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
+    const method = request.method()
+    const runEndpoint = /^\/api\/doser\/pumps\/[^/]+\/calibrate$/.test(pathname)
+    const saveEndpoint = /^\/api\/doser\/pumps\/[^/]+\/calibrate\/save$/.test(pathname)
+
+    if (method === 'POST' && runEndpoint) {
+      doserRunCalls.push(await request.postDataJSON())
+      if (holdDoserRun) {
+        await new Promise(resolve => { releaseDoserRun = resolve })
+      }
+      return route.fulfill({ json: {} })
+    }
+
+    if (method === 'POST' && saveEndpoint) {
+      doserSaveCalls.push(await request.postDataJSON())
+      if (failFirstDoserSave && doserSaveCalls.length === 1) {
+        return route.fulfill({ status: 500, contentType: 'text/plain', body: 'calibration save failed' })
+      }
+      return route.fulfill({ json: {} })
+    }
+
+    if (!['GET', 'HEAD'].includes(method)) {
+      unexpectedDoserCalibrationRequests.push(`${method} ${pathname}`)
       return route.abort()
     }
-    doserRunCalls.push(await request.postDataJSON())
-    if (holdDoserRun) {
-      await new Promise(resolve => { releaseDoserRun = resolve })
-    }
-    return route.fulfill({ json: {} })
-  })
-  await page.route('**/api/doser/pumps/*/calibrate/save', async route => {
-    const request = route.request()
-    const pathname = new URL(request.url()).pathname
-    if (request.method() !== 'POST') {
-      unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
-      return route.abort()
-    }
-    doserSaveCalls.push(await request.postDataJSON())
-    if (failFirstDoserSave && doserSaveCalls.length === 1) {
-      return route.fulfill({ status: 500, contentType: 'text/plain', body: 'calibration save failed' })
-    }
-    return route.fulfill({ json: {} })
+    return route.fallback()
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
@@ -138,6 +146,7 @@ test('pH keeps its summary, edit form, and calibration states distinct', async (
   const calibrationRow = await openPhSummary(page)
   await openPhCalibration(page, calibrationRow)
   expect(phCalibrationCalls).toEqual([])
+  expect(browserErrors).toEqual([])
 })
 
 test('pH fits every supported theme and target width', async ({ page }) => {
@@ -167,7 +176,6 @@ test('pH fits every supported theme and target width', async ({ page }) => {
       await openPhEditor(page, row)
       await expectNoHorizontalOverflow(page, viewport.width)
 
-      await page.goto('/ph')
       row = await openPhSummary(page)
       const dialog = await openPhCalibration(page, row)
       await expectNoHorizontalOverflow(page, viewport.width)
@@ -178,23 +186,28 @@ test('pH fits every supported theme and target width', async ({ page }) => {
       await dialog.getByRole('button', { name: 'Cancel' }).click()
     }
   }
+
+  expect(browserErrors).toEqual([])
 })
 
 test('Doser calibration keeps a failed measurement retryable without an extra pump run', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 320, height: 700 })
   holdDoserRun = true
   failFirstDoserSave = true
 
   const row = await openDoserSummary(page)
   const dialog = await openDoserCalibration(page, row)
+  await expect(dialog.locator('.doser-calibration__notice')).toBeVisible()
   const runStep = dialog.locator('[data-calibration-step="run"]')
   const run = dialog.getByTestId('doser-calibration-run')
   await expectMinTapTarget(run)
   await run.click()
   await expect(runStep).toHaveAttribute('data-status', 'running')
+  await expectNoHorizontalOverflow(page, 320)
   await expect.poll(() => typeof releaseDoserRun).toBe('function')
   releaseDoserRun()
   await expect(runStep).toHaveAttribute('data-status', 'started')
+  await expectNoHorizontalOverflow(page, 320)
 
   const measureStep = dialog.locator('[data-calibration-step="measure"]')
   const measured = dialog.getByRole('spinbutton', { name: 'Measured volume' })
@@ -203,10 +216,12 @@ test('Doser calibration keeps a failed measurement retryable without an extra pu
   await expectMinTapTarget(save)
   await save.click()
   await expect(measureStep).toHaveAttribute('data-status', 'failed')
+  await expectNoHorizontalOverflow(page, 320)
   await expect(measured).toHaveValue('7.5')
   await expect(save).toBeEnabled()
   await save.click()
   await expect(measureStep).toHaveAttribute('data-status', 'saved')
+  await expectNoHorizontalOverflow(page, 320)
 
   await expectMinTapTarget(dialog.getByTestId('smoke-doser-calibration-close'))
   expect(doserRunCalls).toEqual([{ speed: 50, duration: 15 }])
@@ -215,6 +230,9 @@ test('Doser calibration keeps a failed measurement retryable without an extra pu
     { volume: 7.5, duration: 15, speed: 50 }
   ])
   expect(unexpectedDoserCalibrationRequests).toEqual([])
+  expect(browserErrors).toEqual([
+    'console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)'
+  ])
 })
 
 test('Doser fits every supported theme and target width', async ({ page }) => {
@@ -238,7 +256,6 @@ test('Doser fits every supported theme and target width', async ({ page }) => {
       await openDoserEditor(page, row)
       await expectNoHorizontalOverflow(page, viewport.width)
 
-      await page.goto('/doser')
       row = await openDoserSummary(page)
       const dialog = await openDoserCalibration(page, row)
       await expectNoHorizontalOverflow(page, viewport.width)
@@ -253,4 +270,5 @@ test('Doser fits every supported theme and target width', async ({ page }) => {
   expect(doserRunCalls).toEqual([])
   expect(doserSaveCalls).toEqual([])
   expect(unexpectedDoserCalibrationRequests).toEqual([])
+  expect(browserErrors).toEqual([])
 })

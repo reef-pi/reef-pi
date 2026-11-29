@@ -44,6 +44,16 @@ async function expectReducedMotion (page) {
       .map(value => Number.parseFloat(value))
   })
   expect(durations.every(duration => duration === 0)).toBe(true)
+
+  const drawerTrigger = page.getByRole('button', { name: 'More routes' })
+  if (await drawerTrigger.isVisible()) {
+    await drawerTrigger.click()
+    const drawer = page.getByRole('dialog', { name: 'Navigation drawer' })
+    await expect(drawer).toBeVisible()
+    await expect(drawer).toHaveCSS('animation-name', 'none')
+    await page.getByRole('button', { name: 'Close navigation' }).click()
+    await expect(drawer).not.toBeVisible()
+  }
 }
 
 module.exports = {
