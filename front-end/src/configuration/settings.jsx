@@ -283,7 +283,7 @@ export class RawSettings extends React.Component {
           <div className='reefpi-settings-grid'>
             {this.toRow('name')}
             {this.toRow('interface')}
-            <FormField label={i18n.t('configuration:settings:address')}>
+            <FormField id='to-row-address' label={i18n.t('configuration:settings:address')}>
               <div className='reefpi-settings-address'>
                 <div className='reefpi-settings-protocol' role='group' aria-label={i18n.t('configuration:settings:address')}>
                   <Button

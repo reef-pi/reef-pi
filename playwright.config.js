@@ -50,6 +50,18 @@ module.exports = defineConfig({
       }
     },
     {
+      name: 'a11y-chromium',
+      dependencies: ['setup'],
+      testMatch: /specs\/accessibility\/.*\.spec\.js/,
+      timeout: 300000,
+      outputDir: 'test-results/accessibility/playwright',
+      use: {
+        browserName: 'chromium',
+        storageState: 'front-end/e2e/.auth/user.json',
+        viewport: { width: 1440, height: 1000 }
+      }
+    },
+    {
       name: 'guide-screenshots-desktop',
       dependencies: ['setup'],
       testMatch: /guides\/guide-\d+\.spec\.js/,

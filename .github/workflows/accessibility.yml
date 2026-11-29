@@ -1,0 +1,56 @@
+name: Accessibility
+on:
+  push:
+    paths:
+      - 'front-end/**/*.js'
+      - 'front-end/**/*.jsx'
+      - 'front-end/**/*.css'
+      - 'front-end/**/*.scss'
+      - 'front-end/**/*.csv'
+      - 'front-end/e2e/accessibility/**/*.json'
+      - 'playwright.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'Makefile'
+      - '.github/workflows/accessibility.yml'
+  pull_request:
+    paths:
+      - 'front-end/**/*.js'
+      - 'front-end/**/*.jsx'
+      - 'front-end/**/*.css'
+      - 'front-end/**/*.scss'
+      - 'front-end/**/*.csv'
+      - 'front-end/e2e/accessibility/**/*.json'
+      - 'playwright.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'Makefile'
+      - '.github/workflows/accessibility.yml'
+
+jobs:
+  accessibility:
+    name: Accessibility
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.2'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: make install
+      - run: npx playwright install --with-deps chromium
+      - run: make go
+      - run: make ui
+      - run: make a11y
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-artifacts
+          path: |
+            test-results/accessibility
+            playwright-report
+            test-results/playwright
+          if-no-files-found: ignore

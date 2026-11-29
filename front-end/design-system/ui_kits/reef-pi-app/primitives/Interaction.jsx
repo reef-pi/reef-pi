@@ -130,8 +130,8 @@ export function Dialog ({
 
 function MenuItemButton ({ item, onClose }) {
   const handleSelect = event => {
-    item.onSelect?.(event)
     onClose?.()
+    item.onSelect?.(event)
   }
 
   return (
@@ -152,6 +152,7 @@ function MenuItemButton ({ item, onClose }) {
 
 export function Menu ({
   buttonAriaLabel,
+  buttonId,
   buttonLabel,
   children,
   items = []
@@ -217,6 +218,7 @@ export function Menu ({
         aria-label={buttonAriaLabel}
         aria-expanded={open}
         aria-haspopup='menu'
+        id={buttonId}
         onClick={() => setOpen(value => !value)}
         ref={buttonRef}
         style={actionButtonStyle}
@@ -373,6 +375,7 @@ MenuItemButton.propTypes = {
 
 Menu.propTypes = {
   buttonAriaLabel: PropTypes.string,
+  buttonId: PropTypes.string,
   buttonLabel: PropTypes.node.isRequired,
   children: PropTypes.node,
   items: PropTypes.arrayOf(PropTypes.shape({

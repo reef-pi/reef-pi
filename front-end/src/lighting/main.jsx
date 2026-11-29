@@ -8,6 +8,7 @@ import { fetchJacks } from 'redux/actions/jacks'
 import { connect } from 'react-redux'
 import CollapsibleList from '../ui_components/collapsible_list'
 import Collapsible from '../ui_components/collapsible'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import { IoMdSwitch } from 'react-icons/io'
 import ManualLight from './manual_light'
 import LightSummary from './light_summary'
@@ -326,9 +327,11 @@ class main extends React.Component {
 
     return (
       <div>
-        <CollapsibleList>
-          {this.lightsList()}
-        </CollapsibleList>
+        <List>
+          <CollapsibleList>
+            {this.lightsList()}
+          </CollapsibleList>
+        </List>
         <div style={{ padding: 'var(--reefpi-space-sm) 0' }}>
           <AddToggle id='add_light' testId='smoke-light-add-toggle' open={this.state.addLight} onClick={this.handleToggleAddLightDiv} />
           {nLight}

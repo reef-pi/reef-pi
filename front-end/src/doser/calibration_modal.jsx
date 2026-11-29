@@ -31,10 +31,11 @@ const SAVE_STATUS = {
 const toNumber = value => (value === '' || value === undefined || value === null ? NaN : Number(value))
 const initial = value => (value === undefined || value === null ? '' : String(value))
 
-function UnitInput ({ name, unit, value, onChange, disabled, min, max }) {
+function UnitInput ({ id, name, unit, value, onChange, disabled, min, max }) {
   return (
     <span className='doser-calibration__input'>
       <Input
+        id={id}
         name={name}
         type='number'
         step='any'
@@ -155,11 +156,11 @@ export default function CalibrationModal ({ doser, calibrateDoser, saveCalibrati
                     )
                   : (
                     <>
-                      <FormField label={i18n.t('doser:speed')} helpText={t('speed_help', 'Percent of full speed, 1–100')}>
-                        <UnitInput name='speed' unit='%' value={speed} onChange={setSpeed} disabled={running} min='1' max='100' />
+                      <FormField id='doser-calibration-speed' label={i18n.t('doser:speed')} helpText={t('speed_help', 'Percent of full speed, 1–100')}>
+                        <UnitInput id='doser-calibration-speed' name='speed' unit='%' value={speed} onChange={setSpeed} disabled={running} min='1' max='100' />
                       </FormField>
-                      <FormField label={i18n.t('doser:duration')} helpText={t('duration_help', 'How long the pump runs, in seconds')}>
-                        <UnitInput name='duration' unit='s' value={duration} onChange={setDuration} disabled={running} min='0' />
+                      <FormField id='doser-calibration-duration' label={i18n.t('doser:duration')} helpText={t('duration_help', 'How long the pump runs, in seconds')}>
+                        <UnitInput id='doser-calibration-duration' name='duration' unit='s' value={duration} onChange={setDuration} disabled={running} min='0' />
                       </FormField>
                     </>
                     )}

@@ -81,6 +81,17 @@ describe('design-system interaction primitives', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
+  it('returns focus to the trigger before running a selected item action', () => {
+    let focusDuringSelect
+    render(<Menu buttonLabel='More' items={[{ label: 'Delete', onSelect: () => { focusDuringSelect = document.activeElement } }]} />)
+    const trigger = document.querySelector('.reefpi-menu > button')
+
+    act(() => trigger.click())
+    act(() => document.querySelector('[role="menuitem"]').click())
+
+    expect(focusDuringSelect).toBe(trigger)
+  })
+
   it('leaves focus in a dialog that the selected item opened (#3314)', () => {
     const open = () => {
       const dialog = document.createElement('div')

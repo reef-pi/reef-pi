@@ -15,6 +15,16 @@ class Collapsible extends React.Component {
     this.handleDelete = this.handleDelete.bind(this)
   }
 
+  componentDidUpdate (previousProps) {
+    if (!this.restoreEditFocus || previousProps.readOnly || !this.props.readOnly) return
+    this.restoreEditFocus = false
+    document.getElementById(this.editTriggerId())?.focus()
+  }
+
+  editTriggerId () {
+    return (this.props.overflowActions ? 'actions-' : 'edit-') + this.props.name
+  }
+
   handleEdit (e) {
     e.stopPropagation()
     this.props.onEdit(this.props.name)
@@ -49,6 +59,7 @@ class Collapsible extends React.Component {
       form.props.onSubmit(values)
     }
     const handleCancel = () => {
+      this.restoreEditFocus = true
       this.props.onCancel?.(this.props.name)
       form.props.onCancel?.()
     }
@@ -65,6 +76,7 @@ class Collapsible extends React.Component {
     const overflowMenu = (
       <Menu
         buttonAriaLabel={this.props.actionsLabel || 'Controller actions'}
+        buttonId={this.editTriggerId()}
         buttonLabel={<span aria-hidden='true'><FaEllipsisV /></span>}
         items={[
           { label: i18next.t('edit'), onSelect: this.handleEdit },

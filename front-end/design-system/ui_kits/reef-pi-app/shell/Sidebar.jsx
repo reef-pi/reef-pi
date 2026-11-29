@@ -93,11 +93,11 @@ export default function Sidebar ({
       className={'reefpi-sidebar ' + (expanded ? 'reefpi-sidebar--expanded' : 'reefpi-sidebar--rail')}
     >
       <div className='reefpi-sidebar-head'>
-        <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label='reef-pi'>
-          <span className='reefpi-brand-mark' aria-hidden='true'>rp</span>
+        <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label={`rp reef-pi ${l.tagline}`}>
+          <span className='reefpi-brand-mark' aria-hidden='true'>rp </span>
           {expanded && (
             <span className='reefpi-brand-text' aria-hidden='true'>
-              <span className='reefpi-brand-name'>reef-pi</span>
+              <span className='reefpi-brand-name'>reef-pi </span>
               <span className='reefpi-brand-tagline'>{l.tagline}</span>
             </span>
           )}

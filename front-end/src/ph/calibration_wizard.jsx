@@ -77,11 +77,11 @@ export default class CalibrationWizard extends React.Component {
     const actions = (
       <div className='ph-calibration-actions'>
         {!anyStored && (
-          <Button role='abort' type='button' variant='secondary' onClick={this.handleCancel}>
+          <Button data-action='abort' type='button' variant='secondary' onClick={this.handleCancel}>
             {i18next.t('cancel')}
           </Button>
         )}
-        <Button role='confirm' type='button' variant='primary' onClick={this.handleConfirm}>
+        <Button data-action='confirm' type='button' variant='primary' onClick={this.handleConfirm}>
           {i18next.t('done')}
         </Button>
       </div>

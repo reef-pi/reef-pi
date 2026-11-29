@@ -19,6 +19,14 @@ const dialog = () => document.querySelector('.reefpi-dialog')
 describe('<Confirm /> on the Dialog primitive (#3314)', () => {
   afterEach(() => { document.body.innerHTML = '' })
 
+  it('uses native button semantics with stable action hooks', () => {
+    const view = render({ message: 'Delete?' })
+    expect(dialog().querySelector('button[role]')).toBeNull()
+    expect(dialog().querySelector('button[data-action="confirm"]')).not.toBeNull()
+    expect(dialog().querySelector('button[data-action="abort"]')).not.toBeNull()
+    view.cleanup()
+  })
+
   it('is a labelled dialog titled by the message, with the description as its body', () => {
     const view = render({ message: 'Delete item?', description: <span id='description'>This cannot be undone.</span> })
     const node = dialog()
@@ -32,20 +40,20 @@ describe('<Confirm /> on the Dialog primitive (#3314)', () => {
 
   it('has default OK/Cancel labels and honours custom ones', () => {
     let view = render({ message: 'Continue?' })
-    expect(dialog().querySelector('button[role="confirm"]').textContent).toBe('ok')
-    expect(dialog().querySelector('button[role="abort"]').textContent).toBe('cancel')
+    expect(dialog().querySelector('button[data-action="confirm"]').textContent).toBe('ok')
+    expect(dialog().querySelector('button[data-action="abort"]').textContent).toBe('cancel')
     view.cleanup()
     view = render({ message: 'Continue?', confirmLabel: 'Yes', abortLabel: 'No' })
-    expect(dialog().querySelector('button[role="confirm"]').textContent).toBe('Yes')
-    expect(dialog().querySelector('button[role="abort"]').textContent).toBe('No')
+    expect(dialog().querySelector('button[data-action="confirm"]').textContent).toBe('Yes')
+    expect(dialog().querySelector('button[data-action="abort"]').textContent).toBe('No')
     view.cleanup()
   })
 
   it('makes the confirm action primary and focuses it on open', () => {
     const view = render({ message: 'Continue?' })
-    const confirm = dialog().querySelector('button[role="confirm"]')
+    const confirm = dialog().querySelector('button[data-action="confirm"]')
     expect(confirm.className).toContain('reefpi-button--primary')
-    expect(dialog().querySelector('button[role="abort"]').className).toContain('reefpi-button--secondary')
+    expect(dialog().querySelector('button[data-action="abort"]').className).toContain('reefpi-button--secondary')
     expect(document.activeElement).toBe(confirm)
     view.cleanup()
   })
@@ -53,14 +61,14 @@ describe('<Confirm /> on the Dialog primitive (#3314)', () => {
   it('resolves on confirm', async () => {
     const view = render({ message: 'Continue?' })
     const result = view.ref.current.promise.then(() => 'resolved', () => 'rejected')
-    act(() => dialog().querySelector('button[role="confirm"]').click())
+    act(() => dialog().querySelector('button[data-action="confirm"]').click())
     await expect(result).resolves.toBe('resolved')
     view.cleanup()
   })
 
   it('rejects on Cancel, Escape and a backdrop click', async () => {
     for (const dismiss of [
-      () => dialog().querySelector('button[role="abort"]').click(),
+      () => dialog().querySelector('button[data-action="abort"]').click(),
       () => dialog().dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
       () => document.querySelector('.reefpi-dialog-backdrop').dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
     ]) {
@@ -76,8 +84,8 @@ describe('<Confirm /> on the Dialog primitive (#3314)', () => {
     const view = render({ message: 'Continue?' })
     const result = view.ref.current.promise.then(() => 'resolved', () => 'rejected')
     act(() => {
-      dialog().querySelector('button[role="confirm"]').click()
-      dialog().querySelector('button[role="abort"]').click()
+      dialog().querySelector('button[data-action="confirm"]').click()
+      dialog().querySelector('button[data-action="abort"]').click()
     })
     await expect(result).resolves.toBe('resolved')
     view.cleanup()

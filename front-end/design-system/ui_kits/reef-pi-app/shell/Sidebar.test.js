@@ -52,6 +52,7 @@ describe('design-system Sidebar', () => {
     })
 
     expect(container.querySelector('[aria-label="Main navigation"]')).not.toBeNull()
+    expect(container.querySelector('[data-testid="smoke-brand"]').getAttribute('aria-label')).toBe('rp reef-pi Aquarium controller')
     // Expanded by default: group headings, then routes with visible labels; ungrouped routes go last.
     expect([...container.querySelectorAll('[role="group"]')].map(group => group.getAttribute('aria-label'))).toEqual(['Observe', 'Operate', null])
     expect(container.querySelector('[aria-current="page"]').textContent).toBe('EEquipment')

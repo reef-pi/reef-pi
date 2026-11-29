@@ -211,6 +211,8 @@ describe('design-system dashboard tiles', () => {
     const items = Array.from(container.querySelectorAll('[data-equip-item]'))
     expect(items.map(item => item.querySelector('a').textContent)).toEqual(['New Heater', 'Old Pump', 'Bad Light'])
     expect(items[0].querySelector('a').getAttribute('href')).toBe('/equipment?edit=new')
+    expect(items[0].querySelector('a').style.minHeight).toBe('var(--reefpi-tap-target-min)')
+    expect(items[0].querySelector('a').style.minWidth).toBe('var(--reefpi-tap-target-min)')
     expect(items[0].querySelector('[role="switch"]')).not.toBeNull()
     expect(items[0].textContent).toContain('on 1m')
     expect(items[2].textContent).toContain('failed')

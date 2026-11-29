@@ -58,6 +58,7 @@ export default function SystemStrip ({
       >
         {/* Health pill */}
         <span
+          role='img'
           aria-label={`System health: ${health}`}
           style={{
             width: '10px',

@@ -34,10 +34,10 @@ export default class Confirm extends React.Component {
     const { confirmLabel, abortLabel, message, description } = this.props
     const actions = (
       <>
-        <Button role='abort' type='button' variant='secondary' onClick={this.handleAbort}>
+        <Button data-action='abort' type='button' variant='secondary' onClick={this.handleAbort}>
           {abortLabel === undefined ? i18next.t('cancel') : abortLabel}
         </Button>
-        <Button role='confirm' type='button' variant='primary' ref={this.confirmRef} onClick={this.handleConfirm}>
+        <Button data-action='confirm' type='button' variant='primary' ref={this.confirmRef} onClick={this.handleConfirm}>
           {confirmLabel === undefined ? i18next.t('ok') : confirmLabel}
         </Button>
       </>
