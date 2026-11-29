@@ -251,7 +251,7 @@ configuration:save_changes,Änderungen speichern
 configuration:save_failed,Speichern fehlgeschlagen
 configuration:saving,Wird gespeichert
 configuration:section_advanced,Erweitert
-configuration:section_appearance,Darstellung
+configuration:section_appearance,Erscheinungsbild
 configuration:section_capabilities,Funktionen
 configuration:section_controller,Controller
 configuration:settings:address,Protokoll / IP-Adresse und Port
