@@ -12,7 +12,14 @@ const {
 const { NavBar } = require('../pages/navBar')
 
 const PH_NAME = 'Biocube29 pH'
+const DOSER_NAME = 'Two Part - CaCO3'
 let phCalibrationCalls
+let doserRunCalls
+let doserSaveCalls
+let unexpectedDoserCalibrationRequests
+let holdDoserRun
+let releaseDoserRun
+let failFirstDoserSave
 
 async function openPhSummary (page) {
   await page.goto('/ph')
@@ -38,6 +45,29 @@ async function openPhCalibration (page, row) {
   return dialog
 }
 
+async function openDoserSummary (page) {
+  await page.goto('/doser')
+  const row = page.locator('[data-controller-row="true"]').filter({ hasText: DOSER_NAME })
+  await row.getByText(DOSER_NAME, { exact: true }).click()
+  await expect(row.getByRole('heading', { name: 'Pump' })).toBeVisible()
+  return row
+}
+
+async function openDoserEditor (page, row) {
+  await row.getByRole('button', { name: `Actions for ${DOSER_NAME}` }).click()
+  await page.getByRole('menuitem', { name: 'Edit' }).click()
+  await expect(row.getByTestId('smoke-doser-name')).toBeVisible()
+  await expect(row.getByTestId('smoke-doser-submit')).toBeVisible()
+}
+
+async function openDoserCalibration (page, row) {
+  await row.getByTestId(/smoke-doser-calibrate-/).click()
+  const dialog = page.getByRole('dialog', { name: `Calibrate ${DOSER_NAME}` })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('[data-calibration-step="run"]')).toHaveAttribute('data-status', 'ready')
+  return dialog
+}
+
 test.beforeEach(async ({ page, baseURL }) => {
   const api = await createSmokeApi(baseURL)
   try {
@@ -47,10 +77,48 @@ test.beforeEach(async ({ page, baseURL }) => {
   }
 
   phCalibrationCalls = []
+  doserRunCalls = []
+  doserSaveCalls = []
+  unexpectedDoserCalibrationRequests = []
+  holdDoserRun = false
+  releaseDoserRun = undefined
+  failFirstDoserSave = false
   await page.route('**/api/phprobes/*/read', route => route.fulfill({ json: { value: 8.12 } }))
   await page.route('**/api/phprobes/*/calibratepoint', async route => {
     phCalibrationCalls.push(await route.request().postDataJSON())
     await route.fulfill({ json: {} })
+  })
+  await page.route('**/api/doser/pumps/*/calibrate/**', route => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
+    return route.abort()
+  })
+  await page.route('**/api/doser/pumps/*/calibrate', async route => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    if (request.method() !== 'POST') {
+      unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
+      return route.abort()
+    }
+    doserRunCalls.push(await request.postDataJSON())
+    if (holdDoserRun) {
+      await new Promise(resolve => { releaseDoserRun = resolve })
+    }
+    return route.fulfill({ json: {} })
+  })
+  await page.route('**/api/doser/pumps/*/calibrate/save', async route => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    if (request.method() !== 'POST') {
+      unexpectedDoserCalibrationRequests.push(`${request.method()} ${pathname}`)
+      return route.abort()
+    }
+    doserSaveCalls.push(await request.postDataJSON())
+    if (failFirstDoserSave && doserSaveCalls.length === 1) {
+      return route.fulfill({ status: 500, contentType: 'text/plain', body: 'calibration save failed' })
+    }
+    return route.fulfill({ json: {} })
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
@@ -110,4 +178,79 @@ test('pH fits every supported theme and target width', async ({ page }) => {
       await dialog.getByRole('button', { name: 'Cancel' }).click()
     }
   }
+})
+
+test('Doser calibration keeps a failed measurement retryable without an extra pump run', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  holdDoserRun = true
+  failFirstDoserSave = true
+
+  const row = await openDoserSummary(page)
+  const dialog = await openDoserCalibration(page, row)
+  const runStep = dialog.locator('[data-calibration-step="run"]')
+  const run = dialog.getByTestId('doser-calibration-run')
+  await expectMinTapTarget(run)
+  await run.click()
+  await expect(runStep).toHaveAttribute('data-status', 'running')
+  await expect.poll(() => typeof releaseDoserRun).toBe('function')
+  releaseDoserRun()
+  await expect(runStep).toHaveAttribute('data-status', 'started')
+
+  const measureStep = dialog.locator('[data-calibration-step="measure"]')
+  const measured = dialog.getByRole('spinbutton', { name: 'Measured volume' })
+  const save = dialog.getByTestId('doser-calibration-save')
+  await measured.fill('7.5')
+  await expectMinTapTarget(save)
+  await save.click()
+  await expect(measureStep).toHaveAttribute('data-status', 'failed')
+  await expect(measured).toHaveValue('7.5')
+  await expect(save).toBeEnabled()
+  await save.click()
+  await expect(measureStep).toHaveAttribute('data-status', 'saved')
+
+  await expectMinTapTarget(dialog.getByTestId('smoke-doser-calibration-close'))
+  expect(doserRunCalls).toEqual([{ speed: 50, duration: 15 }])
+  expect(doserSaveCalls).toEqual([
+    { volume: 7.5, duration: 15, speed: 50 },
+    { volume: 7.5, duration: 15, speed: 50 }
+  ])
+  expect(unexpectedDoserCalibrationRequests).toEqual([])
+})
+
+test('Doser fits every supported theme and target width', async ({ page }) => {
+  for (const theme of THEMES) {
+    await setTheme(page, theme)
+
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize(viewport)
+      let row = await openDoserSummary(page)
+      await expect(row.getByRole('heading', { name: 'Dosing' })).toBeVisible()
+      await expect(row.locator('form')).toHaveCount(0)
+      const actions = row.getByRole('button', { name: `Actions for ${DOSER_NAME}` })
+      const calibrate = row.getByTestId(/smoke-doser-calibrate-/)
+      await expectNoHorizontalOverflow(page, viewport.width)
+      await expectReducedMotion(page)
+      if (MOBILE_WIDTHS.includes(viewport.width)) {
+        await expectMinTapTarget(actions)
+        await expectMinTapTarget(calibrate)
+      }
+
+      await openDoserEditor(page, row)
+      await expectNoHorizontalOverflow(page, viewport.width)
+
+      await page.goto('/doser')
+      row = await openDoserSummary(page)
+      const dialog = await openDoserCalibration(page, row)
+      await expectNoHorizontalOverflow(page, viewport.width)
+      if (MOBILE_WIDTHS.includes(viewport.width)) {
+        await expectMinTapTarget(dialog.getByTestId('doser-calibration-run'))
+        await expectMinTapTarget(dialog.getByTestId('smoke-doser-calibration-close'))
+      }
+      await dialog.getByTestId('smoke-doser-calibration-close').click()
+    }
+  }
+
+  expect(doserRunCalls).toEqual([])
+  expect(doserSaveCalls).toEqual([])
+  expect(unexpectedDoserCalibrationRequests).toEqual([])
 })
