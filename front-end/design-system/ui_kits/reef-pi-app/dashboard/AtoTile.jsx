@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import MetricTile from './MetricTile'
 
-export default function AtoTile ({ globalRange, targetLevel, alert, onAlertClick }) {
+export default function AtoTile ({ globalRange, targetLevel, alert, onAlertClick, period = 60 }) {
   // band only shown when a target is configured
   const band = targetLevel != null ? [targetLevel * 0.95, targetLevel * 1.05] : undefined
 
@@ -12,6 +12,7 @@ export default function AtoTile ({ globalRange, targetLevel, alert, onAlertClick
       label='ATO'
       unit='%'
       band={band}
+      period={period}
       globalRange={globalRange}
       formatValue={v => v.toFixed(0)}
       trendPrecision={1}
@@ -37,6 +38,7 @@ export default function AtoTile ({ globalRange, targetLevel, alert, onAlertClick
 AtoTile.propTypes = {
   globalRange: PropTypes.string,
   targetLevel: PropTypes.number,
+  period: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   alert: PropTypes.shape({ severity: PropTypes.string, message: PropTypes.string, at: PropTypes.number }),
   onAlertClick: PropTypes.func
 }

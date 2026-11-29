@@ -108,20 +108,67 @@ describe('design-system dashboard tiles', () => {
     expect(renderToStaticMarkup(<MetricTile metric='m3' label='Metric' />)).toContain('No Metric data yet')
   })
 
+  it('distinguishes current, loading, stale, and failed updates when a reading exists', () => {
+    const now = Date.now()
+    const states = [
+      { state: 'current', value: { points: [{ t: now - 10_000, v: 8.2 }], loading: false, error: null } },
+      { state: 'loading', value: { points: [{ t: now - 10_000, v: 8.2 }], loading: true, error: null } },
+      { state: 'stale', value: { points: [{ t: now - 121_000, v: 8.2 }], loading: false, error: null } },
+      { state: 'error', value: { points: [{ t: now - 10_000, v: 8.2 }], loading: false, error: 'HTTP 500' } }
+    ]
+
+    states.forEach(({ state, value }) => {
+      useTimeSeries.mockReturnValueOnce({ ...value, refetch: jest.fn() })
+      const html = renderToStaticMarkup(<MetricTile metric={`metric-${state}`} label='Metric' period={60} />)
+      expect(html).toContain(`data-state="${state}"`)
+      expect(html).toContain('Last reading')
+    })
+  })
+
+  it('shows configured units and thresholds with tabular numerals', () => {
+    useTimeSeries.mockReturnValueOnce({
+      points: [{ t: Date.now() - 1000, v: 25.4 }],
+      loading: false,
+      error: null,
+      refetch: jest.fn()
+    })
+    const html = renderToStaticMarkup(
+      <MetricTile metric='configured' label='Configured' unit='°C' band={[24, 27]} />
+    )
+    expect(html).toContain('Target 24–27 °C')
+    expect(html).toContain('font-variant-numeric:tabular-nums')
+  })
+
+  it('does not invent units or thresholds when configuration omits them', () => {
+    useTimeSeries.mockReturnValue({
+      points: [{ t: Date.now() - 1000, v: 8.2 }],
+      loading: false,
+      error: null,
+      refetch: jest.fn()
+    })
+    const phHtml = renderToStaticMarkup(<PhTile globalRange='1d' />)
+    const temperatureHtml = renderToStaticMarkup(<TemperatureTile metric='unconfigured-temp' />)
+
+    expect(phHtml).not.toContain('Target ')
+    expect(phHtml).not.toContain('safe range')
+    expect(temperatureHtml).not.toContain('Target ')
+    expect(temperatureHtml).not.toContain('reefpi-threshold-gauge')
+  })
+
   it('renders ATO and pH tile status text from MetricTile children', () => {
     useTimeSeries.mockReturnValueOnce({ points: [{ t: 1, v: 15 }], loading: false, error: null, refetch: jest.fn() })
     expect(renderToStaticMarkup(<AtoTile globalRange='1d' targetLevel={50} />)).toContain('low')
 
     useTimeSeries.mockReturnValueOnce({ points: [{ t: 1, v: 8.2 }], loading: false, error: null, refetch: jest.fn() })
-    expect(renderToStaticMarkup(<PhTile globalRange='1d' />)).toContain('within safe range')
+    expect(renderToStaticMarkup(<PhTile globalRange='1d' band={[8.1, 8.4]} />)).toContain('within safe range')
 
     useTimeSeries.mockReturnValueOnce({ points: [{ t: 1, v: 7.9 }], loading: false, error: null, refetch: jest.fn() })
-    expect(renderToStaticMarkup(<PhTile globalRange='1d' />)).toContain('outside safe range')
+    expect(renderToStaticMarkup(<PhTile globalRange='1d' band={[8.1, 8.4]} />)).toContain('outside safe range')
   })
 
   it('renders pH and ATO secondary tiles with shared chrome and configured bands', () => {
     useTimeSeries.mockReturnValueOnce({ points: [{ t: 1, v: 8.2 }], loading: false, error: null, refetch: jest.fn() })
-    const phHtml = renderToStaticMarkup(<PhTile globalRange='1d' />)
+    const phHtml = renderToStaticMarkup(<PhTile globalRange='1d' band={[8.1, 8.4]} />)
     expect(phHtml).toContain('reefpi-metric-tile col-md-4')
     expect(phHtml).toContain('reefpi-range-selector')
     expect(phHtml).toContain('linearGradient')
@@ -229,6 +276,22 @@ describe('design-system dashboard tiles', () => {
     expect(html).toContain('min-height: 320px')
     expect(html).toContain('@media (max-width: 480px)')
     expect(html).toContain('min-height: 260px')
+  })
+
+  it('renders configured temperature units, targets, alerts, and stale age', () => {
+    useTimeSeries.mockReturnValueOnce({
+      points: [{ t: Date.now() - 61_000, v: 25.4 }],
+      loading: false,
+      error: null,
+      refetch: jest.fn()
+    })
+    const html = renderToStaticMarkup(
+      <TemperatureTile metric='temp-configured' unit='°C' safe={[24, 27]} warn={[22, 29]} critical={[20, 32]} period={30} />
+    )
+    expect(html).toContain('Target 24–27 °C')
+    expect(html).toContain('Alert 22–29 °C')
+    expect(html).toContain('data-state="stale"')
+    expect(html).toContain('Last reading 1m ago')
   })
 
 it('labels the TemperatureTile gauge with the controller name, not a hard-coded tank', () => {
