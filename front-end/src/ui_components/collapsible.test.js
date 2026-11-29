@@ -97,6 +97,22 @@ describe('Collapsible', () => {
     expect(onEdit).toHaveBeenCalledWith('test')
   })
 
+  it('returns focus to the edit trigger when an inline edit is cancelled', () => {
+    const focus = jest.fn()
+    const instance = makeCollapsible({ expanded: true, readOnly: false })
+    const originalGetElementById = document.getElementById
+    document.getElementById = jest.fn(() => ({ focus }))
+
+    const form = visitElements(instance.render(), element => element.type === Content)[0]
+    form.props.onCancel()
+    instance.props = { ...instance.props, readOnly: true }
+    instance.componentDidUpdate({ ...instance.props, readOnly: false })
+
+    expect(document.getElementById).toHaveBeenCalledWith('edit-test')
+    expect(focus).toHaveBeenCalled()
+    document.getElementById = originalGetElementById
+  })
+
   it('fires delete function', () => {
     const item = { id: 7 }
     const onDelete = jest.fn()
