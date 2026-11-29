@@ -239,6 +239,8 @@ describe('Admin DB import', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Reloading reef-pi…'))
+    expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite')
+    expect(screen.getByRole('status').getAttribute('aria-atomic')).toBe('true')
     for (const name of ['Reloading…', 'Reboot', 'Power off', 'Import database', 'Install']) {
       expect(screen.getByRole('button', { name }).disabled).toBe(true)
     }

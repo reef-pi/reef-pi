@@ -285,7 +285,7 @@ export class RawAdmin extends React.Component {
         </section>
 
         {this.state.actionMessage && (
-          <p className={'reefpi-admin-status reefpi-admin-status--' + this.state.actionPhase} role='status'>
+          <p className={'reefpi-admin-status reefpi-admin-status--' + this.state.actionPhase} role='status' aria-live='polite' aria-atomic='true'>
             {this.state.actionMessage}
           </p>
         )}

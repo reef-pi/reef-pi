@@ -111,4 +111,3 @@ Keep the existing class components, Redux actions, shared buttons, confirmation 
 - Extend `configuration-tabs.spec.js` to exercise readable Errors, grouped Admin, About summary content, and the configuration routes without console or HTTP errors.
 - Verify the four supported themes at 1440px and 390px, including 44px controls, focus visibility, status announcements, wrapping, and `scrollWidth === clientWidth`.
 - Run focused configuration tests, the complete Jest suite, frontend lint/build, translations, token/contrast/font policies, the focused Playwright spec, and the full smoke suite.
-

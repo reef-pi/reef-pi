@@ -132,7 +132,9 @@ describe('Configuration ui', () => {
     expect(props.switchDisplay).toHaveBeenCalledWith(true)
     expect(props.fetchDisplay).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: 'Turning off…' }).disabled).toBe(true)
-    expect(screen.getByText('Turning display off…')).toBeTruthy()
+    const pendingStatus = screen.getByText('Turning display off…')
+    expect(pendingStatus.getAttribute('aria-live')).toBe('polite')
+    expect(pendingStatus.getAttribute('aria-atomic')).toBe('true')
 
     fireEvent.click(screen.getByRole('button', { name: 'Turning off…' }))
     expect(props.switchDisplay).toHaveBeenCalledTimes(1)

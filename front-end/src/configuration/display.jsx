@@ -167,7 +167,7 @@ export class RawDisplay extends React.Component {
           </Button>
         </div>
         {this.state.toggleMessage && (
-          <p className={'reefpi-request-status reefpi-display-status reefpi-request-status--' + this.state.togglePhase} role='status' aria-live='polite'>
+          <p className={'reefpi-request-status reefpi-display-status reefpi-request-status--' + this.state.togglePhase} role='status' aria-live='polite' aria-atomic='true'>
             {this.state.toggleMessage}
           </p>
         )}
@@ -185,7 +185,7 @@ export class RawDisplay extends React.Component {
           <output htmlFor='display-brightness'>{this.state.brightness}</output>
         </div>
         {this.state.brightnessMessage && (
-          <p className={'reefpi-request-status reefpi-display-status reefpi-request-status--' + this.state.brightnessPhase} role='status' aria-live='polite'>
+          <p className={'reefpi-request-status reefpi-display-status reefpi-request-status--' + this.state.brightnessPhase} role='status' aria-live='polite' aria-atomic='true'>
             {this.state.brightnessMessage}
           </p>
         )}

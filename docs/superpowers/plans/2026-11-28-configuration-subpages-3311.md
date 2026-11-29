@@ -287,4 +287,3 @@ Review `origin/main...HEAD` against the spec and Review Focus. Confirm no API or
 - [ ] **Step 4: Push and open the PR**
 
 Push `codex/3311-configuration-subpages` and open a non-draft `[Codex design]` PR against `main` that closes #3311, lists exact verification results, and summarizes the Display argument fix and absence of backend changes.
-
