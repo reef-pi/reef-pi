@@ -45,7 +45,8 @@ Copy-back checklist, per Adafruit page.
   the jack from the **Jack** menu, then **add**.
 - Profiles: 7.0 lists Fixed, Interval, Diurnal, Random, Sine, Lunar, Circadian, Cyclic, Lightning and
   Solar. The guide's "auto profile" is now called **Interval**; the light's list row shows an **Auto**
-  button, and the profile is chosen per channel when the light is edited.
+  button, and the profile is chosen per channel after opening the light's actions menu and choosing
+  **Edit**.
 - Text "The diurnal profile cannot be visualized in the reef-pi dashboard itself" -> unchanged.
 - Text "We can configure the reef-pi dashboard to show the light profile in "auto"" -> **remove** the
   paragraph with image 8 (see above).
@@ -291,7 +292,8 @@ moonlight, for example.
 ![The four lights](images/configuration-testing-04-lights-list-desktop.png)
 ![The four lights on a phone](images/configuration-testing-04-lights-list-mobile.png)
 
-Once created each light can be controlled independently using profiles.
+Once created each light can be controlled independently using profiles. Open the light's actions menu
+and choose **Edit** to configure each channel's profile.
 
 The fixed profile allows running lights at a constant brightness or color. This is generally useful for
 creating on-demand moonlights or during photo shoots of the tank.
