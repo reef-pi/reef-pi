@@ -16,6 +16,8 @@ This system was extracted from the following public repositories. The reader may
 - **Website** — `github.com/reef-pi/reef-pi.github.io` (Hugo + Bootstrap 5, Manrope)
 - **Landing copy** — `layouts/index.html` on the website
 
+Program record: [Aquatic Precision UI closeout](../../docs/aquatic-precision-closeout.md).
+
 ## Products
 
 reef-pi is a single-surface product with two related web faces:
