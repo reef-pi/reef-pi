@@ -135,11 +135,13 @@ test('Guide 1: setup, UI overview and testing', async ({ page, baseURL }, testIn
     await page.evaluate(() => window.scrollTo(0, 0))
     await shot(page, testInfo, { guide: GUIDE, pageSlug: TESTING_PAGE, index: 6, what: 'lights-list' })
     const light = (await (await api.get('/api/lights')).json()).find(item => item.name === 'LED light')
+    const channelKey = Object.keys(light.channels)[0]
     const form = page.locator(`#form-light-${light.id}`)
-    await page.locator(`#edit-light-${light.id}`).click()
+    await page.getByRole('button', { name: 'Actions for LED light' }).click()
+    await page.getByRole('menuitem', { name: 'Edit' }).click()
     await expect(form).toBeVisible()
-    await form.locator('label:has(input[type="radio"][value="fixed"])').first().click()
-    await form.locator('input[type="number"]').last().fill('50').catch(() => {})
+    await form.getByTestId('lighting-profile-selector').first().selectOption('fixed')
+    await form.locator(`[name="config.channels.${channelKey}.profile.config.value"]`).first().fill('50')
     await form.scrollIntoViewIfNeeded()
     await shot(page, testInfo, { guide: GUIDE, pageSlug: TESTING_PAGE, index: 7, what: 'light-fixed-profile', locator: form })
 
