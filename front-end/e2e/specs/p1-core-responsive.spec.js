@@ -176,3 +176,26 @@ test('P1 core screens fit every supported theme and target width', async ({ page
     }
   }
 })
+
+test('German and Persian layouts fit narrow viewports with the correct direction', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api)
+  } finally {
+    await api.dispose()
+  }
+
+  for (const language of ['de', 'fa']) {
+    await page.goto('/')
+    await page.evaluate(value => window.localStorage.setItem('i18nextLng', value), language)
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 700 }]) {
+      await page.setViewportSize(viewport)
+      await page.goto('/configuration')
+      await expect(page.locator('html')).toHaveAttribute('lang', language)
+      await expect(page.locator('html')).toHaveAttribute('dir', language === 'fa' ? 'rtl' : 'ltr')
+      await expect(page.locator('#app-language')).toHaveValue(language)
+      await expectNoHorizontalOverflow(page, viewport.width)
+    }
+  }
+})

@@ -107,6 +107,17 @@ function checkTranslationFiles(referenceTranslations) {
   }
 }
 
+function reportTranslationCoverage(referenceTranslations) {
+  console.log(`Translation coverage (${referenceTranslations.length} keys)`)
+  files.sort().forEach(f => {
+    const translations = readTranslation(f)
+    const empty = translations.filter(t => !t.Translation).length
+    const complete = translations.length - empty
+    const percentage = ((complete / referenceTranslations.length) * 100).toFixed(1)
+    console.log(`${f.padEnd(10)} ${String(complete).padStart(3)}/${referenceTranslations.length} (${percentage}%) — ${empty} empty`)
+  })
+}
+
 function main() {
   const reference = readReferenceFile()
   switch (args[0]) {
@@ -120,8 +131,11 @@ function main() {
         process.exit(1)
       }
       break
+    case 'report':
+      reportTranslationCoverage(reference)
+      break
     default:
-      console.log('Invalid argument. sync / ci are only available')
+      console.log('Invalid argument. sync / chk / report are available')
       process.exit(1)
   }
 }

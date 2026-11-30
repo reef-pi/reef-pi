@@ -58,6 +58,7 @@
   "scripts": {
     "translations:sync": "node ./build/translations/csv-sync.js sync",
     "translations:chk": "node ./build/translations/csv-sync.js chk",
+    "translations:coverage": "node ./build/translations/csv-sync.js report",
     "build": "vite build",
     "dev": "vite",
     "ui": "vite build",

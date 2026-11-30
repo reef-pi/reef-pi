@@ -6,6 +6,7 @@ on:
       - '**/*.js'
       - '**/*.css'
       - '**/*.scss'
+      - 'front-end/assets/translations/*.csv'
       - '*.json'
       - 'package-lock.json'
       - 'Makefile'
@@ -16,6 +17,7 @@ on:
       - '**/*.js'
       - '**/*.css'
       - '**/*.scss'
+      - 'front-end/assets/translations/*.csv'
       - '*.json'
       - 'package-lock.json'
       - 'Makefile'
@@ -59,3 +61,5 @@ jobs:
         run: npm ci
       - name: Check Translations
         run: npm run translations:chk
+      - name: Report Translation Coverage
+        run: npm run translations:coverage

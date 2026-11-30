@@ -1,16 +1,25 @@
 import i18n from './i18n'
 
-describe('i18n', () => {
-  it('loads without throwing', () => {
+describe('document language', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en')
+  })
+
+  it('keeps the document language and direction in sync', async () => {
+    await i18n.changeLanguage('fa')
+
+    expect(document.documentElement.getAttribute('lang')).toBe('fa')
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl')
+
+    await i18n.changeLanguage('de')
+
+    expect(document.documentElement.getAttribute('lang')).toBe('de')
+    expect(document.documentElement.getAttribute('dir')).toBe('ltr')
+  })
+
+  it('loads the translation API', () => {
     expect(i18n).toBeDefined()
-  })
-
-  it('has a t function', () => {
     expect(typeof i18n.t).toBe('function')
-  })
-
-  it('returns a string for translation keys', () => {
-    const result = i18n.t('save_successful')
-    expect(typeof result).toBe('string')
+    expect(typeof i18n.t('save_successful')).toBe('string')
   })
 })

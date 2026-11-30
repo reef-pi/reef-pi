@@ -20,4 +20,13 @@ i18n
       nsMode: 'default'
     }
   })
+
+const syncDocumentLanguage = language => {
+  document.documentElement.lang = language
+  document.documentElement.dir = i18n.dir(language)
+}
+
+i18n.on('languageChanged', syncDocumentLanguage)
+syncDocumentLanguage(i18n.resolvedLanguage || i18n.language)
+
 export default i18n
