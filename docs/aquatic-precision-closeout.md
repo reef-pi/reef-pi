@@ -38,16 +38,16 @@ Issue [#3324](https://github.com/reef-pi/reef-pi/issues/3324) tracked the remain
 - **Design-system policy:** token parity, contrast, font policy, Bootstrap-exit enforcement, tap targets, and responsive overflow are covered by repository scripts and browser tests.
 - **CI boundary:** Frontend Checks, Frontend Smoke, Frontend Integration Smoke, Accessibility, UI Audit, package builds, Go checks, and CodeQL were green on the final guide-refresh PR.
 
-## Independent open follow-ups
+## Independent follow-ups
 
-| Issue | Why it remains separate | Completion dependency |
+| Issue | Why it remains separate | Next step |
 |---|---|---|
 | [#3319](https://github.com/reef-pi/reef-pi/issues/3319) Measure performance on a Raspberry Pi | The requested CPU, memory, first-load, and route-change results cannot be inferred from desktop CI. | Representative Pi Zero 2 W / Pi 3 class device, phone over LAN, and the pre-redesign baseline. |
 | [#3322](https://github.com/reef-pi/reef-pi/issues/3322) Block calibration while a dosing pump is enabled? | This changes a safety workflow and needs an explicit product decision. | Maintainer decision on block vs warning vs unchanged behavior. |
-| [#3323](https://github.com/reef-pi/reef-pi/issues/3323) Backend support proposal | Observed state, timed overrides, dependency warnings, and audit history require API, persistence, and controller semantics. | Maintainer approval and independently scoped backend issues/PRs. |
+| [#3323](https://github.com/reef-pi/reef-pi/issues/3323) Backend support proposal | Observed state, timed overrides, dependency warnings, and audit history require API, persistence, and controller semantics. | [Approved architecture package](backend-proposals/README.md); implementation remains four independent issues/PRs. |
 
-These follow-ups are not hidden acceptance gaps in the shipped UI. They remain open so their hardware evidence, product choice, or backend design can be reviewed on its own merits.
+These follow-ups are not hidden acceptance gaps in the shipped UI. Their hardware evidence, product choice, backend design, and implementation can be reviewed on their own merits.
 
 ## Closure
 
-The Aquatic Precision UI program delivered the planned shell, route hierarchy, controller summaries, separate edit flows, async and telemetry states, localization, accessibility enforcement, responsive regression coverage, and current guide evidence. Tracking issue #3324 can close when this report merges; #3319, #3322, and #3323 continue independently.
+The Aquatic Precision UI program delivered the planned shell, route hierarchy, controller summaries, separate edit flows, async and telemetry states, localization, accessibility enforcement, responsive regression coverage, and current guide evidence. Tracking issue #3324 is closed; #3319 and #3322 continue independently, while #3323 is resolved by the linked architecture package and its implementation remains separately scoped.
