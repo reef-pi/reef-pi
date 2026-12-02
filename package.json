@@ -25,7 +25,7 @@
     "form-data": "^4.0.6",
     "formik": "2.4.6",
     "humanize-duration": "^3.36.0",
-    "i18next": "26.3.4",
+    "i18next": "27.2.10",
     "i18next-browser-languagedetector": "8.2.1",
     "isomorphic-fetch": "3.0.0",
     "jest": "30.4.2",
