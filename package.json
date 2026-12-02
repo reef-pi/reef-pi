@@ -17,7 +17,7 @@
     "babel-jest": "30.3.0",
     "classnames": "2.5.1",
     "cross-env": "7.0.2",
-    "csv-parse": "^7.0.2",
+    "csv-parse": "^7.0.3",
     "csv-stringify": "6.5.2",
     "eslint": "9.39.5",
     "eslint-plugin-react": "7.37.5",
