@@ -53,7 +53,7 @@
     "sass-lint": "1.13.1",
     "standard": "17.1.2",
     "vite": "8.4.0",
-    "yup": "0.32.11"
+    "yup": "1.7.1"
   },
   "scripts": {
     "translations:sync": "node ./build/translations/csv-sync.js sync",
