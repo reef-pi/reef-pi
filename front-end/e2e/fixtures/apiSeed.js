@@ -208,32 +208,38 @@ async function seedConfiguration (api) {
 async function seedFullSmokeConfiguration (api, { fileDrivers = false } = {}) {
   const capabilities = await resetSmokeState(api)
 
-  const pca9685 = await createDriver(api, fileDrivers ? {
-    name: 'Benchmark PWM', type: 'file-digital', config: { Path: 'benchmark-pwm' }
-  } : {
-    name: 'pca9685',
-    type: 'pca9685',
-    config: {
-      address: 64,
-      frequency: 1100
-    }
-  })
-  const phDriver = await createDriver(api, fileDrivers ? {
-    name: 'Benchmark pH', type: 'file-analog', config: { Path: 'benchmark-ph' }
-  } : {
-    name: 'ph',
-    type: 'ph-board',
-    config: {
-      address: 69
-    }
-  })
-  const hs103 = fileDrivers ? null : await createDriver(api, {
-    name: 'hs103',
-    type: 'hs103',
-    config: {
-      address: '192.168.1.1:9999'
-    }
-  })
+  const pca9685 = await createDriver(api, fileDrivers
+    ? {
+        name: 'Benchmark PWM', type: 'file-digital', config: { Path: 'benchmark-pwm' }
+      }
+    : {
+        name: 'pca9685',
+        type: 'pca9685',
+        config: {
+          address: 64,
+          frequency: 1100
+        }
+      })
+  const phDriver = await createDriver(api, fileDrivers
+    ? {
+        name: 'Benchmark pH', type: 'file-analog', config: { Path: 'benchmark-ph' }
+      }
+    : {
+        name: 'ph',
+        type: 'ph-board',
+        config: {
+          address: 69
+        }
+      })
+  const hs103 = fileDrivers
+    ? null
+    : await createDriver(api, {
+      name: 'hs103',
+      type: 'hs103',
+      config: {
+        address: '192.168.1.1:9999'
+      }
+    })
 
   const outlets = []
   for (const outlet of [

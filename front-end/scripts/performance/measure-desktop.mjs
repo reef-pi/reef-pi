@@ -161,8 +161,8 @@ async function createBrowserAdapter (browser, page, baseUrl) {
 
   await page.addInitScript(() => {
     globalThis.__reefPiLongTasks = []
-    if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
-      new PerformanceObserver(list => {
+    if (globalThis.PerformanceObserver?.supportedEntryTypes.includes('longtask')) {
+      new globalThis.PerformanceObserver(list => {
         for (const entry of list.getEntries()) globalThis.__reefPiLongTasks.push({ durationMs: entry.duration, startTimeMs: entry.startTime })
       }).observe({ type: 'longtask', buffered: true })
     }
@@ -190,9 +190,10 @@ async function createBrowserAdapter (browser, page, baseUrl) {
     page.on('response', onResponse)
 
     try {
-      await page.evaluate(() => {
+      const documentStart = await page.evaluate(() => {
         performance.clearResourceTimings()
         globalThis.__reefPiLongTasks = []
+        return performance.timeOrigin
       })
       const started = performance.now()
       if (phase === 'cold') {
@@ -214,13 +215,15 @@ async function createBrowserAdapter (browser, page, baseUrl) {
       // Let this document finish its outstanding requests before the next navigation.
       await page.waitForLoadState('networkidle')
       const pageEvidence = await page.evaluate(() => ({
+        documentStart: performance.timeOrigin,
         resources: performance.getEntriesByType('resource').map(entry => entry.toJSON()),
         longTasks: globalThis.__reefPiLongTasks || []
       }))
       return {
         phase,
         durationMs,
-        ready,
+        ready: ready && (phase === 'cold' || pageEvidence.documentStart === documentStart),
+        documentReloaded: pageEvidence.documentStart !== documentStart,
         resources: collectEntryEvidence(pageEvidence.resources),
         failedRequests,
         longTasks: pageEvidence.longTasks

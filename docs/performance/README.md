@@ -64,3 +64,13 @@ ssh "$PI_TARGET" sh "$PI_WORKSPACE/scripts/performance/target-control.sh" stop \
 ```
 
 When using an SSH control socket, pass `-S "$REEF_PI_SSH_SOCKET"` to manual SSH commands.
+
+## Native controller tests
+
+From a Linux or macOS checkout with the project's Go toolchain, run the controller suites on the Pi in a separate session from timing collection.
+
+```sh
+bash scripts/performance/run-native-tests.sh "$PI_TARGET"
+```
+
+The command cross-compiles tests for the target's ARMv7 or ARM64 userspace, copies them over SSH, and runs each suite in a temporary directory. It covers storage, controller utilities, DS18B20 parsing, lighting profiles, and telemetry. It uses the same optional SSH control socket as the browser runner. Sensor parsing uses fixtures. No Go installation is needed on the Pi.

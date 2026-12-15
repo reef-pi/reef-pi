@@ -42,7 +42,7 @@ Issue [#3324](https://github.com/reef-pi/reef-pi/issues/3324) tracked the remain
 
 | Issue | Why it remains separate | Next step |
 |---|---|---|
-| [#3319](https://github.com/reef-pi/reef-pi/issues/3319) Measure performance on a Raspberry Pi | The static package comparison is reproducible in [`docs/ui-performance.md`](ui-performance.md), but CPU, memory, first-load, and route-change results cannot be inferred from desktop CI. | Run the documented protocol on a representative Pi Zero 2 W / Pi 3 class device, phone over LAN, and the pre-redesign baseline. |
+| [#3319](https://github.com/reef-pi/reef-pi/issues/3319) Measure performance on a Raspberry Pi | The [static package comparison](ui-performance.md) and [native Pi 3 A+ measurements](performance/results/3319/linux-pi3a/report.md) cover asset size, first load, route changes, CPU, and resident memory. | Use the [benchmark protocol](performance/README.md) to repeat the comparison on additional Raspberry Pi models or macOS clients. |
 | [#3322](https://github.com/reef-pi/reef-pi/issues/3322) Block calibration while a dosing pump is enabled? | This changes a safety workflow and needs an explicit product decision. | Maintainer decision on block vs warning vs unchanged behavior. |
 | [#3323](https://github.com/reef-pi/reef-pi/issues/3323) Backend support proposal | Observed state, timed overrides, dependency warnings, and audit history require API, persistence, and controller semantics. | [Approved architecture package](backend-proposals/README.md); implementation remains four independent issues/PRs. |
 
