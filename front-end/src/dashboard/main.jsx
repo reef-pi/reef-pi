@@ -2,6 +2,8 @@ import React from 'react'
 import { fetchEquipment, updateEquipment } from 'redux/actions/equipment'
 import { connect } from 'react-redux'
 import Config from './config'
+import SavedCharts from './saved_charts'
+import { fetchDashboard } from 'redux/actions/dashboard'
 import i18n from 'utils/i18n'
 import DashboardV2 from '../../design-system/ui_kits/reef-pi-app/dashboard/DashboardV2'
 import { buildEquipmentPayload } from 'equipment/utils'
@@ -19,6 +21,10 @@ export class RawDashboardMain extends React.Component {
     }
     this.handleToggle = this.handleToggle.bind(this)
     this.handleEquipmentToggle = this.handleEquipmentToggle.bind(this)
+  }
+
+  componentDidMount () {
+    this.props.fetchDashboard()
   }
 
   handleToggle () {
@@ -61,13 +67,16 @@ export class RawDashboardMain extends React.Component {
         refreshEquipment={this.props.devMode ? this.props.fetchEquipment : undefined}
         onConfigure={this.handleToggle}
         sseEndpoint='/api/alerts'
-      />
+      >
+        <SavedCharts config={this.props.config} />
+      </DashboardV2>
     )
   }
 }
 
 export const mapStateToProps = state => {
   return {
+    config: state.dashboard,
     capabilities: {
       temperature: state.capabilities?.temperature,
       ph: state.capabilities?.ph,
@@ -84,6 +93,7 @@ export const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => {
   return {
+    fetchDashboard: () => dispatch(fetchDashboard()),
     fetchEquipment: () => dispatch(fetchEquipment()),
     updateEquipment: (id, payload) => dispatch(updateEquipment(id, payload))
   }

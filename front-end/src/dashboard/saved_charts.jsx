@@ -1,0 +1,63 @@
+import React from 'react'
+import HealthChart from 'health_chart'
+import LightChart from 'lighting/charts/generic'
+import TemperatureChart from 'temperature/readings_chart'
+import TemperatureControlChart from 'temperature/control_chart'
+import PhChart from 'ph/chart'
+import PhControlChart from 'ph/control_chart'
+import AtoChart from 'ato/chart'
+import DoserChart from 'doser/chart'
+import JournalChart from 'journal/chart'
+import EquipmentChart from 'equipment/chart'
+import EquipmentPanel from 'equipment/ctrl_panel'
+import ErrorBoundary from '../ui_components/error_boundary'
+
+function chartFor (cell, size) {
+  const id = cell?.id
+  switch (cell?.type) {
+    case 'health':
+      return <HealthChart {...size} trend={id === 'historical' ? 'historical' : 'current'} />
+    case 'lights':
+      return <LightChart {...size} light_id={id} />
+    case 'temp_current':
+      return <TemperatureChart {...size} sensor_id={id} />
+    case 'temp_historical':
+      return <TemperatureControlChart {...size} sensor_id={id} />
+    case 'ph_current':
+    case 'ph_historical':
+      return <PhChart {...size} probe_id={id} type={cell.type === 'ph_current' ? 'current' : 'historical'} />
+    case 'ph_usage':
+      return <PhControlChart {...size} probe_id={id} type='historical' />
+    case 'ato':
+      return <AtoChart {...size} ato_id={id} />
+    case 'doser':
+      return <DoserChart {...size} doser_id={id} />
+    case 'journal':
+      return <JournalChart {...size} journal_id={id} />
+    case 'equipment_barchart':
+      return <EquipmentChart {...size} />
+    case 'equipment_ctrlpanel':
+      return <EquipmentPanel {...size} />
+    default:
+      return null
+  }
+}
+
+export default function SavedCharts ({ config }) {
+  if (!Array.isArray(config?.grid_details)) return null
+  const size = { width: config.width || 500, height: config.height || 300 }
+  return config.grid_details.slice(0, config.row).map((row, i) => {
+    if (!Array.isArray(row)) return null
+    const charts = row.slice(0, config.column).map(cell => chartFor(cell, size))
+    if (!charts.some(Boolean)) return null
+    return (
+      <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--reefpi-space-md)' }}>
+        {charts.map((chart, j) => (
+          <div key={j} style={{ flex: `1 1 ${size.width}px`, minWidth: 0, maxWidth: '100%' }}>
+            {chart && <ErrorBoundary key={row[j].type + ':' + row[j].id}>{chart}</ErrorBoundary>}
+          </div>
+        ))}
+      </div>
+    )
+  })
+}

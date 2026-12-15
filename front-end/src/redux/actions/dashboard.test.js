@@ -32,11 +32,12 @@ describe('dashboard actions', () => {
     })
   })
 
-  it('updateDashboard', () => {
+  it('refreshes the overview with the saved layout after a successful update', () => {
+    const layout = { grid_details: [[{ type: 'health', id: 'historical' }]] }
     fetchMock.postOnce('/api/dashboard', {})
     const store = mockStore()
-    return store.dispatch(updateDashboard({})).then(() => {
-      expect(store.getActions()).toEqual([dashboardUpdated({})])
+    return store.dispatch(updateDashboard(layout)).then(() => {
+      expect(store.getActions()).toEqual([dashboardLoaded(layout), dashboardUpdated()])
     })
   })
 })

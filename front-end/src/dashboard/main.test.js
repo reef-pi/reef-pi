@@ -1,4 +1,7 @@
 import React from 'react'
+import SavedCharts from './saved_charts'
+import HealthChart from 'health_chart'
+import LightChart from 'lighting/charts/generic'
 import { RawDashboardMain, equipmentStripItems, mapStateToProps } from './main'
 
 describe('equipmentStripItems', () => {
@@ -39,5 +42,25 @@ describe('<RawDashboardMain />', () => {
       ato: true,
       equipment: false
     })
+  })
+})
+
+describe('saved dashboard charts', () => {
+  it('loads and renders the saved health and lighting row alongside the overview', () => {
+    const dashboard = {
+      row: 1, column: 2, width: 500, height: 300,
+      grid_details: [[{ type: 'health', id: 'current' }, { type: 'lights', id: '1' }]]
+    }
+    const fetchDashboard = jest.fn()
+    const main = new RawDashboardMain({ ...mapStateToProps({ dashboard }), fetchDashboard })
+    main.componentDidMount()
+    expect(fetchDashboard).toHaveBeenCalledTimes(1)
+    const grid = main.render().props.children
+    expect(grid.type).toBe(SavedCharts)
+    const [row] = SavedCharts(grid.props)
+    const charts = row.props.children.map(cell => cell.props.children.props.children)
+    expect(charts.map(chart => chart.type)).toEqual([HealthChart, LightChart])
+    expect(charts[0].props).toMatchObject({ trend: 'current', height: 300 })
+    expect(charts[1].props).toMatchObject({ light_id: '1', width: 500 })
   })
 })
