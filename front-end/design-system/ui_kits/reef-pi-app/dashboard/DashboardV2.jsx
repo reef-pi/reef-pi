@@ -160,6 +160,7 @@ function setupItem (resource) {
 }
 
 export default function DashboardV2 ({
+  children,
   equipment,
   capabilities,
   temperatureControllers,
@@ -231,6 +232,7 @@ export default function DashboardV2 ({
         onResetDashboardConfig={handleResetDashboardConfig}
       />
       <AlertCenter open={alertCenterOpen} onClose={() => setAlertCenterOpen(false)} />
+      {children}
       <SetupPanel items={setupItems} />
 
       {/* Primary metric row */}
@@ -285,6 +287,7 @@ export default function DashboardV2 ({
 }
 
 DashboardV2.propTypes = {
+  children: PropTypes.node,
   equipment: PropTypes.array,
   capabilities: PropTypes.shape({
     temperature: PropTypes.bool,

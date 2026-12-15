@@ -18,5 +18,8 @@ export const dashboardUpdated = () => {
 }
 
 export const updateDashboard = (s) => {
-  return postAction('dashboard', s, dashboardUpdated)
+  return postAction('dashboard', s, () => dispatch => {
+    dispatch(dashboardLoaded(s))
+    return dispatch(dashboardUpdated())
+  })
 }
