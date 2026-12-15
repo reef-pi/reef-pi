@@ -246,11 +246,7 @@ func (h *hc) Start() {
 		}
 	}
 	log.Println("Starting health checker")
-	metric := HealthMetric{
-		len:  1,
-		Time: TeleTime(time.Now()),
-	}
-	h.statsMgr.Update(HealthStatsKey, metric)
+	h.Check()
 	ticker := time.NewTicker(h.interval)
 	for {
 		select {
