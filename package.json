@@ -80,6 +80,7 @@
     "ui-audit:capture": "npm run ui-audit:reset && playwright test --project=ui-audit-chromium",
     "ui-audit:report": "node front-end/scripts/ui-audit-report.mjs",
     "ui-audit": "npm run ui-audit:capture && npm run ui-audit:report",
+    "ui-asset-inventory": "node front-end/scripts/ui-asset-inventory.mjs",
     "integration": "playwright test --project=integration-chromium",
     "integration:headed": "playwright test --project=integration-chromium --headed",
     "preview-card-check": "node front-end/design-system/scripts/preview-card-check.mjs",
