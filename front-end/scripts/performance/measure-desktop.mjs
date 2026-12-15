@@ -10,14 +10,14 @@ import {
   PERFORMANCE_ROUTES,
   measureRound,
   writeRoundAtomic
-} from './phone-runner-core.mjs'
+} from './desktop-runner-core.mjs'
 
 const require = createRequire(import.meta.url)
 const { seedFullSmokeConfiguration } = require('../../e2e/fixtures/apiSeed.js')
 const execFile = promisify(execFileCallback)
 
-const usage = `Usage: node front-end/scripts/performance/measure-phone.mjs \\
-  --cdp-url <http://127.0.0.1:9222> \\
+const usage = `Usage: node front-end/scripts/performance/measure-desktop.mjs \\
+  [--cdp-url <http://127.0.0.1:9222>] \\
   --base-url <http://pi:8080> \\
   --variant <baseline|candidate> \\
   --round <1-5> \\
@@ -25,7 +25,7 @@ const usage = `Usage: node front-end/scripts/performance/measure-phone.mjs \\
   --target <ssh-alias> \\
   --target-workspace <absolute-path> [--polling-seconds <seconds>]
 
-The phone must load --base-url directly over the LAN. CDP and SSH are control-plane connections only.`
+The browser must load --base-url directly over the LAN. CDP and SSH are control-plane connections only.`
 
 function parseArguments (argv) {
   const options = { pollingSeconds: 30 }
@@ -48,7 +48,7 @@ function parseArguments (argv) {
     }
   }
 
-  for (const key of ['cdpUrl', 'baseUrl', 'variant', 'round', 'output', 'target', 'targetWorkspace']) {
+  for (const key of ['baseUrl', 'variant', 'round', 'output', 'target', 'targetWorkspace']) {
     if (options[key] === undefined) throw new Error(`Missing required argument: ${key}`)
   }
   if (!['baseline', 'candidate'].includes(options.variant)) throw new Error('Variant must be baseline or candidate')
@@ -58,15 +58,17 @@ function parseArguments (argv) {
     throw new Error('Target workspace must be a simple absolute path without parent traversal')
   }
   if (!/^[\w.@:-]+$/.test(options.target)) throw new Error('SSH target contains unsupported characters')
-  const controlUrls = [new URL(options.cdpUrl), new URL(options.baseUrl)]
+  const controlUrls = [options.baseUrl, options.cdpUrl].filter(Boolean).map(value => new URL(value))
   if (controlUrls.some(url => !['http:', 'https:'].includes(url.protocol))) {
     throw new Error('CDP and Pi URLs must use HTTP or HTTPS')
   }
   return options
 }
 
+const sshOptions = process.env.REEF_PI_SSH_SOCKET ? ['-S', process.env.REEF_PI_SSH_SOCKET] : []
+
 async function ssh (target, args) {
-  const { stdout } = await execFile('ssh', [target, '--', ...args], { encoding: 'utf8' })
+  const { stdout } = await execFile('ssh', [...sshOptions, '--', target, ...args], { encoding: 'utf8' })
   return stdout.trim()
 }
 
@@ -109,13 +111,14 @@ function createRemoteSampler ({ target, workspace, variant, round, localOutput, 
       if (!Number.isInteger(pid) || pid < 1) throw new Error('Remote daemon PID is invalid')
       const startTicks = statStartTicks(await ssh(target, ['cat', `/proc/${pid}/stat`]))
       daemon.startPid = pid
-      const child = spawn('ssh', [target, '--', script, '--pid', String(pid), '--duration', String(seconds), '--interval', '1', '--output', remoteOutput], {
+      const child = spawn('ssh', [...sshOptions, '--', target, 'sh', script, '--pid', String(pid), '--duration', String(seconds), '--interval', '1', '--output', remoteOutput], {
         stdio: ['ignore', 'ignore', 'pipe']
       })
-      return { child, pid, startTicks }
+      return { completion: waitForProcess(child).then(() => null, error => error), pid, startTicks }
     },
     async finish (token) {
-      await waitForProcess(token.child)
+      const failure = await token.completion
+      if (failure) throw failure
       const csv = `${await ssh(target, ['cat', remoteOutput])}\n`
       const lines = csv.trim().split('\n')
       if (lines.length < 2) throw new Error('Remote sampler returned no data rows')
@@ -156,6 +159,15 @@ async function createBrowserAdapter (browser, page, baseUrl) {
   const session = await page.context().newCDPSession(page)
   await session.send('Network.enable')
 
+  await page.addInitScript(() => {
+    globalThis.__reefPiLongTasks = []
+    if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) globalThis.__reefPiLongTasks.push({ durationMs: entry.duration, startTimeMs: entry.startTime })
+      }).observe({ type: 'longtask', buffered: true })
+    }
+  })
+
   async function navigate (route, { phase }) {
     const failedRequests = []
     const onRequestFailed = request => failedRequests.push({
@@ -181,17 +193,14 @@ async function createBrowserAdapter (browser, page, baseUrl) {
       await page.evaluate(() => {
         performance.clearResourceTimings()
         globalThis.__reefPiLongTasks = []
-        if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')) {
-          globalThis.__reefPiLongTaskObserver?.disconnect()
-          globalThis.__reefPiLongTaskObserver = new globalThis.PerformanceObserver(list => {
-            for (const entry of list.getEntries()) globalThis.__reefPiLongTasks.push({ durationMs: entry.duration, startTimeMs: entry.startTime })
-          })
-          globalThis.__reefPiLongTaskObserver.observe({ type: 'longtask', buffered: true })
-        }
-      }).catch(() => {})
-
+      })
       const started = performance.now()
-      await page.goto(new URL(route.route, baseUrl).href, { waitUntil: 'domcontentloaded' })
+      if (phase === 'cold') {
+        await page.goto(new URL(route.route, baseUrl).href, { waitUntil: 'domcontentloaded' })
+      } else {
+        const tab = route.route.slice(1) || 'dashboard'
+        await page.locator(`#tab-${tab}:visible, [data-testid="smoke-tab-${tab}"]:visible`).first().click()
+      }
       if (route.tab && route.tab !== '#config-nomatch') await page.locator(route.tab).click()
       let ready = true
       for (const text of route.readiness) {
@@ -202,6 +211,8 @@ async function createBrowserAdapter (browser, page, baseUrl) {
         }
       }
       const durationMs = performance.now() - started
+      // Let this document finish its outstanding requests before the next navigation.
+      await page.waitForLoadState('networkidle')
       const pageEvidence = await page.evaluate(() => ({
         resources: performance.getEntriesByType('resource').map(entry => entry.toJSON()),
         longTasks: globalThis.__reefPiLongTasks || []
@@ -225,11 +236,10 @@ async function createBrowserAdapter (browser, page, baseUrl) {
     setCacheDisabled: value => session.send('Network.setCacheDisabled', { cacheDisabled: value }),
     navigate,
     async measureSequence (routes) {
-      const started = performance.now()
       const measurements = []
       for (const route of routes) measurements.push(await navigate(route, { phase: 'aggregate' }))
       return {
-        durationMs: performance.now() - started,
+        durationMs: measurements.reduce((sum, item) => sum + item.durationMs, 0),
         ready: measurements.every(measurement => measurement.ready),
         resources: measurements.flatMap(measurement => measurement.resources),
         failedRequests: measurements.flatMap(measurement => measurement.failedRequests),
@@ -247,15 +257,21 @@ async function createBrowserAdapter (browser, page, baseUrl) {
 }
 
 async function ensureAuthenticatedAndSeeded (page, baseUrl) {
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
-  const signIn = page.getByTestId('smoke-sign-in-submit')
-  if (await signIn.isVisible().catch(() => false)) {
-    await page.getByTestId('smoke-sign-in-user').fill('reef-pi')
-    await page.getByTestId('smoke-sign-in-pass').fill('reef-pi')
-    await signIn.click()
-    await page.getByTestId('smoke-shell-root').waitFor({ state: 'visible' })
+  const deadline = Date.now() + 30000
+  while (true) {
+    try {
+      const probe = await page.request.get('/', { timeout: 2000 })
+      if (probe.ok()) break
+    } catch (error) {
+      if (Date.now() >= deadline) throw error
+    }
+    if (Date.now() >= deadline) throw new Error('Benchmark HTTP server did not become ready')
+    await new Promise(resolve => setTimeout(resolve, 250))
   }
-  await seedFullSmokeConfiguration(page.request)
+  const response = await page.request.post('/auth/signin', { data: { user: 'reef-pi', password: 'reef-pi' } })
+  if (!response.ok()) throw new Error(`Benchmark sign-in failed: ${response.status()}`)
+  await seedFullSmokeConfiguration(page.request, { fileDrivers: true })
+  await page.goto(baseUrl, { waitUntil: 'networkidle' })
 }
 
 async function assertOutputAvailable (output, variant, round) {
@@ -285,13 +301,12 @@ try {
   const targetScript = `${options.targetWorkspace}/scripts/performance/target-control.sh`
   const targetBinary = `${options.targetWorkspace}/reef-pi`
   const targetDatabase = `${options.targetWorkspace}/data/benchmark.db`
-  await ssh(options.target, [targetScript, 'activate', '--workspace', options.targetWorkspace, '--variant', options.variant, '--binary', targetBinary, '--database', targetDatabase])
+  await ssh(options.target, ['sh', targetScript, 'activate', '--workspace', options.targetWorkspace, '--variant', options.variant, '--binary', targetBinary, '--database', targetDatabase])
 
-  const browser = await chromium.connectOverCDP(options.cdpUrl)
+  const browser = options.cdpUrl ? await chromium.connectOverCDP(options.cdpUrl) : await chromium.launch()
   try {
-    const context = browser.contexts()[0]
-    if (!context) throw new Error('CDP browser has no context; open Chrome on the physical phone first')
-    const page = context.pages()[0] || await context.newPage()
+    const context = await browser.newContext({ baseURL: options.baseUrl })
+    const page = await context.newPage()
     await ensureAuthenticatedAndSeeded(page, options.baseUrl)
     const daemon = { startPid: null, endPid: null }
     const adapter = await createBrowserAdapter(browser, page, options.baseUrl)

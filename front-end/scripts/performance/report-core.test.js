@@ -31,10 +31,10 @@ function evidence () {
     native: true,
     piModel: 'Raspberry Pi Zero 2 W',
     architecture: 'armv7l',
-    phoneModel: 'Pixel 8',
-    androidVersion: '15',
+    clientModel: 'Linux workstation',
+    clientOS: 'Linux',
     chromeVersion: '142.0',
-    connection: 'LAN via adb CDP',
+    connection: 'LAN',
     daemonSha: candidateSha,
     seedId: 'full-smoke-v1'
   }
@@ -49,8 +49,13 @@ function evidence () {
         startedAt: `2026-11-29T00:${String((number - 1) * 2 + (candidate ? 1 : 0)).padStart(2, '0')}:00.000Z`,
         valid: true,
         errors: [],
+        environment: {
+          userAgent: 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/142.0 Safari/537.36',
+          baseUrl: 'http://pi.local:8080',
+          pageUrl: 'http://pi.local:8080/'
+        },
         metadata: {
-          device: environment.phoneModel,
+          device: environment.clientModel,
           browser: environment.chromeVersion,
           daemonSha: environment.daemonSha,
           seedId: environment.seedId,
@@ -99,6 +104,7 @@ describe('performance evidence validation', () => {
     ['mutable candidate ref', value => { value.artifacts.candidate.ref = 'HEAD' }, 'immutable'],
     ['mismatched artifact SHA', value => { value.rounds[0].metadata.artifactSha = 'c'.repeat(40) }, 'artifact SHA'],
     ['mixed device', value => { value.rounds[0].metadata.device = 'desktop' }, 'device'],
+    ['unsupported browser client', value => { value.rounds[0].environment.userAgent = 'Android Chrome/142.0' }, 'Linux or macOS'],
     ['mixed browser', value => { value.rounds[0].metadata.browser = '141.0' }, 'browser'],
     ['mixed daemon', value => { value.rounds[0].metadata.daemonSha = 'c'.repeat(40) }, 'daemon'],
     ['mixed seed', value => { value.rounds[0].metadata.seedId = 'other' }, 'seed'],

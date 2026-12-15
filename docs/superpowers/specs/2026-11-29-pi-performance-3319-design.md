@@ -1,5 +1,7 @@
 # Raspberry Pi Frontend Performance Verification (#3319)
 
+> Historical design record. The current benchmark uses Chromium on Linux or macOS and an isolated Raspberry Pi daemon. Follow the [current benchmark protocol](../../performance/README.md) for setup, collection, and reporting.
+
 ## Intent
 
 Measure the completed Aquatic Precision frontend on representative reef-pi hardware and an actual phone over the LAN, compare it with the last release before the redesign, and fix any material regression shown by the evidence.

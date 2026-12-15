@@ -1,3 +1,4 @@
+import { validateEnvironment } from './desktop-runner-core.mjs'
 import { classifyMetric } from './performance-core.mjs'
 
 const VARIANTS = ['baseline', 'candidate']
@@ -49,9 +50,21 @@ export function validateEvidence (evidence) {
 
   const expectedRoutes = rounds[0]?.routes?.map(route => route.id).sort() || []
   for (const round of rounds) {
+    try {
+      const client = validateEnvironment(round.environment || {})
+      if (client.userAgent !== rounds[0]?.environment?.userAgent || client.origin !== rounds[0]?.environment?.baseUrl) {
+        errors.push(`mixed browser or Pi origin in ${round.variant}:${round.round}`)
+      }
+      if (!evidence.environment.clientModel || !evidence.environment.clientOS ||
+          client.userAgent.match(/Chrome\/([\d.]+)/)?.[1] !== evidence.environment.chromeVersion) {
+        errors.push('browser host or version metadata is inconsistent')
+      }
+    } catch (error) {
+      errors.push(error.message)
+    }
     const artifact = evidence?.artifacts?.[round.variant]
     if (round?.metadata?.artifactSha !== artifact?.sha) errors.push(`artifact SHA mismatch for ${round?.variant}:${round?.round}`)
-    if (round?.metadata?.device !== evidence?.environment?.phoneModel) errors.push(`mixed device metadata in ${round?.variant}:${round?.round}`)
+    if (round?.metadata?.device !== evidence?.environment?.clientModel) errors.push(`mixed device metadata in ${round?.variant}:${round?.round}`)
     if (round?.metadata?.browser !== evidence?.environment?.chromeVersion) errors.push(`mixed browser metadata in ${round?.variant}:${round?.round}`)
     if (round?.metadata?.daemonSha !== evidence?.environment?.daemonSha) errors.push(`mixed daemon metadata in ${round?.variant}:${round?.round}`)
     if (round?.metadata?.seedId !== evidence?.environment?.seedId) errors.push(`mixed seed metadata in ${round?.variant}:${round?.round}`)
@@ -136,8 +149,8 @@ export function renderMarkdown (comparison) {
     '| --- | --- |',
     `| Raspberry Pi | ${comparison.environment.piModel} |`,
     `| Architecture | ${comparison.environment.architecture} |`,
-    `| Phone | ${comparison.environment.phoneModel} |`,
-    `| Android | ${comparison.environment.androidVersion} |`,
+    `| Browser host | ${comparison.environment.clientModel} |`,
+    `| Client OS | ${comparison.environment.clientOS} |`,
     `| Chrome | ${comparison.environment.chromeVersion} |`,
     `| Connection | ${comparison.environment.connection} |`,
     '',
@@ -155,7 +168,7 @@ export function renderMarkdown (comparison) {
   ]
 
   for (const metric of comparison.metrics) {
-    lines.push(`| ${metric.id} | ${metric.kind} | ${fixed(metric.baseline.median)} | ${fixed(metric.baseline.p95)} | ${fixed(metric.baseline.mad)} | ${fixed(metric.candidate.median)} | ${fixed(metric.candidate.p95)} | ${fixed(metric.candidate.mad)} | ${fixed(metric.delta)} | ${fixed(metric.deltaPercent)}% | ${metric.material ? 'yes' : 'no'} | ${dispositionText(metric, comparison.dispositions)} |`)
+    lines.push(`| ${metric.id} | ${metric.kind} | ${fixed(metric.baseline.median)} | ${fixed(metric.baseline.p95)} | ${fixed(metric.baseline.mad)} | ${fixed(metric.candidate.median)} | ${fixed(metric.candidate.p95)} | ${fixed(metric.candidate.mad)} | ${fixed(metric.delta)} | ${metric.deltaPercent === null ? 'n/a' : fixed(metric.deltaPercent) + '%'} | ${metric.material ? 'yes' : 'no'} | ${dispositionText(metric, comparison.dispositions)} |`)
   }
 
   lines.push('', '## Raw evidence', '')

@@ -47,14 +47,14 @@ export function classifyMetric ({ id, kind, baseline, candidate }) {
   }
   const baselineSummary = summarizeSamples(baseline)
   const candidateSummary = summarizeSamples(candidate)
-  if (baselineSummary.median <= 0) {
+  if (baselineSummary.median < 0 || (baselineSummary.median === 0 && kind === 'timing')) {
     throw new RangeError('baseline median must be greater than zero')
   }
 
   const delta = candidateSummary.median - baselineSummary.median
-  const deltaPercent = (delta / baselineSummary.median) * 100
+  const deltaPercent = baselineSummary.median === 0 ? null : (delta / baselineSummary.median) * 100
   const variabilityAllowance = Math.max(baselineSummary.mad, candidateSummary.mad)
-  const exceedsPercent = deltaPercent > 10
+  const exceedsPercent = deltaPercent === null ? delta > 0 : deltaPercent > 10
   const exceedsVariability = delta > variabilityAllowance
   const exceedsTimingMinimum = kind !== 'timing' || delta >= 50
   const material = exceedsPercent && exceedsVariability && exceedsTimingMinimum

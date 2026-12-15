@@ -205,10 +205,12 @@ async function seedConfiguration (api) {
   }
 }
 
-async function seedFullSmokeConfiguration (api) {
+async function seedFullSmokeConfiguration (api, { fileDrivers = false } = {}) {
   const capabilities = await resetSmokeState(api)
 
-  const pca9685 = await createDriver(api, {
+  const pca9685 = await createDriver(api, fileDrivers ? {
+    name: 'Benchmark PWM', type: 'file-digital', config: { Path: 'benchmark-pwm' }
+  } : {
     name: 'pca9685',
     type: 'pca9685',
     config: {
@@ -216,14 +218,16 @@ async function seedFullSmokeConfiguration (api) {
       frequency: 1100
     }
   })
-  const phDriver = await createDriver(api, {
+  const phDriver = await createDriver(api, fileDrivers ? {
+    name: 'Benchmark pH', type: 'file-analog', config: { Path: 'benchmark-ph' }
+  } : {
     name: 'ph',
     type: 'ph-board',
     config: {
       address: 69
     }
   })
-  const hs103 = await createDriver(api, {
+  const hs103 = fileDrivers ? null : await createDriver(api, {
     name: 'hs103',
     type: 'hs103',
     config: {
@@ -257,7 +261,7 @@ async function seedFullSmokeConfiguration (api) {
   const jacks = []
   for (const jack of [
     { name: 'J0', pins: [0], driver: pca9685.id },
-    { name: 'J1', pins: [0, 1], driver: pca9685.id }
+    { name: 'J1', pins: fileDrivers ? [0] : [0, 1], driver: pca9685.id }
   ]) {
     jacks.push(await createJack(api, jack))
   }

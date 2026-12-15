@@ -40,8 +40,8 @@ function requiredUrl (value, label) {
 }
 
 export function validateEnvironment ({ userAgent, baseUrl, pageUrl }) {
-  if (typeof userAgent !== 'string' || !/Android/i.test(userAgent) || !/(?:Chrome|CriOS)\/[\d.]+/i.test(userAgent)) {
-    throw new Error('Physical Android Chrome is required')
+  if (typeof userAgent !== 'string' || !/(?:Linux|Macintosh)/i.test(userAgent) || /(?:Android|Mobile)/i.test(userAgent) || !/Chrome\/[\d.]+/i.test(userAgent)) {
+    throw new Error('Chromium on Linux or macOS is required')
   }
 
   const base = requiredUrl(baseUrl, 'Base URL')
@@ -50,7 +50,7 @@ export function validateEnvironment ({ userAgent, baseUrl, pageUrl }) {
     throw new Error('Base URL and page URL must use HTTP or HTTPS')
   }
   if (base.origin !== page.origin) {
-    throw new Error(`Phone page origin ${page.origin} does not match Pi origin ${base.origin}`)
+    throw new Error(`Browser page origin ${page.origin} does not match Pi origin ${base.origin}`)
   }
 
   return {
@@ -58,7 +58,7 @@ export function validateEnvironment ({ userAgent, baseUrl, pageUrl }) {
     baseUrl: base.origin,
     pageUrl: page.href,
     origin: base.origin,
-    androidChrome: true
+    clientPlatform: /Macintosh/i.test(userAgent) ? 'macOS' : 'Linux'
   }
 }
 

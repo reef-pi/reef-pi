@@ -1,5 +1,7 @@
 # Raspberry Pi Frontend Performance Verification Implementation Plan
 
+> Historical design record. The current benchmark uses Chromium on Linux or macOS and an isolated Raspberry Pi daemon. Follow the [current benchmark protocol](../../performance/README.md) for setup, collection, and reporting.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build and run a reproducible release-6.0-versus-current frontend benchmark on a representative Raspberry Pi and physical Android phone, preserve the evidence, and resolve every measured material regression.

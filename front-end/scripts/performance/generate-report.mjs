@@ -69,7 +69,7 @@ async function loadEvidence (results) {
     round.sampler = { ...round.sampler, ...derived, reference: relativeSampler }
     round.source = `rounds/${name}`
     round.metadata = {
-      device: environment.phoneModel,
+      device: environment.clientModel,
       browser: environment.chromeVersion,
       daemonSha: environment.daemonSha,
       seedId: environment.seedId,

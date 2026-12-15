@@ -185,9 +185,9 @@ ui-audit:
 perf-prepare:
 	npm run perf:prepare -- $(ARGS)
 
-.PHONY: perf-phone
-perf-phone:
-	npm run perf:phone -- $(ARGS)
+.PHONY: perf-desktop
+perf-desktop:
+	npm run perf:desktop -- $(ARGS)
 
 .PHONY: perf-report
 perf-report:

@@ -157,11 +157,18 @@ describe('performance regression policy', () => {
     ])
   })
 
-  it('rejects unsupported metric kinds and zero baselines', () => {
+  it('reports absolute growth from a zero-byte baseline', () => {
+    const result = classify({ id: 'fonts', kind: 'bytes', baseline: [0], candidate: [82584] })
+    expect(result.deltaPercent).toBeNull()
+    expect(result.delta).toBe(82584)
+    expect(result.material).toBe(true)
+  })
+
+  it('rejects unsupported metric kinds and zero timing baselines', () => {
     const result = runCore(`
       const attempts = [
         () => core.classifyMetric({ id: 'bad', kind: 'watts', baseline: [1], candidate: [2] }),
-        () => core.classifyMetric({ id: 'cpu', kind: 'cpu', baseline: [0], candidate: [1] })
+        () => core.classifyMetric({ id: 'load', kind: 'timing', baseline: [0], candidate: [1] })
       ];
       console.log(JSON.stringify(attempts.map(attempt => {
         try {

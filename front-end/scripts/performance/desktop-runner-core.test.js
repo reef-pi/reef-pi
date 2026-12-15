@@ -3,7 +3,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 
-const corePath = path.join(__dirname, 'phone-runner-core.mjs')
+const corePath = path.join(__dirname, 'desktop-runner-core.mjs')
 
 function runCore (source, input = {}) {
   const output = execFileSync(process.execPath, ['--input-type=module', '-e', `
@@ -21,7 +21,7 @@ function validRound () {
     variant: 'baseline',
     round: 1,
     environment: {
-      userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/142.0 Mobile Safari/537.36',
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/142.0 Safari/537.36',
       baseUrl: 'http://pi.local:8080',
       pageUrl: 'http://pi.local:8080/'
     },
@@ -37,20 +37,21 @@ function validRound () {
   }
 }
 
-describe('phone performance environment validation', () => {
-  it('accepts Android Chrome only when the phone loaded the configured Pi origin', () => {
+describe('desktop performance environment validation', () => {
+  it.each([['X11; Linux armv7l', 'Linux'], ['Macintosh; Intel Mac OS X', 'macOS']])('accepts %s on the configured Pi origin', (platform, expected) => {
     const input = validRound().environment
+    input.userAgent = input.userAgent.replace('X11; Linux x86_64', platform)
     const result = runCore('return core.validateEnvironment(input)', input)
     expect(result.origin).toBe('http://pi.local:8080')
-    expect(result.androidChrome).toBe(true)
+    expect(result.clientPlatform).toBe(expected)
   })
 
   it.each([
-    ['desktop Chrome', {
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/142.0 Safari/537.36',
+    ['mobile Chrome', {
+      userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/142.0 Safari/537.36',
       baseUrl: 'http://pi.local:8080',
       pageUrl: 'http://pi.local:8080/'
-    }, 'Android Chrome'],
+    }, 'Linux or macOS'],
     ['proxied localhost page', {
       userAgent: validRound().environment.userAgent,
       baseUrl: 'http://pi.local:8080',
@@ -71,7 +72,7 @@ describe('phone performance environment validation', () => {
   })
 })
 
-describe('phone performance round validation', () => {
+describe('desktop performance round validation', () => {
   it('accepts complete native evidence', () => {
     expect(runCore('return core.validateRound(input)', validRound())).toEqual({ valid: true, errors: [] })
   })
@@ -95,7 +96,7 @@ describe('phone performance round validation', () => {
   })
 })
 
-describe('phone performance measurement', () => {
+describe('desktop performance measurement', () => {
   it('collects cold, warm-up, route, aggregate, resource, long-task, polling, and sampler evidence in order', () => {
     const result = runCore(`
       const calls = [];
@@ -169,7 +170,7 @@ describe('phone performance measurement', () => {
   })
 
   it('writes atomically and refuses to overwrite a duplicate variant/round output', () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'reef-pi-phone-round-'))
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'reef-pi-desktop-round-'))
     const output = path.join(directory, 'baseline-1.json')
     try {
       const result = runCore(`

@@ -1,13 +1,12 @@
 # Native Raspberry Pi frontend benchmark
 
-This harness compares the `6.0` UI with one immutable candidate commit on a representative Raspberry Pi and a physical Android phone. Desktop or emulated runs are useful only for local validation and must never be committed or described as issue evidence.
+This harness compares the `6.0` UI with one immutable candidate commit on a representative Raspberry Pi serving both builds over the LAN to Chromium on Linux or macOS. Use separate results directories for each browser host.
 
 ## Prerequisites
 
 - A Pi Zero 2 W or Pi 3-class target on a stable wired or Wi-Fi LAN, running the candidate reef-pi daemon from a disposable benchmark workspace.
-- A physical Android phone with current Chrome, USB debugging, and Chrome remote debugging enabled.
-- A development host with this repository, Node 22 or newer, `adb`, SSH access to the Pi, and the locked JavaScript dependencies installed.
-- A fully charged or externally powered phone, stable room/device temperature, and no unrelated workloads on the phone, Pi, or LAN.
+- A Linux or macOS development host with this repository, Node 22 or newer, SSH access to the Pi, and the locked JavaScript dependencies installed.
+- Playwright Chromium installed on the browser host (`npx playwright install chromium`), stable device temperatures, and an idle LAN.
 
 Never use `/var/lib/reef-pi`, a production database, production credentials, or live aquarium hardware. The target command rejects production database paths, but the operator remains responsible for using a disconnected disposable controller.
 
@@ -24,31 +23,29 @@ Create an absolute benchmark workspace on the Pi, copy `baseline/` and `candidat
 Validate each deployed artifact before starting Chrome:
 
 ```sh
-ssh <pi> -- <workspace>/scripts/performance/target-control.sh validate --workspace <workspace> --variant baseline --binary <workspace>/reef-pi --database <workspace>/data/benchmark.db
-ssh <pi> -- <workspace>/scripts/performance/target-control.sh validate --workspace <workspace> --variant candidate --binary <workspace>/reef-pi --database <workspace>/data/benchmark.db
+ssh <pi> sh <workspace>/scripts/performance/target-control.sh validate --workspace <workspace> --variant baseline --binary <workspace>/reef-pi --database <workspace>/data/benchmark.db
+ssh <pi> sh <workspace>/scripts/performance/target-control.sh validate --workspace <workspace> --variant candidate --binary <workspace>/reef-pi --database <workspace>/data/benchmark.db
 ```
-
-## Connect the phone
-
-Connect USB, approve the debugging prompt, confirm the device with `adb devices`, open Chrome on the phone, and forward its remote-debugging endpoint:
-
-```sh
-adb forward tcp:9222 localabstract:chrome_devtools_remote
-```
-
-The phone itself must load `http://<pi-lan-address>:8080`. Do not proxy page traffic through localhost; the runner rejects an origin mismatch. SSH and the forwarded CDP port are control-plane connections only.
 
 ## Collect alternating rounds
 
-Keep the phone powered and thermally stable. Run exactly this order: `baseline 1`, `candidate 1`, `baseline 2`, `candidate 2`, through round 5. Each command performs one discarded warm-up sequence before measured routes and samples the Pi only during the fixed polling dwell.
+Set `PI_URL` to the disposable daemon's LAN origin on port 8080, `PI_TARGET` to the SSH user and host, `PI_WORKSPACE` to the absolute benchmark directory on the Pi, and `RESULTS` to a fresh local directory. For an existing SSH control connection, export `REEF_PI_SSH_SOCKET` with its absolute socket path.
+
+Each invocation launches a fresh local Chromium browser. Before timing, the runner authenticates through the API and creates the same fixture for both UIs. The fixture uses file-backed PWM and pH drivers in the disposable daemon directory. The cold dashboard measurement disables the browser cache. One discarded warm-up sequence precedes ten timed in-app route transitions. The aggregate sums the ten transition times from a second sequence, excluding the waits for outstanding requests to finish. The Pi sampler runs during the polling dwell. Run the following from the checkout on Linux or macOS.
 
 ```sh
-npm run perf:phone -- --cdp-url http://127.0.0.1:9222 --base-url http://<pi>:8080 --variant baseline --round 1 --output <results>/rounds/baseline-1.json --target <ssh-alias> --target-workspace <absolute-pi-workspace>
+for round in 1 2 3 4 5; do
+  for variant in baseline candidate; do
+    npm run perf:desktop -- --base-url "$PI_URL" --target "$PI_TARGET" \
+      --target-workspace "$PI_WORKSPACE" --variant "$variant" --round "$round" \
+      --output "$RESULTS/rounds/$variant-$round.json" || exit 1
+  done
+done
 ```
 
-Change `--variant`, `--round`, and `--output` for each slot. Preserve an invalid JSON round for diagnosis, correct the environmental problem, then replace that numbered slot only after moving the invalid file outside the final results tree. Never relabel an invalid, desktop, or non-alternating run.
+Preserve an invalid JSON round for diagnosis, correct the environmental problem, then replace that numbered slot only after moving the invalid file outside the final results tree. Never relabel an invalid, desktop, or non-alternating run.
 
-Record `environment.json` with `native: true`, Pi model/architecture/kernel/memory, phone model, Android/Chrome versions, LAN path, candidate daemon SHA, and the fixed seed ID. Copy the two artifact manifests to `artifacts/baseline.json` and `artifacts/candidate.json`. Optional material-result decisions belong in `dispositions.json`; each entry needs `status` (`fixed`, `accepted`, or `split`), `reason`, and `evidence`.
+Record `environment.json` with `native: true`, Pi model/architecture/kernel/memory, browser host model (`clientModel`), operating system (`clientOS`), Chromium version (`chromeVersion`), LAN path, candidate daemon SHA, and the fixed seed ID. Copy the two artifact manifests to `artifacts/baseline.json` and `artifacts/candidate.json`. Optional material-result decisions belong in `dispositions.json`; each entry needs `status` (`fixed`, `accepted`, or `split`), `reason`, and `evidence`.
 
 ## Generate the report
 
@@ -57,3 +54,13 @@ npm run perf:report -- --results <absolute-results-directory>
 ```
 
 The report command validates immutable SHAs, five alternating valid rounds per variant, consistent device/browser/daemon/seed metadata, identical route sets, and usable sampler rows. It derives mean/peak normalized CPU and RSS from the raw CSV files, then atomically writes `summary.json` and `report.md`. A material result without a complete disposition prevents final report generation.
+
+Stop the isolated daemon after the last round (or an interrupted run).
+
+```sh
+ssh "$PI_TARGET" sh "$PI_WORKSPACE/scripts/performance/target-control.sh" stop \
+  --workspace "$PI_WORKSPACE" --variant candidate --binary "$PI_WORKSPACE/reef-pi" \
+  --database "$PI_WORKSPACE/data/benchmark.db"
+```
+
+When using an SSH control socket, pass `-S "$REEF_PI_SSH_SOCKET"` to manual SSH commands.
