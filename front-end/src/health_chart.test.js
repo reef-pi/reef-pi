@@ -78,6 +78,21 @@ describe('Health', () => {
     expect(current[0].ts).toBeUndefined()
   })
 
+  it('keeps recent minute samples visible across downtime and ignores legacy startup placeholders', () => {
+    const current = [
+      { time: 'Feb-25-22:17, 2022', cpu: 0.08, memory: 10, cpu_temp: 0 },
+      { time: 'Dec-14-16:00, 2026', cpu: 0, memory: 32, cpu_temp: 0 },
+      { time: 'Dec-15-14:10, 2026', cpu: 0, memory: 0, cpu_temp: 0 },
+      { time: 'Dec-15-14:11, 2026', cpu: 0, memory: 35, cpu_temp: 41.32 },
+      { time: 'Dec-15-14:12, 2026', cpu: 0.03, memory: 36, cpu_temp: 42.39 }
+    ]
+    const chart = new RawHealthChart({ fetchHealth, health_stats: { current } })
+    const lineChart = chart.render().props.children[1].props.children
+    expect(lineChart.props.data.map(row => row.cpu_temp)).toEqual([null, 41.32, 42.39])
+    expect(lineChart.props.data.map(row => row.cpu)).toEqual([0, 0, 0.03])
+    expect(lineChart.props.children[3].props.type).toBe('category')
+  })
+
   it('uses constructor trend fallback and clears no timer when absent', () => {
     const chart = new RawHealthChart({
       fetchHealth,
