@@ -62,7 +62,7 @@ controller with modules configured.
 - Creating the light on the jack: replace with `testing-05-lights-new-{desktop,mobile}.png`.
 - The new light in the list (with the **Auto** button): replace with
   `testing-06-lights-list-{desktop,mobile}.png`.
-- Light edit with the manual/fixed profile at 50%: replace with
+- Open the light's actions menu, choose **Edit**, and show the Fixed profile at 50%: replace with
   `testing-07-light-fixed-profile-{desktop,mobile}.png`. Any confirmation dialog image for the **Auto**
   button is **not** regenerated: check whether 7.0 still asks for confirmation.
 - Email alert setup: replace with `testing-08-telemetry-email-{desktop,mobile}.png` (filled with
@@ -381,7 +381,8 @@ and on-demand control.
 ![The light](images/testing-06-lights-list-desktop.png)
 ![The light on a phone](images/testing-06-lights-list-mobile.png)
 
-Edit the light, choose the **Fixed** profile, set the slider to 50% and click **Save**.
+Open the light's actions menu, choose **Edit**, select the **Fixed** profile, set the slider to 50% and
+click **Save**.
 
 ![Fixed profile at 50%](images/testing-07-light-fixed-profile-desktop.png)
 ![Fixed profile at 50% on a phone](images/testing-07-light-fixed-profile-mobile.png)
