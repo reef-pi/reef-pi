@@ -85,6 +85,9 @@
     "integration:headed": "playwright test --project=integration-chromium --headed",
     "preview-card-check": "node front-end/design-system/scripts/preview-card-check.mjs",
     "font-policy-check": "node front-end/design-system/scripts/font-policy-check.mjs",
+    "perf:prepare": "node front-end/scripts/performance/prepare-artifacts.mjs",
+    "perf:desktop": "node front-end/scripts/performance/measure-desktop.mjs",
+    "perf:report": "node front-end/scripts/performance/generate-report.mjs",
     "lint:no-bootstrap": "eslint front-end/src"
   },
   "repository": {

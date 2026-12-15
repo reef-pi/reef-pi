@@ -1,6 +1,6 @@
 # UI performance evidence
 
-This document separates reproducible shipped-asset evidence from measurements that require a representative Raspberry Pi and a phone over LAN. Static byte totals do not establish first-load, route-change, CPU, memory, or perceived-speed results.
+This document separates reproducible shipped-asset evidence from measurements that require a representative Raspberry Pi and a browser client on the LAN. Static byte totals do not establish first-load, route-change, CPU, memory, or perceived-speed results.
 
 ## Reproducible asset inventory
 
@@ -38,53 +38,7 @@ The current package's app entry is `assets/js/home.t2o36-sR.js` at 675,785 bytes
 
 ## On-device benchmark protocol
 
-Run this only when a representative device and phone-over-LAN test environment are available. Do not change controller configuration or activate equipment during the run.
+The automated benchmark compares two pinned UI builds on one disposable Raspberry Pi daemon. A Linux or macOS Chromium client collects dashboard and route timings. A sampler on the Pi records the daemon's CPU counters and resident memory during a fixed polling interval. The package inventories above describe a separate pair of artifacts.
 
-### Fixed test matrix
-
-- Device: Raspberry Pi 3 class, with Pi Zero 2 W as a separate row if available; record model, revision, OS image, storage, power supply, and temperature.
-- Software: one installed package per trial, recording the package SHA-256, commit, lockfile SHA-256, and server configuration. Compare the pre-redesign release and current package in separate clean trials.
-- Phone: one physical phone, one browser version, one private profile, and a fixed viewport of 390 × 844 CSS pixels. Record device model, browser version, DPR, and orientation.
-- Network: same access point and band for every trial; record whether the Pi is wired or wireless and keep the phone stationary.
-- Routes: sign-in, dashboard, configuration, and one representative equipment page. Use the same seeded controller state for both packages.
-
-### Cold-load trials
-
-1. Reboot the Pi and wait for the controller service to report ready.
-2. On the phone, create a fresh private browser context or clear the site data. Do not use a development server.
-3. Load the sign-in route and record DNS, connection, request, response, DOM-content-loaded, load, and first-contentful-paint timings when the browser exposes them. Also record the time until the dashboard is visibly usable after authentication.
-4. Repeat five times, starting each trial with a fresh browser context. Record every sample; report median and p95, not only the best run.
-
-### Repeat and route-change trials
-
-1. Keep one browser context and authenticated session open after a cold trial.
-2. Navigate through dashboard → configuration → equipment → dashboard ten times in the same order.
-3. Record each route-change duration and note failed requests, console errors, blank states, or re-authentication.
-4. Report median, p95, and the full sample count. Do not combine cold and warm samples.
-
-### CPU and memory trials
-
-Run the sampler on the Pi for the full browser sequence, using the service's main PID:
-
-```bash
-pid="$(systemctl show -p MainPID --value reef-pi)"
-date -Is > benchmark-metadata.txt
-systemctl status --no-pager reef-pi >> benchmark-metadata.txt
-free -h > memory-before.txt
-pidstat -u -r -p "$pid" 1 1 > reef-pi-pidstat.txt &
-sampler_pid=$!
-```
-
-Run the phone sequence in the same shell session, then stop the sampler:
-
-```bash
-kill "$sampler_pid"
-wait "$sampler_pid" || true
-free -h > memory-after.txt
-```
-
-The first command captures the idle baseline as `memory-before.txt`; the second captures the post-sequence sample as `memory-after.txt`. If `pidstat` is unavailable, record that fact rather than installing tooling mid-trial. Report controller CPU, RSS, and swap before, during, and after the browser sequence. A service restart or reboot is a trial boundary.
-
-### Evidence package
-
-Keep one machine-readable result per trial containing the package identity, device/browser/network metadata, viewport, raw timing samples, CPU/RSS samples, errors, and the exact commands used. Real Pi/phone timings and resource measurements remain unmeasured until this protocol is run.
+- [Run the benchmark and reproduce the report](performance/README.md)
+- [Read the Pi 3 Model A+ and Linux Chromium measurements](performance/results/3319/linux-pi3a/report.md)
