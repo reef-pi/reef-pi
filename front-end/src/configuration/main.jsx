@@ -1,5 +1,5 @@
 import React from 'react'
-import { Route, Routes, NavLink } from 'react-router-dom'
+import { Route, Routes, NavLink, useLocation } from 'react-router-dom'
 import Admin from './admin'
 import Settings from './settings'
 import Telemetry from 'telemetry/main'
@@ -25,6 +25,32 @@ const configRouteElements = configRoutes.map(route => (
   <Route key={route.key} index={route.index} path={route.path} element={route.element} />
 ))
 
+function SettingsTabs ({ children }) {
+  const strip = React.useRef(null)
+  const { pathname } = useLocation()
+  React.useLayoutEffect(() => {
+    const tabs = strip.current
+    const reveal = () => {
+      const current = tabs.querySelector('[aria-current="page"]')
+      if (!current) return
+      const bounds = tabs.getBoundingClientRect()
+      const tab = current.getBoundingClientRect()
+      if (tab.left < bounds.left || tab.right > bounds.right) {
+        tabs.scrollLeft += tab.left - bounds.left - (bounds.width - tab.width) / 2
+      }
+    }
+    // Back navigation may restore a previous horizontal offset after commit.
+    const frame = requestAnimationFrame(reveal)
+    const observer = new ResizeObserver(reveal)
+    observer.observe(tabs)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [pathname])
+  return <ul ref={strip} className='conf-nav nav nav-tabs'>{children}</ul>
+}
+
 class Configuration extends React.Component {
   render () {
     const panels = configRoutes.map(route => {
@@ -41,7 +67,7 @@ class Configuration extends React.Component {
     return (
       <>
         <div className='row' key='panels'>
-          <ul className='conf-nav nav nav-tabs'>{panels}</ul>
+          <SettingsTabs>{panels}</SettingsTabs>
         </div>
 
         <div className='row' key='body'>
