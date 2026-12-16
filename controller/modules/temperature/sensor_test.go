@@ -186,3 +186,12 @@ func TestProbeFileRetries(t *testing.T) {
 		t.Fatalf("valid negative reading: %v, %v", v, err)
 	}
 }
+
+func TestProbeRequiresDeviceID(t *testing.T) {
+	c := &Controller{}
+	for _, id := range []string{"", ".", "..", "28-device/child", "devices/10-device"} {
+		if _, err := c.Read(&TC{Sensor: id}); err == nil || os.IsNotExist(err) {
+			t.Errorf("expected invalid ID %q to be rejected before opening a file, got %v", id, err)
+		}
+	}
+}
