@@ -16,8 +16,6 @@ import (
 	"github.com/shirou/gopsutil/load"
 	"github.com/shirou/gopsutil/v4/mem"
 
-	"github.com/shirou/gopsutil/v4/host"
-
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/utils"
@@ -100,10 +98,7 @@ func NewHealthChecker(b string, i time.Duration, notify settings.HealthCheckNoti
 		statsMgr: t.NewStatsManager(b),
 		store:    store,
 	}
-	stats, err := host.Info()
-	if err == nil && strings.HasPrefix(stats.KernelArch, "arm") {
-		h.isRaspberryPi = true
-	}
+	h.isRaspberryPi = utils.RaspberryPiModel() != ""
 	return h
 }
 

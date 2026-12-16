@@ -4,17 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"strings"
+	"net/http"
 	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/reef-pi/hal"
 	"github.com/reef-pi/rpi/i2c"
-
-	"github.com/shirou/gopsutil/v4/host"
-
-	"net/http"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
@@ -113,8 +109,7 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 	mbus := i2c.MockBus()
 	mbus.Bytes = make([]byte, 2) // ph sensor expects two bytes
 	bus := i2c.Bus(mbus)
-	stats, err := host.Info()
-	if err == nil && strings.HasPrefix(stats.KernelArch, "arm") {
+	if !s.Capabilities.DevMode && utils.RaspberryPiModel() != "" {
 		b, err := i2c.New()
 		if err != nil {
 			log.Println("ERROR: Failed to initialize i2c. Error:", err)
