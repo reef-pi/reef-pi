@@ -65,6 +65,7 @@ describe('Temperature Calibration', () => {
       errors: {}
     })
 
+    form.state.observed = currentReading[probe.id]
     const element = form.render()
     const renderedForm = element.props.children
 
@@ -116,8 +117,9 @@ describe('Temperature Calibration', () => {
     jest.runOnlyPendingTimers()
     expect(readProbe).toHaveBeenCalledWith(probe.id)
 
+    const timer = form.timer
     form.componentWillUnmount()
-    expect(clearIntervalSpy).toHaveBeenCalledWith(form.timer)
+    expect(clearIntervalSpy).toHaveBeenCalledWith(timer)
     jest.useRealTimers()
   })
 })
