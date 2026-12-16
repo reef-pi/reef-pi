@@ -410,6 +410,9 @@ function:wait,
 health_chart:cpu_memory,Procesador/Memoria
 health_chart:current,
 health_chart:historical,
+health_chart:load,Carga (5 min)
+health_chart:memory,Memoria
+health_chart:temperature,Temperatura de la CPU
 instances:warn_delete,
 journal:actions,Acciones para {{name}}
 journal:add_entry,

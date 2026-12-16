@@ -410,6 +410,9 @@ function:wait,Pause
 health_chart:cpu_memory,CPU / Speicher
 health_chart:current,aktuell
 health_chart:historical,Verlauf
+health_chart:load,Last (5 Min.)
+health_chart:memory,Arbeitsspeicher
+health_chart:temperature,CPU-Temperatur
 instances:warn_delete,Wollen Sie die Instanz {{name}} wirklich löschen?
 journal:actions,Aktionen für {{name}}
 journal:add_entry,Neuer Eintrag

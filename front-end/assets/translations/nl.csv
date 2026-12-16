@@ -410,6 +410,9 @@ function:wait,
 health_chart:cpu_memory,CPU/Geheugen
 health_chart:current,
 health_chart:historical,
+health_chart:load,Belasting (5 min)
+health_chart:memory,Geheugen
+health_chart:temperature,CPU-temperatuur
 instances:warn_delete,
 journal:actions,Acties voor {{name}}
 journal:add_entry,

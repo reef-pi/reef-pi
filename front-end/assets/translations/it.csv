@@ -410,6 +410,9 @@ function:wait,
 health_chart:cpu_memory,
 health_chart:current,
 health_chart:historical,
+health_chart:load,Carico (5 min)
+health_chart:memory,Memoria
+health_chart:temperature,Temperatura CPU
 instances:warn_delete,
 journal:actions,Azioni per {{name}}
 journal:add_entry,
