@@ -128,3 +128,15 @@ test.describe('configuration sub-tabs', () => {
     }
   })
 })
+
+test('UX regression: the address label focuses the unique controller textbox', async ({ page }) => {
+  await page.goto('/configuration')
+  const address = page.getByRole('textbox', { name: 'Address', exact: true })
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(page.locator('#to-row-address')).toHaveCount(1)
+    await expect(page.getByRole('group', { name: 'Protocol' })).toBeVisible()
+    await page.locator('label[for="to-row-address"]').click()
+    await expect(address).toBeFocused()
+  }
+})
