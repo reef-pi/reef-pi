@@ -54,7 +54,16 @@ func (c *Controller) SystemReboot() {
 }
 
 func (c *Controller) SystemReload() error {
-	out, err := utils.Command("/bin/systemctl", "restart", "reef-pi.service").WithDevMode(c.config.DevMode).CombinedOutput()
+	return queueReload(func(bin string, args ...string) ([]byte, error) {
+		return utils.Command(bin, args...).WithDevMode(c.config.DevMode).CombinedOutput()
+	})
+}
+
+func queueReload(run func(string, ...string) ([]byte, error)) error {
+	// Restart from a separate systemd unit after the HTTP response has
+	// been sent. Restarting inline terminates our own systemctl process.
+	out, err := run("/usr/bin/systemd-run", "--collect", "--on-active=1s", "--timer-property=AccuracySec=100ms",
+		"/bin/systemctl", "restart", "reef-pi.service")
 	if err != nil {
 		return fmt.Errorf("failed to reload reef-pi. Output: %s. Error: %w", string(out), err)
 	}
@@ -150,11 +159,8 @@ func (c *Controller) Reboot(w http.ResponseWriter, r *http.Request) {
 func (c *Controller) reload(w http.ResponseWriter, r *http.Request) {
 	fn := func(string) (interface{}, error) {
 		log.Println("Reloading reef-pi controller")
-		out, err := utils.Command("/bin/systemctl", "restart", "reef-pi.service").WithDevMode(c.config.DevMode).CombinedOutput()
-		if err != nil {
-			return "", fmt.Errorf("failed to reload reef-pi. Output: %s. Error: %w", string(out), err)
-		}
-		return out, nil
+		return "reloading", c.SystemReload()
+
 	}
 	utils.JSONGetResponse(fn, w, r)
 }
