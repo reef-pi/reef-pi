@@ -2,11 +2,9 @@ package system
 
 import (
 	"fmt"
-	"strings"
-
-	"github.com/shirou/gopsutil/v4/host"
 
 	"github.com/reef-pi/reef-pi/controller"
+	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const Bucket = "system"
@@ -39,10 +37,7 @@ func New(conf Config, c controller.Controller) *Controller {
 		PowerFile:      PowerFile,
 		BrightnessFile: BrightnessFile,
 	}
-	stats, err := host.Info()
-	if err == nil && strings.HasPrefix(stats.KernelArch, "arm") {
-		con.isRaspberryPi = true
-	}
+	con.isRaspberryPi = utils.RaspberryPiModel() != ""
 	con.ip = HostIP(conf.Interface)
 	con.model = GetModel()
 	return con
