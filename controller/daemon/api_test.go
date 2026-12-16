@@ -174,6 +174,17 @@ func TestServerHandlerServesAppShellForClientSideRoutes(t *testing.T) {
 		}
 	}
 
+	// A browser can still have the newer build cached after a rollback.
+	for _, path := range []string{"/", "/configuration/errors"} {
+		req := httptest.NewRequest("GET", path, nil)
+		req.Header.Set("If-Modified-Since", "Thu, 01 Jan 2099 00:00:00 GMT")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, req)
+		if response.Code != http.StatusOK || response.Body.String() != "app-shell" || response.Header().Get("Cache-Control") != "no-store" {
+			t.Errorf("rollback GET %s: got %d, cache policy %q, body %q", path, response.Code, response.Header().Get("Cache-Control"), response.Body.String())
+		}
+	}
+
 	// Server-owned paths and non-navigation methods still 404.
 	assertHTTPStatus(t, handler, "GET", "/api/does-not-exist", nil, http.StatusNotFound)
 	assertHTTPStatus(t, handler, "GET", "/assets/missing.js", nil, http.StatusNotFound)
