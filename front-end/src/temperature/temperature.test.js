@@ -456,7 +456,7 @@ describe('Temperature controller ui', () => {
     expect(component.state.defaultCalibrationPoint).toBe(76.5)
   })
 
-  it('<Main /> dismisses and submits calibration modal state', () => {
+  it('<Main /> dismisses and submits calibration modal state', async () => {
     const calibrateSensor = jest.fn()
     const component = new RawTemperatureMain({
       probes: tcState.tcs,
@@ -480,7 +480,18 @@ describe('Temperature controller ui', () => {
     component.dismissModal()
     expect(component.state).toMatchObject({ currentProbe: null, showCalibrate: false })
 
-    component.handleCalibrate(tcState.tcs[0], 76)
+    component.setState({ currentProbe: tcState.tcs[0], showCalibrate: true })
+    let finish
+    calibrateSensor.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const pending = component.handleCalibrate(tcState.tcs[0], 76)
+    expect(component.state.showCalibrate).toBe(true)
+    await component.handleCalibrate(tcState.tcs[0], 76)
+    expect(calibrateSensor).toHaveBeenCalledTimes(1)
+    finish(undefined)
+    expect(await pending).toBe(false)
+    expect(component.state.showCalibrate).toBe(true)
+    calibrateSensor.mockResolvedValueOnce({ type: 'TC_CALIBRATED' })
+    expect(await component.handleCalibrate(tcState.tcs[0], 76)).toBe(true)
     expect(calibrateSensor).toHaveBeenCalledWith('1', [{ expected: 76, observed: 77.4 }])
     expect(component.state).toMatchObject({ currentProbe: null, showCalibrate: false })
   })

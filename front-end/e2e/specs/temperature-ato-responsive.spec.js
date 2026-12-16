@@ -86,3 +86,47 @@ test('temperature and ATO fit every supported theme and target width', async ({ 
     }
   }
 })
+
+test('UX regression: failed calibration retains its reference and retries once', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  const endpoint = '**/api/tcs/*/calibrate'
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  let attempts = 0
+  await page.route(endpoint, async route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    attempts++
+    if (attempts === 1) {
+      await pending
+      return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+    }
+    await route.fulfill({ json: { message: 'ok' } })
+  })
+  await page.route('**/api/tcs/*/read', route => route.fulfill({ json: { value: 77.2 } }))
+  await page.goto('/temperature')
+  const trigger = page.getByRole('button', { name: 'Calibrate', exact: true })
+  await trigger.click()
+  const field = page.getByRole('spinbutton', { name: /Set Temperature/i })
+  const apply = page.locator('[data-action="confirm"]')
+  await field.fill('78.4')
+  await apply.click()
+  try {
+    await expect.poll(() => attempts).toBe(1)
+    await expect(apply).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(field).toHaveValue('78.4')
+  } finally {
+    release()
+  }
+  await expect(page.getByText(/Calibration not saved/)).toBeVisible()
+  await expect(field).toHaveValue('78.4')
+  await apply.click()
+  await expect(field).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  expect(attempts).toBe(2)
+})
