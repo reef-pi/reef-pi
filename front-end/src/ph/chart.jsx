@@ -1,6 +1,6 @@
 import { historyStatus } from './history_status'
 import React from 'react'
-import { ParseTimestamp, filterToday, timestampToEpoch, formatChartTime } from 'utils/timestamp'
+import { ParseTimestamp, filterToday, timestampToEpoch, formatChartTime, formatChartEvent } from 'utils/timestamp'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line, ReferenceLine } from 'recharts'
 import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
@@ -67,7 +67,7 @@ class chart extends React.Component {
           <LineChart data={metrics}>
             <Line dataKey='value' stroke={c.color} isAnimationActive={false} dot={false} />
             <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
-            <Tooltip formatter={(value, name) => [TwoDecimalParse(value), c.unit]} />
+            <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value), c.unit]} />
             <YAxis dataKey='value' domain={[c.ymin, c.ymax]} />
             {showMin && (
               <ReferenceLine

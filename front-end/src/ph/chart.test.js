@@ -67,6 +67,8 @@ describe('pH Chart', () => {
     expect(xAxis.type).toBe(XAxis)
     expect(xAxis.props).toMatchObject({ dataKey: 'ts', type: 'number', scale: 'time', domain: ['auto', 'auto'] })
     expect(tooltip.type).toBe(Tooltip)
+    const event = new Date(2024, 6, 1, 10, 5)
+    expect(tooltip.props.labelFormatter(event.getTime())).toBe(event.toLocaleDateString() + ' 10:05')
     expect(tooltip.props.formatter(7.234)).toEqual(['7.23', 'pH'])
     expect(yAxis.type).toBe(YAxis)
     expect(yAxis.props).toMatchObject({ dataKey: 'value', domain: [6, 9] })
