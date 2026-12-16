@@ -3,7 +3,7 @@ import { Tooltip, Area, YAxis, XAxis, AreaChart, ResponsiveContainer } from 'rec
 import { fetchTCUsage } from '../redux/actions/tcs'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
-import { filterToday, timestampToEpoch } from 'utils/timestamp'
+import { timestampToEpoch } from 'utils/timestamp'
 
 export class RawReadingsChart extends React.Component {
   componentDidMount () {
@@ -35,18 +35,26 @@ export class RawReadingsChart extends React.Component {
     if (this.props.config === undefined) {
       return (<div />)
     }
-    let currentTemp = ''
-    if (this.props.usage.current.length > 1) {
-      currentTemp = TwoDecimalParse(this.props.usage.current[this.props.usage.current.length - 1].value)
-    }
     const c = this.props.config.chart
     const unit = this.props.config.fahrenheit ? '°F' : '°C'
-    const readings = filterToday([...this.props.usage.current])
-      .sort((a, b) => timestampToEpoch(a.time) - timestampToEpoch(b.time))
+    const samples = (this.props.usage.current || [])
+      .filter(r => r && typeof r.time === 'string' && Number.isFinite(r.value))
+      .map(r => ({ ...r, ts: timestampToEpoch(r.time) }))
+      .filter(r => Number.isFinite(r.ts))
+      .sort((a, b) => a.ts - b.ts)
+    const latest = samples[samples.length - 1]
+    if (!latest) {
+      return <div className='reefpi-view'>{this.props.config.name} — No temperature readings yet</div>
+    }
+    // Keep the last recorded day visible when the probe is offline or midnight passes.
+    const readings = samples.filter(r => r.ts > latest.ts - 86400000)
+    const stale = Date.now() - latest.ts > (2 * (this.props.config.period || 60) + 60) * 1000
+    const value = TwoDecimalParse(latest.value) + ' ' + unit
+    const label = stale ? 'Last recorded ' + value + ' · ' + new Date(latest.ts).toLocaleString() : value
 
     return (
       <div className='reefpi-view'>
-        <span className='h6'>{this.props.config.name}({currentTemp})</span>
+        <span className='h6'>{this.props.config.name} — {label}</span>
         <ResponsiveContainer height={this.props.height} width='100%'>
           <AreaChart data={readings}>
             <defs>
@@ -59,6 +67,7 @@ export class RawReadingsChart extends React.Component {
             <XAxis dataKey='time' />
             <Tooltip formatter={(value, name) => [TwoDecimalParse(value), unit]} />
             <Area
+              dot={readings.length === 1}
               type='linear'
               dataKey='value'
               stroke={c.color}
