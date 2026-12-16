@@ -944,14 +944,14 @@ func (s *ReefPiServer) ResetATO(_ context.Context, request gen.ResetATORequestOb
 
 func (s *ReefPiServer) GetATOUsage(_ context.Context, request gen.GetATOUsageRequestObject) (gen.GetATOUsageResponseObject, error) {
 	if s.ato == nil {
-		return gen.GetATOUsage401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.GetATOUsage503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	stats, err := s.ato.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetATOUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetATOUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetATOUsage503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetATOUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -1500,15 +1500,15 @@ func (s *ReefPiServer) GetCurrentTemperature(_ context.Context, request gen.GetC
 
 func (s *ReefPiServer) ReadTemperatureSensor(_ context.Context, request gen.ReadTemperatureSensorRequestObject) (gen.ReadTemperatureSensorResponseObject, error) {
 	if s.temperature == nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.ReadTemperatureSensor503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	tc, err := s.temperature.Get(request.Id)
 	if err != nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadTemperatureSensor404JSONResponse{Message: err.Error()}, nil
 	}
 	v, err := s.temperature.Read(tc)
 	if err != nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadTemperatureSensor503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadTemperatureSensor200JSONResponse{Value: &v}, nil
 }
@@ -1529,14 +1529,14 @@ func (s *ReefPiServer) CalibrateTemperatureSensor(_ context.Context, request gen
 
 func (s *ReefPiServer) GetTemperatureUsage(_ context.Context, request gen.GetTemperatureUsageRequestObject) (gen.GetTemperatureUsageResponseObject, error) {
 	if s.temperature == nil {
-		return gen.GetTemperatureUsage401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.GetTemperatureUsage503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	stats, err := s.temperature.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetTemperatureUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetTemperatureUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetTemperatureUsage503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetTemperatureUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
