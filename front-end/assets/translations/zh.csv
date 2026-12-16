@@ -410,6 +410,9 @@ function:wait,
 health_chart:cpu_memory,CPU/内存
 health_chart:current,
 health_chart:historical,
+health_chart:load,负载（5 分钟）
+health_chart:memory,内存
+health_chart:temperature,CPU 温度
 instances:warn_delete,
 journal:actions,{{name}} 的操作
 journal:add_entry,
