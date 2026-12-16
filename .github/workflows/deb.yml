@@ -65,6 +65,7 @@ jobs:
           - x86
           - pi0
           - pi3
+          - piarm64
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -90,13 +91,19 @@ jobs:
       - name: pi
         if: matrix.target == 'pi3'
         run: make pi
+      - name: pi-arm64
+        if: matrix.target == 'piarm64'
+        run: make pi-arm64
       - name: bundler
         run: gem install bundler -v 2.4 --no-document
       - name: fpm
         run: bundle install
       - name: pi_deb
-        if: matrix.target != 'x86'
+        if: matrix.target == 'pi0' || matrix.target == 'pi3'
         run: make pi_deb_prebuilt
+      - name: pi_arm64_deb
+        if: matrix.target == 'piarm64'
+        run: make pi_deb_prebuilt PI_DEB_ARCH=arm64
       - name: x86_deb
         if: matrix.target == 'x86'
         run: make x86_deb_prebuilt
