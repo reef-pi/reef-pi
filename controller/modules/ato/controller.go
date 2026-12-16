@@ -21,6 +21,7 @@ type Controller struct {
 	statsMgr     telemetry.StatsManager
 	devMode      bool
 	workers      utils.KeyedWorkers
+	shutdowns    map[string]*workerShutdown
 	mu           *sync.Mutex
 	lifecycleMu  sync.Mutex
 	inlets       *connectors.Inlets
@@ -32,13 +33,14 @@ type Controller struct {
 
 func New(devMode bool, c controller.Controller) (*Controller, error) {
 	con := &Controller{
-		devMode:  devMode,
-		mu:       &sync.Mutex{},
-		inlets:   c.DM().Inlets(),
-		statsMgr: c.Telemetry().NewStatsManager(UsageBucket),
-		c:        c,
-		repo:     newRepository(c.Store()),
-		lowSince: make(map[string]*time.Time),
+		devMode:   devMode,
+		shutdowns: make(map[string]*workerShutdown),
+		mu:        &sync.Mutex{},
+		inlets:    c.DM().Inlets(),
+		statsMgr:  c.Telemetry().NewStatsManager(UsageBucket),
+		c:         c,
+		repo:      newRepository(c.Store()),
+		lowSince:  make(map[string]*time.Time),
 	}
 	return con, nil
 }
@@ -78,7 +80,15 @@ func (c *Controller) Start() {
 		return
 	}
 	for _, a := range atos {
-		c.stopWorkerLocked(a.ID)
+		if _, err := c.stopWorkerLocked(a.ID); err != nil {
+			c.reportWorkerError(a.ID, err)
+			continue
+		}
+		a, err := c.Get(a.ID)
+		if err != nil {
+			log.Println("ERROR: loading ATO:", err)
+			continue
+		}
 		if !a.Enable {
 			continue
 		}
@@ -97,7 +107,15 @@ func (c *Controller) Start() {
 func (c *Controller) Stop() {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
-	for _, id := range c.workers.StopAll() {
+	ids := c.workers.StopAll()
+	for id, shutdown := range c.shutdowns {
+		if err := shutdown.finish(c); err != nil {
+			c.reportWorkerError(id, err)
+			continue
+		}
+		delete(c.shutdowns, id)
+	}
+	for _, id := range ids {
 		if err := c.statsMgr.Save(id); err != nil {
 			log.Println("ERROR: ato controller. Failed to save usage. Error:", err)
 		}
@@ -109,24 +127,33 @@ func (c *Controller) Stop() {
 // itself does not acquire lifecycleMu when exiting, so joining here cannot
 // block on the debounce mutex or the lifecycle mutex.
 func (c *Controller) startWorkerLocked(a ATO) {
+	shutdown := &workerShutdown{ato: a}
+	c.shutdowns[a.ID] = shutdown
 	c.workers.Start(a.ID, func(quit <-chan struct{}) {
+		var err error
 		if c.workerRunner != nil {
-			_ = c.workerRunner(a, quit)
+			err = c.workerRunner(a, quit)
 		} else {
-			_ = c.run(a, quit, true)
+			err = c.run(a, quit, shutdown)
+		}
+		if err != nil {
+			c.reportWorkerError(a.ID, err)
 		}
 	})
 }
 
-func (c *Controller) stopWorkerLocked(id string) bool {
-	return c.workers.Stop(id)
-}
-
-func (c *Controller) replaceWorkerLocked(a ATO) {
-	c.stopWorkerLocked(a.ID)
-	if a.Enable {
-		c.startWorkerLocked(a)
+func (c *Controller) stopWorkerLocked(id string) (bool, error) {
+	hadWorker := c.workers.Stop(id)
+	if shutdown := c.shutdowns[id]; shutdown != nil {
+		if err := shutdown.finish(c); err != nil {
+			// A failed edit/reset/delete must not cancel a pending OFF.
+			// Only resume shutdown, never the sensor loop.
+			c.workers.Start(id, func(quit <-chan struct{}) { shutdown.retry(c, quit) })
+			return hadWorker, err
+		}
+		delete(c.shutdowns, id)
 	}
+	return hadWorker, nil
 }
 
 func (c *Controller) Control(a ATO, reading int) error {
