@@ -91,3 +91,41 @@ test.describe('doser and macro create, edit and delete round trips', () => {
     await expect.poll(fanOn).toBe(true)
   })
 })
+
+test('UX regression: a one-shot ATO lets the next macro step run before sampling', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    const { ato, equipment } = await seedFullSmokeConfiguration(api, { fileDrivers: true })
+    const fan = equipment.find(item => item.name === 'Fan')
+    const path = '/api/atos/' + ato.id
+    const settings = { ...ato, enable: false, one_shot: true, period: 60 }
+    await expect(await api.post(path, { data: settings })).toBeOK()
+    const name = 'Watch level and run fan'
+    await expect(await api.put('/api/macros', {
+      data: {
+        name,
+        steps: [
+          { type: 'ato', config: { id: ato.id, on: true } },
+          { type: 'equipment', config: { id: fan.id, on: true } }
+        ]
+      }
+    })).toBeOK()
+    await page.goto('/macro')
+    const macros = new MacrosPage(page, new NavBar(page))
+    const fanOn = async () => (await list(api, '/api/equipment')).find(item => item.id === fan.id).on
+    expect(await fanOn()).toBe(false)
+    for (let i = 0; i < 2; i++) {
+      const [response] = await Promise.all([
+        page.waitForResponse(r => r.url().endsWith('/run') && r.request().method() === 'POST', { timeout: 5000 }),
+        macros.run(name)
+      ])
+      expect(response.status()).toBe(200)
+      expect(await fanOn()).toBe(true)
+      expect((await list(api, path)).enable).toBe(true)
+    }
+    await expect(await api.post(path, { data: settings })).toBeOK()
+    expect((await list(api, path)).enable).toBe(false)
+  } finally {
+    await api.dispose()
+  }
+})
