@@ -45,8 +45,9 @@ func (c *Controller) Check(tc *TC) (float64, error) {
 	reading = c.recordReading(tc, reading)
 	log.Println("temperature subsystem:  sensor", tc.Name, "value:", reading)
 	c.c.Telemetry().EmitMetric(tc.Name, "reading", reading)
+	now := time.Now()
 	u := controller.Observation{
-		Time:  telemetry.TeleTime(time.Now()),
+		Time: telemetry.TeleTime(now), TimeMS: now.UnixMilli(),
 		Value: reading,
 	}
 	if tc.Control {

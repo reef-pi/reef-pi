@@ -25,6 +25,7 @@ type Observation struct {
 	Upper  int                `json:"up"`
 	Downer int                `json:"down"`
 	Time   telemetry.TeleTime `json:"time"`
+	TimeMS int64              `json:"time_ms,omitempty"`
 	total  float64
 	len    int
 }
@@ -38,6 +39,7 @@ func (o1 Observation) Rollup(o telemetry.Metric) (telemetry.Metric, bool) {
 		Upper:  o1.Upper + o2.Upper,
 		Downer: o1.Downer + o2.Downer,
 		Time:   o1.Time,
+		TimeMS: o1.TimeMS,
 		Value:  utils.RoundToTwoDecimal((o1.total + o2.Value) / float64(o1.len+1)),
 		total:  o1.total + o2.Value,
 		len:    o1.len + 1,

@@ -134,37 +134,43 @@ test.describe('sensor module create, edit and delete round trips', () => {
   })
 })
 
-test('UX regression: distinguish old history from failed and fresh direct readings', async ({ page, baseURL }) => {
-  const api = await createSmokeApi(baseURL)
-  try {
-    await seedFullSmokeConfiguration(api, { fileDrivers: true })
-  } finally {
-    await api.dispose()
-  }
-  const date = new Date(Date.now() - 6 * 3600000)
-  const pad = value => String(value).padStart(2, '0')
-  const time = date.toLocaleString('en-US', { month: 'short' }) + '-' + pad(date.getDate()) +
-    '-' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ', ' + date.getFullYear()
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.route('**/api/tcs/*/usage', route => route.fulfill({ json: { current: [{ time, value: 74.2 }] } }))
-  let offline = true
-  await page.route('**/api/tcs/*/read', route => route.fulfill(offline
-    ? { status: 503, json: { message: 'Disconnected' } }
-    : { json: { value: 79.4 } }))
-  for (const state of ['offline', 'recovered']) {
-    await page.goto('/temperature')
-    await page.getByText('Biocube29 Temperature', { exact: true }).first().click()
-    const meter = page.getByRole('meter')
-    if (state === 'offline') {
-      await expect(page.getByText('Live reading unavailable')).toBeVisible()
-      await expect(page.getByText(/Stale.*Last recorded/)).toBeVisible()
-      await expect(meter).toHaveAttribute('aria-valuenow', '74.2')
-    } else {
-      await expect(page.getByText(/Direct reading/)).toBeVisible()
-      await expect(meter).toHaveAttribute('aria-valuenow', '79.4')
+test.describe('Controller in UTC, browser in Pacific time', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' })
+
+  test('UX regression: distinguish old history from failed and fresh direct readings', async ({ page, baseURL }) => {
+    const api = await createSmokeApi(baseURL)
+    try {
+      await seedFullSmokeConfiguration(api, { fileDrivers: true })
+    } finally {
+      await api.dispose()
     }
-    offline = false
-  }
+    await page.clock.install({ time: new Date('2026-12-15T18:00:00Z') })
+    const time = 'Dec-15-12:00, 2026'
+    const epoch = Date.parse('2026-12-15T12:00:00Z')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.route('**/api/tcs/*/usage', route => route.fulfill({ json: { current: [{ time, time_ms: epoch, value: 74.2 }] } }))
+    let offline = true
+    await page.route('**/api/tcs/*/read', route => route.fulfill(offline
+      ? { status: 503, json: { message: 'Disconnected' } }
+      : { json: { value: 79.4 } }))
+    for (const state of ['offline', 'recovered']) {
+      await page.goto('/temperature')
+      await page.getByText('Biocube29 Temperature', { exact: true }).first().click()
+      const meter = page.getByRole('meter')
+      if (state === 'offline') {
+        await expect(page.getByText('Live reading unavailable')).toBeVisible()
+        await expect(page.getByText(/Stale.*Last recorded/)).toBeVisible()
+        await expect(meter).toHaveAttribute('aria-valuenow', '74.2')
+      } else {
+        await expect(page.getByText(/Direct reading/)).toBeVisible()
+        await expect(meter).toHaveAttribute('aria-valuenow', '79.4')
+        await expect(page.getByText('Live reading unavailable')).toHaveCount(0)
+        await page.clock.fastForward(301000)
+        await expect(page.getByText(/Stale.*Direct reading/)).toBeVisible()
+      }
+      offline = false
+    }
+  })
 })
 
 test('UX regression: a stale ATO edit cannot rearm a tripped worker', async ({ page, baseURL }) => {
