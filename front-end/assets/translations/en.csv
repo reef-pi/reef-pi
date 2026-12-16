@@ -522,6 +522,7 @@ macro:pwm:value,Value (%)
 macro:reversible,Reversible
 macro:revert,Revert
 macro:reverting,Reverting
+macro:idle,Idle
 macro:run,Run
 macro:running,Running
 macro:steps,Steps

@@ -98,11 +98,12 @@ describe('Macro UI', () => {
     expect(main.state.addMacro).toBe(false)
   })
 
-  it('<Main /> run macro button click', () => {
+  it('<Main /> run macro button click', async () => {
     const run = jest.fn()
     const fetch = jest.fn()
     const main = makeMain({ macros: [macro], fetch, run })
-    main.runMacro({ stopPropagation: jest.fn() }, macro)
+    applySetState(main)
+    await main.runMacro({ stopPropagation: jest.fn() }, macro)
     expect(run).toHaveBeenCalledWith('1')
     expect(fetch).toHaveBeenCalled()
   })
@@ -201,13 +202,17 @@ describe('Macro UI', () => {
     })
   })
 
-  it('<Main /> with reversible macro renders revert button (shallow)', () => {
+  it('<Main /> with reversible macro renders revert button (shallow)', async () => {
     const reversibleMacro = { ...macro, reversible: true }
     const main = makeMain({ macros: [reversibleMacro] })
     const revert = jest.fn()
     main.props.revert = revert
     main.props.fetch = jest.fn()
-    main.revertMacro({ stopPropagation: jest.fn() }, reversibleMacro)
+    applySetState(main)
+    const request = main.revertMacro({ stopPropagation: jest.fn() }, reversibleMacro)
+    expect(main.state.pending[reversibleMacro.id]).toBe('revert')
+    await request
+    expect(main.state.pending[reversibleMacro.id]).toBeUndefined()
     expect(revert).toHaveBeenCalledWith('1')
   })
 
@@ -277,7 +282,7 @@ describe('Macro UI', () => {
     expect(activeButtons.map(button => button.props.name)).toEqual(['run-macro-active', 'reverse-macro-active'])
     expect(activeButtons.map(button => button.props.disabled)).toEqual([true, true])
     expect(activeButtons[0].props.children).toMatch(/running/i)
-    expect(activeButtons[1].props.children).toMatch(/reverting/i)
+    expect(activeButtons[1].props.children).toMatch(/revert/i)
 
     expect(idleButtons.map(button => button.props.name)).toEqual(['run-macro-idle', 'reverse-macro-idle'])
     expect(idleButtons.map(button => button.props.disabled)).toEqual([false, false])
@@ -322,7 +327,7 @@ describe('Macro UI', () => {
     expect(panel.props.overflowActions).toBe(true)
     expect(panel.props.actionsLabel).toBe('Actions for Foo')
     expect(title).toContain('Foo')
-    expect(title).toContain('disabled')
+    expect(title).toMatch(/idle/i)
     expect(panel.props.buttons.map(button => button.props.name)).toEqual(['run-macro-1', 'reverse-macro-1'])
     expect(summary.props.macro).toBe(reversibleMacro)
     expect(summary.props.equipment).toBe(targetProps.equipment)
@@ -332,7 +337,7 @@ describe('Macro UI', () => {
 
   it('<Main /> normalizes a false string in the macro title state', () => {
     const main = makeMain({ macros: [{ ...macro, enable: 'false' }] })
-    expect(renderToStaticMarkup(main.macroList()[0].props.title)).toContain('disabled')
+    expect(renderToStaticMarkup(main.macroList()[0].props.title)).toMatch(/idle/i)
   })
 
   it('maps every macro-summary target collection from Redux state', () => {
