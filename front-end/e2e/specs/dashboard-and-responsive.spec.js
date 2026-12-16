@@ -201,3 +201,48 @@ test('dashboard equipment strip shows equipment that is on', async ({ page, base
     await api.dispose()
   }
 })
+
+test('UX regression: retain a dashboard draft until Update succeeds', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  const endpoint = '**/api/dashboard'
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  let attempts = 0
+  await page.route(endpoint, async route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    attempts++
+    if (attempts === 1) {
+      await pending
+      return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+    }
+    await route.fulfill({ json: { message: 'ok' } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'System menu' }).click()
+  await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
+  const width = page.locator('#to-row-width')
+  const save = page.getByTestId('smoke-dashboard-save')
+  await expect(width).toHaveValue('500')
+  await width.fill('513')
+  await save.click()
+  try {
+    await expect.poll(() => attempts).toBe(1)
+    await expect(save).toBeDisabled()
+    await expect(width).toHaveValue('513')
+  } finally {
+    release()
+  }
+  const failure = page.getByText(/Layout not saved/)
+  await expect(failure).toBeVisible()
+  await expect(width).toHaveValue('513')
+  await save.click()
+  await expect.poll(() => attempts).toBe(2)
+  await expect(save).toBeEnabled()
+  await expect(failure).toHaveCount(0)
+  await expect(width).toHaveValue('513')
+})
