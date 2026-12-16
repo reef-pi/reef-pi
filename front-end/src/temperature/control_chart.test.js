@@ -39,6 +39,16 @@ describe('Temperature ControlChart', () => {
     expect(ControlChart).toBeDefined()
   })
 
+  it('distinguishes the same clock time on different days', () => {
+    const historical = ['Jul-01-17:00, 2024', 'Jul-02-17:00, 2024'].map(time => ({ time, value: 76 }))
+    const view = new RawControlChart({ config, usage: { historical } }).render()
+    const chart = view.props.children[1].props.children
+    const [, , , axis, tooltip] = chart.props.children
+    const [first, second] = chart.props.data
+    expect(axis.props.tickFormatter(first.ts)).not.toBe(axis.props.tickFormatter(second.ts))
+    expect(tooltip.props.labelFormatter(second.ts)).toBe(new Date(second.ts).toLocaleString())
+  })
+
   it('renders sorted control usage and chart props without mutating data', () => {
     const originalHistorical = usage.historical.map(reading => ({ ...reading }))
     const chart = new RawControlChart({
