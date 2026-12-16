@@ -650,3 +650,26 @@ describe('pH calibrate action (#3301)', () => {
     expect(html).not.toContain('ph-calibrate-hint-1')
   })
 })
+
+it('loads late pH probes, refreshes enabled history and stops when removed', () => {
+  jest.useFakeTimers()
+  try {
+    const fetchProbeReadings = jest.fn()
+    const props = { probes: [], fetchProbeReadings, fetchPhProbes: jest.fn() }
+    const page = new RawPhMain(props)
+    page.componentDidMount()
+    page.props = { ...props, probes: [{ id: '1', enable: true, period: 5 }] }
+    page.componentDidUpdate(props)
+    expect(fetchProbeReadings).toHaveBeenCalledWith('1')
+    jest.advanceTimersByTime(5000)
+    expect(fetchProbeReadings).toHaveBeenCalledTimes(2)
+    const previous = page.props
+    page.props = props
+    page.componentDidUpdate(previous)
+    jest.advanceTimersByTime(10000)
+    expect(fetchProbeReadings).toHaveBeenCalledTimes(2)
+    page.componentWillUnmount()
+  } finally {
+    jest.useRealTimers()
+  }
+})
