@@ -48,6 +48,7 @@ async function jsonRequest (api, method, path, payload) {
 
 async function resetSmokeState (api) {
   const capabilities = await jsonRequest(api, 'GET', '/api/capabilities')
+  if (capabilities.dev_mode !== true) throw new Error('Smoke reset requires a disposable development controller')
   const collections = capabilities.journal
     ? ['/api/journal', ...resetCollections]
     : resetCollections
