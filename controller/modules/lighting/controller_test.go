@@ -156,3 +156,68 @@ func TestLightingUsageAndDisable(t *testing.T) {
 		t.Fatal("expected light to be disabled")
 	}
 }
+
+func TestLightDisableAndDeleteClearPWM(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	c, err := New(Config{Interval: time.Hour}, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Stop()
+	if err := c.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.jacks.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.jacks.Create(connectors.Jack{Name: "PWM", Driver: "rpi", Pins: []int{0}}); err != nil {
+		t.Fatal(err)
+	}
+	driver, err := con.DM().Drivers().PWMDriver("rpi")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin, err := driver.PWMChannel(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := Light{Name: "PWM test", Jack: "1", Enable: true, Channels: map[int]*Channel{0: {Manual: true, Value: 100}}}
+	if err := c.Create(l); err != nil {
+		t.Fatal(err)
+	}
+	waitOn := func() {
+		t.Helper()
+		deadline := time.Now().Add(2 * time.Second)
+		for time.Now().Before(deadline) {
+			if stats, err := c.Usage("1"); err == nil && len(stats.Current) > 0 {
+				return
+			}
+			time.Sleep(time.Millisecond)
+		}
+		t.Fatal("no lighting sample")
+	}
+	waitOn()
+	if !pin.LastState() {
+		t.Fatal("expected simulated PWM to start at 100%")
+	}
+	l.Enable = false
+	if err := c.Update("1", l); err != nil {
+		t.Fatal(err)
+	}
+	if pin.LastState() {
+		t.Error("disable left PWM at 100%")
+	}
+	if err := c.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Delete("1"); err != nil {
+		t.Fatal(err)
+	}
+	if pin.LastState() {
+		t.Error("delete left PWM at 100%")
+	}
+}
