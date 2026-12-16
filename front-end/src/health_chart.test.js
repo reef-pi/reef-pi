@@ -76,6 +76,15 @@ describe('Health', () => {
 
     expect(current.map(item => item.time)).toEqual(['Jul-01-10:10, 2024', 'Jul-01-10:00, 2024'])
     expect(current[0].ts).toBeUndefined()
+    const lines = lineChart.props.children[5]
+    expect(lines.map(line => line.props.unit)).toEqual(['', '%', '°C'])
+    expect(new Set(lines.map(line => line.props.strokeDasharray)).size).toBe(3)
+    const summary = rendered.props.children[2]
+    expect(summary.props.children[0].props.dateTime).toBe(new Date(2024, 6, 1, 10, 10).toISOString())
+    expect(summary.props.children[1].map(item => item.props.children.at(-1))).toEqual(['2', '3%', '4°C'])
+    chart.state.compact = true
+    const compact = chart.render().props.children[1].props.children
+    expect(compact.props.children.slice(0, 3).every(axis => axis.props.hide)).toBe(true)
   })
 
   it('keeps recent minute samples visible across downtime and ignores legacy startup placeholders', () => {
@@ -104,7 +113,7 @@ describe('Health', () => {
     expect(chart.props.data.map(row => axis.props.tickFormatter(row.ts))).toEqual([
       expect.stringContaining('2022'), expect.stringContaining('2026')
     ])
-    expect(chart.props.children[7].props.dot).toBe(true)
+    expect(chart.props.children[5][2].props.dot).toBe(true)
   })
 
   it('uses constructor trend fallback and clears no timer when absent', () => {

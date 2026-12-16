@@ -43,23 +43,51 @@ export class RawHealthChart extends React.Component {
       return (<div />)
     }
     const healthStats = chartSamples(this.props.health_stats[this.state.trend], this.state.trend)
+    const latest = healthStats[healthStats.length - 1]
+    const series = [
+      { key: 'cpu', name: i18next.t('health_chart:load', 'Load (5 min)'), unit: '', axis: 'left', color: 'success' },
+      { key: 'memory', name: i18next.t('health_chart:memory', 'Memory'), unit: '%', axis: 'right', color: 'warn', dash: '6 3' },
+      { key: 'cpu_temp', name: i18next.t('health_chart:temperature', 'CPU temperature'), unit: '°C', axis: 'temp', color: 'error', dash: '2 3' }
+    ]
     const singlePoint = healthStats.length === 1
     return (
       <div className='reefpi-view'>
-        <span className='h6'>{i18next.t('health_chart:cpu_memory')} ({i18next.t('health_chart:' + this.props.trend)})</span>
-        <ResponsiveContainer height={this.props.height} width='100%'>
+        <span className='h6'>{i18next.t('health_chart:cpu_memory')} ({i18next.t('health_chart:' + this.state.trend)})</span>
+        <ResponsiveContainer
+          height={this.props.height} width='100%' onResize={width => {
+            if (this.state.compact !== (width < 420)) this.setState({ compact: width < 420 })
+          }}
+        >
           <LineChart data={healthStats}>
-            <YAxis yAxisId='left' orientation='left' stroke='var(--reefpi-color-success)' />
-            <YAxis yAxisId='right' orientation='right' stroke='var(--reefpi-color-warn)' />
-            <YAxis yAxisId='temp' orientation='right' stroke='var(--reefpi-color-error)' />
+            <YAxis hide={this.state.compact} yAxisId='left' orientation='left' stroke='var(--reefpi-color-success)' />
+            <YAxis hide={this.state.compact} yAxisId='right' orientation='right' stroke='var(--reefpi-color-warn)' />
+            <YAxis hide={this.state.compact} yAxisId='temp' orientation='right' stroke='var(--reefpi-color-error)' />
             {/* Space samples evenly so downtime cannot squeeze recent readings into one pixel. */}
             <XAxis dataKey='ts' type='category' tickFormatter={chartTickFormatter(healthStats)} minTickGap={16} />
             <Tooltip labelFormatter={ts => new Date(Number(ts)).toLocaleString()} />
-            <Line dot={singlePoint} type='linear' dataKey='cpu' stroke='var(--reefpi-color-success)' isAnimationActive={false} yAxisId='left' />
-            <Line dot={singlePoint} type='linear' dataKey='memory' stroke='var(--reefpi-color-warn)' isAnimationActive={false} yAxisId='right' />
-            <Line dot={healthStats.filter(row => row.cpu_temp !== null).length === 1} type='linear' dataKey='cpu_temp' stroke='var(--reefpi-color-error)' isAnimationActive={false} yAxisId='temp' />
+            {series.map(({ key, name, unit, color, dash, axis }) => (
+              <Line
+                key={key} dataKey={key} name={name} unit={unit} yAxisId={axis}
+                stroke={'var(--reefpi-color-' + color + ')'} strokeDasharray={dash}
+                dot={key === 'cpu_temp' ? healthStats.filter(row => row.cpu_temp !== null).length === 1 : singlePoint}
+                type='linear' isAnimationActive={false}
+              />
+            ))}
           </LineChart>
         </ResponsiveContainer>
+        {latest && (
+          <div className='d-flex flex-wrap gap-2'>
+            <time dateTime={new Date(latest.ts).toISOString()}>{new Date(latest.ts).toLocaleString()}</time>
+            {series.map(({ key, name, unit, dash }) => (
+              <span key={key}>
+                <svg width='24' height='10' aria-hidden='true'>
+                  <path d='M0 5h22' stroke='currentColor' strokeWidth='2' strokeDasharray={dash} />
+                </svg>
+                {name} {Number.isFinite(latest[key]) ? String(latest[key]) + unit : '—'}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     )
   }
