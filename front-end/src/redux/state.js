@@ -49,7 +49,11 @@ export const createInitialState = () => ({
   camera: {
     config: {},
     latest: undefined,
-    images: []
+    images: [],
+    imagesStatus: 'idle',
+    imagesError: null,
+    captureStatus: 'idle',
+    captureError: null
   },
   logs: [],
   alerts: [],

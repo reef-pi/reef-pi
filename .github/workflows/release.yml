@@ -19,6 +19,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: pi3-debian-package
+      - uses: actions/download-artifact@v8
+        with:
+          name: piarm64-debian-package
       - name: Upload deb package
         uses: AButler/upload-release-assets@v4.0
         with:

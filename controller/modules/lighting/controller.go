@@ -32,7 +32,7 @@ type Controller struct {
 	config   Config
 	c        controller.Controller
 	repo     repository
-	quitters map[string]chan struct{}
+	workers  map[string]lightWorker
 	statsMgr telemetry.StatsManager
 }
 
@@ -43,7 +43,7 @@ func New(conf Config, c controller.Controller) (*Controller, error) {
 		repo:     newRepository(c.Store()),
 		jacks:    c.DM().Jacks(),
 		config:   conf,
-		quitters: make(map[string]chan struct{}),
+		workers:  make(map[string]lightWorker),
 		statsMgr: c.Telemetry().NewStatsManager(UsageBucket),
 	}, nil
 }
@@ -72,18 +72,15 @@ func (c *Controller) Start() {
 			log.Println("ERROR: lighting subsystem. Failed to validate light on startup:", l.Name, "Error:", err)
 			continue
 		}
-		quit := make(chan struct{})
-		c.quitters[l.ID] = quit
-		go c.Run(l, quit)
+		c.startLight(l)
 	}
 }
 
 func (c *Controller) Stop() {
 	c.Lock()
 	defer c.Unlock()
-	for id, quit := range c.quitters {
-		close(quit)
-		delete(c.quitters, id)
+	for id := range c.workers {
+		c.stopLight(id)
 	}
 	log.Println("Stopped lighting subsystem")
 }
@@ -100,15 +97,7 @@ func (c *Controller) On(id string, on bool) error {
 		return err
 	}
 	l.Enable = on
-	if err := c.Update(id, l); err != nil {
-		return err
-	}
-	if !on {
-		for _, ch := range l.Channels {
-			c.UpdateChannel(l.Jack, *ch, 0)
-		}
-	}
-	return nil
+	return c.Update(id, l)
 }
 
 func (c *Controller) InUse(depType, id string) ([]string, error) {

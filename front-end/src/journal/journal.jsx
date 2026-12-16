@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
-import JournalForm from './form'
+import JournalSummary from './journal_summary'
 import EntryForm from './entry_form'
 import Chart from './chart'
 import i18next from 'i18next'
-import { fetchJournal, fetchJournalUsage, recordJournal, updateJournal } from 'redux/actions/journal'
+import { FaPlus, FaXmark } from 'react-icons/fa6'
+import { fetchJournalUsage, recordJournal } from 'redux/actions/journal'
 import { useDispatch } from 'react-redux'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
@@ -22,16 +23,6 @@ const Journal = (props) => {
     toggle()
   }
 
-  const handleSubmit = (values) => {
-    const payload = {
-      name: values.name,
-      description: values.description,
-      unit: values.unit
-    }
-    dispatch(updateJournal(values.id, payload))
-    dispatch(fetchJournal(values.id))
-  }
-
   let newEntry = <div />
   if (addEntry) {
     newEntry = (
@@ -46,22 +37,19 @@ const Journal = (props) => {
   return (
     <List>
       <ListItem>
-        <JournalForm
-          data={props.config}
-          readOnly={props.readOnly}
-          expanded={props.expanded}
-          onSubmit={handleSubmit}
-        />
+        <JournalSummary journal={props.config} />
         <Chart journal_id={props.config.id} width={500} height={300} />
       </ListItem>
       <ListItem>
         <Button
           id='add_entry'
           type='button'
-          variant='primary'
+          variant={addEntry ? 'secondary' : 'primary'}
+          aria-expanded={addEntry}
+          icon={addEntry ? <FaXmark /> : <FaPlus />}
           onClick={toggle}
         >
-          {addEntry ? '-' : i18next.t('journal:add_entry')}
+          {addEntry ? i18next.t('cancel') : i18next.t('journal:add_entry')}
         </Button>
         {newEntry}
       </ListItem>

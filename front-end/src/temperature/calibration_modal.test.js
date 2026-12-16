@@ -38,6 +38,28 @@ describe('Temperature CalibrationModal', () => {
     wrapper.componentWillUnmount()
   })
 
+  it('waits for a successful reading and never overlaps slow conversions', async () => {
+    let complete
+    const readProbe = jest.fn().mockReturnValueOnce(new Promise(resolve => { complete = resolve }))
+    const form = new CalibrationForm(makeProps({ readProbe }))
+    form.setState = update => { form.state = { ...form.state, ...update } }
+    form.componentDidMount()
+    const submit = () => form.render().props.children.props.onSubmit({ preventDefault: jest.fn() })
+    jest.advanceTimersByTime(2000)
+    expect(readProbe).toHaveBeenCalledTimes(1)
+    submit()
+    expect(form.props.handleSubmit).not.toHaveBeenCalled()
+    complete({ payload: { reading: 25.5 } })
+    await Promise.resolve()
+    submit()
+    expect(form.props.handleSubmit).toHaveBeenCalledTimes(1)
+    jest.advanceTimersByTime(500)
+    await Promise.resolve()
+    submit()
+    expect(form.props.handleSubmit).toHaveBeenCalledTimes(1)
+    form.componentWillUnmount()
+  })
+
   it('componentWillUnmount clears interval', () => {
     const readProbe = jest.fn()
     const wrapper = new CalibrationForm(makeProps({ readProbe }))

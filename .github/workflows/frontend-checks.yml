@@ -6,8 +6,9 @@ on:
       - '**/*.js'
       - '**/*.css'
       - '**/*.scss'
+      - '**/*.csv'
       - '*.json'
-      - 'yarn.lock'
+      - 'package-lock.json'
       - 'Makefile'
       - '.github/workflows/*.yml'
   pull_request:
@@ -16,8 +17,9 @@ on:
       - '**/*.js'
       - '**/*.css'
       - '**/*.scss'
+      - '**/*.csv'
       - '*.json'
-      - 'yarn.lock'
+      - 'package-lock.json'
       - 'Makefile'
       - '.github/workflows/*.yml'
 
@@ -26,44 +28,38 @@ jobs:
     name: Jest and Standard
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/cache@v5.0.5
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-node_modules-
+          cache: 'npm'
       - name: Install
-        run: yarn
+        run: npm ci
+      - name: sass-lint
+        run: npm run sass-lint
       - name: token-diff
-        run: yarn run token-diff
+        run: npm run token-diff
       - name: contrast-check
-        run: yarn run contrast-check
+        run: npm run contrast-check
       - name: bootstrap-class-check
-        run: yarn run bootstrap-class-check
+        run: npm run bootstrap-class-check
       - name: standard
         run: make standard
       - name: jest
-        run: yarn run jest-update-snapshot
+        run: npm run jest-update-snapshot
 
   translations:
     name: Translations
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/cache@v5.0.5
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-node_modules-
+          cache: 'npm'
       - name: Install
-        run: yarn
+        run: npm ci
       - name: Check Translations
-        run: yarn run translations:chk
+        run: npm run translations:chk
+      - name: Report untranslated values
+        run: npm run translations:report

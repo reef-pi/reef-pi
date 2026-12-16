@@ -9,7 +9,6 @@ An open source reef tank controller based on Raspberry Pi
 ![Build Status(package)](https://github.com/reef-pi/reef-pi/actions/workflows/deb.yml/badge.svg?branch=main)
 
 [![Coverage Status](https://coveralls.io/repos/github/reef-pi/reef-pi/badge.svg?branch=main)](https://coveralls.io/github/reef-pi/reef-pi?branch=main)
-[![Go Report Card](https://goreportcard.com/badge/reef-pi/reef-pi)](https://goreportcard.com/report/reef-pi/reef-pi)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/reef-pi/reef-pi/blob/main/LICENSE.txt)
 [![GoDoc](https://godoc.org/github.com/reef-pi/reef-pi?status.svg)](https://godoc.org/github.com/reef-pi/reef-pi)
 
@@ -32,6 +31,14 @@ reef-pi is an [award winning](https://makerfaire.com/maker/entry/60569/), modula
 - Auto Top off
 - Email alerts, charts, and dashboard capabilities. [Adafruit.io](https://io.adafruit.com/) based telemetry for monitoring.
 - On-demand or automatic tank photo capture with google drive upload using pi camera
+
+## MQTT inlet telemetry
+
+When MQTT telemetry is enabled, reef-pi publishes inlet state as
+`{prefix}/inlet_<inlet-name>_state` (with the name normalized to lowercase
+underscores). State is sampled once per second and published initially and
+whenever it changes. ATO controllers continue publishing their existing
+`{prefix}/ato_<ato-name>_state` topic for compatibility.
 
 ## Author
  -[Ranjib Dey](https://ranjib.github.io/)

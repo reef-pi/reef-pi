@@ -2,10 +2,10 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Main, { RawDoser } from './main'
 import 'isomorphic-fetch'
+import DoserSummary from './doser_summary'
 import DoserForm, { mapDoserPropsToValues, submitDoserForm } from './doser_form'
 
 jest.mock('utils/confirm', () => ({
-  showModal: jest.fn(),
   confirm: jest.fn(() => Promise.resolve(true))
 }))
 
@@ -237,6 +237,17 @@ describe('Doser ui', () => {
     expect(dosers.map(item => item.name)).toEqual(['doser B', 'doser A'])
   })
 
+  it('<Main /> doserList shows a read-only summary with edit and delete behind the actions menu (#3305)', () => {
+    const component = makeComponent()
+    const [item] = component.doserList()
+    expect(item.props.separateEdit).toBe(true)
+    expect(item.props.overflowActions).toBe(true)
+    expect(item.props.actionsLabel).toBe('Actions for doser')
+    const children = React.Children.toArray(item.props.children)
+    expect(children[0].type).toBe(DoserSummary)
+    expect(children[children.length - 1].type).toBe(DoserForm)
+  })
+
   it('<Main /> doserList toggle enable calls update', () => {
     const update = jest.fn()
     const component = makeComponent({ update })
@@ -279,11 +290,14 @@ describe('Doser ui', () => {
     expect(del).toHaveBeenCalledWith('1')
   })
 
-  it('<Main /> calibrateDoser calls showModal', () => {
-    const { showModal: mockShowModal } = require('utils/confirm')
+  it('<Main /> calibrateDoser opens the calibration dialog for that pump, and closes it (#3303)', () => {
     const component = makeComponent()
+    expect(component.calibrationDialog()).toBeNull()
     component.calibrateDoser({ stopPropagation: jest.fn() }, makeDoser())
-    expect(mockShowModal).toHaveBeenCalled()
+    expect(component.state.calibrating).toBe('1')
+    expect(component.calibrationDialog().props.doser.id).toBe('1')
+    component.handleCloseCalibration()
+    expect(component.calibrationDialog()).toBeNull()
   })
 
   it('<Main /> render shows add form when addDoser is true', () => {
@@ -293,21 +307,11 @@ describe('Doser ui', () => {
     expect(tree).not.toBeNull()
   })
 
-  it('<Main /> componentDidMount fetches usage per doser when dashboard_v2 flag is on', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
+  it('<Main /> componentDidMount fetches usage per doser', () => {
     const fetchDoserUsage = jest.fn()
     const component = makeComponent({ fetchDoserUsage })
     component.componentDidMount()
     expect(fetchDoserUsage).toHaveBeenCalledWith('1')
-    window.FEATURE_FLAGS = {}
-  })
-
-  it('<Main /> componentDidMount skips usage fetch when dashboard_v2 flag is off', () => {
-    window.FEATURE_FLAGS = {}
-    const fetchDoserUsage = jest.fn()
-    const component = makeComponent({ fetchDoserUsage })
-    component.componentDidMount()
-    expect(fetchDoserUsage).not.toHaveBeenCalled()
   })
 
   it('<Main /> render returns EmptyState when dosers list is empty', () => {
@@ -317,7 +321,6 @@ describe('Doser ui', () => {
   })
 
   it('<Main /> DoserPrimitives renders sparkline with usage data', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     const now = new Date()
     const dosers = [makeDoser()]
     const component = makeComponent({
@@ -332,17 +335,14 @@ describe('Doser ui', () => {
     const html = renderToStaticMarkup(primitives)
     expect(html).toContain('doser-1')
     expect(html).toContain('reefpi-range-selector')
-    window.FEATURE_FLAGS = {}
   })
 
   it('<Main /> DoserPrimitives returns null when usage history is absent', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     const component = makeComponent({
       doserUsage: { 1: {} },
       fetchDoserUsage: jest.fn()
     })
-    const primitives = component.doserList()[0].props.children[0]
+    const primitives = component.doserList()[0].props.children[0].props.children
     expect(renderToStaticMarkup(primitives)).toBe('')
-    window.FEATURE_FLAGS = {}
   })
 })

@@ -120,7 +120,7 @@ export default function ThresholdGauge ({
             position: 'absolute',
             left: indicatorPct + '%',
             bottom: '18px',
-            transform: 'translateX(-50%)',
+            transform: `translateX(-${indicatorPct}%)`,
             fontSize: '0.875rem',
             fontWeight: 500,
             color: outOfBounds

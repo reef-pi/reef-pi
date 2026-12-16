@@ -24,26 +24,15 @@ async function expectPageText (page, values) {
 }
 
 async function expectDashboardSmokeContent (page) {
-  const dashboardV2 = page.getByTestId('smoke-dashboard-v2')
-  if (await dashboardV2.count()) {
-    await expect(dashboardV2).toBeVisible()
-    await expectPageText(page, [
-      'Temperature',
-      'pH',
-      'ATO',
-      'Return',
-      'Light',
-      'Heater'
-    ])
-  } else {
-    await expectPageText(page, [
-      'Biocube29 Temperature',
-      'Biocube29 pH',
-      'Biocube29 ATO',
-      'Kessil A360'
-    ])
-    await expect(page.getByTestId('smoke-dashboard-configure')).toBeVisible()
-  }
+  await expect(page.getByTestId('smoke-dashboard-v2')).toBeVisible()
+  await expectPageText(page, [
+    'Temperature',
+    'pH',
+    'ATO',
+    'Return',
+    'Light',
+    'Heater'
+  ])
 }
 
 test('full smoke configuration covers the major reef-pi modules', async ({ page, baseURL }) => {
@@ -55,6 +44,17 @@ test('full smoke configuration covers the major reef-pi modules', async ({ page,
   } finally {
     await api.dispose()
   }
+
+  // Camera is disabled in the smoke server's default capability set. Enable it
+  // only for this browser context so the smoke test can exercise its route.
+  await page.route('**/api/capabilities', async route => {
+    const response = await route.fetch()
+    const capabilities = await response.json()
+    await route.fulfill({
+      response,
+      json: { ...capabilities, camera: true }
+    })
+  })
 
   await page.goto('/')
   await navBar.expectShell()
@@ -115,4 +115,8 @@ test('full smoke configuration covers the major reef-pi modules', async ({ page,
   await navBar.open('macro')
   await expectPageText(page, ['Feed Start', 'Water Change'])
   await expect(page.getByTestId('smoke-macro-add-toggle')).toBeVisible()
+
+  await navBar.open('camera')
+  await expect(page.getByRole('button', { name: 'Configure' })).toBeVisible()
+  await expectNoFatalError(page)
 })

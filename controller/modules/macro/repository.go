@@ -25,7 +25,10 @@ func newRepository(store storage.Store) repository {
 }
 
 func (r storeRepository) Setup() error {
-	return r.store.CreateBucket(Bucket)
+	if err := r.store.CreateBucket(Bucket); err != nil {
+		return err
+	}
+	return r.store.CreateBucket(UsageBucket)
 }
 
 func (r storeRepository) Get(id string) (Macro, error) {
@@ -64,7 +67,7 @@ func (r storeRepository) Delete(id string) error {
 		return err
 	}
 	if err := r.store.Delete(UsageBucket, id); err != nil {
-		log.Println("ERROR:  macro-subsystem: Failed to delete usage details for macro:", id)
+		log.Println("ERROR:  macro-subsystem: Failed to delete usage details for macro:", id, err)
 	}
 	return nil
 }

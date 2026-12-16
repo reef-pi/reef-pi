@@ -29,6 +29,7 @@ const EditTimer = ({
   handleBlur,
   handleChange,
   readOnly,
+  onCancel,
   ...props
 }) => {
   const handleSubmit = event => {
@@ -78,13 +79,14 @@ const EditTimer = ({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className='reefpi-controller-form' onSubmit={handleSubmit}>
       <div style={formGridStyle}>
 
         <div>
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='name'>{i18n.t('name')}</label>
             <FormikField
+              id='name'
               name='name'
               data-testid='smoke-timer-name'
               disabled={readOnly}
@@ -98,6 +100,7 @@ const EditTimer = ({
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='enable'>{i18n.t('status')}</label>
             <FormikField
+              id='enable'
               name='enable'
               component={BooleanSelect}
               disabled={readOnly}
@@ -116,6 +119,7 @@ const EditTimer = ({
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='type'>{i18n.t('timers:function')}</label>
             <FormikField
+              id='type'
               name='type'
               component='select'
               data-testid='smoke-timer-type'
@@ -164,16 +168,28 @@ const EditTimer = ({
           touched={touched}
           errors={errors}
           readOnly={readOnly}
+          handleChange={handleChange}
+          handleBlur={handleBlur}
         />
       </div>
 
       {!readOnly && (
-        <div style={{ display: 'flex', marginTop: 'var(--reefpi-space-xs)' }}>
+        <div className='reefpi-controller-form__actions'>
+          {onCancel && (
+            <Button
+              type='button'
+              name='cancel'
+              data-testid='timer-cancel'
+              variant='secondary'
+              onClick={onCancel}
+            >
+              {i18n.t('cancel')}
+            </Button>
+          )}
           <Button
-            type='submit'
+            type='submit' variant={dirty ? 'primary' : 'secondary'}
             data-testid='smoke-timer-submit'
             disabled={readOnly}
-            style={{ marginLeft: 'auto', padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem' }}
           >
             {i18n.t('save')}
           </Button>
@@ -192,6 +208,7 @@ EditTimer.propTypes = {
   macros: PropTypes.array,
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
+  onCancel: PropTypes.func,
   onDelete: PropTypes.func,
   handleChange: PropTypes.func
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Tooltip, ResponsiveContainer, ComposedChart, Line, YAxis, XAxis, Bar, ReferenceLine } from 'recharts'
-import { timestampToEpoch, formatChartTime } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter } from 'utils/timestamp'
 import { fetchTCUsage } from '../redux/actions/tcs'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
@@ -41,11 +41,15 @@ export class RawControlChart extends React.Component {
     if (this.props.usage === undefined) {
       return <div />
     }
+    if (!this.props.usage.historical?.length) {
+      return <div className='reefpi-view'>{this.props.config.name} — No temperature history yet</div>
+    }
     const usage = this.props.usage.historical
       .map(v => ({ ...v, cooler: v.cooler * -1 }))
       .sort((a, b) => timestampToEpoch(a.time) - timestampToEpoch(b.time))
       .map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
 
+    const formatTick = chartTickFormatter(usage)
     const c = this.props.config.chart
     const unit = this.props.config.fahrenheit ? '°F' : '°C'
     return (
@@ -65,8 +69,8 @@ export class RawControlChart extends React.Component {
             />
             <YAxis yAxisId='right' orientation='right' />
             <ReferenceLine yAxisId='right' y={0} />
-            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
-            <Tooltip formatter={(value, name) => formatLegend(value, name, unit)} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatTick} minTickGap={16} />
+            <Tooltip labelFormatter={ts => new Date(Number(ts)).toLocaleString()} formatter={(value, name) => formatLegend(value, name, unit)} />
             <Bar dataKey='up' fill='#ffbb33' isAnimationActive={false} yAxisId='right' stackId='t' />
             <Bar dataKey='down' fill='#33b5e5' isAnimationActive={false} yAxisId='right' stackId='t' />
             <Line

@@ -1,0 +1,1196 @@
+{
+  "schema": "reef-pi.performance-round.v1",
+  "variant": "baseline",
+  "round": 1,
+  "startedAt": "2026-12-15T17:04:22.032Z",
+  "completedAt": "2026-12-15T17:04:55.483Z",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "baseUrl": "http://benchmark-pi.invalid:8080",
+    "pageUrl": "http://benchmark-pi.invalid:8080/",
+    "origin": "http://benchmark-pi.invalid:8080",
+    "clientPlatform": "Linux"
+  },
+  "coldLoad": {
+    "phase": "cold",
+    "durationMs": 1242.2931019999996,
+    "ready": true,
+    "resources": [
+      {
+        "name": "http://benchmark-pi.invalid:8080/assets/js/469.38a7b7d88aef3ef16488.js",
+        "initiatorType": "script",
+        "durationMs": 1077.2999999523163,
+        "transferSize": 12198323,
+        "encodedBodySize": 12198023,
+        "decodedBodySize": 12198023
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/assets/js/main.ba106f4cb7a8b0ec300b.js",
+        "initiatorType": "script",
+        "durationMs": 1161.699999988079,
+        "transferSize": 1706583,
+        "encodedBodySize": 1706283,
+        "decodedBodySize": 1706283
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/assets/css/main.a8bb685f35b64a69dc02.css",
+        "initiatorType": "link",
+        "durationMs": 89.89999997615814,
+        "transferSize": 519547,
+        "encodedBodySize": 519247,
+        "decodedBodySize": 519247
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 5,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+        "initiatorType": "fetch",
+        "durationMs": 6.199999988079071,
+        "transferSize": 563,
+        "encodedBodySize": 263,
+        "decodedBodySize": 263
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/capabilities",
+        "initiatorType": "fetch",
+        "durationMs": 6.299999952316284,
+        "transferSize": 518,
+        "encodedBodySize": 218,
+        "decodedBodySize": 218
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 4.300000011920929,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 6.899999976158142,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 7,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 8.300000011920929,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+        "initiatorType": "fetch",
+        "durationMs": 11,
+        "transferSize": 779,
+        "encodedBodySize": 479,
+        "decodedBodySize": 479
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/drivers",
+        "initiatorType": "fetch",
+        "durationMs": 7.800000011920929,
+        "transferSize": 984,
+        "encodedBodySize": 684,
+        "decodedBodySize": 684
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/inlets",
+        "initiatorType": "fetch",
+        "durationMs": 10.399999976158142,
+        "transferSize": 624,
+        "encodedBodySize": 324,
+        "decodedBodySize": 324
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/errors",
+        "initiatorType": "fetch",
+        "durationMs": 15.5,
+        "transferSize": 303,
+        "encodedBodySize": 3,
+        "decodedBodySize": 3
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/info",
+        "initiatorType": "fetch",
+        "durationMs": 18,
+        "transferSize": 509,
+        "encodedBodySize": 209,
+        "decodedBodySize": 209
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/jacks",
+        "initiatorType": "fetch",
+        "durationMs": 15.100000023841858,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/outlets",
+        "initiatorType": "fetch",
+        "durationMs": 17.80000001192093,
+        "transferSize": 1013,
+        "encodedBodySize": 713,
+        "decodedBodySize": 713
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/analog_inputs",
+        "initiatorType": "fetch",
+        "durationMs": 21.80000001192093,
+        "transferSize": 448,
+        "encodedBodySize": 148,
+        "decodedBodySize": 148
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 21.80000001192093,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/timers",
+        "initiatorType": "fetch",
+        "durationMs": 21.100000023841858,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/lights",
+        "initiatorType": "fetch",
+        "durationMs": 20.899999976158142,
+        "transferSize": 593,
+        "encodedBodySize": 293,
+        "decodedBodySize": 293
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs",
+        "initiatorType": "fetch",
+        "durationMs": 23.600000023841858,
+        "transferSize": 659,
+        "encodedBodySize": 359,
+        "decodedBodySize": 359
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/doser/pumps",
+        "initiatorType": "fetch",
+        "durationMs": 26.5,
+        "transferSize": 581,
+        "encodedBodySize": 281,
+        "decodedBodySize": 281
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/atos",
+        "initiatorType": "fetch",
+        "durationMs": 26.599999964237213,
+        "transferSize": 506,
+        "encodedBodySize": 206,
+        "decodedBodySize": 206
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+        "initiatorType": "fetch",
+        "durationMs": 28.600000023841858,
+        "transferSize": 614,
+        "encodedBodySize": 314,
+        "decodedBodySize": 314
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/macros",
+        "initiatorType": "fetch",
+        "durationMs": 30.600000023841858,
+        "transferSize": 714,
+        "encodedBodySize": 414,
+        "decodedBodySize": 414
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/journal",
+        "initiatorType": "fetch",
+        "durationMs": 28.299999952316284,
+        "transferSize": 388,
+        "encodedBodySize": 88,
+        "decodedBodySize": 88
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": []
+  },
+  "routes": [
+    {
+      "id": "dashboard",
+      "phase": "route",
+      "durationMs": 59.0493349999997,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 6.900000035762787,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+          "initiatorType": "fetch",
+          "durationMs": 11.099999964237213,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 8.600000023841858,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 8.300000011920929,
+          "transferSize": 443,
+          "encodedBodySize": 143,
+          "decodedBodySize": 143
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+          "initiatorType": "fetch",
+          "durationMs": 10.200000047683716,
+          "transferSize": 779,
+          "encodedBodySize": 479,
+          "decodedBodySize": 479
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+          "initiatorType": "fetch",
+          "durationMs": 14.199999988079071,
+          "transferSize": 563,
+          "encodedBodySize": 263,
+          "decodedBodySize": 263
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "equipment",
+      "phase": "route",
+      "durationMs": 33.8604720000003,
+      "ready": true,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "temperature",
+      "phase": "route",
+      "durationMs": 42.20229999999901,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 5.400000035762787,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/outlets",
+          "initiatorType": "fetch",
+          "durationMs": 9.199999988079071,
+          "transferSize": 1013,
+          "encodedBodySize": 713,
+          "decodedBodySize": 713
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "ato",
+      "phase": "route",
+      "durationMs": 29.835133000000496,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/tcs/sensors",
+          "initiatorType": "fetch",
+          "durationMs": 5.100000023841858,
+          "transferSize": 340,
+          "encodedBodySize": 40,
+          "decodedBodySize": 40
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/tcs",
+          "initiatorType": "fetch",
+          "durationMs": 6.300000011920929,
+          "transferSize": 659,
+          "encodedBodySize": 359,
+          "decodedBodySize": 359
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 8.299999952316284,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/tcs/1/read",
+          "initiatorType": "fetch",
+          "durationMs": 7.900000035762787,
+          "transferSize": 316,
+          "encodedBodySize": 16,
+          "decodedBodySize": 16
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "lighting",
+      "phase": "route",
+      "durationMs": 27.830589999999575,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/atos",
+          "initiatorType": "fetch",
+          "durationMs": 9.199999988079071,
+          "transferSize": 506,
+          "encodedBodySize": 206,
+          "decodedBodySize": 206
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 8.899999976158142,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/inlets",
+          "initiatorType": "fetch",
+          "durationMs": 9,
+          "transferSize": 624,
+          "encodedBodySize": 324,
+          "decodedBodySize": 324
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "ph",
+      "phase": "route",
+      "durationMs": 29.627571999999418,
+      "ready": true,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "doser",
+      "phase": "route",
+      "durationMs": 31.349562999999762,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+          "initiatorType": "fetch",
+          "durationMs": 8.699999988079071,
+          "transferSize": 614,
+          "encodedBodySize": 314,
+          "decodedBodySize": 314
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "timers",
+      "phase": "route",
+      "durationMs": 29.87471799999912,
+      "ready": true,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "macro",
+      "phase": "route",
+      "durationMs": 33.701232000001255,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/timers",
+          "initiatorType": "fetch",
+          "durationMs": 4.600000023841858,
+          "transferSize": 504,
+          "encodedBodySize": 204,
+          "decodedBodySize": 204
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "configuration-settings",
+      "phase": "route",
+      "durationMs": 36.438490000000456,
+      "ready": true,
+      "resources": [
+        {
+          "name": "http://benchmark-pi.invalid:8080/api/macros",
+          "initiatorType": "fetch",
+          "durationMs": 7.800000011920929,
+          "transferSize": 714,
+          "encodedBodySize": 414,
+          "decodedBodySize": 414
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    }
+  ],
+  "aggregate": {
+    "durationMs": 367.2206069999993,
+    "ready": true,
+    "resources": [
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/settings",
+        "initiatorType": "fetch",
+        "durationMs": 6.600000023841858,
+        "transferSize": 834,
+        "encodedBodySize": 534,
+        "decodedBodySize": 534
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 9.900000035762787,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 7.800000011920929,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 7.5,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 7.300000011920929,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+        "initiatorType": "fetch",
+        "durationMs": 8.900000035762787,
+        "transferSize": 779,
+        "encodedBodySize": 479,
+        "decodedBodySize": 479
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+        "initiatorType": "fetch",
+        "durationMs": 11.700000047683716,
+        "transferSize": 563,
+        "encodedBodySize": 263,
+        "decodedBodySize": 263
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs/sensors",
+        "initiatorType": "fetch",
+        "durationMs": 5.600000023841858,
+        "transferSize": 340,
+        "encodedBodySize": 40,
+        "decodedBodySize": 40
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs",
+        "initiatorType": "fetch",
+        "durationMs": 11.299999952316284,
+        "transferSize": 659,
+        "encodedBodySize": 359,
+        "decodedBodySize": 359
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 8.199999988079071,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/tcs/1/read",
+        "initiatorType": "fetch",
+        "durationMs": 8.099999964237213,
+        "transferSize": 316,
+        "encodedBodySize": 16,
+        "decodedBodySize": 16
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/atos",
+        "initiatorType": "fetch",
+        "durationMs": 4.899999976158142,
+        "transferSize": 506,
+        "encodedBodySize": 206,
+        "decodedBodySize": 206
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 7,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/inlets",
+        "initiatorType": "fetch",
+        "durationMs": 7,
+        "transferSize": 624,
+        "encodedBodySize": 324,
+        "decodedBodySize": 324
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+        "initiatorType": "fetch",
+        "durationMs": 5,
+        "transferSize": 614,
+        "encodedBodySize": 314,
+        "decodedBodySize": 314
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/timers",
+        "initiatorType": "fetch",
+        "durationMs": 6.699999988079071,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/macros",
+        "initiatorType": "fetch",
+        "durationMs": 5.5,
+        "transferSize": 714,
+        "encodedBodySize": 414,
+        "decodedBodySize": 414
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": []
+  },
+  "resources": [
+    {
+      "name": "http://benchmark-pi.invalid:8080/assets/js/469.38a7b7d88aef3ef16488.js",
+      "initiatorType": "script",
+      "durationMs": 1077.2999999523163,
+      "transferSize": 12198323,
+      "encodedBodySize": 12198023,
+      "decodedBodySize": 12198023
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/assets/js/main.ba106f4cb7a8b0ec300b.js",
+      "initiatorType": "script",
+      "durationMs": 1161.699999988079,
+      "transferSize": 1706583,
+      "encodedBodySize": 1706283,
+      "decodedBodySize": 1706283
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/assets/css/main.a8bb685f35b64a69dc02.css",
+      "initiatorType": "link",
+      "durationMs": 89.89999997615814,
+      "transferSize": 519547,
+      "encodedBodySize": 519247,
+      "decodedBodySize": 519247
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 5,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 6.199999988079071,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/capabilities",
+      "initiatorType": "fetch",
+      "durationMs": 6.299999952316284,
+      "transferSize": 518,
+      "encodedBodySize": 218,
+      "decodedBodySize": 218
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 4.300000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 6.899999976158142,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 7,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 8.300000011920929,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 11,
+      "transferSize": 779,
+      "encodedBodySize": 479,
+      "decodedBodySize": 479
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/drivers",
+      "initiatorType": "fetch",
+      "durationMs": 7.800000011920929,
+      "transferSize": 984,
+      "encodedBodySize": 684,
+      "decodedBodySize": 684
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 10.399999976158142,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/errors",
+      "initiatorType": "fetch",
+      "durationMs": 15.5,
+      "transferSize": 303,
+      "encodedBodySize": 3,
+      "decodedBodySize": 3
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/info",
+      "initiatorType": "fetch",
+      "durationMs": 18,
+      "transferSize": 509,
+      "encodedBodySize": 209,
+      "decodedBodySize": 209
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/jacks",
+      "initiatorType": "fetch",
+      "durationMs": 15.100000023841858,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/outlets",
+      "initiatorType": "fetch",
+      "durationMs": 17.80000001192093,
+      "transferSize": 1013,
+      "encodedBodySize": 713,
+      "decodedBodySize": 713
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/analog_inputs",
+      "initiatorType": "fetch",
+      "durationMs": 21.80000001192093,
+      "transferSize": 448,
+      "encodedBodySize": 148,
+      "decodedBodySize": 148
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 21.80000001192093,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 21.100000023841858,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/lights",
+      "initiatorType": "fetch",
+      "durationMs": 20.899999976158142,
+      "transferSize": 593,
+      "encodedBodySize": 293,
+      "decodedBodySize": 293
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 23.600000023841858,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/doser/pumps",
+      "initiatorType": "fetch",
+      "durationMs": 26.5,
+      "transferSize": 581,
+      "encodedBodySize": 281,
+      "decodedBodySize": 281
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 26.599999964237213,
+      "transferSize": 506,
+      "encodedBodySize": 206,
+      "decodedBodySize": 206
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 28.600000023841858,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 30.600000023841858,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/journal",
+      "initiatorType": "fetch",
+      "durationMs": 28.299999952316284,
+      "transferSize": 388,
+      "encodedBodySize": 88,
+      "decodedBodySize": 88
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 6.900000035762787,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 11.099999964237213,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 8.600000023841858,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 8.300000011920929,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 10.200000047683716,
+      "transferSize": 779,
+      "encodedBodySize": 479,
+      "decodedBodySize": 479
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 14.199999988079071,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 5.400000035762787,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/outlets",
+      "initiatorType": "fetch",
+      "durationMs": 9.199999988079071,
+      "transferSize": 1013,
+      "encodedBodySize": 713,
+      "decodedBodySize": 713
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/sensors",
+      "initiatorType": "fetch",
+      "durationMs": 5.100000023841858,
+      "transferSize": 340,
+      "encodedBodySize": 40,
+      "decodedBodySize": 40
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 6.300000011920929,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.299999952316284,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/1/read",
+      "initiatorType": "fetch",
+      "durationMs": 7.900000035762787,
+      "transferSize": 316,
+      "encodedBodySize": 16,
+      "decodedBodySize": 16
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 9.199999988079071,
+      "transferSize": 506,
+      "encodedBodySize": 206,
+      "decodedBodySize": 206
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.899999976158142,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 9,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 8.699999988079071,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 4.600000023841858,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 7.800000011920929,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/settings",
+      "initiatorType": "fetch",
+      "durationMs": 6.600000023841858,
+      "transferSize": 834,
+      "encodedBodySize": 534,
+      "decodedBodySize": 534
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 9.900000035762787,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 7.800000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 7.5,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 7.300000011920929,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 8.900000035762787,
+      "transferSize": 779,
+      "encodedBodySize": 479,
+      "decodedBodySize": 479
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 11.700000047683716,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/sensors",
+      "initiatorType": "fetch",
+      "durationMs": 5.600000023841858,
+      "transferSize": 340,
+      "encodedBodySize": 40,
+      "decodedBodySize": 40
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 11.299999952316284,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.199999988079071,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/tcs/1/read",
+      "initiatorType": "fetch",
+      "durationMs": 8.099999964237213,
+      "transferSize": 316,
+      "encodedBodySize": 16,
+      "decodedBodySize": 16
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 4.899999976158142,
+      "transferSize": 506,
+      "encodedBodySize": 206,
+      "decodedBodySize": 206
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 7,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 7,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 5,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 6.699999988079071,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 5.5,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 6.400000035762787,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 6.699999988079071,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://benchmark-pi.invalid:8080/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 8.300000011920929,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    }
+  ],
+  "failedRequests": [],
+  "longTasks": [],
+  "polling": {
+    "seconds": 30,
+    "resources": [
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 6.400000035762787,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 6.699999988079071,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://benchmark-pi.invalid:8080/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 8.300000011920929,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": []
+  },
+  "sampler": {
+    "reference": "../sampler/baseline-1.csv",
+    "rows": 30,
+    "startPid": 9324,
+    "endPid": 9324,
+    "startTicks": 442720,
+    "endStartTicks": 442720
+  },
+  "daemon": {
+    "startPid": 9324,
+    "endPid": 9324
+  },
+  "disconnected": false,
+  "valid": true,
+  "errors": []
+}

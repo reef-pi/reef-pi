@@ -42,6 +42,16 @@ describe('Cron', () => {
     expect(names).toContain('second')
   })
 
+  it('associates every cron label with its input', () => {
+    const tree = Cron(defaultProps)
+    const inputs = findInputs(tree)
+    inputs.forEach(input => {
+      expect(input.props.id).toBe('cron-' + input.props.name)
+      const field = React.Children.toArray(tree.props.children).find(child => child.props.id === input.props.id)
+      expect(field.props.id).toBe(input.props.id)
+    })
+  })
+
   it('disables all inputs when readOnly is true', () => {
     const inputs = findInputs(Cron({ ...defaultProps, readOnly: true }))
     inputs.forEach(input => {

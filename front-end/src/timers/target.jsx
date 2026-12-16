@@ -46,6 +46,7 @@ const target = (props) => {
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='target.id'>{i18n.t('function:' + kind)}</label>
             <FormikField
+              id={NameFor(props.name, 'id')}
               name={NameFor(props.name, 'id')}
               component='select'
               disabled={props.readOnly}
@@ -61,8 +62,9 @@ const target = (props) => {
         </div>
         <div>
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
-            <label htmlFor='on'>{i18n.t('timers:action')}</label>
+            <label htmlFor={NameFor(props.name, 'on')}>{i18n.t('timers:action')}</label>
             <FormikField
+              id={NameFor(props.name, 'on')}
               name={NameFor(props.name, 'on')}
               component={BooleanSelect}
               disabled={props.readOnly}
@@ -81,6 +83,7 @@ const target = (props) => {
           <div style={{ marginBottom: 'var(--reefpi-space-xs)' }}>
             <label htmlFor='target.revert'>{i18n.t('timers:and_then')}</label>
             <FormikField
+              id={NameFor(props.name, 'revert')}
               name={NameFor(props.name, 'revert')}
               component={BooleanSelect}
               disabled={props.readOnly}
@@ -100,6 +103,7 @@ const target = (props) => {
             <label htmlFor='target.duration'>{i18n.t('timers:after')}</label>
             <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
               <FormikField
+                id={NameFor(props.name, 'duration')}
                 name={NameFor(props.name, 'duration')}
                 type='number'
                 readOnly={props.readOnly || props.target.revert === false}

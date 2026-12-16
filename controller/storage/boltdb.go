@@ -91,7 +91,7 @@ func (s *store) Get(bucket, id string, i interface{}) error {
 		return err
 	}
 	if data == nil || len(data) == 0 {
-		return fmt.Errorf(fmt.Sprintf("Item '%s' does not exist in bucket '%s'", id, bucket), ErrDoesNotExist)
+		return fmt.Errorf("Item '%s' does not exist in bucket '%s': %w", id, bucket, ErrDoesNotExist)
 	}
 	return json.Unmarshal(data, i)
 }

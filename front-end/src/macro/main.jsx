@@ -17,6 +17,10 @@ import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddToggle from '../ui_components/add_toggle'
+import MacroSummary from './macro_summary'
+
+const isTrue = value => value === true || value === 'true'
 
 export class RawMacroMain extends React.Component {
   constructor (props) {
@@ -57,18 +61,20 @@ export class RawMacroMain extends React.Component {
     return (
       this.props.macros.slice().sort((a, b) => SortByName(a, b))
         .map(macro => {
+          const active = isTrue(macro.enable)
           const buttons = []
           buttons.push(
             <Button
               type='button'
               name={'run-macro-' + macro.id}
+              data-testid={'smoke-macro-run-' + macro.id}
               variant='secondary'
-              style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', marginLeft: 'auto' }}
-              disabled={macro.enable}
+              style={{ marginLeft: 'auto' }}
+              disabled={active}
               onClick={(e) => this.runMacro(e, macro)}
               key='run'
             >
-              {macro.enable ? i18n.t('macro:running') : i18n.t('macro:run')}
+              {active ? i18n.t('macro:running') : i18n.t('macro:run')}
             </Button>
           )
           if (macro.reversible) {
@@ -77,12 +83,12 @@ export class RawMacroMain extends React.Component {
                 type='button'
                 name={'reverse-macro-' + macro.id}
                 variant='secondary'
-                style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', marginLeft: 'auto' }}
-                disabled={macro.enable}
+                style={{ marginLeft: 'auto' }}
+                disabled={active}
                 onClick={(e) => this.revertMacro(e, macro)}
                 key='revert'
               >
-                {macro.enable ? i18n.t('macro:reverting') : i18n.t('macro:revert')}
+                {active ? i18n.t('macro:reverting') : i18n.t('macro:revert')}
               </Button>
             )
           }
@@ -93,9 +99,29 @@ export class RawMacroMain extends React.Component {
               name={'panel-macro-' + macro.id}
               item={macro}
               buttons={buttons}
-              title={<b style={{ marginLeft: 'var(--reefpi-space-xs)', verticalAlign: 'middle' }}>{macro.name}</b>}
+              title={(
+                <span className='reefpi-controller-title'>
+                  <span>{macro.name}</span>
+                  <span className='reefpi-controller-title__state'>{i18n.t(active ? 'enabled' : 'disabled')}</span>
+                </span>
+              )}
               onDelete={this.handleDeleteMacro}
+              separateEdit
+              overflowActions
+              actionsLabel={i18n.t('macro:actions', { name: macro.name, defaultValue: `Actions for ${macro.name}` })}
             >
+              <MacroSummary
+                macro={macro}
+                equipment={this.props.equipment}
+                timers={this.props.timers}
+                atos={this.props.atos}
+                tcs={this.props.tcs}
+                phprobes={this.props.phprobes}
+                dosers={this.props.dosers}
+                macros={this.props.macros}
+                lights={this.props.lights}
+                jacks={this.props.jacks}
+              />
               <MacroForm
                 onSubmit={this.handleUpdateMacro}
                 macro={macro}
@@ -174,9 +200,9 @@ export class RawMacroMain extends React.Component {
     if (this.props.macros.length === 0 && !this.state.addMacro) {
       return (
         <EmptyState
-          title='No macros yet'
-          body='Create a macro to run multiple equipment actions in sequence.'
-          action={{ label: 'Add macro', onClick: this.handleToggleAddMacroDiv, testId: 'smoke-macro-add-toggle' }}
+          title={i18n.t('macro:empty_title', { defaultValue: 'No macros yet' })}
+          body={i18n.t('macro:empty_body', { defaultValue: 'Create a macro to run multiple equipment actions in sequence.' })}
+          action={{ label: i18n.t('macro:add_macro', { defaultValue: 'Add macro' }), onClick: this.handleToggleAddMacroDiv, testId: 'smoke-macro-add-toggle' }}
         />
       )
     }
@@ -187,15 +213,7 @@ export class RawMacroMain extends React.Component {
           {this.macroList()}
         </CollapsibleList>
         <ListItem>
-          <Button
-            type='button'
-            variant='primary'
-            id='add_macro'
-            data-testid='smoke-macro-add-toggle'
-            onClick={this.handleToggleAddMacroDiv}
-          >
-            {this.state.addMacro ? '-' : '+'}
-          </Button>
+          <AddToggle id='add_macro' testId='smoke-macro-add-toggle' open={this.state.addMacro} onClick={this.handleToggleAddMacroDiv} />
           {newMacro}
         </ListItem>
       </List>
@@ -203,9 +221,17 @@ export class RawMacroMain extends React.Component {
   }
 }
 
-const mapStateToProps = state => {
+export const mapStateToProps = state => {
   return {
-    macros: state.macros
+    macros: state.macros,
+    equipment: state.equipment,
+    timers: state.timers,
+    atos: state.atos,
+    tcs: state.tcs,
+    phprobes: state.phprobes,
+    dosers: state.dosers,
+    lights: state.lights,
+    jacks: state.jacks
   }
 }
 

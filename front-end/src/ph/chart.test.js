@@ -57,7 +57,7 @@ describe('pH Chart', () => {
     const lineChart = responsiveContainer.props.children
     const [line, xAxis, tooltip, yAxis, minLine, maxLine] = lineChart.props.children
 
-    expect(rendered.props.children[0].props.children).toEqual(['pH Probe', '(', '7.40', ')'])
+    expect(rendered.props.children[0].props.children.join('')).toBe('pH Probe (7.40 pH)')
     expect(responsiveContainer.props.height).toBe(220)
     expect(lineChart.props.data.map(reading => reading.value)).toEqual([7.1, 7.2, 7.4])
     expect(readings.historical).toEqual(originalHistorical)

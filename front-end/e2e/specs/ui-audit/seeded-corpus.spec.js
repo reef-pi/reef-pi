@@ -1,6 +1,10 @@
 const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../../fixtures/apiSeed')
 const { NavBar } = require('../../pages/navBar')
+const { CameraPage } = require('../../pages/cameraPage')
+const { InstancesPage } = require('../../pages/instancesPage')
+const { JournalPage } = require('../../pages/journalPage')
+const { SEEDED_LANDING_SCREENS } = require('../../fixtures/seededScreenCatalog')
 const {
   captureUiAuditScreenshot,
   collectObjectiveFindings,
@@ -38,20 +42,10 @@ async function seedForCapture (baseURL) {
 
 async function expectShellForViewport (page, viewport) {
   await expect(page.getByTestId('smoke-shell-root')).toBeVisible()
-  const brand = page.getByTestId('smoke-brand')
-  if (await brand.count()) {
-    await expect(brand.first()).toBeVisible()
-  }
 
   if (viewport.name === 'mobile') {
-    const currentTab = page.getByTestId('smoke-current-tab')
-    if (await currentTab.count()) {
-      await expect(currentTab).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Toggle navigation' })).toBeVisible()
-    } else {
-      await expect(page.getByTestId('smoke-nav')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'More routes' })).toBeVisible()
-    }
+    await expect(page.getByTestId('smoke-nav')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'More routes' })).toBeVisible()
   } else {
     await expect(page.getByTestId('smoke-tab-dashboard')).toBeVisible()
   }
@@ -60,12 +54,7 @@ async function expectShellForViewport (page, viewport) {
 async function openRoute (page, navBar, viewport, moduleId) {
   const tab = navBar.tab(moduleId).first()
   if (!await tab.isVisible()) {
-    const toggleBtn = page.getByRole('button', { name: 'Toggle navigation' })
-    if (await toggleBtn.count()) {
-      await toggleBtn.click()
-    } else {
-      await page.getByRole('button', { name: 'More routes' }).click()
-    }
+    await page.getByRole('button', { name: 'More routes' }).click()
     await expect(tab).toBeVisible()
   }
   await tab.click()
@@ -138,27 +127,71 @@ async function openModule (page, navBar, viewport, moduleId, expectedText, audit
   })
 }
 
+async function openDirectModule (page, viewport, moduleId, expectedText, auditObserver) {
+  await page.goto(`/${moduleId}`)
+  await expectShellForViewport(page, viewport)
+  await expectPageText(page, expectedText)
+  await captureCurrentScreen({
+    page,
+    moduleId,
+    screenName: 'landing',
+    viewport,
+    route: `/${moduleId}`,
+    auditObserver
+  })
+}
+
+async function captureLandingScreen (page, navBar, viewport, screen, auditObserver) {
+  if (screen.kind === 'dashboard') {
+    await openDashboard(page, navBar, viewport, auditObserver)
+    return
+  }
+
+  if (screen.kind === 'configuration') {
+    await openConfigurationTab(page, navBar, viewport, screen.tab, screen.id, screen.expectedText, auditObserver)
+    return
+  }
+
+  if (screen.kind === 'direct') {
+    await openDirectModule(page, viewport, screen.id, screen.expectedText, auditObserver)
+    return
+  }
+
+  await openModule(page, navBar, viewport, screen.id, screen.expectedText, auditObserver)
+}
+
+async function captureLandingScreens (page, navBar, viewport, screens, auditObserver) {
+  for (const screen of screens) {
+    await captureLandingScreen(page, navBar, viewport, screen, auditObserver)
+  }
+}
+
+async function installMiscRouteFixtures (page) {
+  const camera = new CameraPage(page, null)
+  const instances = new InstancesPage(page, null)
+  const journal = new JournalPage(page, null)
+  await page.route('**/api/capabilities', async route => {
+    const response = await route.fetch()
+    const capabilities = await response.json()
+    await route.fulfill({ response, json: { ...capabilities, camera: true, journal: true } })
+  })
+  await camera.installApiFixture({ exposeCapability: false })
+  await instances.installApiFixture({ exposeCapability: false })
+  await journal.installApiFixture({ exposeCapability: false })
+}
+
 test.describe('seeded UI audit screenshot corpus', () => {
   test.setTimeout(120000)
 
   test('captures desktop screenshots for the seeded module corpus', async ({ page, baseURL }) => {
     await page.setViewportSize(desktopViewport.size)
     await seedForCapture(baseURL)
+    await installMiscRouteFixtures(page)
 
     const navBar = new NavBar(page)
     const auditObserver = createUiAuditObserver(page)
     try {
-      await openDashboard(page, navBar, desktopViewport, auditObserver)
-      await openConfigurationTab(page, navBar, desktopViewport, '#config-drivers', 'configuration-drivers', ['pca9685', 'ph', 'hs103'], auditObserver)
-      await openConfigurationTab(page, navBar, desktopViewport, '#config-connectors', 'configuration-connectors', ['O1', 'O8', 'I1', 'I3', 'J0', 'J1', 'AI1', 'AI2'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'equipment', ['Return', 'Light', 'Heater', 'Skimmer', 'Fan', 'ATO Pump'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'timers', ['Nightly Skimmer Run'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'lighting', ['Kessil A360'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'temperature', ['Biocube29 Temperature'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'ato', ['Biocube29 ATO'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'ph', ['Biocube29 pH'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'doser', ['Two Part - CaCO3'], auditObserver)
-      await openModule(page, navBar, desktopViewport, 'macro', ['Feed Start', 'Water Change'], auditObserver)
+      await captureLandingScreens(page, navBar, desktopViewport, SEEDED_LANDING_SCREENS, auditObserver)
     } finally {
       auditObserver.dispose()
     }
@@ -167,16 +200,28 @@ test.describe('seeded UI audit screenshot corpus', () => {
   test('captures mobile shell and major module landing states', async ({ page, baseURL }) => {
     await page.setViewportSize(mobileViewport.size)
     await seedForCapture(baseURL)
+    await installMiscRouteFixtures(page)
 
     const navBar = new NavBar(page)
     const auditObserver = createUiAuditObserver(page)
+    const mobileScreenIds = new Set([
+      'dashboard',
+      'configuration-settings',
+      'configuration-drivers',
+      'configuration-connectors',
+      'configuration-telemetry',
+      'equipment',
+      'lighting',
+      'temperature',
+      'ato',
+      'ph',
+      'camera',
+      'journal',
+      'manager'
+    ])
+    const mobileScreens = SEEDED_LANDING_SCREENS.filter(screen => mobileScreenIds.has(screen.id))
     try {
-      await openDashboard(page, navBar, mobileViewport, auditObserver)
-      await openModule(page, navBar, mobileViewport, 'equipment', ['Return', 'Light', 'Heater'], auditObserver)
-      await openModule(page, navBar, mobileViewport, 'lighting', ['Kessil A360'], auditObserver)
-      await openModule(page, navBar, mobileViewport, 'temperature', ['Biocube29 Temperature'], auditObserver)
-      await openModule(page, navBar, mobileViewport, 'ato', ['Biocube29 ATO'], auditObserver)
-      await openModule(page, navBar, mobileViewport, 'ph', ['Biocube29 pH'], auditObserver)
+      await captureLandingScreens(page, navBar, mobileViewport, mobileScreens, auditObserver)
     } finally {
       auditObserver.dispose()
     }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/reef-pi/hal"
@@ -548,6 +549,11 @@ func (s *ReefPiServer) CreateMacro(_ context.Context, request gen.CreateMacroReq
 	if request.Body.Reversible != nil {
 		m.Reversible = *request.Body.Reversible
 	}
+	steps, err := fromGenMacroSteps(request.Body.Steps)
+	if err != nil {
+		return gen.CreateMacro400JSONResponse{Message: err.Error()}, nil
+	}
+	m.Steps = steps
 	if err := s.macro.Create(m); err != nil {
 		return gen.CreateMacro400JSONResponse{Message: err.Error()}, nil
 	}
@@ -594,6 +600,14 @@ func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroReq
 	existing.Name = request.Body.Name
 	if request.Body.Reversible != nil {
 		existing.Reversible = *request.Body.Reversible
+	}
+	// Steps are replaced only when the request carries them, so a rename-only update keeps them.
+	if request.Body.Steps != nil {
+		steps, err := fromGenMacroSteps(request.Body.Steps)
+		if err != nil {
+			return gen.UpdateMacro400JSONResponse{Message: err.Error()}, nil
+		}
+		existing.Steps = steps
 	}
 	if err := s.macro.Update(request.Id, existing); err != nil {
 		if isNotFound(err) {
@@ -653,6 +667,31 @@ func (s *ReefPiServer) RevertMacro(_ context.Context, request gen.RevertMacroReq
 		return gen.RevertMacro401JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.RevertMacro200JSONResponse{Message: "ok"}, nil
+}
+
+// fromGenMacroSteps converts the request's free-form steps ({type, config}) into stored macro
+// steps. A nil list means no steps. Every step needs a type; its config is kept verbatim.
+func fromGenMacroSteps(in *[]map[string]interface{}) ([]macroModule.Step, error) {
+	if in == nil {
+		return nil, nil
+	}
+	steps := make([]macroModule.Step, 0, len(*in))
+	for i, raw := range *in {
+		stepType, _ := raw["type"].(string)
+		if stepType == "" {
+			return nil, fmt.Errorf("step %d: type is required", i+1)
+		}
+		config := json.RawMessage("{}")
+		if c, ok := raw["config"]; ok && c != nil {
+			encoded, err := json.Marshal(c)
+			if err != nil {
+				return nil, fmt.Errorf("step %d: invalid config: %w", i+1, err)
+			}
+			config = encoded
+		}
+		steps = append(steps, macroModule.Step{Type: stepType, Config: config})
+	}
+	return steps, nil
 }
 
 func toGenMacro(m macroModule.Macro) gen.Macro {
@@ -905,14 +944,14 @@ func (s *ReefPiServer) ResetATO(_ context.Context, request gen.ResetATORequestOb
 
 func (s *ReefPiServer) GetATOUsage(_ context.Context, request gen.GetATOUsageRequestObject) (gen.GetATOUsageResponseObject, error) {
 	if s.ato == nil {
-		return gen.GetATOUsage401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.GetATOUsage503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	stats, err := s.ato.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetATOUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetATOUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetATOUsage503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetATOUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -1299,15 +1338,18 @@ func (s *ReefPiServer) CalibratePhProbePoint(_ context.Context, request gen.Cali
 
 func (s *ReefPiServer) ReadPhProbe(_ context.Context, request gen.ReadPhProbeRequestObject) (gen.ReadPhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.ReadPhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	probe, err := s.ph.Get(request.Id)
+	if isNotFound(err) {
+		return gen.ReadPhProbe404JSONResponse{Message: err.Error()}, nil
+	}
 	if err != nil {
-		return gen.ReadPhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: err.Error()}, nil
 	}
 	reading, err := s.ph.Read(probe)
 	if err != nil {
-		return gen.ReadPhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadPhProbe200JSONResponse{Value: &reading}, nil
 }
@@ -1461,15 +1503,15 @@ func (s *ReefPiServer) GetCurrentTemperature(_ context.Context, request gen.GetC
 
 func (s *ReefPiServer) ReadTemperatureSensor(_ context.Context, request gen.ReadTemperatureSensorRequestObject) (gen.ReadTemperatureSensorResponseObject, error) {
 	if s.temperature == nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.ReadTemperatureSensor503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	tc, err := s.temperature.Get(request.Id)
 	if err != nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadTemperatureSensor404JSONResponse{Message: err.Error()}, nil
 	}
 	v, err := s.temperature.Read(tc)
 	if err != nil {
-		return gen.ReadTemperatureSensor401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadTemperatureSensor503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadTemperatureSensor200JSONResponse{Value: &v}, nil
 }
@@ -1490,14 +1532,14 @@ func (s *ReefPiServer) CalibrateTemperatureSensor(_ context.Context, request gen
 
 func (s *ReefPiServer) GetTemperatureUsage(_ context.Context, request gen.GetTemperatureUsageRequestObject) (gen.GetTemperatureUsageResponseObject, error) {
 	if s.temperature == nil {
-		return gen.GetTemperatureUsage401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.GetTemperatureUsage503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	stats, err := s.temperature.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetTemperatureUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetTemperatureUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetTemperatureUsage503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetTemperatureUsage200JSONResponse(toGenUsageStats(stats)), nil
 }

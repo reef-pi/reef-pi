@@ -12,7 +12,7 @@ bin:
 
 .PHONY:build-ui
 build-ui:
-	yarn run build
+	npm run build
 
 .PHONY:go
 go:
@@ -21,6 +21,10 @@ go:
 .PHONY:pi
 pi:
 	env GOOS=linux GOARCH=arm go build -o $(BINARY) -ldflags "-s -w -X main.Version=$(VERSION)"  ./commands
+
+.PHONY: pi-arm64
+pi-arm64:
+	env CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o $(BINARY) -ldflags "-s -w -X main.Version=$(VERSION)" ./commands
 
 .PHONY: pi-zero
 pi-zero:
@@ -40,15 +44,15 @@ coverage:
 
 .PHONY: js-lint
 js-lint:
-	yarn run js-lint
+	npm run js-lint
 
 .PHONY: sass-lint
 sass-lint:
-	yarn run sass-lint
+	npm run sass-lint
 
 .PHONY: install
 install:
-	yarn
+	npm ci
 
 .PHONY: lint
 lint:
@@ -61,18 +65,20 @@ build: clean go-get test bin
 
 .PHONY: ui
 ui:
-	yarn run ui
+	npm run ui
 
 .PHONY: ui-dev
 ui-dev:
-	yarn run ui-dev
+	npm run ui-dev
 
 .PHONY: common_deb
 common_deb: ui api-doc _dist_layout
 
+PI_DEB_ARCH ?= armhf
+
 .PHONY: pi_deb
 pi_deb: common_deb
-	bundle exec fpm -t deb -s dir -a armhf -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb
 x86_deb: common_deb
@@ -90,7 +96,7 @@ _dist_layout:
 
 .PHONY: pi_deb_prebuilt
 pi_deb_prebuilt: _dist_layout
-	bundle exec fpm -t deb -s dir -a armhf -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb_prebuilt
 x86_deb_prebuilt: _dist_layout
@@ -109,11 +115,15 @@ clean:
 
 .PHONY: standard
 standard:
-	yarn run standard
+	npm run js-lint
+
+.PHONY: standard-fix
+standard-fix:
+	npm run standard
 
 .PHONY: jest
 jest:
-	yarn run jest
+	npm run jest
 
 .PHONY: start-dev
 start-dev:
@@ -163,15 +173,40 @@ api-doc:
 	'    <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>' \
 	'  </body>' \
 	'</html>' > ui/assets/api.html
+	cp openapi/openapi.yaml ui/assets/openapi.yaml
 
 .PHONY: smoke
 smoke:
-	yarn run smoke
+	npm run smoke
+
+.PHONY: a11y
+a11y:
+	npm run a11y
 
 .PHONY: ui-audit
 ui-audit:
-	yarn run ui-audit
+	npm run ui-audit
+
+.PHONY: perf-prepare
+perf-prepare:
+	npm run perf:prepare -- $(ARGS)
+
+.PHONY: perf-desktop
+perf-desktop:
+	npm run perf:desktop -- $(ARGS)
+
+.PHONY: perf-report
+perf-report:
+	npm run perf:report -- $(ARGS)
+
+.PHONY: guide-screenshots
+guide-screenshots:
+	make go
+	make ui
+	make api-doc
+	npx playwright test --project=guide-screenshots-desktop --project=guide-screenshots-mobile $(if $(GUIDE),front-end/e2e/guides/guide-0$(GUIDE).spec.js,)
+	@echo "Guide screenshots written to docs/guides/*/images/"
 
 .PHONY: integration-smoke
 integration-smoke:
-	yarn run integration
+	npm run integration

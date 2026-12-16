@@ -60,7 +60,7 @@ describe('driver UI', () => {
 
     expect(component.state.edit).toBeUndefined()
     expect(component.setState).not.toHaveBeenCalled()
-    expect(component.render().props.children[1].props.children).toEqual([null, null, null])
+    expect(component.render().props.action).toBeNull()
   })
 
   it('<Driver /> removes after confirmation', () => {
@@ -131,12 +131,12 @@ describe('driver UI', () => {
               config: { address: 'bad address' }
             })
             expect(invalid.editUI().type).toBe(DriverForm)
-            expect(invalid.ui().props.children).toHaveLength(2)
+            expect(invalid.ui().props.children).toHaveLength(3)
           })
       })
   })
 
-  it('<Driver /> provisions from render button', () => {
+  it('<Driver /> provisions from its actions menu', () => {
     const provision = jest.fn()
     const component = new Driver({
       driver,
@@ -147,9 +147,8 @@ describe('driver UI', () => {
       driverOptions: {}
     })
 
-    const tree = component.render()
-    const buttons = tree.props.children[1].props.children
-    buttons[2].props.onClick()
+    const actions = component.render().props.action
+    actions.props.items[1].onSelect()
 
     expect(provision).toHaveBeenCalledWith(driver.id)
     expect(showUpdateSuccessful).toHaveBeenCalled()

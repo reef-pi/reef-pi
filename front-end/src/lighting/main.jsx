@@ -2,20 +2,28 @@ import React from 'react'
 import Light from './light_form'
 import { showError } from 'utils/alert'
 import { confirm } from 'utils/confirm'
-import { updateLight, fetchLights, createLight, deleteLight } from 'redux/actions/lights'
+import { updateLight, fetchLights, fetchLightUsage, createLight, deleteLight } from 'redux/actions/lights'
 import EmptyState, { LightingIcon } from '../../design-system/ui_kits/reef-pi-app/shell/EmptyState'
 import { fetchJacks } from 'redux/actions/jacks'
 import { connect } from 'react-redux'
 import CollapsibleList from '../ui_components/collapsible_list'
 import Collapsible from '../ui_components/collapsible'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import { IoMdSwitch } from 'react-icons/io'
 import ManualLight from './manual_light'
+import LightSummary from './light_summary'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
+import AddToggle from '../ui_components/add_toggle'
 
 export const DEFAULT_CHANNEL_COLOR = '#000000'
+
+const isEnabled = value => value === true || value === 'true'
+const enabledLabel = value => isEnabled(value)
+  ? i18n.t('enabled', { defaultValue: 'Enabled' })
+  : i18n.t('disabled', { defaultValue: 'Disabled' })
 
 class main extends React.Component {
   constructor (props) {
@@ -147,25 +155,14 @@ class main extends React.Component {
     return (
       this.props.lights.slice().sort((a, b) => SortByName(a, b))
         .map(light => {
-          let panelContent = (
-            <Light
-              config={light}
-              jacks={this.props.jacks}
-              onSubmit={this.handleUpdateLight}
-              remove={this.props.deleteLight}
-            />
-          )
           const mode = this.getLightMode(light)
-          if (mode === 'manual') {
-            panelContent = (<ManualLight light={light} handleChange={this.props.updateLight} />)
-          }
 
           const modeButton = (
             <Button
               type='button'
               onClick={this.handleChangeMode(light)}
               variant='secondary'
-              style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', marginLeft: 'auto' }}
+              style={{ marginLeft: 'auto' }}
             >
               <><IoMdSwitch /> {this.getModeLabel(mode)}</>
             </Button>
@@ -177,11 +174,27 @@ class main extends React.Component {
               name={'light-' + light.id}
               item={light}
               buttons={modeButton}
-              title={<b style={{ marginLeft: 'var(--reefpi-space-xs)', verticalAlign: 'middle' }}>{light.name}</b>}
+              title={(
+                <span className='reefpi-controller-title'>
+                  <span>{light.name}</span>
+                  <span className='reefpi-controller-title__state'>{enabledLabel(light.enable)}</span>
+                </span>
+              )}
               onDelete={this.handleDeleteLight}
-              disableEdit={mode === 'manual'}
+              separateEdit
+              overflowActions
+              switchLabel={light.name}
+              actionsLabel={i18n.t('lighting:controller_actions', { name: light.name, defaultValue: `Actions for ${light.name}` })}
             >
-              {panelContent}
+              <LightSummary light={light} jacks={this.props.jacks} mode={mode} usage={this.props.usage?.[light.id]} fetchUsage={this.props.fetchLightUsage}>
+                {mode === 'manual' && <ManualLight light={light} handleChange={this.props.updateLight} />}
+              </LightSummary>
+              <Light
+                config={light}
+                jacks={this.props.jacks}
+                onSubmit={this.handleUpdateLight}
+                remove={this.props.deleteLight}
+              />
             </Collapsible>
           )
         })
@@ -189,9 +202,10 @@ class main extends React.Component {
   }
 
   getLightMode (light) {
-    if (Object.values(light.channels).every(x => { return x.manual === false })) {
+    const channels = Object.values(light.channels || {})
+    if (channels.every(x => { return x.manual === false })) {
       return 'auto'
-    } else if (Object.values(light.channels).every(x => { return x.manual === true })) {
+    } else if (channels.every(x => { return x.manual === true })) {
       return 'manual'
     } else {
       return 'mixed'
@@ -201,11 +215,11 @@ class main extends React.Component {
   getModeLabel (mode) {
     switch (mode) {
       case 'auto':
-        return i18n.t('lighting:mode_auto')
+        return i18n.t('lighting:mode_auto', { defaultValue: 'Auto' })
       case 'manual':
-        return i18n.t('lighting:mode_manual')
+        return i18n.t('lighting:mode_manual', { defaultValue: 'Manual' })
       default:
-        return i18n.t('lighting:mode_mixed')
+        return i18n.t('lighting:mode_mixed', { defaultValue: 'Mixed' })
     }
   }
 
@@ -305,27 +319,22 @@ class main extends React.Component {
       return (
         <EmptyState
           icon={<LightingIcon />}
-          title='No lights configured'
-          body='Add an LED fixture or light channel to automate your reef lighting schedule.'
-          action={{ label: 'Add light', onClick: this.handleToggleAddLightDiv, testId: 'smoke-light-add-toggle' }}
+          title={i18n.t('lighting:empty_title', { defaultValue: 'No lights configured' })}
+          body={i18n.t('lighting:empty_body', { defaultValue: 'Add an LED fixture or light channel to automate your reef lighting schedule.' })}
+          action={{ label: i18n.t('lighting:add_light', { defaultValue: 'Add light' }), onClick: this.handleToggleAddLightDiv, testId: 'smoke-light-add-toggle' }}
         />
       )
     }
 
     return (
       <div>
-        <CollapsibleList>
-          {this.lightsList()}
-        </CollapsibleList>
+        <List>
+          <CollapsibleList>
+            {this.lightsList()}
+          </CollapsibleList>
+        </List>
         <div style={{ padding: 'var(--reefpi-space-sm) 0' }}>
-          <Button
-            id='add_light'
-            data-testid='smoke-light-add-toggle'
-            onClick={this.handleToggleAddLightDiv}
-            variant='secondary'
-          >
-            {this.state.addLight ? '-' : '+'}
-          </Button>
+          <AddToggle id='add_light' testId='smoke-light-add-toggle' open={this.state.addLight} onClick={this.handleToggleAddLightDiv} />
           {nLight}
         </div>
       </div>
@@ -335,6 +344,7 @@ class main extends React.Component {
 const mapStateToProps = state => {
   return {
     lights: state.lights,
+    usage: state.light_usage,
     jacks: state.jacks
   }
 }
@@ -343,6 +353,7 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
   return {
     fetchLights: () => dispatch(fetchLights()),
+    fetchLightUsage: id => dispatch(fetchLightUsage(id)),
     fetchJacks: () => dispatch(fetchJacks()),
     createLight: l => dispatch(createLight(l)), // TEST
     deleteLight: id => dispatch(deleteLight(id)),

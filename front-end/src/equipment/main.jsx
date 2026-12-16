@@ -7,9 +7,9 @@ import EquipmentForm from './equipment_form'
 import { SORT_NAME_AZ, SORT_NAME_ZA, SORT_ON_FIRST, SORT_OFF_FIRST, sortEquipment } from './utils'
 import i18next from 'i18next'
 import EmptyState, { EquipmentIcon } from '../../design-system/ui_kits/reef-pi-app/shell/EmptyState'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddToggle from '../ui_components/add_toggle'
 
 const sortOptions = [
   { value: SORT_NAME_AZ, label: 'equipment:sort_name_az' },
@@ -18,19 +18,8 @@ const sortOptions = [
   { value: SORT_OFF_FIRST, label: 'equipment:sort_off_first' }
 ]
 
-const sortRowStyle = {
-  alignItems: 'end',
-  display: 'grid',
-  gap: 'var(--reefpi-space-sm)',
-  gridTemplateColumns: 'minmax(12rem, 18rem)',
-  justifyContent: 'start'
-}
-
-const addRowStyle = {
-  alignItems: 'start',
-  display: 'grid',
-  gap: 'var(--reefpi-space-sm)',
-  justifyItems: 'start'
+const sortStyle = {
+  minWidth: 'min(18rem, 100%)'
 }
 
 export class RawEquipmentMain extends React.Component {
@@ -90,43 +79,42 @@ export class RawEquipmentMain extends React.Component {
     }
 
     return (
-      <List density='roomy'>
-        <ListItem style={sortRowStyle}>
-          <Field id='equipment-sort' label={i18next.t('equipment:sort')}>
-            <Select
-              id='equipment-sort'
-              value={this.state.sortMode}
-              onChange={this.handleSortChange}
-              options={sortOptions.map(option => ({ value: option.value, label: i18next.t(option.label) }))}
-            />
-          </Field>
-        </ListItem>
-        {sorted.map(item => {
-          return (
-            <Equipment
-              key={item.id}
-              equipment={item}
-              outlets={this.props.outlets}
-              update={this.props.update}
-              delete={this.props.delete}
-            />
-          )
-        })}
-        <ListItem style={addRowStyle}>
-          <Button
+      <div className='reefpi-core-page'>
+        <div className='reefpi-page-toolbar'>
+          <AddToggle
             id='add_equipment'
-            data-testid='smoke-equipment-add-toggle'
-            type='button'
-            variant='secondary'
+            testId='smoke-equipment-add-toggle'
+            label={i18next.t('equipment:add', { defaultValue: 'Add equipment' })}
+            open={this.state.addEquipment}
             onClick={this.handleToggleAddEquipmentDiv}
-            aria-expanded={this.state.addEquipment}
-            aria-label={this.state.addEquipment ? i18next.t('close') : i18next.t('equipment:add', 'Add equipment')}
-          >
-            {this.state.addEquipment ? '-' : '+'}
-          </Button>
-          {newEquipmentForm}
-        </ListItem>
-      </List>
+          />
+          <div style={sortStyle}>
+            <Field id='equipment-sort' label={i18next.t('equipment:sort')}>
+              <Select
+                id='equipment-sort'
+                value={this.state.sortMode}
+                onChange={this.handleSortChange}
+                options={sortOptions.map(option => ({ value: option.value, label: i18next.t(option.label) }))}
+              />
+            </Field>
+          </div>
+        </div>
+        {newEquipmentForm && <section className='reefpi-section-card'>{newEquipmentForm}</section>}
+        <List density='roomy'>
+          {sorted.map(item => {
+            return (
+              <Equipment
+                key={item.id}
+                equipment={item}
+                outlets={this.props.outlets}
+                update={this.props.update}
+                refresh={this.props.fetch}
+                delete={this.props.delete}
+              />
+            )
+          })}
+        </List>
+      </div>
     )
   }
 }

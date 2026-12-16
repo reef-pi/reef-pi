@@ -1,6 +1,7 @@
 import EditDoser from './edit_doser'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
+import Cron from '../ui_components/cron'
 
 const findAll = (node, predicate, acc = []) => {
   if (!node || typeof node !== 'object') {
@@ -59,6 +60,26 @@ describe('<EditPh />', () => {
     expect(typeField).toBeTruthy()
   })
 
+  it('<EditDoser /> wires schedule fields to Formik handlers', () => {
+    const handleBlur = jest.fn()
+    const handleChange = jest.fn()
+    const cron = findAll(EditDoser({
+      values,
+      jacks,
+      handleBlur,
+      handleChange,
+      submitForm: fn,
+      errors: {},
+      touched: {},
+      setFieldValue: fn,
+      dirty: true,
+      isValid: true
+    }), node => node.type === Cron)[0]
+
+    expect(cron.props.handleBlur).toBe(handleBlur)
+    expect(cron.props.handleChange).toBe(handleChange)
+  })
+
   it('<EditDoser /> should submit', () => {
     const form = EditDoser({
       values,
@@ -90,5 +111,20 @@ describe('<EditPh />', () => {
     })
     form.props.onSubmit({ preventDefault: () => {} })
     expect(Alert.showError).toHaveBeenCalled()
+    // The message must not get a trailing "null" appended when there is no form-level error.
+    const message = Alert.showError.mock.calls[Alert.showError.mock.calls.length - 1][0]
+    expect(message).not.toMatch(/null|undefined/)
+  })
+
+  it('<EditDoser /> offers Cancel next to Save when editing an existing pump (#3305)', () => {
+    const onCancel = jest.fn()
+    const props = { values: { type: 'dcpump' }, jacks, doser, errors: {}, touched: {}, handleBlur: fn, handleChange: fn, submitForm: fn, setFieldValue: fn }
+    const tree = EditDoser({ ...props, onCancel })
+    const cancel = findAll(tree, node => node.props?.['data-testid'] === 'doser-cancel')
+    expect(cancel).toHaveLength(1)
+    cancel[0].props.onClick()
+    expect(onCancel).toHaveBeenCalled()
+    expect(findAll(tree, node => node.props?.className === 'reefpi-controller-form__actions')).toHaveLength(1)
+    expect(findAll(EditDoser(props), node => node.props?.['data-testid'] === 'doser-cancel')).toHaveLength(0)
   })
 })

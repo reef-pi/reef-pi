@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useLayoutEffect, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import PropTypes from 'prop-types'
 
@@ -37,6 +37,7 @@ function focusableElements (node) {
 export function Dialog ({
   actions,
   children,
+  initialFocusRef,
   labelledBy,
   onClose,
   open = false,
@@ -51,7 +52,7 @@ export function Dialog ({
     if (!open) return undefined
     previousFocusRef.current = document.activeElement
     const focusables = focusableElements(panelRef.current)
-    ;(focusables[0] || panelRef.current)?.focus()
+    ;(initialFocusRef?.current || focusables[0] || panelRef.current)?.focus()
 
     return () => {
       previousFocusRef.current?.focus?.()
@@ -127,8 +128,9 @@ export function Dialog ({
   )
 }
 
-function MenuItemButton ({ item }) {
+function MenuItemButton ({ item, onClose }) {
   const handleSelect = event => {
+    onClose?.()
     item.onSelect?.(event)
   }
 
@@ -149,13 +151,26 @@ function MenuItemButton ({ item }) {
 }
 
 export function Menu ({
+  buttonAriaLabel,
+  buttonId,
   buttonLabel,
   children,
   items = []
 }) {
   const [open, setOpen] = useState(false)
+  const [alignLeft, setAlignLeft] = useState(false)
   const buttonRef = useRef(null)
   const menuRef = useRef(null)
+
+  // The panel is right-aligned to its trigger. A trigger near the left edge (a phone, a form field) would
+  // push it off-screen, so when it starts left of the viewport anchor it to the trigger's left edge instead.
+  useLayoutEffect(() => {
+    if (!open || !menuRef.current) {
+      setAlignLeft(false)
+      return
+    }
+    if (!alignLeft && menuRef.current.getBoundingClientRect().left < 0) setAlignLeft(true)
+  }, [open, alignLeft])
 
   useEffect(() => {
     if (!open) return undefined
@@ -166,6 +181,18 @@ export function Menu ({
     return () => document.removeEventListener('mousedown', handleMouseDown)
   }, [open])
 
+  useEffect(() => {
+    if (open) focusableElements(menuRef.current)[0]?.focus()
+  }, [open])
+
+  const handleClose = () => {
+    // An item may have moved focus on purpose (e.g. it opened a dialog): leave it there.
+    const active = document.activeElement
+    const focusMoved = active && active !== document.body && !menuRef.current?.contains(active) && active !== buttonRef.current
+    setOpen(false)
+    if (!focusMoved) buttonRef.current?.focus()
+  }
+
   const focusItem = index => {
     const buttons = focusableElements(menuRef.current)
     buttons[index]?.focus()
@@ -175,8 +202,7 @@ export function Menu ({
     const buttons = focusableElements(menuRef.current)
     const current = buttons.indexOf(document.activeElement)
     if (event.key === 'Escape') {
-      setOpen(false)
-      buttonRef.current?.focus()
+      handleClose()
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
       focusItem((current + 1 + buttons.length) % buttons.length)
@@ -189,8 +215,10 @@ export function Menu ({
   return (
     <div className='reefpi-menu' style={{ display: 'inline-flex', position: 'relative' }}>
       <button
+        aria-label={buttonAriaLabel}
         aria-expanded={open}
         aria-haspopup='menu'
+        id={buttonId}
         onClick={() => setOpen(value => !value)}
         ref={buttonRef}
         style={actionButtonStyle}
@@ -201,6 +229,7 @@ export function Menu ({
       {open && (
         <div
           className='reefpi-menu-panel'
+          onClick={event => { if (event.target.closest?.('[role="menuitem"]')) handleClose() }}
           onKeyDown={handleMenuKeyDown}
           ref={menuRef}
           role='menu'
@@ -209,12 +238,14 @@ export function Menu ({
             minWidth: '12rem',
             padding: 'var(--reefpi-space-xxs)',
             position: 'absolute',
-            right: 0,
+            left: alignLeft ? 0 : 'auto',
+            right: alignLeft ? 'auto' : 0,
+            maxWidth: 'calc(100vw - 2 * var(--reefpi-space-sm))',
             top: 'calc(100% + var(--reefpi-space-xxs))',
             zIndex: 20
           })}
         >
-          {children || items.map(item => <MenuItemButton item={item} key={item.label} />)}
+          {children || items.map(item => <MenuItemButton item={item} key={item.label} onClose={handleClose} />)}
         </div>
       )}
     </div>
@@ -300,7 +331,7 @@ export function Tabs ({ tabs = [], value, onChange }) {
                 ? {
                     background: 'var(--reefpi-color-brand)',
                     border: '1px solid var(--reefpi-color-brand)',
-                    color: 'var(--reefpi-color-nav-text-strong)'
+                    color: 'var(--reefpi-color-on-brand)'
                   }
                 : null)}
               tabIndex={selected ? 0 : -1}
@@ -328,6 +359,7 @@ export function Tabs ({ tabs = [], value, onChange }) {
 Dialog.propTypes = {
   actions: PropTypes.node,
   children: PropTypes.node,
+  initialFocusRef: PropTypes.shape({ current: PropTypes.any }),
   labelledBy: PropTypes.string,
   onClose: PropTypes.func,
   open: PropTypes.bool,
@@ -342,6 +374,8 @@ MenuItemButton.propTypes = {
 }
 
 Menu.propTypes = {
+  buttonAriaLabel: PropTypes.string,
+  buttonId: PropTypes.string,
   buttonLabel: PropTypes.node.isRequired,
   children: PropTypes.node,
   items: PropTypes.arrayOf(PropTypes.shape({

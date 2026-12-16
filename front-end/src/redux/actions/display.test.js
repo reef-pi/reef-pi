@@ -8,9 +8,12 @@ const middlewares = [thunk]
 const mockStore = configureMockStore(middlewares)
 
 describe('display actions', () => {
+  beforeEach(() => {
+    fetchMock.mockGlobal()
+  })
+
   afterEach(() => {
-    fetchMock.reset()
-    fetchMock.restore()
+    fetchMock.hardReset()
   })
 
   it('displayLoaded', () => {
@@ -37,6 +40,14 @@ describe('display actions', () => {
     fetchMock.postOnce('/api/display/on', {})
     const store = mockStore()
     return store.dispatch(switchDisplay(false)).then(() => {
+      expect(store.getActions()).toEqual([displaySwitched({})])
+    })
+  })
+
+  it('switches an active display off', () => {
+    fetchMock.postOnce('/api/display/off', {})
+    const store = mockStore()
+    return store.dispatch(switchDisplay(true)).then(() => {
       expect(store.getActions()).toEqual([displaySwitched({})])
     })
   })

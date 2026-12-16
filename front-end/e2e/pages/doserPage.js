@@ -1,5 +1,5 @@
 const { expect } = require('@playwright/test')
-const { expectValidationVisible } = require('../fixtures/e2eAssertions')
+const { expectValidationVisible, confirmDialog } = require('../fixtures/e2eAssertions')
 const { selectByLabelOrValue } = require('./connectorsPage')
 
 class DoserPage {
@@ -59,6 +59,59 @@ class DoserPage {
     await this.page.getByTestId('smoke-cron-second').fill(doser.second)
     await this.page.getByTestId('smoke-doser-submit').click()
     await expect(this.page.locator('body')).toContainText(doser.name)
+  }
+
+  async findDoser (name) {
+    const response = await this.page.request.get('/api/doser/pumps')
+    await expect(response).toBeOK()
+    const doser = (await response.json()).find(item => item.name === name)
+    expect(doser).toBeTruthy()
+    return doser
+  }
+
+  // Edit and delete live in the pump's actions menu (#3305).
+  async openAction (name, action) {
+    await this.page.getByRole('button', { name: `Actions for ${name}` }).click()
+    await this.page.getByRole('menuitem', { name: action }).click()
+  }
+
+  async editSchedule (name, updates) {
+    await this.openAction(name, 'Edit')
+    await this.page.getByTestId('smoke-doser-name').fill(updates.name)
+    await this.page.getByTestId('smoke-cron-hour').fill(updates.hour)
+    await this.page.getByTestId('smoke-cron-minute').fill(updates.minute)
+    await this.page.getByTestId('smoke-cron-second').fill(updates.second)
+    await this.page.getByTestId('smoke-doser-duration').fill(updates.duration)
+    await this.page.getByTestId('smoke-doser-speed').fill(updates.speed)
+    await this.page.getByTestId('smoke-doser-submit').click()
+    await expect(this.page.locator('body')).toContainText(updates.name)
+  }
+
+  async openCalibration (name) {
+    const doser = await this.findDoser(name)
+    await this.page.getByTestId(`smoke-doser-calibrate-${doser.id}`).click()
+    const dialog = this.page.locator('.reefpi-dialog')
+    await expect(dialog).toBeVisible()
+    return dialog
+  }
+
+  async closeCalibration (dialog) {
+    await dialog.getByTestId('smoke-doser-calibration-close').click()
+    await expect(dialog).toHaveCount(0)
+  }
+
+  async remove (name) {
+    await this.openAction(name, 'Delete')
+    await confirmDialog(this.page)
+    await expect(this.page.getByRole('button', { name: `Actions for ${name}` })).toHaveCount(0)
+  }
+
+  async expectStepperValidation () {
+    await this.page.getByTestId('smoke-doser-add-toggle').click()
+    await this.page.getByTestId('smoke-doser-type').selectOption('stepper')
+    await expect(this.page.locator('[name="stepper.step_pin"]')).toBeVisible()
+    await this.page.getByTestId('smoke-doser-submit').click()
+    await expectValidationVisible(this.page)
   }
 }
 

@@ -30,7 +30,11 @@ function getNestedState () {
     camera: {
       config: { existing: true },
       images: ['one'],
-      latest: 'latest'
+      latest: 'latest',
+      imagesStatus: 'idle',
+      imagesError: null,
+      captureStatus: 'idle',
+      captureError: null
     }
   }
 }
@@ -76,7 +80,12 @@ describe('Redux Reducer', () => {
     result = rootReducer(getState(), { type: 'PH_PROBES_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), phprobes: getPayload() })
     result = rootReducer(getState(), { type: 'PH_PROBE_READINGS_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), ph_readings: { 1: 'foobar:readings' } })
+    expect(result).toEqual({ ...getState(), ph_readings: { 1: 'foobar:readings' }, ph_history_errors: { 1: null } })
+    result = rootReducer(result, { type: 'PH_HISTORY_FAILED', payload: { id: '1', error: 'unavailable' } })
+    expect(result.ph_readings[1]).toBe('foobar:readings')
+    expect(result.ph_history_errors[1]).toBe('unavailable')
+    result = rootReducer(result, { type: 'PH_PROBE_READINGS_LOADED', payload: getPayload() })
+    expect(result.ph_history_errors[1]).toBeNull()
     result = rootReducer(getState(), { type: 'CAPABILITIES_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), capabilities: getPayload() })
     result = rootReducer(getState(), { type: 'SETTINGS_LOADED', payload: getPayload() })
@@ -94,7 +103,7 @@ describe('Redux Reducer', () => {
     result = rootReducer(getState(), { type: 'DISPLAY_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), display: getPayload() })
     result = rootReducer(getState(), { type: 'IMAGES_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), camera: { images: getPayload() } })
+    expect(result).toEqual({ ...getState(), camera: { images: getPayload(), imagesStatus: 'ready', imagesError: null } })
     result = rootReducer(getState(), { type: 'LATEST_IMAGE_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), camera: { latest: getPayload() } })
     result = rootReducer(getState(), { type: 'CAMERA_CONFIG_LOADED', payload: getPayload() })
@@ -159,7 +168,59 @@ describe('Redux Reducer', () => {
     expect(state.ato_usage).toEqual({ existing: 'value' })
 
     rootReducer(state, { type: 'CAMERA_CONFIG_LOADED', payload: { foo: 'bar' } })
-    expect(state.camera).toEqual({ config: { existing: true }, images: ['one'], latest: 'latest' })
+    expect(state.camera).toEqual({
+      config: { existing: true },
+      images: ['one'],
+      latest: 'latest',
+      imagesStatus: 'idle',
+      imagesError: null,
+      captureStatus: 'idle',
+      captureError: null
+    })
+  })
+
+  it('initializes camera request lifecycle state', () => {
+    expect(createInitialState().camera).toEqual({
+      config: {},
+      latest: undefined,
+      images: [],
+      imagesStatus: 'idle',
+      imagesError: null,
+      captureStatus: 'idle',
+      captureError: null
+    })
+  })
+
+  it.each([
+    ['CAMERA_IMAGES_LOADING', undefined, { imagesStatus: 'loading', imagesError: null }],
+    ['CAMERA_IMAGES_FAILED', true, { imagesStatus: 'error', imagesError: true }],
+    ['CAMERA_CAPTURE_LOADING', undefined, { captureStatus: 'loading', captureError: null }],
+    ['CAMERA_CAPTURE_SUCCEEDED', undefined, { captureStatus: 'ready', captureError: null }],
+    ['CAMERA_CAPTURE_FAILED', true, { captureStatus: 'error', captureError: true }]
+  ])('handles %s without changing cached camera data', (type, payload, expected) => {
+    const state = getNestedState()
+    const previousCamera = state.camera
+    const previousSnapshot = { ...previousCamera, images: previousCamera.images.slice(), config: { ...previousCamera.config } }
+    const result = rootReducer(state, { type, payload })
+
+    expect(result.camera).toEqual({ ...previousCamera, ...expected })
+    expect(result.camera).not.toBe(previousCamera)
+    expect(state.camera).toEqual(previousSnapshot)
+    expect(result.camera.images).toBe(previousCamera.images)
+    expect(result.camera.config).toBe(previousCamera.config)
+    expect(result.camera.latest).toBe(previousCamera.latest)
+  })
+
+  it('marks images ready while preserving other camera data and prior state', () => {
+    const state = getNestedState()
+    const previousCamera = state.camera
+    const result = rootReducer(state, { type: 'IMAGES_LOADED', payload: ['two'] })
+
+    expect(result.camera).toEqual({ ...previousCamera, images: ['two'], imagesStatus: 'ready', imagesError: null })
+    expect(result.camera).not.toBe(previousCamera)
+    expect(state.camera.images).toEqual(['one'])
+    expect(result.camera.config).toBe(previousCamera.config)
+    expect(result.camera.latest).toBe(previousCamera.latest)
   })
 
   it('adds and deletes logs without mutating existing logs', () => {

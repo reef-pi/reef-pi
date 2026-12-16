@@ -51,14 +51,14 @@ export default class AdafruitIO extends React.Component {
   render () {
     return (
       <>
-        <div style={{ marginBottom: 'var(--reefpi-space-sm)' }} key='telemetry-enable'>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-xs)' }}>
+        <div className='reefpi-telemetry-toggle' key='telemetry-enable'>
+          <label className='reefpi-check-row'>
             <input
               type='checkbox'
               defaultChecked={this.state.adafruitio.enable}
               onClick={this.handleUpdateEnable}
             />
-            <b>Adafruit.IO</b>
+            <b>Enable Adafruit IO</b>
           </label>
         </div>
         {this.toRow('user', 'Username')}

@@ -226,3 +226,21 @@ func TestUpdateEquipment(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFailedCommandPreservesState(t *testing.T) {
+	c := newTestEquipmentController(t)
+	eq, err := c.repo.Create(Equipment{Name: "PowerHead", Outlet: "missing"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Control(eq.ID, true); err == nil {
+		t.Fatal("expected outlet failure")
+	}
+	stored, err := c.Get(eq.ID)
+	if err != nil || stored.On {
+		t.Fatalf("failed command changed equipment: %+v, %v", stored, err)
+	}
+	if err := c.Control("missing", true); err == nil {
+		t.Fatal("expected missing equipment error")
+	}
+}

@@ -6,6 +6,8 @@ import { RawLightingChart } from './chart'
 import { TestMain } from './main'
 import LightForm from './light_form'
 import Light from './light'
+import LightSummary from './light_summary'
+import ManualLight from './manual_light'
 import ProfileSelector from './profile_selector'
 import AutoProfile from './auto_profile'
 import DiurnalProfile from './diurnal_profile'
@@ -140,6 +142,55 @@ describe('Lighting ui', () => {
     expect(lights.map(item => item.name)).toEqual(['light B', 'light A'])
   })
 
+  it('<Main /> shows a read-only summary with separate edit actions (#3309)', () => {
+    const m = createMain({ lights: [{ ...light, name: 'Reef bar', enable: 'false' }] })
+    const [item] = m.lightsList()
+    const children = React.Children.toArray(item.props.children)
+    const title = renderToStaticMarkup(item.props.title)
+
+    expect(title).toContain('Reef bar')
+    expect(title).toContain('Disabled')
+    expect(item.props.separateEdit).toBe(true)
+    expect(item.props.overflowActions).toBe(true)
+    expect(item.props.actionsLabel).toBe('Actions for Reef bar')
+    expect(renderToStaticMarkup(item.props.buttons)).toContain('Auto')
+    expect(children[0].type).toBe(LightSummary)
+    expect(children[0].props).toEqual(expect.objectContaining({
+      light: expect.objectContaining({ name: 'Reef bar' }),
+      jacks: m.props.jacks,
+      mode: 'auto'
+    }))
+    expect(children[children.length - 1].type).toBe(LightForm)
+  })
+
+  it('<Main /> normalizes enabled strings in the row title', () => {
+    const m = createMain({ lights: [{ ...light, enable: 'true' }] })
+    const [item] = m.lightsList()
+
+    expect(renderToStaticMarkup(item.props.title)).toContain('Enabled')
+  })
+
+  it('<Main /> keeps Manual controls below the summary and the editor last', () => {
+    light.channels[1].manual = true
+    const m = createMain({ lights: [light] })
+    const [item] = m.lightsList()
+    const children = React.Children.toArray(item.props.children)
+    const summaryChildren = React.Children.toArray(children[0].props.children)
+
+    expect(children[0].type).toBe(LightSummary)
+    expect(children[0].props.mode).toBe('manual')
+    expect(summaryChildren).toHaveLength(1)
+    expect(summaryChildren[0].type).toBe(ManualLight)
+    expect(children[children.length - 1].type).toBe(LightForm)
+  })
+
+  it('<Main /> handles lights without channel data', () => {
+    const m = createMain({ lights: [{ ...light, channels: undefined }] })
+
+    expect(() => m.lightsList()).not.toThrow()
+    expect(m.getLightMode({ ...light, channels: undefined })).toBe('auto')
+  })
+
   it('<Main /> should change mode from auto to manual', () => {
     const fnUpdateLight = jest.fn()
     const m = createMain({ updateLight: fnUpdateLight })
@@ -246,9 +297,13 @@ describe('Lighting ui', () => {
         }
       }
     }
-    expect(renderToStaticMarkup(
+    const html = renderToStaticMarkup(
       <LightForm onSubmit={jest.fn()} config={light} jacks={[{ id: '1', name: 'foo' }]} />
-    )).toContain('form-light-1')
+    )
+    expect(html).toContain('form-light-1')
+    expect(html).toContain('reefpi-lighting-form')
+    expect(html).toContain('reefpi-lighting-fixture')
+    expect(html).toContain('reefpi-controller-form__actions')
   })
 
   it('<LightForm /> maps legacy auto profiles to interval profiles', () => {
@@ -316,13 +371,39 @@ describe('Lighting ui', () => {
     expect(Alert.showError).toHaveBeenCalled()
   })
 
+  it('<Light /> cancels editing without submitting', () => {
+    const submitForm = jest.fn()
+    const onCancel = jest.fn()
+    const form = Light({
+      values: { config: light },
+      config: light,
+      submitForm,
+      onCancel,
+      isValid: true,
+      dirty: true,
+      jacks: [{ id: '1', name: 'foo' }],
+      touched: {},
+      errors: {},
+      handleBlur: jest.fn(),
+      handleChange: jest.fn()
+    })
+    const cancel = findNode(form, node => node.props?.['data-testid'] === 'lighting-cancel')
+
+    expect(cancel).toBeTruthy()
+    expect(cancel.props.type).toBe('button')
+    expect(cancel.props.variant).toBe('secondary')
+    cancel.props.onClick()
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(submitForm).not.toHaveBeenCalled()
+  })
+
   it('<Chart />', () => {
     expect(new RawLightingChart({ config: undefined, light_id: '1' }).render().type).toBe('span')
     expect(new RawLightingChart({ config: light, light_id: '1', width: 100, height: 100 }).render().type).toBeDefined()
   })
 
   it('<Channel />', () => {
-    expect(wrapFormik(
+    const html = wrapFormik(
       <Channel
         name='config.channels.1'
         channel={light.channels['1']}
@@ -333,7 +414,15 @@ describe('Lighting ui', () => {
         errors={{}}
       />,
       { config: light }
-    )).toContain('channel_name')
+    )
+
+    expect(html).toContain('channel_name')
+    expect(html).toContain('<section')
+    expect(html).toContain('reefpi-lighting-channel')
+    expect(html).toContain('Pin 0')
+    expect(html).toContain('Minimum (%)')
+    expect(html).toContain('Maximum (%)')
+    expect(html).toContain('data-testid="lighting-profile-selector"')
   })
 
   it('<Channel /> resets profile config when profile type changes', () => {
@@ -567,6 +656,24 @@ describe('Lighting ui', () => {
     expect(onChangeHandler).toHaveBeenCalled()
   })
 
+  it('<FixedProfile /> renders a compact, bounded intensity editor', () => {
+    const html = wrapFormik(
+      <FixedProfile
+        name='profile'
+        config={{ start: '08:00:00', end: '20:00:00', value: 45 }}
+        onChangeHandler={jest.fn()}
+        touched={{}}
+        errors={{}}
+      />,
+      { profile: { start: '08:00:00', end: '20:00:00', value: 45 } }
+    )
+
+    expect(html).toContain('reefpi-lighting-fixed')
+    expect(html).toContain('Intensity (%)')
+    expect(html).toContain('min="0"')
+    expect(html).toContain('max="100"')
+  })
+
   it('<FixedProfile /> should not allow empty value', () => {
     const onChangeHandler = jest.fn()
     const m = new FixedProfile({ onChangeHandler, config: { value: '1' } })
@@ -628,8 +735,34 @@ describe('Lighting ui', () => {
   it('<ProfileSelector />', () => {
     const fn = jest.fn()
     const selector = ProfileSelector({ name: 'name', value: 'fixed', onChangeHandler: fn })
-    expect(React.Children.count(selector.props.children[1].props.children)).toBe(10)
-    selector.props.children[0].props.children.props.onChange({ target: { value: 'diurnal' } })
+    const select = findNode(selector, node => node.type === 'select' && node.props['data-testid'] === 'lighting-profile-selector')
+    expect(select.props['aria-label']).toBe('Profile')
+    expect(React.Children.count(select.props.children)).toBe(10)
+    expect(React.Children.toArray(select.props.children).map(option => option.props.value)).toEqual([
+      'fixed',
+      'interval',
+      'diurnal',
+      'random',
+      'sine',
+      'lunar',
+      'circadian',
+      'cyclic',
+      'lightning',
+      'solar'
+    ])
+    expect(React.Children.toArray(select.props.children).map(option => option.props.children)).toEqual([
+      'Fixed',
+      'Interval',
+      'Diurnal',
+      'Random',
+      'Sine',
+      'Lunar',
+      'Circadian',
+      'Cyclic',
+      'Lightning',
+      'Solar'
+    ])
+    select.props.onChange({ target: { value: 'diurnal' } })
     expect(fn).toHaveBeenCalled()
   })
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { ErrorMessage, ErrorFor, ShowError } from '../utils/validation_helper'
+import { ErrorFor, ShowError } from '../utils/validation_helper'
 import i18next from 'i18next'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import Cron from '../ui_components/cron'
@@ -24,11 +24,12 @@ const EditDoser = ({
   outlets,
   submitForm,
   isValid,
-  onBlur,
+  handleBlur,
   handleChange,
   setFieldValue,
   dirty,
-  readOnly
+  readOnly,
+  onCancel
 }) => {
   const handleSubmit = event => {
     event.preventDefault()
@@ -37,7 +38,7 @@ const EditDoser = ({
       showUpdateSuccessful()
     } else {
       submitForm()
-      showError(i18next.t('validation:error') + ErrorMessage(errors, ''))
+      showError(i18next.t('validation:error'))
     }
   }
 
@@ -51,7 +52,7 @@ const EditDoser = ({
           touched={touched}
           outlets={outlets}
           isValid={isValid}
-          onBlur={onBlur}
+          onBlur={handleBlur}
           handleChange={handleChange}
           setFieldValue={setFieldValue}
           dirty={dirty}
@@ -66,7 +67,7 @@ const EditDoser = ({
           touched={touched}
           jacks={jacks}
           isValid={isValid}
-          onBlur={onBlur}
+          onBlur={handleBlur}
           handleChange={handleChange}
           setFieldValue={setFieldValue}
           dirty={dirty}
@@ -76,7 +77,7 @@ const EditDoser = ({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className='reefpi-controller-form' onSubmit={handleSubmit}>
       <div style={formGridStyle}>
         <FormField label={i18next.t('name')} error={ShowError('name', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='name' /> : undefined}>
           <Input
@@ -84,7 +85,7 @@ const EditDoser = ({
             data-testid='smoke-doser-name'
             disabled={readOnly}
             onChange={handleChange}
-            onBlur={onBlur}
+            onBlur={handleBlur}
             value={values.name}
             invalid={ShowError('name', touched, errors)}
           />
@@ -97,7 +98,7 @@ const EditDoser = ({
             readOnly={readOnly}
             type='number'
             onChange={handleChange}
-            onBlur={onBlur}
+            onBlur={handleBlur}
             value={values.volume}
             invalid={ShowError('volume', touched, errors)}
           />
@@ -109,7 +110,7 @@ const EditDoser = ({
             data-testid='smoke-doser-type'
             disabled={readOnly}
             onChange={handleChange}
-            onBlur={onBlur}
+            onBlur={handleBlur}
             value={values.type}
             invalid={ShowError('type', touched, errors)}
           >
@@ -131,18 +132,30 @@ const EditDoser = ({
             touched={touched}
             errors={errors}
             readOnly={readOnly}
+            handleChange={handleChange}
+            handleBlur={handleBlur}
           />
         </div>
       )}
 
       {!readOnly && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-xxs)' }}>
+        <div className='reefpi-controller-form__actions'>
+          {onCancel && (
+            <Button
+              type='button'
+              name='cancel'
+              data-testid='doser-cancel'
+              variant='secondary'
+              onClick={onCancel}
+            >
+              {i18next.t('cancel')}
+            </Button>
+          )}
           <Button
             type='submit'
-            variant='primary'
+            variant={dirty ? 'primary' : 'secondary'}
             data-testid='smoke-doser-submit'
             disabled={readOnly}
-            style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem' }}
           >
             {i18next.t('save')}
           </Button>
@@ -159,6 +172,7 @@ EditDoser.propTypes = {
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
   onDelete: PropTypes.func,
+  onCancel: PropTypes.func,
   handleChange: PropTypes.func
 }
 

@@ -40,19 +40,8 @@ export function AlertCenterBell ({ sseEndpoint }) {
         aria-label={`Alerts${unacknowledgedCount ? ` — ${unacknowledgedCount} unacknowledged` : ''}`}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        style={{
-          position: 'relative',
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          minWidth: '44px',
-          minHeight: '44px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'var(--reefpi-color-nav-text)',
-          borderRadius: 'var(--reefpi-radius-sm)'
-        }}
+        className='reefpi-icon-button'
+        style={{ position: 'relative' }}
       >
         <BellIcon />
         {unacknowledgedCount > 0 && (
@@ -64,7 +53,7 @@ export function AlertCenterBell ({ sseEndpoint }) {
             height: '16px',
             borderRadius: '8px',
             background: 'var(--reefpi-color-error)',
-            color: 'var(--reefpi-color-nav-text-strong)',
+            color: 'var(--reefpi-color-on-error)',
             fontSize: '0.6rem',
             fontFamily: 'var(--reefpi-font-app)',
             fontWeight: 600,
@@ -97,7 +86,20 @@ export function AlertCenter ({ open, onClose }) {
   useEffect(() => {
     if (!open) return
     const handler = e => {
-      if (e.key === 'Escape') onClose?.()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose?.()
+      }
+      if (e.key === 'Tab') {
+        const buttons = panelRef.current.querySelectorAll('button:not(:disabled)')
+        const first = buttons[0]
+        const last = buttons[buttons.length - 1]
+        const active = document.activeElement
+        if (!panelRef.current.contains(active) || active === (e.shiftKey ? first : last)) {
+          e.preventDefault()
+          ;(e.shiftKey ? last : first)?.focus()
+        }
+      }
       if (e.key === 'ArrowDown') setFocusedIdx(i => Math.min(i + 1, allRows.length - 1))
       if (e.key === 'ArrowUp')   setFocusedIdx(i => Math.max(i - 1, 0))
       if (e.key === 'a' && allRows[focusedIdx]) acknowledge(allRows[focusedIdx].id)
@@ -108,11 +110,27 @@ export function AlertCenter ({ open, onClose }) {
 
   // Focus trap — return focus on close
   useEffect(() => {
-    if (open) { setTimeout(() => panelRef.current?.focus(), 50) }
+    if (!open) return
+    const dialog = panelRef.current
+    const trigger = document.activeElement
+    dialog.showModal?.()
+    dialog.querySelector('button')?.focus()
+    return () => {
+      dialog.close?.()
+      trigger?.focus()
+    }
   }, [open])
 
+  if (!open) return null
   return (
-    <>
+    <dialog
+      ref={panelRef}
+      role='dialog'
+      aria-label='Alert center'
+      aria-modal='true'
+      onCancel={event => { event.preventDefault(); onClose?.() }}
+      style={{ margin: 0, padding: 0, border: 0, background: 'transparent' }}
+    >
       {/* Backdrop */}
       {open && (
         <div
@@ -129,11 +147,6 @@ export function AlertCenter ({ open, onClose }) {
 
       {/* Panel */}
       <div
-        ref={panelRef}
-        role='dialog'
-        aria-label='Alert center'
-        aria-modal='true'
-        tabIndex={-1}
         style={{
           position: 'fixed',
           top: 0,
@@ -146,8 +159,6 @@ export function AlertCenter ({ open, onClose }) {
           zIndex: 201,
           display: 'flex',
           flexDirection: 'column',
-          transform: open ? 'translateX(0)' : 'translateX(100%)',
-          transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)',
           outline: 'none',
           fontFamily: 'var(--reefpi-font-app)'
         }}
@@ -224,7 +235,7 @@ export function AlertCenter ({ open, onClose }) {
           ↑↓ navigate · a acknowledge · Esc close
         </div>
       </div>
-    </>
+    </dialog>
   )
 }
 

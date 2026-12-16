@@ -1,5 +1,5 @@
 const { expect } = require('@playwright/test')
-const { expectValidationVisible } = require('../fixtures/e2eAssertions')
+const { expectValidationVisible, confirmDialog } = require('../fixtures/e2eAssertions')
 const { selectByLabelOrValue } = require('./connectorsPage')
 
 class TimersPage {
@@ -96,6 +96,32 @@ class TimersPage {
     await selectByLabelOrValue(this.page.locator('[name="target.id"]'), equipmentName)
     await this.fillSchedule('7', '15', '')
     await this.submitInvalidTimer()
+  }
+
+  async findTimer (name) {
+    const response = await this.page.request.get('/api/timers')
+    await expect(response).toBeOK()
+    const timer = (await response.json()).find(item => item.name === name)
+    expect(timer).toBeTruthy()
+    return timer
+  }
+
+  async openAction (name, action) {
+    await this.page.getByRole('button', { name: `Actions for ${name}` }).click()
+    await this.page.getByRole('menuitem', { name: action }).click()
+  }
+
+  async rename (name, newName) {
+    await this.openAction(name, 'Edit')
+    await this.page.getByTestId('smoke-timer-name').fill(newName)
+    await this.page.getByTestId('smoke-timer-submit').click()
+    await expect(this.page.locator('body')).toContainText(newName)
+  }
+
+  async remove (name) {
+    await this.openAction(name, 'Delete')
+    await confirmDialog(this.page)
+    await expect(this.page.getByRole('button', { name: `Actions for ${name}` })).toHaveCount(0)
   }
 }
 

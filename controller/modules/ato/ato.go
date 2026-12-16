@@ -32,50 +32,56 @@ type ATO struct {
 func (a ATO) EName() string                { return a.Name }
 func (a ATO) Status() (interface{}, error) { return ATO{}, nil }
 
-// On enables or disables an ATO. It never blocks on the ATO's control loop:
-// the loop (including a one-shot loop) runs in its own goroutine, registered
-// in c.quitters so it can later be stopped by Update, Delete, Reset or Stop.
-// Previously, turning on a one-shot ATO ran its loop inline, which blocked the
-// caller (e.g. a macro step or API request) until the sensor read full, and left
-// a loop that nothing could stop. See issue #1356.
+// On starts a one-shot in the background so a macro can advance to its
+// next step. A command must not arm a disabled ATO across a restart.
 func (c *Controller) On(id string, b bool) error {
-	a, err := c.Get(id)
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	a, err := c.repo.Get(id)
 	if err != nil {
 		return err
 	}
+	if b && a.OneShot {
+		// Retriggers must not reset the sampling timer or interrupt shutdown.
+		if _, active := c.oneShots.Load(id); active || (a.Enable && c.shutdowns[id] != nil) {
+			return nil
+		}
+		if a.Period <= 0 {
+			return fmt.Errorf("invalid check period: %d", a.Period)
+		}
+		if _, err := c.stopWorkerLocked(id); err != nil {
+			return err
+		}
+		a.Enable = true
+		c.oneShots.Store(id, true)
+		c.startWorkerLocked(a)
+		return nil
+	}
 	a.Enable = b
-	return c.Update(id, a)
+	return c.updateLocked(id, a)
 }
 
+// Report the live state to clients without persisting a transient command.
 func (c *Controller) Get(id string) (ATO, error) {
-	return c.repo.Get(id)
+	a, err := c.repo.Get(id)
+	if _, running := c.oneShots.Load(id); err == nil && running {
+		a.Enable = true
+	}
+	return a, err
 }
 func (c *Controller) List() ([]ATO, error) {
-	return c.repo.List()
-}
-
-// startLocked launches the control loop for a. Caller must hold c.mu.
-func (c *Controller) startLocked(a ATO) {
-	quit := make(chan struct{})
-	c.quitters[a.ID] = quit
-	c.wg.Add(1)
-	go func(ato ATO, q chan struct{}) {
-		defer c.wg.Done()
-		c.Run(ato, q)
-	}(a, quit)
-}
-
-// stopLocked stops the control loop for id, if any. Caller must hold c.mu.
-func (c *Controller) stopLocked(id string) {
-	if quit, ok := c.quitters[id]; ok {
-		close(quit)
-		delete(c.quitters, id)
+	atos, err := c.repo.List()
+	for i := range atos {
+		if _, running := c.oneShots.Load(atos[i].ID); running {
+			atos[i].Enable = true
+		}
 	}
+	return atos, err
 }
 
 func (c *Controller) Create(a ATO) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	if a.Period <= 0 {
 		return fmt.Errorf("Check period for ato controller must be greater than zero")
 	}
@@ -86,37 +92,62 @@ func (c *Controller) Create(a ATO) error {
 	}
 	c.statsMgr.Initialize(a.ID)
 	if a.Enable {
-		c.startLocked(a)
+		c.startWorkerLocked(a)
 	}
 	return nil
 }
 
 func (c *Controller) Update(id string, a ATO) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	return c.updateLocked(id, a)
+}
+
+func (c *Controller) updateLocked(id string, a ATO) error {
 	a.ID = id
 	if a.Period <= 0 {
 		return fmt.Errorf("Period should be positive. Supplied:%d", a.Period)
 	}
-	if err := c.repo.Update(id, a); err != nil {
+	before, err := c.Get(id)
+	if err != nil {
 		return err
 	}
-	c.stopLocked(a.ID)
+	// A retiring worker may persist an alert or one-shot completion. Join
+	// before writing edits, and never silently re-arm a concurrent trip.
+	hadWorker, err := c.stopWorkerLocked(id)
+	if err != nil {
+		return err
+	}
+	previous, err := c.Get(id)
+	if err != nil {
+		return err
+	}
+	if before.Enable && !previous.Enable && a.Enable {
+		return fmt.Errorf("ATO %s disabled during update; reload before re-enabling", id)
+	}
+	if err := c.repo.Update(id, a); err != nil {
+		if hadWorker && previous.Enable {
+			c.startWorkerLocked(previous)
+		}
+		return err
+	}
 	if a.Enable {
-		c.startLocked(a)
+		c.startWorkerLocked(a)
 	}
 	return nil
 }
 
 func (c *Controller) Reset(id string) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	if _, err := c.stopWorkerLocked(id); err != nil {
+		return err
+	}
 	a, err := c.Get(id)
 	if err != nil {
 		return err
 	}
 	log.Println("ato-subsystem: resetting ato ", a.Name)
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.stopLocked(id)
 	if err := c.statsMgr.Delete(id); err != nil {
 		log.Println("ERROR:  ato-subsystem: Failed to delete usage details for ato:", id, "error:", err)
 	}
@@ -124,24 +155,36 @@ func (c *Controller) Reset(id string) error {
 		log.Println("ERROR:  ato-subsystem: Failed to delete usage details for ato:", id, "error:", err)
 	}
 	if a.Enable {
-		c.startLocked(a)
+		c.startWorkerLocked(a)
 	}
 	return nil
 }
 
 func (c *Controller) Delete(id string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if err := c.repo.Delete(id); err != nil {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	hadWorker, err := c.stopWorkerLocked(id)
+	if err != nil {
 		return err
 	}
-	c.stopLocked(id)
+	a, err := c.repo.Get(id)
+	if err != nil {
+		return err
+	}
+	if err := c.repo.Delete(id); err != nil {
+		if hadWorker && a.Enable {
+			c.startWorkerLocked(a)
+		}
+		return err
+	}
 	return nil
 }
 
-func (c *Controller) Check(a ATO) (int, error) {
+// Check reads the sensor, drives the pump and sends alerts. The bool is true
+// when an alert asks to disable the ATO (DisableOnAlert).
+func (c *Controller) Check(a ATO) (int, bool, error) {
 	if !a.Enable {
-		return 0, nil
+		return 0, false, nil
 	}
 	usage := Usage{
 		Time: telemetry.TeleTime(time.Now()),
@@ -150,7 +193,7 @@ func (c *Controller) Check(a ATO) (int, error) {
 	if err != nil {
 		log.Println("ERROR: ato-subsystem. Failed to read ato sensor. Error:", err)
 		c.c.LogError("ato-"+a.ID, "Failed to read ato sensor. Name:"+a.Name+". Error:"+err.Error())
-		return 0, err
+		return 0, false, err
 	}
 	c.c.Telemetry().EmitMetric("ato", a.Name+"-state", float64(reading))
 	log.Println("ato-subsystem: sensor:", a.Name, "state:", reading)
@@ -175,6 +218,9 @@ func (c *Controller) Check(a ATO) (int, error) {
 		if shouldControl {
 			if err := c.Control(a, reading); err != nil {
 				log.Println("ERROR: Failed to execute ato control logic. Error:", err)
+				if a.OneShot {
+					return reading, false, err
+				}
 			}
 		}
 		usage.Pump = int(a.Period)
@@ -183,17 +229,27 @@ func (c *Controller) Check(a ATO) (int, error) {
 		}
 	}
 	c.statsMgr.Update(a.ID, usage)
-	c.NotifyIfNeeded(a, reading)
-	return reading, nil
+	disable := c.NotifyIfNeeded(a, reading)
+	return reading, disable, nil
 }
 
 func (c *Controller) Run(a ATO, quit chan struct{}) error {
+	return c.run(a, quit, nil)
+}
+
+func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) error {
 	if a.Period <= 0 {
 		log.Printf("ERROR: ato-subsystem. Invalid period set for sensor:%s. Expected positive, found:%d\n", a.Name, a.Period)
 		return fmt.Errorf("invalid check period:%d", a.Period)
 	}
 	a.CreateFeed(c.c.Telemetry())
 	ticker := time.NewTicker(a.Period * time.Second)
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("ERROR: ato-subsystem. Panic in Run goroutine for sensor:%s: %v\n", a.Name, r)
+			c.c.LogError("ato-"+a.ID, fmt.Sprintf("ato controller goroutine panicked: %v", r))
+		}
+	}()
 	defer ticker.Stop()
 	defer func() {
 		if r := recover(); r != nil {
@@ -204,24 +260,48 @@ func (c *Controller) Run(a ATO, quit chan struct{}) error {
 	for {
 		select {
 		case <-ticker.C:
-			reading, err := c.Check(a)
+			reading, disable, err := c.Check(a)
+			if disable {
+				if shutdown == nil {
+					if err := c.stopPump(a); err != nil {
+						c.reportWorkerError(a.ID, err)
+						return err
+					}
+					if err := c.disableCurrent(a.ID); err != nil {
+						c.reportWorkerError(a.ID, err)
+						return err
+					}
+					return nil
+				}
+				shutdown.stopPump, shutdown.disable = true, true
+				shutdown.retry(c, quit)
+				return nil
+			}
 			if a.OneShot {
-				if err != nil {
-					return err
+				// A full tank has already commanded OFF in Check. With no
+				// pump, the first low reading completes the sensor watch.
+				complete := (a.Control && reading == 1) || (!a.Control && reading == 0)
+				if !complete && err == nil {
+					continue
 				}
-				// With pump control: disable once tank is full (reading==1)
-				// Without pump control (Nothing): disable once low level detected (reading==0)
-				if (a.Control && reading == 1) || (!a.Control && reading == 0) {
-					a.Enable = false
-					return c.Update(a.ID, a)
+				if shutdown == nil {
+					if err != nil {
+						return err
+					}
+					return c.disableCurrent(a.ID)
 				}
+				// On read or control failure the pump may still be on.
+				shutdown.stopPump = err != nil
+				shutdown.disable = true
+				shutdown.retry(c, quit)
+				return err
 			}
 		case <-quit:
-			// turn off pump on quit only when a pump is configured
-			if a.Control && a.Pump != "" {
-				return c.Control(a, 1)
+			if shutdown == nil {
+				return c.stopPump(a)
 			}
-			return nil
+			shutdown.stopPump = true
+			return shutdown.finish(c)
 		}
 	}
 }

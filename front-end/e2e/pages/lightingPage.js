@@ -1,5 +1,5 @@
 const { expect } = require('@playwright/test')
-const { expectValidationVisible } = require('../fixtures/e2eAssertions')
+const { expectValidationVisible, confirmDialog } = require('../fixtures/e2eAssertions')
 
 async function selectLightJack (page, jackName) {
   await page.getByTestId('smoke-light-jack').click()
@@ -39,9 +39,10 @@ class LightingPage {
     const channelKey = Object.keys(savedLight.channels)[0]
     const form = this.page.locator(`#form-light-${savedLight.id}`)
 
-    await this.page.locator(`#edit-light-${savedLight.id}`).click()
+    await this.openAction(light.name, 'Edit')
     await expect(form).toBeVisible()
-    await form.locator(`input[type="radio"][value="${light.profile}"]`).check()
+    // Multi-pin jacks have one selector per channel; configure the first channel.
+    await form.getByTestId('lighting-profile-selector').first().selectOption(light.profile)
     await form.locator(`[name="config.channels.${channelKey}.profile.config.start"]`).fill(light.start)
     await form.locator(`[name="config.channels.${channelKey}.profile.config.end"]`).fill(light.end)
 
@@ -58,7 +59,12 @@ class LightingPage {
       }
     }
 
+    // Wait for the update to land; otherwise callers can read /api/lights before the profile is saved.
+    const saved = this.page.waitForResponse(response => (
+      response.url().endsWith(`/api/lights/${savedLight.id}`) && response.request().method() !== 'GET'
+    ))
     await this.page.locator(`#save-light-${savedLight.id}`).click()
+    expect((await saved).ok()).toBeTruthy()
     await expect(this.page.locator('body')).toContainText(light.name)
   }
 
@@ -69,6 +75,32 @@ class LightingPage {
     const light = lights.find(item => item.name === name)
     expect(light).toBeTruthy()
     return light
+  }
+
+  // Edit and delete live in the light's actions menu (#3309).
+  async openAction (name, action) {
+    await this.page.getByRole('button', { name: `Actions for ${name}` }).click()
+    await this.page.getByRole('menuitem', { name: action }).click()
+  }
+
+  async setFixedValue (name, value) {
+    const light = await this.findLight(name)
+    const channelKey = Object.keys(light.channels)[0]
+    const form = this.page.locator(`#form-light-${light.id}`)
+    await this.openAction(name, 'Edit')
+    await expect(form).toBeVisible()
+    await form.locator(`[name="config.channels.${channelKey}.profile.config.value"]`).first().fill(value)
+    const saved = this.page.waitForResponse(response => (
+      response.url().endsWith(`/api/lights/${light.id}`) && response.request().method() !== 'GET'
+    ))
+    await this.page.locator(`#save-light-${light.id}`).click()
+    expect((await saved).ok()).toBeTruthy()
+  }
+
+  async remove (name) {
+    await this.openAction(name, 'Delete')
+    await confirmDialog(this.page)
+    await expect(this.page.getByRole('button', { name: `Actions for ${name}` })).toHaveCount(0)
   }
 }
 

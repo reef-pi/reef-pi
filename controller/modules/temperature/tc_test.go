@@ -1,6 +1,7 @@
 package temperature
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/reef-pi/hal"
@@ -266,5 +267,94 @@ func TestTCCheckBranches(t *testing.T) {
 	tc.Enable = true
 	if reading, err := c.Check(tc); err != nil || reading <= 0 {
 		t.Fatalf("calibrated check = %v, %v; expected positive reading and no error", reading, err)
+	}
+}
+
+func TestDisabledTemperatureHistorySurvivesRestart(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newController := func() *Controller {
+		c, err := New(true, con)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := c.Setup(); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	c := newController()
+	saved := &TC{Name: "Offline", Period: 60}
+	empty := &TC{Name: "Unused", Period: 60}
+	for _, tc := range []*TC{saved, empty} {
+		if err := c.Create(tc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.statsMgr.Update(saved.ID, controller.Observation{Value: 78})
+	if err := c.statsMgr.Save(saved.ID); err != nil {
+		t.Fatal(err)
+	}
+	restarted := newController()
+	restarted.Start()
+	defer restarted.Stop()
+	if len(restarted.quitters) != 0 {
+		t.Fatal("disabled probes started sampling")
+	}
+	stats, err := restarted.Usage(saved.ID)
+	if err != nil || len(stats.Current) != 1 || stats.Current[0].(controller.Observation).Value != 78 {
+		t.Fatalf("lost readings: %+v %v", stats, err)
+	}
+	stats, err = restarted.Usage(empty.ID)
+	if err != nil || len(stats.Current) != 0 || len(stats.Historical) != 0 {
+		t.Fatalf("expected empty history: %+v %v", stats, err)
+	}
+}
+
+func TestConcurrentProbeSampleAndReading(t *testing.T) {
+	c := setupTempController(t)
+	tc := &TC{Name: "Monitor", Sensor: "28-monitor", Period: 60}
+	if err := c.Create(tc); err != nil {
+		t.Fatal(err)
+	}
+	// Run a single sample manually without starting a periodic worker.
+	tc.Enable = true
+	done := make(chan error, 1)
+	go func() {
+		_, err := c.Check(tc)
+		done <- err
+	}()
+	_, readErr := c.CurrentReading(tc.ID)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if got, err := c.CurrentReading(tc.ID); err != nil || got <= 0 {
+		t.Fatalf("latest sample = %v, %v", got, err)
+	}
+}
+
+type failedCalibrationRepo struct{ repository }
+
+func (failedCalibrationRepo) UpdateCalibration(string, []hal.Measurement) error {
+	return errors.New("failed to save calibration")
+}
+
+func TestFailedCalibrationLeavesLiveProbeUnchanged(t *testing.T) {
+	c := setupTempController(t)
+	tc := &TC{Name: "Monitor", Sensor: "28-monitor", Period: 60}
+	if err := c.Create(tc); err != nil {
+		t.Fatal(err)
+	}
+	c.repo = failedCalibrationRepo{c.repo}
+	if err := c.Calibrate(tc.ID, []hal.Measurement{{Expected: 70, Observed: 71}, {Expected: 90, Observed: 91}}); err == nil {
+		t.Fatal("expected storage failure")
+	}
+	if _, ok := c.calibrators[tc.Sensor]; ok {
+		t.Fatal("unsaved calibration applied to live readings")
 	}
 }

@@ -2,6 +2,7 @@ package temperature
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -79,16 +80,21 @@ func (c *Controller) Start() {
 	c.Lock()
 	defer c.Unlock()
 	for _, t := range c.tcs {
-		if !t.Enable {
-			continue
-		}
 		fn := func(d json.RawMessage) interface{} {
 			var u controller.Observation
 			json.Unmarshal(d, &u)
 			return u
 		}
 		if err := c.statsMgr.Load(t.ID, fn); err != nil {
-			log.Println("ERROR: temperature subsystem. Failed to load usage. Error:", err)
+			if !t.Enable && errors.Is(err, storage.ErrDoesNotExist) {
+				// A disabled probe may never have collected a sample.
+				c.statsMgr.Initialize(t.ID)
+			} else {
+				log.Println("ERROR: temperature subsystem. Failed to load usage. Error:", err)
+			}
+		}
+		if !t.Enable {
+			continue
 		}
 		quit := make(chan struct{})
 		c.quitters[t.ID] = quit

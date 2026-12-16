@@ -1,13 +1,15 @@
 @import './tokens';
+@import './fonts';
+@import './shell';
+@import './core-pages';
 @import './auth-page';
-@import './navbar';
 @import './sign-in';
 @import './dashboard';
 @import './grid';
 @import './alert';
 @import './fatal_error';
 
-// Bootstrap provided box-sizing: border-box — restore it without the framework
+// Use border-box sizing everywhere
 *,
 ::before,
 ::after {
@@ -15,28 +17,8 @@
 }
 
 :root {
-  --reefpi-color-brand: #{$main-color};
-  --reefpi-color-brand-dark: #{$main-dark-color};
-  --reefpi-color-brand-alt: #{$main-alternate-color};
-  --reefpi-color-surface: #{$surface-color};
-  --reefpi-color-surface-elevated: #{$surface-elevated-color};
-  --reefpi-color-border: #{$border-color};
-  --reefpi-color-text: #{$text-color};
-  --reefpi-color-text-muted: #{$text-muted-color};
-  --reefpi-color-focus: #{$focus-color};
-  --reefpi-color-surface-auth: #{$surface-auth-color};
-  --reefpi-color-text-strong: #{$text-strong-color};
-  --reefpi-color-border-subtle: #{$border-subtle-color};
-  --reefpi-color-border-strong: #{$border-strong-color};
-  --reefpi-color-shadow: #{$shadow-color};
-  --reefpi-color-nav-text: #{$nav-text-color};
-  --reefpi-color-nav-text-muted: #{$nav-text-muted-color};
-  --reefpi-color-nav-overlay: #{$nav-overlay-color};
-  --reefpi-color-nav-border: #{$nav-border-color};
-  --reefpi-color-nav-text-strong: #{$nav-text-strong-color};
   --reefpi-shell-gutter: #{$space-sm};
   --reefpi-panel-gap: #{$space-md};
-  --reefpi-summary-height: 64px;
   --reefpi-space-xxs: #{$space-xxs};
   --reefpi-space-xs: #{$space-xs};
   --reefpi-space-sm: #{$space-sm};
@@ -65,40 +47,21 @@
   --reefpi-weight-normal: 400;
   --reefpi-weight-bold:   700;
 
-  // Gradient (navbar + shell components)
-  --reefpi-gradient-brand: linear-gradient(180deg, #{$main-color} 0%, #{$main-alternate-color} 100%);
-
   // Shadow
-  --reefpi-shadow-navbar: 0 2px 8px #{$shadow-color};
+  --reefpi-shadow-navbar: 0 2px 8px var(--reefpi-color-shadow);
 
-  // State tokens (E1 #1)
-  --reefpi-color-pending:        #{$color-pending};
-  --reefpi-color-pending-bg:     #{$color-pending-bg};
-  --reefpi-color-error:          #{$color-error};
-  --reefpi-color-error-bg:       #{$color-error-bg};
-  --reefpi-color-error-border:   #{$color-error-border};
-  --reefpi-color-warn:           #{$color-warn};
-  --reefpi-color-warn-bg:        #{$color-warn-bg};
-  --reefpi-color-success-strong: #{$color-success-strong};
-
-  // Bootstrap context colors captured for legacy previews
-  --reefpi-color-success-hover: #{$color-success-hover};
+  // Neutral greys and soft alert colours (kept from the pre-Aquatic palette)
   --reefpi-color-secondary: #{$color-secondary};
   --reefpi-color-control-border: #{$color-control-border};
   --reefpi-color-disabled-bg: #{$color-disabled-bg};
-  --reefpi-color-danger-bg-bootstrap: #{$color-danger-bg-bootstrap};
-  --reefpi-color-danger-text-bootstrap: #{$color-danger-text-bootstrap};
-  --reefpi-color-warning-bg-bootstrap: #{$color-warning-bg-bootstrap};
-  --reefpi-color-warning-border-bootstrap: #{$color-warning-border-bootstrap};
-  --reefpi-color-warning-text-bootstrap: #{$color-warning-text-bootstrap};
-  --reefpi-color-success-bg-bootstrap: #{$color-success-bg-bootstrap};
-  --reefpi-color-success-border-bootstrap: #{$color-success-border-bootstrap};
-  --reefpi-color-success-text-bootstrap: #{$color-success-text-bootstrap};
-
-  // Threshold bands (gauges, sparkline shading)
-  --reefpi-color-band-safe:      #{$color-band-safe};
-  --reefpi-color-band-warn:      #{$color-band-warn};
-  --reefpi-color-band-critical:  #{$color-band-critical};
+  --reefpi-color-alert-danger-bg: #{$color-alert-danger-bg};
+  --reefpi-color-alert-danger-text: #{$color-alert-danger-text};
+  --reefpi-color-alert-warning-bg: #{$color-alert-warning-bg};
+  --reefpi-color-alert-warning-border: #{$color-alert-warning-border};
+  --reefpi-color-alert-warning-text: #{$color-alert-warning-text};
+  --reefpi-color-alert-success-bg: #{$color-alert-success-bg};
+  --reefpi-color-alert-success-border: #{$color-alert-success-border};
+  --reefpi-color-alert-success-text: #{$color-alert-success-text};
 
   // Chart palette (replaces raw hex in chart components)
   --reefpi-chart-green:  #00c851;
@@ -124,39 +87,11 @@
   --reefpi-preview-actinic-border: #{$preview-actinic-border};
   --reefpi-preview-actinic-border-strong: #{$preview-actinic-border-strong};
 
-  // Bootstrap 4.6 semantic aliases
-  --reefpi-color-success: #28a745;
-  --reefpi-color-danger:  #dc3545;
-  --reefpi-color-warning: #ffc107;
-  --reefpi-color-info:    #17a2b8;
+  // Neutral light and dark surfaces
   --reefpi-color-light:   #f8f9fa;
   --reefpi-color-dark:    #343a40;
 }
 
-// Theme: dark (low-light general)
-[data-theme="dark"] {
-  --reefpi-color-surface:           #{$dark-surface};
-  --reefpi-color-surface-elevated:  #{$dark-surface-elevated};
-  --reefpi-color-surface-auth:      #{$dark-surface-auth};
-  --reefpi-color-text:              #{$dark-text};
-  --reefpi-color-text-muted:        #{$dark-text-muted};
-  --reefpi-color-border:            #{$dark-border};
-  --reefpi-color-border-strong:     #{$dark-border-strong};
-  --reefpi-color-brand-alt:         #{$dark-brand-alt};
-  --reefpi-color-pending:           #{$dark-pending};
-}
-
-// Theme: actinic (night / reef blue)
-[data-theme="actinic"] {
-  --reefpi-color-surface:           #{$actinic-surface};
-  --reefpi-color-surface-elevated:  #{$actinic-surface-elevated};
-  --reefpi-color-surface-auth:      #{$actinic-surface-auth};
-  --reefpi-color-text:              #{$actinic-text};
-  --reefpi-color-text-muted:        #{$actinic-text-muted};
-  --reefpi-color-border:            #{$actinic-border};
-  --reefpi-color-border-strong:     #{$actinic-border-strong};
-  --reefpi-color-pending:           #{$actinic-pending};
-}
 
 .reef_pi_panel {
   border-style: none;
@@ -166,13 +101,29 @@
   cursor: pointer;
 }
 
-.bottom-bar {
-  min-height: var(--reefpi-summary-height, 64px);
-  border-top: solid 1px var(--reefpi-color-border-subtle);
+// Borderless icon-only control (alert bell, collapse chevrons).
+.reefpi-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--reefpi-tap-target-min);
+  min-height: var(--reefpi-tap-target-min);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--reefpi-radius-sm);
+  background: transparent;
+  color: var(--reefpi-color-text-muted);
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
 }
 
-.bottom-bar .list-inline {
-  margin-bottom: 0;
+.reefpi-icon-button:hover {
+  background: color-mix(in srgb, var(--reefpi-color-text) 8%, transparent);
+  color: var(--reefpi-color-text);
+}
+
+.reefpi-icon-button:active {
+  background: color-mix(in srgb, var(--reefpi-color-text) 14%, transparent);
 }
 
 html {
@@ -202,7 +153,7 @@ body {
 }
 
 .body-panel {
-  margin-top: 10px;
+  margin-top: 0;
   margin-bottom: 20px;
   padding-bottom: 70px;
   row-gap: var(--reefpi-panel-gap);
@@ -214,8 +165,7 @@ body {
 
 .list-group-item,
 .reef_pi_panel,
-.conf-nav,
-.navbar-reefpi {
+.conf-nav {
   border-color: var(--reefpi-color-border);
 }
 
@@ -224,16 +174,192 @@ body {
 }
 
 .conf-nav {
-  margin-bottom: 10px;
-  row-gap: 0.25rem;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--reefpi-space-xxs);
+  width: 100%;
+  margin: 0 0 var(--reefpi-space-sm);
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  border-bottom: 1px solid var(--reefpi-color-border);
+  -webkit-overflow-scrolling: touch;
+}
+
+.conf-nav li {
+  flex: 0 0 auto;
+}
+
+.conf-nav .nav-link {
+  padding: 0 var(--reefpi-space-sm);
+  margin-bottom: -1px;
+  color: var(--reefpi-color-text-muted);
+  font-weight: var(--reefpi-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+.conf-nav .nav-link:hover {
+  color: var(--reefpi-color-text);
+}
+
+.conf-nav .nav-link:focus-visible {
+  outline: 2px solid var(--reefpi-color-focus);
+  outline-offset: -2px;
+}
+
+.conf-nav .nav-link.active {
+  color: var(--reefpi-color-text);
+  border-bottom-color: var(--reefpi-color-brand);
 }
 
 .conf-nav .nav-link,
-.navbar-reefpi .nav-link,
 .btn {
   min-height: var(--reefpi-tap-target-min);
   display: inline-flex;
   align-items: center;
+}
+
+// ── Button primitive interaction states ───────────────────────────────────
+// Colours come from the per-variant custom properties set inline by
+// design-system/ui_kits/reef-pi-app/primitives/Button.jsx.
+.reefpi-button {
+  background: var(--button-bg);
+  border: 1px solid var(--button-border);
+  color: var(--button-fg);
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+}
+
+.reefpi-button:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--button-bg-hover);
+  border-color: var(--button-border-hover);
+}
+
+.reefpi-button:active:not(:disabled):not([aria-disabled='true']),
+.reefpi-button[aria-pressed='true'] {
+  background: var(--button-bg-active);
+  border-color: var(--button-border-hover);
+  transform: translateY(1px);
+}
+
+.reefpi-button:focus {
+  outline: none;
+}
+
+.reefpi-button:focus-visible {
+  outline: 2px solid var(--reefpi-color-focus);
+  outline-offset: 2px;
+}
+
+.reefpi-button:disabled,
+.reefpi-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.reefpi-button--icon {
+  padding: 0;
+}
+
+.reefpi-button svg {
+  flex-shrink: 0;
+}
+
+// ── Native checkbox + radio ───────────────────────────────────────────────
+// One size and the brand accent everywhere, instead of the browser default.
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--reefpi-color-brand);
+  cursor: pointer;
+}
+
+input[type='checkbox'] + label,
+input[type='radio'] + label {
+  cursor: pointer;
+}
+
+// ── Baseline for native form controls ─────────────────────────────────────
+// Matches the Form primitive (primitives/Form.jsx) so fields not yet migrated
+// to it (Formik <Field>s in timers, cron, ...) stop rendering as raw browser
+// widgets. :where() keeps specificity at zero, so primitive inline styles and
+// any component rule still win.
+:where(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], [type='submit'], [type='button'], [type='reset'], [type='file'], [type='hidden']), select, textarea) {
+  width: 100%;
+  min-height: var(--reefpi-tap-target-min);
+  padding: 0 var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-sm);
+  background: var(--reefpi-color-surface-elevated);
+  color: var(--reefpi-color-text);
+  font-family: var(--reefpi-font-app);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+:where(textarea) {
+  min-height: 6rem;
+  padding: var(--reefpi-space-xs) var(--reefpi-space-sm);
+}
+
+:where(input, select, textarea):where(:disabled, [readonly]) {
+  background: var(--reefpi-color-pending-bg);
+}
+
+:where(input, select, textarea).is-invalid {
+  border-color: var(--reefpi-color-error);
+}
+
+// Field label: a label directly above its control.
+:where(label):has(+ input:not([type='checkbox'], [type='radio']), + select, + textarea, + div > input, + div > select) {
+  display: block;
+  margin-bottom: var(--reefpi-space-xxs);
+  font-size: 0.875rem;
+  font-weight: var(--reefpi-font-weight-semibold);
+  line-height: 1.35;
+}
+
+// Room between an open "Cancel" add-toggle and the form it reveals.
+.reefpi-add-toggle[aria-expanded='true'] {
+  margin-bottom: var(--reefpi-space-md);
+}
+
+// A labelled checkbox row: box + label on one line, full tap target.
+.reefpi-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reefpi-space-xs);
+  min-height: var(--reefpi-tap-target-min);
+  font-size: 1rem;
+  font-weight: var(--reefpi-weight-normal);
+  line-height: 1.35;
+}
+
+.reefpi-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  column-gap: var(--reefpi-space-md);
+}
+
+// Section heading inside a settings page (Capabilities, Health, ...).
+.reefpi-section-title {
+  margin: 0 0 var(--reefpi-space-xs);
+  font-size: 0.8125rem;
+  font-weight: var(--reefpi-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--reefpi-color-text-muted);
+}
+
+.reefpi-section {
+  padding-top: var(--reefpi-space-md);
+  margin-top: var(--reefpi-space-md);
+  border-top: 1px solid var(--reefpi-color-border);
 }
 
 .text-muted,
@@ -310,12 +436,6 @@ textarea:focus,
   .body-panel {
     margin-bottom: 85px;
   }
-  .navHeaderCollapse.collapsing{
-    transition:none;
-    -webkit-transition:none;
-    -moz-transition:none;
-    overflow:visible;
-  }
 }
 
 @media screen and (max-width: 767.98px) {
@@ -363,22 +483,10 @@ textarea:focus,
   }
 }
 
-
-.bottom-bar .list-inline-item > a {
-  min-width: var(--reefpi-tap-target-min);
-  min-height: var(--reefpi-tap-target-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 @media screen and (min-width: 992px) {
-  #main-panel {
-    padding-bottom: var(--reefpi-summary-height, 64px);
-  }
-
   .body-panel {
-    margin-bottom: 70px;
+    margin-bottom: var(--reefpi-space-lg);
+    padding-bottom: var(--reefpi-space-lg);
   }
 }
 
@@ -391,16 +499,26 @@ textarea:focus,
 .connectors-filter-row {
   position: sticky;
   top: 0;
-  z-index: 1010;
+  z-index: 10; // above its own list only: the nav shell (drawer 170) must stay on top
   min-height: 3.5rem;
-  display: grid;
-  grid-template-columns: minmax(12rem, 1fr) auto auto minmax(10rem, 12rem) auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--reefpi-space-sm);
   align-items: center;
   padding: var(--reefpi-space-sm);
   background: var(--reefpi-color-surface);
   border: 1px solid var(--reefpi-color-border);
   border-radius: var(--reefpi-radius-md);
+}
+
+.connectors-search {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.connector-group-add {
+  color: var(--reefpi-color-brand);
+  white-space: nowrap;
 }
 
 .connectors-toggle {
@@ -428,7 +546,16 @@ textarea:focus,
   width: 100%;
   min-height: var(--reefpi-tap-target-min);
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) auto auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--reefpi-space-sm);
+  align-items: center;
+  padding: 0 var(--reefpi-space-sm) 0 0;
+}
+
+.connector-group-toggle {
+  min-height: var(--reefpi-tap-target-min);
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto auto;
   gap: var(--reefpi-space-sm);
   align-items: center;
   padding: var(--reefpi-space-sm) var(--reefpi-space-md);
@@ -436,6 +563,26 @@ textarea:focus,
   background: transparent;
   color: var(--reefpi-color-text);
   text-align: left;
+}
+
+.connector-form-panel {
+  padding: var(--reefpi-space-md);
+  background: var(--reefpi-color-surface-elevated);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-md);
+}
+
+.connector-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--reefpi-space-md);
+}
+
+.connector-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--reefpi-space-sm);
+  margin-top: var(--reefpi-space-md);
 }
 
 .connector-group-title {
@@ -467,20 +614,24 @@ textarea:focus,
   background: var(--reefpi-color-warn-bg);
 }
 
-.connector-group-add,
 .connector-group-caret {
-  color: var(--reefpi-color-brand);
+  display: inline-flex;
+  color: var(--reefpi-color-text-muted);
   font-weight: var(--reefpi-weight-bold);
   white-space: nowrap;
 }
 
 .connector-channel-list {
-  display: grid;
-  gap: 1px;
-  background: var(--reefpi-color-border);
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.connector-channel-list .reefpi-list-item > div:first-of-type {
+  overflow: visible !important;
 }
 
 .connector-list-row {
+  width: 100%;
   min-height: var(--reefpi-tap-target-min);
   display: grid;
   grid-template-columns: auto minmax(8rem, 1fr) auto auto;
@@ -504,7 +655,7 @@ textarea:focus,
 
 .connector-channel-grid {
   display: grid;
-  grid-template-columns: repeat(16, minmax(5.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
   gap: var(--reefpi-space-xs);
   padding: var(--reefpi-space-sm);
 }
@@ -573,12 +724,35 @@ textarea:focus,
 
 @media screen and (max-width: 767.98px) {
   .connectors-filter-row {
-    grid-template-columns: 1fr;
+    position: static;
   }
 
-  .connector-group-header,
+  .connectors-filter-row > * {
+    flex: 1 1 100%;
+  }
+
+  .connector-group-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .connector-group-title {
+    flex: 1 1 100%;
+  }
+
+  .connector-group-caret {
+    margin-left: auto;
+  }
+
   .connector-list-row {
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .connector-list-main {
+    flex: 1 1 8rem;
   }
 
   .connector-channel-grid {
@@ -594,15 +768,5 @@ textarea:focus,
 @media screen and (max-width: 991.98px) {
   #main-panel {
     padding-bottom: 0;
-  }
-}
-
-.summary-desktop {
-  display: none;
-}
-
-@media screen and (min-width: 992px) {
-  .summary-desktop {
-    display: block;
   }
 }

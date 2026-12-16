@@ -1,17 +1,16 @@
 package device_manager
 
 import (
+	"context"
 	"fmt"
 	"log"
-	"strings"
+	"net/http"
+	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/reef-pi/hal"
 	"github.com/reef-pi/rpi/i2c"
-
-	"github.com/shirou/gopsutil/v4/host"
-
-	"net/http"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
@@ -22,24 +21,100 @@ import (
 )
 
 type DeviceManager struct {
-	bus       i2c.Bus
-	store     storage.Store
-	jacks     *connectors.Jacks
-	outlets   *connectors.Outlets
-	inlets    *connectors.Inlets
-	ais       *connectors.AnalogInputs
-	drivers   *drivers.Drivers
-	telemetry telemetry.Telemetry
+	bus                i2c.Bus
+	store              storage.Store
+	jacks              *connectors.Jacks
+	outlets            *connectors.Outlets
+	inlets             *connectors.Inlets
+	ais                *connectors.AnalogInputs
+	drivers            *drivers.Drivers
+	telemetry          telemetry.Telemetry
+	inletMonitorCtx    context.Context
+	inletMonitorCancel context.CancelFunc
+	inletMonitorWG     sync.WaitGroup
+	inletMonitorOnce   sync.Once
+	inletStates        inletStatePublisher
+}
+
+// Inlets expose synchronous reads only, so publish their state from a small
+// background sampler. ATO keeps its existing cadence and topic; this sampler
+// adds the common inlet topic for consumers that need inlet-level telemetry.
+const inletTelemetryInterval = time.Second
+const inletTelemetryRetryInterval = 5 * time.Second
+
+type metricEmitter interface {
+	EmitMetric(string, string, float64)
+}
+
+type inletState struct {
+	name  string
+	value int
+}
+
+type inletStatePublisher struct {
+	last    map[string]inletState
+	retries map[string]inletStateRetry
+}
+
+type inletStateRetry struct {
+	state       inletState
+	nextAttempt time.Time
+}
+
+func (p *inletStatePublisher) publish(inlets *connectors.Inlets, t metricEmitter) {
+	p.publishAt(inlets, t, time.Now())
+}
+
+func (p *inletStatePublisher) publishAt(inlets *connectors.Inlets, t metricEmitter, now time.Time) {
+	items, err := inlets.List()
+	if err != nil {
+		log.Printf("device-manager: failed to list inlets for telemetry: %v", err)
+		return
+	}
+	if p.last == nil {
+		p.last = make(map[string]inletState)
+	}
+	if p.retries == nil {
+		p.retries = make(map[string]inletStateRetry)
+	}
+	for _, inlet := range items {
+		value, err := inlets.Read(inlet.ID)
+		if err != nil {
+			log.Printf("device-manager: failed to read inlet %s for telemetry: %v", inlet.Name, err)
+			continue
+		}
+		state := inletState{name: inlet.Name, value: value}
+		if previous, ok := p.last[inlet.ID]; ok && previous == state {
+			continue
+		}
+		if retry, ok := p.retries[inlet.ID]; ok && retry.state == state && now.Before(retry.nextAttempt) {
+			continue
+		}
+		if statusEmitter, ok := t.(interface {
+			EmitMetricWithStatus(string, string, float64) error
+		}); ok {
+			if err := statusEmitter.EmitMetricWithStatus("inlet", inlet.Name+"-state", float64(value)); err != nil {
+				p.retries[inlet.ID] = inletStateRetry{state: state, nextAttempt: now.Add(inletTelemetryRetryInterval)}
+				continue
+			}
+		} else {
+			t.EmitMetric("inlet", inlet.Name+"-state", float64(value))
+		}
+		p.last[inlet.ID] = state
+		delete(p.retries, inlet.ID)
+	}
 }
 
 func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *DeviceManager {
 	mbus := i2c.MockBus()
 	mbus.Bytes = make([]byte, 2) // ph sensor expects two bytes
 	bus := i2c.Bus(mbus)
-	stats, err := host.Info()
-	if err == nil && strings.HasPrefix(stats.KernelArch, "arm") {
+	if !s.Capabilities.DevMode && utils.RaspberryPiModel() != "" {
 		b, err := i2c.New()
 		if err != nil {
+			if !s.Capabilities.DevMode {
+				bus = unavailableBus{err: err}
+			}
 			log.Println("ERROR: Failed to initialize i2c. Error:", err)
 			t.LogError("device-manager", "Failed to initialize i2c. Error:"+err.Error())
 		} else {
@@ -50,6 +125,7 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 		log.Println("ERROR: Invalid  RPI PWM frequency:", s.RPI_PWMFreq, " falling back on default 100Hz")
 		s.RPI_PWMFreq = 100
 	}
+	monitorCtx, monitorCancel := context.WithCancel(context.Background())
 
 	drvrs, err := drivers.NewDrivers(s, bus, store, t)
 	if err != nil {
@@ -59,13 +135,15 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 	log.Println("device-manager subsystem initialized with", drvrs.Size(), "drivers")
 
 	dm := &DeviceManager{
-		bus:       bus,
-		drivers:   drvrs,
-		jacks:     connectors.NewJacks(drvrs, store),
-		outlets:   connectors.NewOutlets(drvrs, store),
-		inlets:    connectors.NewInlets(drvrs, store),
-		ais:       connectors.NewAnalogInputs(drvrs, store),
-		telemetry: t,
+		bus:                bus,
+		drivers:            drvrs,
+		jacks:              connectors.NewJacks(drvrs, store),
+		outlets:            connectors.NewOutlets(drvrs, store),
+		inlets:             connectors.NewInlets(drvrs, store),
+		ais:                connectors.NewAnalogInputs(drvrs, store),
+		telemetry:          t,
+		inletMonitorCtx:    monitorCtx,
+		inletMonitorCancel: monitorCancel,
 	}
 	drvrs.OnCreate = func(id string) {
 		if err := dm.Provision(id); err != nil {
@@ -88,7 +166,25 @@ func (dm *DeviceManager) Setup() error {
 	if err := dm.ais.Setup(); err != nil {
 		return err
 	}
+	dm.inletMonitorOnce.Do(func() {
+		dm.inletMonitorWG.Add(1)
+		go dm.monitorInlets()
+	})
 	return nil
+}
+
+func (dm *DeviceManager) monitorInlets() {
+	defer dm.inletMonitorWG.Done()
+	ticker := time.NewTicker(inletTelemetryInterval)
+	defer ticker.Stop()
+	for {
+		dm.inletStates.publish(dm.inlets, dm.telemetry)
+		select {
+		case <-dm.inletMonitorCtx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
 }
 
 func (dm *DeviceManager) Inlets() *connectors.Inlets {
@@ -189,6 +285,8 @@ func (dm *DeviceManager) provisionHandler(w http.ResponseWriter, r *http.Request
 }
 
 func (dm *DeviceManager) Close() error {
+	dm.inletMonitorCancel()
+	dm.inletMonitorWG.Wait()
 	if err := dm.drivers.Close(); err != nil {
 		return err
 	}

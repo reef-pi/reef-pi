@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { confirm, showModal } from 'utils/confirm'
+import { confirm } from 'utils/confirm'
 import DoserForm from './doser_form'
 import { fetchDosingPumps, createDosingPump, deleteDosingPump, updateDosingPump, calibrateDosingPump, saveDosingPumpCalibration, fetchDoserUsage } from 'redux/actions/doser'
 import { connect } from 'react-redux'
@@ -7,6 +7,7 @@ import EmptyState, { DoserIcon } from '../../design-system/ui_kits/reef-pi-app/s
 import CollapsibleList from '../ui_components/collapsible_list'
 import Collapsible from '../ui_components/collapsible'
 import CalibrationModal from './calibration_modal'
+import DoserSummary from './doser_summary'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import { timestampToEpoch } from 'utils/timestamp'
@@ -14,6 +15,7 @@ import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/Ra
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddToggle from '../ui_components/add_toggle'
 
 const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
@@ -47,7 +49,8 @@ export class RawDoser extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
-      addDoser: false
+      addDoser: false,
+      calibrating: null
     }
     this.doserList = this.doserList.bind(this)
     this.handleToggleAddDoserDiv = this.handleToggleAddDoserDiv.bind(this)
@@ -55,13 +58,12 @@ export class RawDoser extends React.Component {
     this.handleCreateDoser = this.handleCreateDoser.bind(this)
     this.handleUpdateDoser = this.handleUpdateDoser.bind(this)
     this.calibrateDoser = this.calibrateDoser.bind(this)
+    this.handleCloseCalibration = this.handleCloseCalibration.bind(this)
     this.valuesToDoser = this.valuesToDoser.bind(this)
   }
 
   componentDidMount () {
-    if (window.FEATURE_FLAGS?.dashboard_v2) {
-      this.props.dosers.forEach(doser => this.props.fetchDoserUsage(doser.id))
-    }
+    this.props.dosers.forEach(doser => this.props.fetchDoserUsage(doser.id))
   }
 
   handleToggleAddDoserDiv () {
@@ -78,8 +80,8 @@ export class RawDoser extends React.Component {
             <Button
               type='button'
               name={'calibrate-doser-' + doser.id}
+              data-testid={'smoke-doser-calibrate-' + doser.id}
               variant='secondary'
-              style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', marginLeft: 'auto' }}
               onClick={(e) => this.calibrateDoser(e, doser)}
             >
               {i18n.t('doser:calibrate')}
@@ -89,10 +91,10 @@ export class RawDoser extends React.Component {
             doser.regiment.enable = !doser.regiment.enable
             this.props.update(doser.id, doser)
           }
-          const enhancedView = !!window.FEATURE_FLAGS?.dashboard_v2 && (
+          const enhancedView = (
             <DoserPrimitives
               doser={doser}
-              usage={this.props.doserUsage[doser.id]}
+              usage={(this.props.doserUsage || {})[doser.id]}
             />
           )
           return (
@@ -103,10 +105,21 @@ export class RawDoser extends React.Component {
               onToggleState={handleTState}
               enabled={doser.regiment.enable}
               buttons={calibrationButton}
-              title={<b style={{ marginLeft: 'var(--reefpi-space-xs)', verticalAlign: 'middle' }}>{doser.name}</b>}
+              title={(
+                <span className='reefpi-controller-title'>
+                  <span>{doser.name}</span>
+                  <span className='reefpi-controller-title__state'>{i18n.t(doser.regiment.enable ? 'enabled' : 'disabled')}</span>
+                </span>
+              )}
               onDelete={this.handleDeleteDoser}
+              separateEdit
+              overflowActions
+              switchLabel={doser.name}
+              actionsLabel={i18n.t('doser:actions', { name: doser.name, defaultValue: `Actions for ${doser.name}` })}
             >
-              {enhancedView}
+              <DoserSummary doser={doser} jacks={this.props.jacks} outlets={this.props.outlets}>
+                {enhancedView}
+              </DoserSummary>
               <DoserForm
                 onSubmit={this.handleUpdateDoser}
                 jacks={this.props.jacks}
@@ -173,11 +186,23 @@ export class RawDoser extends React.Component {
 
   calibrateDoser (e, doser) {
     e.stopPropagation()
-    showModal(
+    this.setState({ calibrating: doser.id })
+  }
+
+  handleCloseCalibration () {
+    this.setState({ calibrating: null })
+  }
+
+  // Looked up from the store on every render, so a saved calibration shows the refreshed rate.
+  calibrationDialog () {
+    const doser = this.props.dosers.find(item => item.id === this.state.calibrating)
+    if (!doser) return null
+    return (
       <CalibrationModal
         doser={doser}
         calibrateDoser={this.props.calibrateDoser}
         saveCalibration={this.props.saveCalibration}
+        onClose={this.handleCloseCalibration}
       />
     )
   }
@@ -192,9 +217,9 @@ export class RawDoser extends React.Component {
       return (
         <EmptyState
           icon={<DoserIcon />}
-          title='No dosing pumps yet'
-          body='Add a pump to automate two-part, calcium, or kalkwasser dosing.'
-          action={{ label: 'Add dosing pump', onClick: this.handleToggleAddDoserDiv, testId: 'smoke-doser-add-toggle' }}
+          title={i18n.t('doser:empty_title', { defaultValue: 'No dosing pumps yet' })}
+          body={i18n.t('doser:empty_body', { defaultValue: 'Add a pump to automate two-part, calcium, or kalkwasser dosing.' })}
+          action={{ label: i18n.t('doser:add_pump', { defaultValue: 'Add dosing pump' }), onClick: this.handleToggleAddDoserDiv, testId: 'smoke-doser-add-toggle' }}
         />
       )
     }
@@ -205,17 +230,10 @@ export class RawDoser extends React.Component {
           {this.doserList()}
         </CollapsibleList>
         <ListItem>
-          <Button
-            type='button'
-            variant='primary'
-            id='add_doser'
-            data-testid='smoke-doser-add-toggle'
-            onClick={this.handleToggleAddDoserDiv}
-          >
-            {this.state.addDoser ? '-' : '+'}
-          </Button>
+          <AddToggle id='add_doser' testId='smoke-doser-add-toggle' open={this.state.addDoser} onClick={this.handleToggleAddDoserDiv} />
           {newDoser}
         </ListItem>
+        {this.calibrationDialog()}
       </List>
     )
   }

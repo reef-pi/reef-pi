@@ -1,3 +1,4 @@
+import { historyStatus } from './history_status'
 import React from 'react'
 import { ParseTimestamp, filterToday, timestampToEpoch, formatChartTime } from 'utils/timestamp'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line, ReferenceLine } from 'recharts'
@@ -36,12 +37,12 @@ class chart extends React.Component {
     if (this.props.config === undefined) {
       return (<div />)
     }
-    if (this.props.readings === undefined) {
-      return (<div />)
+    const { config, readings, historyError } = this.props
+    const rows = (readings?.[this.props.type] || []).filter(row => typeof row?.time === 'string' && Number.isFinite(row.value))
+    const raw = this.props.type === 'current' ? filterToday(rows) : [...rows]
+    if (!raw.length) {
+      return <div role='status'>{config.name} — {historyStatus(config, readings, historyError)}</div>
     }
-    const raw = this.props.type === 'current'
-      ? filterToday(this.props.readings[this.props.type])
-      : [...this.props.readings[this.props.type]]
     const metrics = raw.sort((a, b) => {
       return ParseTimestamp(a.time).getTime() - ParseTimestamp(b.time).getTime()
     }).map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
@@ -58,7 +59,10 @@ class chart extends React.Component {
     const showMax = notify && notify.enable && notify.max > 0
     return (
       <div className='reefpi-view'>
-        <span className='h6'>{this.props.config.name}({current})</span>
+        <span className='h6'>
+          {this.props.config.name} ({current} {c.unit})
+          {historyError && <span role='status'> — {historyStatus(config, readings, historyError)}</span>}
+        </span>
         <ResponsiveContainer height={this.props.height}>
           <LineChart data={metrics}>
             <Line dataKey='value' stroke={c.color} isAnimationActive={false} dot={false} />
@@ -91,6 +95,7 @@ class chart extends React.Component {
 const mapStateToProps = (state, ownProps) => {
   return {
     config: state.phprobes.find((p) => p.id === ownProps.probe_id),
+    historyError: state.ph_history_errors?.[ownProps.probe_id],
     readings: state.ph_readings[ownProps.probe_id]
   }
 }

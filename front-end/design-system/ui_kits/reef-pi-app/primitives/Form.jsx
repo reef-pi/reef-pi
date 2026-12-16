@@ -1,8 +1,12 @@
 import React, { cloneElement, isValidElement, useId } from 'react'
 import PropTypes from 'prop-types'
 
+// alignContent: 'start' keeps the label snug on its control. Without it the
+// grid's default stretch spreads a sibling field's extra height (help text)
+// into this field's tracks, so selects grew to 55px and labels drifted away.
 const fieldStyle = {
   display: 'grid',
+  alignContent: 'start',
   gap: 'var(--reefpi-space-xxs)',
   minWidth: 0,
   fontFamily: 'var(--reefpi-font-app)'
@@ -69,9 +73,11 @@ export function Field ({
   children
 }) {
   const generatedId = useId()
-  const controlId = id || 'reefpi-field-' + generatedId.replace(/:/g, '')
-  const helpId = helpText ? controlId + '-help' : undefined
-  const errorId = error ? controlId + '-error' : undefined
+  const childId = isValidElement(children) ? children.props.id : undefined
+  const fieldId = id || childId || 'reefpi-field-' + generatedId.replace(/:/g, '')
+  const controlId = childId || fieldId
+  const helpId = helpText ? fieldId + '-help' : undefined
+  const errorId = error ? fieldId + '-error' : undefined
   const childDescribedBy = describedBy([helpId, errorId])
   const invalid = Boolean(error)
 

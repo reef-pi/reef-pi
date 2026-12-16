@@ -48,9 +48,9 @@ function itemStyle ({ density, interactive, style }) {
 }
 
 function contentStyle ({ hasLeading, hasTrailing }) {
-  if (hasLeading && hasTrailing) return { gridTemplateColumns: 'auto minmax(0, 1fr) auto' }
+  if (hasLeading && hasTrailing) return { gridTemplateColumns: 'auto minmax(0, 1fr) fit-content(60%)' }
   if (hasLeading) return { gridTemplateColumns: 'auto minmax(0, 1fr)' }
-  if (hasTrailing) return { gridTemplateColumns: 'minmax(0, 1fr) auto' }
+  if (hasTrailing) return { gridTemplateColumns: 'minmax(0, 1fr) fit-content(60%)' }
   return null
 }
 
@@ -89,6 +89,7 @@ export function ListItem ({
   children,
   density = 'roomy',
   first = false,
+  footer,
   leading,
   onClick,
   style,
@@ -109,11 +110,12 @@ export function ListItem ({
       {hasLeading && <span aria-hidden='true' style={{ display: 'inline-flex', flexShrink: 0 }}>{leading}</span>}
       <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</div>
       {hasTrailing && (
-        <div style={{ alignItems: 'center', display: 'inline-flex', flexShrink: 0, gap: 'var(--reefpi-space-xs)' }}>
+        <div style={{ alignItems: 'center', display: 'inline-flex', flexWrap: 'wrap', gap: 'var(--reefpi-space-xs)', justifyContent: 'flex-end' }}>
           {trailing}
           {action}
         </div>
       )}
+      {footer && <div style={{ gridColumn: '1 / -1', minWidth: 0 }}>{footer}</div>}
     </li>
   )
 }
@@ -130,6 +132,7 @@ ListItem.propTypes = {
   children: PropTypes.node,
   density: PropTypes.oneOf(['compact', 'roomy']),
   first: PropTypes.bool,
+  footer: PropTypes.node,
   leading: PropTypes.node,
   onClick: PropTypes.func,
   style: PropTypes.object,

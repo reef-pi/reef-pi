@@ -634,8 +634,9 @@ func TestDownloadDeb(t *testing.T) {
 			t.Fatalf("unexpected URL: %s", rawURL)
 		}
 		return &http.Response{
-			Request: &http.Request{URL: u},
-			Body:    io.NopCloser(strings.NewReader("deb payload")),
+			StatusCode: http.StatusOK,
+			Request:    &http.Request{URL: u},
+			Body:       io.NopCloser(strings.NewReader("deb payload")),
 		}, nil
 	}
 
@@ -678,8 +679,8 @@ func TestInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"/bin/systemctl stop reef-pi.service",
 		"/bin/uname -m",
+		"/bin/systemctl stop reef-pi.service",
 		"/usr/bin/dpkg -i /tmp/reef-pi.deb",
 		"/bin/systemctl start reef-pi.service",
 	}
@@ -787,5 +788,33 @@ func TestRestoreDbReturnsAfterStopError(t *testing.T) {
 	}
 	if _, err := os.Stat(backup); !os.IsNotExist(err) {
 		t.Fatalf("expected no backup file, stat err=%v", err)
+	}
+}
+
+func TestInstallOn64BitKernel(t *testing.T) {
+	for _, test := range []struct{ arch, pi string }{{"arm64", "arm64"}, {"armhf", "3"}} {
+		t.Run(test.arch, func(t *testing.T) {
+			withCommandStubs(t)
+			commandFn = func(bin string, args ...string) outputCommand {
+				switch bin + " " + strings.Join(args, " ") {
+				case "/bin/uname -m":
+					return fakeOutputCommand{out: []byte("aarch64\n")}
+				case "/usr/bin/dpkg --print-architecture":
+					return fakeOutputCommand{out: []byte(test.arch + "\n")}
+				default:
+					t.Fatalf("unexpected command before download succeeded: %s %v", bin, args)
+					return fakeOutputCommand{}
+				}
+			}
+			httpGetFn = func(rawURL string) (*http.Response, error) {
+				if !strings.HasSuffix(rawURL, "-pi"+test.pi+".deb") {
+					t.Fatalf("incorrect package: %s", rawURL)
+				}
+				return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
+			}
+			if err := install("v1"); err == nil || !strings.Contains(err.Error(), "404") {
+				t.Fatalf("expected missing package error, got %v", err)
+			}
+		})
 	}
 }

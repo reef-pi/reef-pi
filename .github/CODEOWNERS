@@ -10,8 +10,8 @@
 # Frontend
 /front-end/ @ranjib
 /package.json @ranjib
-/yarn.lock @ranjib
-/webpack.config.js @ranjib
+/package-lock.json @ranjib
+/vite.config.mjs @ranjib
 
 # CI and release automation
 /.github/ @ranjib
