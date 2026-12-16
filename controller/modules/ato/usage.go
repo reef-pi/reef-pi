@@ -27,10 +27,12 @@ func (u1 Usage) Before(ux telemetry.Metric) bool {
 	return u1.Time.Before(u2.Time)
 }
 
-func (c *Controller) NotifyIfNeeded(a ATO, reading int) {
+// NotifyIfNeeded sends the sensor or usage alert. It returns true when the
+// alert should disable the ATO (DisableOnAlert); the caller stops the worker.
+func (c *Controller) NotifyIfNeeded(a ATO, reading int) bool {
 	if !a.Control {
 		if !a.Notify.Enable {
-			return
+			return false
 		}
 		if reading == 0 {
 			log.Println("WARNING: ato-subsystem: ATO '", a.Name, "' sensor triggered. Sending alert")
@@ -39,33 +41,30 @@ func (c *Controller) NotifyIfNeeded(a ATO, reading int) {
 			c.c.Telemetry().Alert(subject, body)
 			if a.DisableOnAlert {
 				log.Println("WARNING: ato-subsystem: ATO '", a.Name, "' sensor triggered. Disabling ATO")
-				a.Enable = false
-				if err := c.Update(a.ID, a); err != nil {
-					log.Println("ERROR:ato-subsystem: Failed to disable ato:", a.ID, "Error:", err)
-				}
+				return true
 			}
 		}
-		return
+		return false
 	}
 	resp, err := c.statsMgr.Get(a.ID)
 	if err != nil {
 		log.Println("ERROR: ato-subsystem. Failed to get usage statistics for ato:", a.Name, "Error:", err)
-		return
+		return false
 	}
 	if len(resp.Historical) < 1 {
-		return
+		return false
 	}
 
 	m := resp.Historical[len(resp.Historical)-1]
 	u, ok := m.(Usage)
 	if !ok {
 		log.Println("ERROR: ato-subsystem: failed to convert generic metric to ato usage")
-		return
+		return false
 	}
 	c.c.Telemetry().EmitMetric("ato", a.Name+"-usage", float64(u.Pump))
 	log.Println("ato-subsystem: sensor:", a.Name, " usage:", float64(u.Pump))
 	if !a.Notify.Enable {
-		return
+		return false
 	}
 	if u.Pump >= a.Notify.Max {
 		log.Println("WARNING: ato-subsystem: ATO '", a.Name, "' usage is higher than threshold. Sending alert")
@@ -75,10 +74,8 @@ func (c *Controller) NotifyIfNeeded(a ATO, reading int) {
 		c.c.Telemetry().Alert(subject, body)
 		if a.DisableOnAlert {
 			log.Println("WARNING: ato-subsystem: ATO '", a.Name, "' usage is higher than threshold. Disabling ATO")
-			a.Enable = false
-			if err := c.Update(a.ID, a); err != nil {
-				log.Println("ERROR:ato-subsystem: Failed to disable ato:", a.ID, "Error:", err)
-			}
+			return true
 		}
 	}
+	return false
 }

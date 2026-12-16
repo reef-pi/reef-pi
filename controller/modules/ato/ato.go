@@ -120,9 +120,11 @@ func (c *Controller) Delete(id string) error {
 	return nil
 }
 
-func (c *Controller) Check(a ATO) (int, error) {
+// Check reads the sensor, drives the pump and sends alerts. The bool is true
+// when an alert asks to disable the ATO (DisableOnAlert).
+func (c *Controller) Check(a ATO) (int, bool, error) {
 	if !a.Enable {
-		return 0, nil
+		return 0, false, nil
 	}
 	usage := Usage{
 		Time: telemetry.TeleTime(time.Now()),
@@ -131,7 +133,7 @@ func (c *Controller) Check(a ATO) (int, error) {
 	if err != nil {
 		log.Println("ERROR: ato-subsystem. Failed to read ato sensor. Error:", err)
 		c.c.LogError("ato-"+a.ID, "Failed to read ato sensor. Name:"+a.Name+". Error:"+err.Error())
-		return 0, err
+		return 0, false, err
 	}
 	c.c.Telemetry().EmitMetric("ato", a.Name+"-state", float64(reading))
 	log.Println("ato-subsystem: sensor:", a.Name, "state:", reading)
@@ -164,8 +166,8 @@ func (c *Controller) Check(a ATO) (int, error) {
 		}
 	}
 	c.statsMgr.Update(a.ID, usage)
-	c.NotifyIfNeeded(a, reading)
-	return reading, nil
+	disable := c.NotifyIfNeeded(a, reading)
+	return reading, disable, nil
 }
 
 func (c *Controller) Run(a ATO, quit chan struct{}) error {
@@ -195,7 +197,22 @@ func (c *Controller) run(a ATO, quit <-chan struct{}, managed bool) error {
 	for {
 		select {
 		case <-ticker.C:
-			reading, err := c.Check(a)
+			reading, disable, err := c.Check(a)
+			if disable {
+				// Disable on alert: stop through this worker's own exit path so
+				// the pump is switched off. This worker may be joined while
+				// lifecycleMu is held, so do not re-enter Update from it.
+				if a.Control && a.Pump != "" {
+					if err := c.Control(a, 1); err != nil {
+						log.Println("ERROR: ato-subsystem. Failed to turn off pump after alert. Error:", err)
+					}
+				}
+				a.Enable = false
+				if managed {
+					return c.repo.Update(a.ID, a)
+				}
+				return c.Update(a.ID, a)
+			}
 			if a.OneShot {
 				if err != nil {
 					return err
