@@ -264,8 +264,11 @@ func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
 	c.Lock()
 	defer c.Unlock()
 
+	if err := c.repo.UpdateCalibration(tc.Sensor, ms); err != nil {
+		return err
+	}
 	c.calibrators[tc.Sensor] = cal
-	return c.repo.UpdateCalibration(tc.Sensor, ms)
+	return nil
 }
 
 func (t *TC) WithinRange(v float64) bool {
