@@ -2,6 +2,7 @@ package ph
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -81,15 +82,14 @@ func (c *Controller) Start() {
 		return
 	}
 	for _, p := range probes {
-		if !p.Enable {
-			continue
-		}
 		fn := func(d json.RawMessage) interface{} {
 			u := controller.Observation{}
 			json.Unmarshal(d, &u)
 			return u
 		}
-		if err := c.statsMgr.Load(p.ID, fn); err != nil {
+		if err := c.statsMgr.Load(p.ID, fn); errors.Is(err, storage.ErrDoesNotExist) {
+			c.statsMgr.Initialize(p.ID)
+		} else if err != nil {
 			log.Println("ERROR: ph controller. Failed to load usage. Error:", err)
 		}
 		c.replacePollerLocked(p)
