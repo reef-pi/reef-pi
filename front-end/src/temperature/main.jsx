@@ -11,7 +11,7 @@ import i18next from 'i18next'
 import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import { configuredRange } from 'utils/configured_range'
-import { timestampToEpoch } from 'utils/timestamp'
+import { probeSamples } from 'utils/probe_samples'
 import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
@@ -22,30 +22,41 @@ import ControllerSummary from '../ui_components/controller_summary'
 
 const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
-export function temperaturePoints (usage, cutoff) {
-  const points = samples => (samples || [])
-    .filter(d => d?.time && Number.isFinite(d.value))
-    .map(d => ({ t: timestampToEpoch(d.time), v: d.value }))
-    .filter(d => d.t >= cutoff)
-    .sort((a, b) => a.t - b.t)
-  const current = points(usage?.current)
+function temperatureSeries (usage, cutoff) {
+  const current = probeSamples(usage?.current, cutoff)
+  const historical = probeSamples(usage?.historical, cutoff)
   // Prefer individual samples wherever they overlap hourly averages.
-  return points(usage?.historical).filter(d => !current.length || d.t < current[0].t).concat(current)
+  return {
+    points: historical.points.filter(d => !current.points.length || d.t < current.points[0].t).concat(current.points),
+    invalid: current.invalid || historical.invalid
+  }
+}
+
+export function temperaturePoints (usage, cutoff) {
+  return temperatureSeries(usage, cutoff).points
 }
 
 function TemperaturePrimitives ({ probe, usage, currentReading }) {
   const [range, setRange] = useState('1d')
 
   const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
-  const points = temperaturePoints(usage, cutoff)
+  const { points, invalid } = temperatureSeries(usage, cutoff)
   const sampled = points.length ? points[points.length - 1].v : null
-  const latestValue = probe.enable && sampled != null ? sampled : (currentReading ?? sampled)
+  const validLive = Number.isFinite(currentReading)
+  const invalidReading = invalid || (currentReading !== undefined && !validLive)
+  const latestValue = probe.enable && sampled != null ? sampled : (validLive ? currentReading : sampled)
   const unit = probe.fahrenheit ? '°F' : '°C'
   const safe = probe.control === false ? null : configuredRange(probe.min, probe.max)
   const warn = probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
+      {invalidReading && (
+        <p role='status'>
+          {i18next.t('temperature:invalid_reading', { defaultValue: 'Invalid reading ignored.' })}
+          {sampled != null && latestValue === sampled && ' ' + new Date(points[points.length - 1].t).toLocaleString()}
+        </p>
+      )}
       <RangeSelector value={range} onChange={setRange} compact scope={`temp-${probe.id}`} />
       {points.length > 0
         ? (
@@ -60,7 +71,7 @@ function TemperaturePrimitives ({ probe, usage, currentReading }) {
             />
           </div>
           )
-        : <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
+        : !invalidReading && !validLive && <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
           {safe || warn
