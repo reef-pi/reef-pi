@@ -54,13 +54,7 @@ func (c *Controller) Setup() error {
 	for id, ms := range calibrations {
 		c.Lock()
 
-		var calibrator hal.Calibrator
-		var cerr error
-		if len(ms) == 3 {
-			calibrator, cerr = newThreePointCalibrator(ms)
-		} else {
-			calibrator, cerr = hal.CalibratorFactory(ms)
-		}
+		calibrator, cerr := probeCalibrator(ms)
 		if cerr == nil {
 			c.calibrators[id] = calibrator
 		}
