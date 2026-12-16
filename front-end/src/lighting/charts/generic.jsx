@@ -4,7 +4,7 @@ import { fetchLightUsage } from 'redux/actions/lights'
 import { connect } from 'react-redux'
 import i18next from 'i18next'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
-import { ParseTimestamp } from 'utils/timestamp'
+import { timestampToEpoch } from 'utils/timestamp'
 
 export class RawGenericLightChart extends React.Component {
   componentDidMount () {
@@ -38,6 +38,16 @@ export class RawGenericLightChart extends React.Component {
       return (<span>{i18next.t('loading')}</span>)
     }
 
+    const samples = (this.props.usage.current || [])
+      .filter(row => typeof row?.time === 'string' && row.channels)
+      .map(row => ({ row, ts: timestampToEpoch(row.time) }))
+      .filter(sample => Number.isFinite(sample.ts))
+      .sort((a, b) => a.ts - b.ts)
+    const cutoff = samples[samples.length - 1]?.ts - 86400000
+    const usage = samples
+      .filter(sample => sample.ts > cutoff)
+      .map(({ row }) => ({ ...row, ...row.channels }))
+
     const lines = []
     Object.entries(l.channels).forEach(([k, ch]) => {
       lines.push(
@@ -47,22 +57,10 @@ export class RawGenericLightChart extends React.Component {
           stroke={ch.color}
           key={ch.name}
           isAnimationActive={false}
-          dot={false}
+          dot={usage.length === 1}
         />)
     })
 
-    const usage = this.props.usage.current
-      .slice()
-      .sort((a, b) => {
-        return ParseTimestamp(a.time).getTime() - ParseTimestamp(b.time).getTime()
-      })
-      .map(v => {
-        const row = { ...v }
-        Object.entries(v.channels).forEach(([ch, value]) => {
-          row[ch] = value
-        })
-        return row
-      })
     return (
       <div className='reefpi-view'>
         <span className='h6'>{l.name}</span>
