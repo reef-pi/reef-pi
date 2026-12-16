@@ -268,3 +268,46 @@ func TestTCCheckBranches(t *testing.T) {
 		t.Fatalf("calibrated check = %v, %v; expected positive reading and no error", reading, err)
 	}
 }
+
+func TestDisabledTemperatureHistorySurvivesRestart(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newController := func() *Controller {
+		c, err := New(true, con)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := c.Setup(); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	c := newController()
+	saved := &TC{Name: "Offline", Period: 60}
+	empty := &TC{Name: "Unused", Period: 60}
+	for _, tc := range []*TC{saved, empty} {
+		if err := c.Create(tc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.statsMgr.Update(saved.ID, controller.Observation{Value: 78})
+	if err := c.statsMgr.Save(saved.ID); err != nil {
+		t.Fatal(err)
+	}
+	restarted := newController()
+	restarted.Start()
+	defer restarted.Stop()
+	if len(restarted.quitters) != 0 {
+		t.Fatal("disabled probes started sampling")
+	}
+	stats, err := restarted.Usage(saved.ID)
+	if err != nil || len(stats.Current) != 1 || stats.Current[0].(controller.Observation).Value != 78 {
+		t.Fatalf("lost readings: %+v %v", stats, err)
+	}
+	stats, err = restarted.Usage(empty.ID)
+	if err != nil || len(stats.Current) != 0 || len(stats.Historical) != 0 {
+		t.Fatalf("expected empty history: %+v %v", stats, err)
+	}
+}

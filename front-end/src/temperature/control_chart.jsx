@@ -41,6 +41,9 @@ export class RawControlChart extends React.Component {
     if (this.props.usage === undefined) {
       return <div />
     }
+    if (!this.props.usage.historical?.length) {
+      return <div className='reefpi-view'>{this.props.config.name} — No temperature history yet</div>
+    }
     const usage = this.props.usage.historical
       .map(v => ({ ...v, cooler: v.cooler * -1 }))
       .sort((a, b) => timestampToEpoch(a.time) - timestampToEpoch(b.time))
