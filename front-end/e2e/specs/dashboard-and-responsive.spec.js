@@ -220,7 +220,7 @@ test('UX regression: retain a dashboard draft until Update succeeds', async ({ p
       await pending
       return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
     }
-    await route.fulfill({ json: { message: 'ok' } })
+    await route.continue()
   })
   await page.goto('/')
   await page.getByRole('button', { name: 'System menu' }).click()
@@ -244,5 +244,15 @@ test('UX regression: retain a dashboard draft until Update succeeds', async ({ p
   await expect.poll(() => attempts).toBe(2)
   await expect(save).toBeEnabled()
   await expect(failure).toHaveCount(0)
+  await expect(width).toHaveValue('513')
+  const storedWidth = async () => {
+    const response = await page.request.get('/api/dashboard')
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).width
+  }
+  expect(await storedWidth()).toBe(513)
+  await page.reload()
+  await page.getByRole('button', { name: 'System menu' }).click()
+  await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
   await expect(width).toHaveValue('513')
 })
