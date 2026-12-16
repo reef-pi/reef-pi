@@ -46,6 +46,7 @@ type TC struct {
 	OneShot      bool          `json:"one_shot"`
 	Chart        ChartConfig   `json:"chart"`
 	h            *controller.Homeostasis
+	devTank      devTank
 	currentValue float64
 	calibrator   hal.Calibrator
 }
@@ -263,8 +264,11 @@ func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
 	c.Lock()
 	defer c.Unlock()
 
+	if err := c.repo.UpdateCalibration(tc.Sensor, ms); err != nil {
+		return err
+	}
 	c.calibrators[tc.Sensor] = cal
-	return c.repo.UpdateCalibration(tc.Sensor, ms)
+	return nil
 }
 
 func (t *TC) WithinRange(v float64) bool {

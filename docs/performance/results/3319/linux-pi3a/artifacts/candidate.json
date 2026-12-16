@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "variant": "candidate",
+  "ref": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+  "sha": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+  "toolVersions": {
+    "node": "v22.13.1"
+  },
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "generatedAt": "2026-12-15T16:37:47.993Z",
+  "inventory": {
+    "files": [
+      {
+        "path": "assets/css/home.Dt9dOq6P.css",
+        "category": "css",
+        "rawBytes": 67383,
+        "gzipBytes": 10652
+      },
+      {
+        "path": "assets/css/vendor.DVVTWORN.css",
+        "category": "css",
+        "rawBytes": 29649,
+        "gzipBytes": 3314
+      },
+      {
+        "path": "assets/fonts/jetbrains-mono-latin-ext.Bnd2h4Br.woff2",
+        "category": "fonts",
+        "rawBytes": 11596,
+        "gzipBytes": 11619
+      },
+      {
+        "path": "assets/fonts/jetbrains-mono-latin.Db4Uuiha.woff2",
+        "category": "fonts",
+        "rawBytes": 31340,
+        "gzipBytes": 31368
+      },
+      {
+        "path": "assets/fonts/manrope-latin-ext.CXlhzf6K.woff2",
+        "category": "fonts",
+        "rawBytes": 15212,
+        "gzipBytes": 15235
+      },
+      {
+        "path": "assets/fonts/manrope-latin.BmzK5LJ9.woff2",
+        "category": "fonts",
+        "rawBytes": 24436,
+        "gzipBytes": 24464
+      },
+      {
+        "path": "assets/js/home.Ob5yCTYM.js",
+        "category": "js",
+        "rawBytes": 675785,
+        "gzipBytes": 160290
+      },
+      {
+        "path": "assets/js/rolldown-runtime.DoHqwKmD.js",
+        "category": "js",
+        "rawBytes": 964,
+        "gzipBytes": 531
+      },
+      {
+        "path": "assets/js/vendor.rVAowjhA.js",
+        "category": "js",
+        "rawBytes": 1137672,
+        "gzipBytes": 313318
+      }
+    ],
+    "totals": {
+      "js": {
+        "files": 3,
+        "rawBytes": 1814421,
+        "gzipBytes": 474139
+      },
+      "css": {
+        "files": 2,
+        "rawBytes": 97032,
+        "gzipBytes": 13966
+      },
+      "fonts": {
+        "files": 4,
+        "rawBytes": 82584,
+        "gzipBytes": 82686
+      },
+      "all": {
+        "files": 9,
+        "rawBytes": 1994037,
+        "gzipBytes": 570791
+      }
+    }
+  }
+}

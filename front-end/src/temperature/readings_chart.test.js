@@ -38,6 +38,7 @@ describe('Temperature ReadingsChart', () => {
   })
 
   it('renders sorted current readings and chart props without mutating data', () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 0, 2, 10, 11))
     const current = [
       { time: todayTimestamp('10:10'), value: 78.123 },
       { time: todayTimestamp('10:00'), value: 77.345 },
@@ -56,7 +57,7 @@ describe('Temperature ReadingsChart', () => {
     const areaChart = responsiveContainer.props.children
     const [, yAxis, xAxis, tooltip, area] = areaChart.props.children
 
-    expect(rendered.props.children[0].props.children).toEqual(['Water', '(', '77.99', ')'])
+    expect(rendered.props.children[0].props.children).toEqual(['Water', ' — ', '78.12 °F'])
     expect(responsiveContainer.props).toMatchObject({ height: 220, width: '100%' })
     expect(areaChart.props.data.map(reading => reading.value)).toEqual([77.345, 77.987, 78.123])
     expect(current).toEqual(originalCurrent)
@@ -75,6 +76,26 @@ describe('Temperature ReadingsChart', () => {
       fillOpacity: 1,
       fill: 'url(#gradient)'
     })
+  })
+
+  it('shows the last recorded day across midnight with a dated stale label', () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 0, 2))
+    const current = [
+      { time: 'Oct-01-00:01, 2023', value: 79.03 },
+      { time: 'Sep-30-23:59, 2023', value: 78 },
+      { time: 'Jan-01-00:01, 2022', value: 72 }
+    ]
+    const view = new RawReadingsChart({ config, usage: { current } }).render()
+    expect(view.props.children[0].props.children.join('')).toMatch(/Last recorded 79.03 °F.*2023/)
+    expect(view.props.children[1].props.children.props.data.map(r => r.value)).toEqual([78, 79.03])
+  })
+
+  it('marks a single point and explains an empty series', () => {
+    const current = [{ time: 'Oct-01-00:01, 2023', value: 79 }]
+    const view = new RawReadingsChart({ config, usage: { current } }).render()
+    expect(view.props.children[1].props.children.props.children[4].props.dot).toBe(true)
+    const empty = new RawReadingsChart({ config, usage: { current: [] } }).render()
+    expect(empty.props.children.join('')).toContain('No temperature readings yet')
   })
 
   it('skips fetch on mount when entity is not in store (deleted)', () => {

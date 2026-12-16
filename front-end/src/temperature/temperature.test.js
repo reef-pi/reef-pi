@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RawControlChart } from './control_chart'
-import { RawTemperatureMain } from './main'
+import { RawTemperatureMain, temperaturePoints } from './main'
 import { RawReadingsChart } from './readings_chart'
 import 'isomorphic-fetch'
 import TemperatureForm, { mapTemperaturePropsToValues } from './temperature_form'
@@ -172,6 +172,38 @@ describe('Temperature controller ui', () => {
     expect(component.render().type).toBe('div')
   })
 
+  it('fills earlier history without mixing rollups into individual samples', () => {
+    const usage = {
+      current: [{ time: 'Jul-08-23:38, 2022', value: 21 }],
+      historical: [{ time: 'Jul-08-23:38, 2022', value: 23 }, { time: 'Jul-07-23:38, 2022', value: 20 }]
+    }
+    expect(temperaturePoints(usage, 0).map(p => p.v)).toEqual([20, 21])
+    expect(temperaturePoints(usage, new Date(2022, 6, 8).getTime()).map(p => p.v)).toEqual([21])
+  })
+
+  it('loads probes arriving after mount and refreshes history until removal', () => {
+    jest.useFakeTimers()
+    try {
+      const props = { probes: [], readTC: jest.fn(), fetchTCUsage: jest.fn(), fetchSensors: jest.fn(), fetchTCs: jest.fn(), fetchEquipment: jest.fn(), fetchAnalogInputs: jest.fn() }
+      const page = new RawTemperatureMain(props)
+      page.componentDidMount()
+      page.props = { ...props, probes: [{ id: '5', enable: true, period: 60 }] }
+      page.componentDidUpdate(props)
+      expect(props.fetchTCUsage).toHaveBeenCalledWith('5')
+      page.componentDidUpdate(page.props)
+      jest.advanceTimersByTime(60000)
+      expect(props.fetchTCUsage).toHaveBeenCalledTimes(2)
+      const previous = page.props
+      page.props = props
+      page.componentDidUpdate(previous)
+      jest.advanceTimersByTime(60000)
+      expect(props.fetchTCUsage).toHaveBeenCalledTimes(2)
+      page.componentWillUnmount()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   it('<Main /> mounts with tcs', () => {
     const probes = [
       { id: '1', name: 'Water B', chart: {}, enable: false, notify: { enable: false } },
@@ -204,8 +236,7 @@ describe('Temperature controller ui', () => {
     expect(probes.map(probe => probe.name)).toEqual(['Water B', 'Water A'])
   })
 
-  it('<Main /> fetches usage and renders dashboard primitives behind feature flag', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
+  it('<Main /> fetches usage and renders monitoring primitives', () => {
     const fetchTCUsage = jest.fn()
     const now = new Date()
     const probe = {
@@ -253,11 +284,9 @@ describe('Temperature controller ui', () => {
     expect(children[0].props.usage.current).toHaveLength(2)
     expect(children[0].props.currentReading).toBe(78.2)
     expect(children[1].props.showChart).toBe(false)
-    window.FEATURE_FLAGS = {}
   })
 
   it('<Main /> renders dashboard primitives with readings and threshold gauge', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     const now = new Date()
     const probe = {
       id: '1',
@@ -302,11 +331,9 @@ describe('Temperature controller ui', () => {
     expect(html).toContain('temp-1')
     expect(html).toContain('Water')
     expect(html).toContain('°C')
-    window.FEATURE_FLAGS = {}
   })
 
-  it('<Main /> omits dashboard primitives when usage is unavailable', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
+  it('<Main /> shows an honest empty telemetry state when usage is unavailable', () => {
     const component = new RawTemperatureMain({
       probes: [{ id: '1', name: 'Water', chart: {}, enable: false, notify: { enable: false } }],
       currentReading: {},
@@ -327,8 +354,10 @@ describe('Temperature controller ui', () => {
       calibrateSensor: jest.fn()
     })
 
-    expect(renderToStaticMarkup(component.probeList()[0].props.children[0])).toBe('')
-    window.FEATURE_FLAGS = {}
+    const html = renderToStaticMarkup(component.probeList()[0].props.children[0])
+    expect(html).toContain('No temperature readings yet')
+    expect(html).toContain('Sensor &amp; sampling')
+    expect(html).toContain('Control &amp; safety')
   })
 
   it('<Main /> toggles add probe form', () => {
@@ -427,7 +456,7 @@ describe('Temperature controller ui', () => {
     expect(component.state.defaultCalibrationPoint).toBe(76.5)
   })
 
-  it('<Main /> dismisses and submits calibration modal state', () => {
+  it('<Main /> dismisses and submits calibration modal state', async () => {
     const calibrateSensor = jest.fn()
     const component = new RawTemperatureMain({
       probes: tcState.tcs,
@@ -451,7 +480,18 @@ describe('Temperature controller ui', () => {
     component.dismissModal()
     expect(component.state).toMatchObject({ currentProbe: null, showCalibrate: false })
 
-    component.handleCalibrate(tcState.tcs[0], 76)
+    component.setState({ currentProbe: tcState.tcs[0], showCalibrate: true })
+    let finish
+    calibrateSensor.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const pending = component.handleCalibrate(tcState.tcs[0], 76)
+    expect(component.state.showCalibrate).toBe(true)
+    await component.handleCalibrate(tcState.tcs[0], 76)
+    expect(calibrateSensor).toHaveBeenCalledTimes(1)
+    finish(undefined)
+    expect(await pending).toBe(false)
+    expect(component.state.showCalibrate).toBe(true)
+    calibrateSensor.mockResolvedValueOnce({ type: 'TC_CALIBRATED' })
+    expect(await component.handleCalibrate(tcState.tcs[0], 76)).toBe(true)
     expect(calibrateSensor).toHaveBeenCalledWith('1', [{ expected: 76, observed: 77.4 }])
     expect(component.state).toMatchObject({ currentProbe: null, showCalibrate: false })
   })

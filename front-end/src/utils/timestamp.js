@@ -34,3 +34,15 @@ export const formatChartTime = (epoch) => {
   const d = new Date(epoch)
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 }
+
+export const chartTickFormatter = samples => {
+  const first = new Date(samples[0]?.ts)
+  const last = new Date(samples[samples.length - 1]?.ts)
+  const multipleDays = samples.length > 1 && first.toDateString() !== last.toDateString()
+  const tickDate = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: first.getFullYear() === last.getFullYear() ? undefined : 'numeric'
+  })
+  return ts => multipleDays ? tickDate.format(ts) + ' ' + formatChartTime(ts) : formatChartTime(ts)
+}

@@ -70,8 +70,14 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, dashboard: action.payload }
     case 'PH_PROBES_LOADED':
       return { ...state, phprobes: action.payload }
+    case 'PH_HISTORY_FAILED':
+      return { ...state, ph_history_errors: updateByID(state.ph_history_errors, action.payload.id, action.payload.error) }
     case 'PH_PROBE_READINGS_LOADED':
-      return { ...state, ph_readings: updateByID(state.ph_readings, action.payload.id, action.payload.readings) }
+      return {
+        ...state,
+        ph_history_errors: updateByID(state.ph_history_errors, action.payload.id, null),
+        ph_readings: updateByID(state.ph_readings, action.payload.id, action.payload.readings)
+      }
     case 'PH_PROBE_READING_COMPLETE':
       return { ...state, ph_reading: updateByID(state.ph_reading, action.payload.id, action.payload.reading) }
     case 'CAPABILITIES_LOADED':
@@ -97,7 +103,17 @@ export const rootReducer = (state = createInitialState(), action) => {
     case 'DISPLAY_LOADED':
       return { ...state, display: action.payload }
     case 'IMAGES_LOADED':
-      return { ...state, camera: updateCamera(state.camera, { images: action.payload }) }
+      return { ...state, camera: updateCamera(state.camera, { images: action.payload, imagesStatus: 'ready', imagesError: null }) }
+    case 'CAMERA_IMAGES_LOADING':
+      return { ...state, camera: updateCamera(state.camera, { imagesStatus: 'loading', imagesError: null }) }
+    case 'CAMERA_IMAGES_FAILED':
+      return { ...state, camera: updateCamera(state.camera, { imagesStatus: 'error', imagesError: action.payload }) }
+    case 'CAMERA_CAPTURE_LOADING':
+      return { ...state, camera: updateCamera(state.camera, { captureStatus: 'loading', captureError: null }) }
+    case 'CAMERA_CAPTURE_SUCCEEDED':
+      return { ...state, camera: updateCamera(state.camera, { captureStatus: 'ready', captureError: null }) }
+    case 'CAMERA_CAPTURE_FAILED':
+      return { ...state, camera: updateCamera(state.camera, { captureStatus: 'error', captureError: action.payload }) }
     case 'LATEST_IMAGE_LOADED':
       return { ...state, camera: updateCamera(state.camera, { latest: action.payload }) }
     case 'CAMERA_CONFIG_LOADED':
@@ -111,6 +127,7 @@ export const rootReducer = (state = createInitialState(), action) => {
     case 'JOURNAL_USAGE_LOADED':
       return { ...state, journal_usage: updateByID(state.journal_usage, action.payload.id, action.payload.data) }
     case 'JOURNAL_RECORDED':
+    case 'CAMERA_IMAGE_CAPTURED':
     case 'JOURNAL_UPDATED':
     case 'JOURNAL_LOADED':
     case 'CREDS_UPDATED':

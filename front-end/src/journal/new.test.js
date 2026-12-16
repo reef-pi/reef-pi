@@ -6,15 +6,18 @@ import 'isomorphic-fetch'
 const children = component => component.render().props.children
 
 describe('<New />', () => {
+  beforeEach(() => {
+    fetchMock.mockGlobal()
+  })
+
   afterEach(() => {
-    fetchMock.reset()
-    fetchMock.restore()
+    fetchMock.hardReset()
   })
 
   it('renders collapsed without a journal form', () => {
     const component = new RawNewJournal({ createJournal: jest.fn() })
     expect(() => component.render()).not.toThrow()
-    expect(children(component)[0].props.children).toBe('+')
+    expect(children(component)[0].props.open).toBe(false)
     expect(children(component)[1]).toBeUndefined()
     expect(New).toBeDefined()
   })
@@ -25,9 +28,16 @@ describe('<New />', () => {
       component.state = { ...component.state, ...update }
     })
     children(component)[0].props.onClick()
-    expect(children(component)[0].props.children).toBe('-')
+    expect(children(component)[0].props.open).toBe(true)
     expect(children(component)[1].type).toBe(JournalForm)
     expect(children(component)[1].props.onSubmit).toBe(component.handleSubmit)
+  })
+
+  it('starts expanded when opened from the empty state', () => {
+    const component = new RawNewJournal({ initiallyExpanded: true, createJournal: jest.fn() })
+
+    expect(component.state.add).toBe(true)
+    expect(children(component)[1].type).toBe(JournalForm)
   })
 
   it('toggles expanded state and resets draft values', () => {

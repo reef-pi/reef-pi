@@ -95,20 +95,51 @@ func (c *Controller) validate(l *Light) error {
 	return nil
 }
 
+type lightWorker struct {
+	quit, done chan struct{}
+}
+
+// Worker lifecycle changes are serialized by the controller lock.
+func (c *Controller) startLight(l Light) {
+	w := lightWorker{quit: make(chan struct{}), done: make(chan struct{})}
+	c.workers[l.ID] = w
+	go func() {
+		defer close(w.done)
+		c.Run(l, w.quit)
+	}()
+}
+
+func (c *Controller) stopLight(id string) {
+	if w, ok := c.workers[id]; ok {
+		close(w.quit)
+		// Wait for any in-flight write before clearing or reassigning the jack.
+		<-w.done
+		delete(c.workers, id)
+	}
+}
+
+func (c *Controller) clearLight(l Light) error {
+	values := make(map[int]float64)
+	for pin := range l.Channels {
+		values[pin] = 0
+	}
+	return c.jacks.Control(l.Jack, values)
+}
+
 func (c *Controller) Create(l Light) error {
+	c.Lock()
+	defer c.Unlock()
 	if err := c.validate(&l); err != nil {
 		return err
 	}
 	var err error
 	l, err = c.repo.Create(l)
 	if err != nil {
-		return nil
+		return err
 	}
 	c.statsMgr.Initialize(l.ID)
 	if l.Enable {
-		quit := make(chan struct{})
-		c.quitters[l.ID] = quit
-		go c.Run(l, quit)
+		c.startLight(l)
 	}
 	return nil
 }
@@ -120,34 +151,48 @@ func (c *Controller) Update(id string, l Light) error {
 	if err := c.validate(&l); err != nil {
 		return err
 	}
-	if err := c.repo.Update(id, l); err != nil {
+	old, err := c.Get(id)
+	if err != nil {
 		return err
 	}
-	quit, ok := c.quitters[l.ID]
-	if ok {
-		close(quit)
-		delete(c.quitters, l.ID)
+	c.stopLight(id)
+	if old.Enable && (!l.Enable || old.Jack != l.Jack) {
+		if err := c.clearLight(old); err != nil {
+			c.startLight(old)
+			return err
+		}
+	}
+	if err := c.repo.Update(id, l); err != nil {
+		if old.Enable {
+			c.startLight(old)
+		}
+		return err
 	}
 	if l.Enable {
-		quit := make(chan struct{})
-		c.quitters[l.ID] = quit
-		go c.Run(l, quit)
+		c.startLight(l)
 	}
 	return nil
 }
 
 func (c *Controller) Delete(id string) error {
-	_, err := c.Get(id)
+	c.Lock()
+	defer c.Unlock()
+	old, err := c.Get(id)
 	if err != nil {
 		return err
 	}
-	if err := c.repo.Delete(id); err != nil {
-		return err
+	c.stopLight(id)
+	if old.Enable {
+		if err := c.clearLight(old); err != nil {
+			c.startLight(old)
+			return err
+		}
 	}
-	quit, ok := c.quitters[id]
-	if ok {
-		close(quit)
-		delete(c.quitters, id)
+	if err := c.repo.Delete(id); err != nil {
+		if old.Enable {
+			c.startLight(old)
+		}
+		return err
 	}
 	return nil
 }

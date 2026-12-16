@@ -110,6 +110,8 @@ func (c *Controller) Create(p Probe) error {
 	if err := p.Validate(); err != nil {
 		return err
 	}
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	p, err := c.repo.Create(p)
 	if err != nil {
 		return err
@@ -117,9 +119,7 @@ func (c *Controller) Create(p Probe) error {
 	c.statsMgr.Initialize(p.ID)
 	if p.Enable {
 		p.CreateFeed(c.c.Telemetry())
-		quit := make(chan struct{})
-		c.quitters[p.ID] = quit
-		go c.Run(p, quit)
+		c.replacePollerLocked(p)
 	}
 	return nil
 }
@@ -129,40 +129,36 @@ func (c *Controller) Update(id string, p Probe) error {
 	if err := p.Validate(); err != nil {
 		return err
 	}
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	if err := c.repo.Update(id, p); err != nil {
 		return err
 	}
-	quit, ok := c.quitters[p.ID]
-	if ok {
-		close(quit)
-		delete(c.quitters, p.ID)
-	}
 	if p.Enable {
 		p.CreateFeed(c.c.Telemetry())
-		quit := make(chan struct{})
-		c.quitters[p.ID] = quit
-		go c.Run(p, quit)
+	}
+	c.replacePollerLocked(p)
+	// Save the last sample after the poller exits. Stop only flushes active workers.
+	if !p.Enable && c.statsMgr.IsLoaded(id) {
+		return c.statsMgr.Save(id)
 	}
 	return nil
 }
 
 func (c *Controller) Delete(id string) error {
-	c.Lock()
-	defer c.Unlock()
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	if err := c.repo.Delete(id); err != nil {
 		return err
 	}
+	c.replacePollerLocked(Probe{ID: id})
 	if err := c.statsMgr.Delete(id); err != nil {
 		log.Println("ERROR: ph subsystem: Failed to delete readings for probe:", id)
 	}
 
+	c.Lock()
 	delete(c.calibrators, id)
-
-	quit, ok := c.quitters[id]
-	if ok {
-		close(quit)
-		delete(c.quitters, id)
-	}
+	c.Unlock()
 	return nil
 }
 
@@ -173,17 +169,20 @@ func (c *Controller) Read(p Probe) (float64, error) {
 	} else {
 		v1, err := c.ais.Read(p.AnalogInput)
 		if err != nil {
-			return 0, nil
+			return 0, fmt.Errorf("pH probe %q failed to read analog input %q: %w", p.Name, p.AnalogInput, err)
 		}
 		v = v1
 	}
 	if p.Transformer != "" {
 		expr, err := govaluate.NewEvaluableExpression(p.Transformer)
+		if err != nil {
+			return -1, fmt.Errorf("pH probe %q has invalid transformer %q: %w", p.Name, p.Transformer, err)
+		}
 		parameters := make(map[string]interface{}, 1)
 		parameters["v"] = v
 		result, err := expr.Evaluate(parameters)
 		if err != nil {
-			return -1, err
+			return -1, fmt.Errorf("pH probe %q failed to evaluate transformer %q: %w", p.Name, p.Transformer, err)
 		}
 		log.Println("ph subsystem executing transform:", p.Transformer, "with value:", v, "result:", result)
 		v1, ok := result.(float64)
@@ -196,6 +195,10 @@ func (c *Controller) Read(p Probe) (float64, error) {
 }
 
 func (c *Controller) Run(p Probe, quit chan struct{}) error {
+	return c.run(p, quit, false)
+}
+
+func (c *Controller) run(p Probe, quit <-chan struct{}, managed bool) error {
 	if p.Period <= 0 {
 		log.Printf("ERROR: ph subsystem. Invalid period set for probe:%s. Expected positive, found:%d\n", p.Name, p.Period)
 		return fmt.Errorf("invalid period: %d for probe: %s", p.Period, p.Name)
@@ -216,6 +219,12 @@ func (c *Controller) Run(p Probe, quit chan struct{}) error {
 				}
 				if p.WithinRange(reading) {
 					p.Enable = false
+					if managed {
+						// The managed worker is joined while lifecycleMu is held.
+						// Persist its one-shot completion without re-entering Update,
+						// which would wait on that same lifecycle lock.
+						return c.repo.Update(p.ID, p)
+					}
 					return c.Update(p.ID, p)
 				}
 			}
@@ -254,6 +263,8 @@ func (c *Controller) checkAndControl(p Probe) (float64, error) {
 }
 
 func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	p, err := c.Get(id)
 	if err != nil {
 		return err
@@ -262,23 +273,36 @@ func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
 		return fmt.Errorf("Probe must be disabled from automatic polling before running calibration")
 	}
 
-	var cal hal.Calibrator
+	c.Lock()
+	defer c.Unlock()
+	return c.saveCalibrationLocked(id, ms)
+}
+
+func probeCalibrator(ms []hal.Measurement) (hal.Calibrator, error) {
 	if len(ms) == 3 {
-		cal, err = newThreePointCalibrator(ms)
-	} else {
-		cal, err = hal.CalibratorFactory(ms)
+		return newThreePointCalibrator(ms)
 	}
+	if len(ms) == 2 && ms[0].Observed == ms[1].Observed {
+		return nil, fmt.Errorf("two-point calibration requires distinct observed values")
+	}
+	return hal.CalibratorFactory(ms)
+}
+
+func (c *Controller) saveCalibrationLocked(id string, ms []hal.Measurement) error {
+	cal, err := probeCalibrator(ms)
 	if err != nil {
 		return err
 	}
-	c.Lock()
-	defer c.Unlock()
-
-	c.calibrators[p.ID] = cal
-	return c.repo.SaveCalibration(p.ID, ms)
+	if err := c.repo.SaveCalibration(id, ms); err != nil {
+		return err
+	}
+	c.calibrators[id] = cal
+	return nil
 }
 
 func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	p, err := c.Get(id)
 	if err != nil {
 		return err
@@ -287,6 +311,8 @@ func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
 		return fmt.Errorf("Probe must be disabled from automatic polling before running calibration")
 	}
 
+	c.Lock()
+	defer c.Unlock()
 	var calibration []hal.Measurement
 
 	//Append to existing calibration unless the point is the mid point.
@@ -307,22 +333,8 @@ func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
 		}
 		calibration = filtered
 	}
-	c.Lock()
-	defer c.Unlock()
-
 	calibration = append(calibration, hal.Measurement{Expected: point.Expected, Observed: point.Observed})
-
-	var cal hal.Calibrator
-	if len(calibration) == 3 {
-		cal, err = newThreePointCalibrator(calibration)
-	} else {
-		cal, err = hal.CalibratorFactory(calibration)
-	}
-	if err != nil {
-		return err
-	}
-	c.calibrators[p.ID] = cal
-	return c.repo.SaveCalibration(p.ID, calibration)
+	return c.saveCalibrationLocked(id, calibration)
 }
 
 func (p Probe) CreateFeed(t telemetry.Telemetry) {

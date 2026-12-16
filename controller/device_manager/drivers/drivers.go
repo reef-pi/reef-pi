@@ -20,7 +20,8 @@ type Drivers struct {
 	sync.Mutex
 	drivers       map[string]hal.Driver
 	store         *driverRepository
-	pwm_freq      int
+	pwmFrequency  int
+	devMode       bool
 	bus           i2c.Bus
 	t             telemetry.Telemetry
 	isRaspberryPi bool
@@ -33,11 +34,12 @@ func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemet
 		return nil, err
 	}
 	d := &Drivers{
-		drivers:  make(map[string]hal.Driver),
-		store:    repository,
-		pwm_freq: s.RPI_PWMFreq,
-		bus:      bus,
-		t:        t,
+		drivers:      make(map[string]hal.Driver),
+		store:        repository,
+		pwmFrequency: s.RPI_PWMFreq,
+		devMode:      s.Capabilities.DevMode,
+		bus:          bus,
+		t:            t,
 	}
 	stats, sErr := host.Info()
 	log.Println("Debug: host arch:", stats.KernelArch)
@@ -210,6 +212,7 @@ func (d *Drivers) ListAll() ([]Driver, error) {
 		return nil, err
 	}
 	if dr, ok := d.drivers[_rpi]; ok {
+		piDriver := d.builtInDriver()
 		piDriver.loadPinMap(dr)
 		ds = append(ds, piDriver)
 	}

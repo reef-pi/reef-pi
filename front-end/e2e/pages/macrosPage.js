@@ -1,5 +1,5 @@
 const { expect } = require('@playwright/test')
-const { expectValidationVisible } = require('../fixtures/e2eAssertions')
+const { expectValidationVisible, confirmDialog } = require('../fixtures/e2eAssertions')
 const { selectByLabelOrValue } = require('./connectorsPage')
 
 class MacrosPage {
@@ -19,7 +19,7 @@ class MacrosPage {
   }
 
   async openAddForm () {
-    const nameInput = this.page.locator('.add-macro [name="name"]')
+    const nameInput = this.page.getByTestId('smoke-macro-name')
     if (!await nameInput.isVisible()) {
       await this.page.getByTestId('smoke-macro-add-toggle').click()
     }
@@ -68,6 +68,47 @@ class MacrosPage {
     await this.page.locator('[name="steps.2.title"]').fill('Feed complete')
     await this.page.locator('[name="steps.2.message"]').fill('Resume normal equipment schedule.')
     await this.submitMacro(name, nameInput)
+  }
+
+  async createEquipmentMacro (name, equipmentName, action) {
+    const nameInput = await this.openAddForm()
+    await nameInput.fill(name)
+    await this.page.getByTestId('smoke-macro-add-step').click()
+    await selectByLabelOrValue(this.page.locator('[name="steps.0.type"]'), 'equipment')
+    await selectByLabelOrValue(this.page.locator('[name="steps.0.id"]'), equipmentName)
+    await selectByLabelOrValue(this.page.locator('[name="steps.0.on"]'), action)
+    await this.submitMacro(name, nameInput)
+  }
+
+  async findMacro (name) {
+    const response = await this.page.request.get('/api/macros')
+    await expect(response).toBeOK()
+    const macro = (await response.json()).find(item => item.name === name)
+    expect(macro).toBeTruthy()
+    return macro
+  }
+
+  async run (name) {
+    const macro = await this.findMacro(name)
+    await this.page.getByTestId(`smoke-macro-run-${macro.id}`).click()
+  }
+
+  async openAction (name, action) {
+    await this.page.getByRole('button', { name: `Actions for ${name}` }).click()
+    await this.page.getByRole('menuitem', { name: action }).click()
+  }
+
+  async rename (name, newName) {
+    await this.openAction(name, 'Edit')
+    await this.page.getByTestId('smoke-macro-name').fill(newName)
+    await this.page.getByTestId('smoke-macro-submit').click()
+    await expect(this.page.locator('body')).toContainText(newName)
+  }
+
+  async remove (name) {
+    await this.openAction(name, 'Delete')
+    await confirmDialog(this.page)
+    await expect(this.page.getByRole('button', { name: `Actions for ${name}` })).toHaveCount(0)
   }
 
   async expectMissingStepValidation () {

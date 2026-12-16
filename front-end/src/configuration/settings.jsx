@@ -11,14 +11,27 @@ import ThemePicker from '../../design-system/ui_kits/reef-pi-app/shell/ThemePick
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
+// FormField supplies the input id and accessibility attributes to its direct child.
+function AddressInput ({ children, ...input }) {
+  return (
+    <div className='reefpi-settings-address'>
+      {children}
+      <Input {...input} />
+    </div>
+  )
+}
+
 export class RawSettings extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
       capabilities: props.capabilities,
       settings: props.settings,
+      settingsSource: props.settings,
+      capabilitiesSource: props.capabilities,
       currentLanguage: i18n.language,
-      updated: false
+      updated: false,
+      saveState: 'idle'
     }
     this.updateCheckbox = this.updateCheckbox.bind(this)
     this.showCapabilities = this.showCapabilities.bind(this)
@@ -35,6 +48,8 @@ export class RawSettings extends React.Component {
     this.checkBoxComponent = this.checkBoxComponent.bind(this)
   }
 
+  // Adopt settings from props only when the props actually changed (e.g. after a fetch), and never
+  // while the user has unsaved edits. Re-deriving on every render would discard local edits.
   static getDerivedStateFromProps (props, oldState) {
     if (props.settings === undefined || props.settings === null) {
       return null
@@ -42,17 +57,23 @@ export class RawSettings extends React.Component {
     if (Object.keys(props.settings).length === 0) {
       return null
     }
-    return ({
+    if (props.settings === oldState.settingsSource && props.capabilities === oldState.capabilitiesSource) {
+      return null
+    }
+    const sources = { settingsSource: props.settings, capabilitiesSource: props.capabilities }
+    if (oldState.updated) {
+      return sources
+    }
+    return {
+      ...sources,
       capabilities: props.capabilities,
-      settings: props.settings,
-      currentLanguage: oldState.currentLanguage,
-      updated: false
-    })
+      settings: props.settings
+    }
   }
 
   checkBoxComponent (attr) {
     return (
-      <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
+      <div className='reefpi-check'>
         <input
           type='checkbox'
           id={attr}
@@ -88,7 +109,7 @@ export class RawSettings extends React.Component {
         ...this.state.settings,
         health_check: notify
       }
-      this.setState({ settings, updated: true })
+      this.setState({ settings, updated: true, saveState: 'idle' })
     }
     return this.state
   }
@@ -101,7 +122,8 @@ export class RawSettings extends React.Component {
       }
       this.setState({
         settings,
-        updated: true
+        updated: true,
+        saveState: 'idle'
       })
     }.bind(this)
   }
@@ -113,7 +135,8 @@ export class RawSettings extends React.Component {
     }
     this.setState({
       settings,
-      updated: true
+      updated: true,
+      saveState: 'idle'
     })
   }
 
@@ -146,7 +169,8 @@ export class RawSettings extends React.Component {
     }
     this.setState({
       settings,
-      updated: true
+      updated: true,
+      saveState: 'idle'
     })
   }
 
@@ -162,7 +186,7 @@ export class RawSettings extends React.Component {
   }
 
   showCapabilities () {
-    return <Capabilities capabilities={this.state.capabilities} update={this.updateCapabilities} />
+    return <Capabilities capabilities={this.state.settings.capabilities} hidden={['dev_mode']} update={this.updateCapabilities} />
   }
 
   updateCapabilities (capabilities) {
@@ -172,7 +196,8 @@ export class RawSettings extends React.Component {
     }
     this.setState({
       settings,
-      updated: true
+      updated: true,
+      saveState: 'idle'
     })
   }
 
@@ -180,12 +205,19 @@ export class RawSettings extends React.Component {
     let settings = this.state.settings
     if (SettingsSchema.isValidSync(settings)) {
       settings = SettingsSchema.cast(settings)
-      this.setState({ updated: false, settings })
-      this.props.updateSettings(settings)
-      showUpdateSuccessful()
-      return
+      this.setState({ saveState: 'saving', settings })
+      return Promise.resolve(this.props.updateSettings(settings))
+        .then(() => {
+          this.setState({ updated: false, saveState: 'saved', settings })
+          showUpdateSuccessful()
+        })
+        .catch(err => {
+          this.setState({ updated: true, saveState: 'error' })
+          showError(err?.message || i18n.t('configuration:save_failed'))
+        })
     }
-    SettingsSchema.validate(settings).catch(err => {
+    return SettingsSchema.validate(settings).catch(err => {
+      this.setState({ updated: true, saveState: 'error' })
       showError(err.errors.join(','))
     })
   }
@@ -202,7 +234,8 @@ export class RawSettings extends React.Component {
       }
       this.setState({
         settings,
-        updated: true
+        updated: true,
+        saveState: 'idle'
       })
     }.bind(this)
     return (
@@ -228,98 +261,119 @@ export class RawSettings extends React.Component {
       )
     }
 
-    const updateVariant = this.state.updated ? 'danger' : 'primary'
+    const https = !!this.state.settings.https
+    const saveMessage = this.state.saveState === 'saving'
+      ? i18n.t('configuration:saving', { defaultValue: 'Saving' })
+      : this.state.saveState === 'saved'
+        ? i18n.t('configuration:changes_saved', { defaultValue: 'Changes saved' })
+        : this.state.saveState === 'error'
+          ? i18n.t('configuration:save_failed', { defaultValue: 'Save failed' })
+          : this.state.updated
+            ? i18n.t('configuration:unsaved_changes', { defaultValue: 'Unsaved changes' })
+            : ''
+    const capabilityCheck = capability => (
+      <div className='reefpi-check'>
+        <input
+          type='checkbox'
+          id={'update-' + capability}
+          checked={!!this.state.settings.capabilities[capability]}
+          onChange={event => this.updateCapabilities({
+            ...this.state.settings.capabilities,
+            [capability]: event.target.checked
+          })}
+        />
+        <label htmlFor={'update-' + capability}>{i18n.t('capabilities:' + capability)}</label>
+      </div>
+    )
 
     return (
-      <div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)' }}>
-          {this.toRow('name')}
-          {this.toRow('interface')}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', marginTop: 'var(--reefpi-space-sm)' }}>
-          <FormField label={i18n.t('configuration:settings:address')}>
-            <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
-              <div style={{ display: 'flex', gap: 0 }}>
-                <Button
-                  variant='secondary'
-                  style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', borderRadius: 'var(--reefpi-radius-sm) 0 0 var(--reefpi-radius-sm)' }}
-                  onClick={this.handleSetProtocolHttp}
-                  type='button'
-                >
-                  http://
-                </Button>
-                <Button
-                  variant='secondary'
-                  style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem', borderRadius: '0 var(--reefpi-radius-sm) var(--reefpi-radius-sm) 0' }}
-                  onClick={this.handleSetProtocolHttps}
-                  type='button'
-                >
-                  https://
-                </Button>
-              </div>
-              <Input
-                type='text'
-                onChange={this.handleSetAddress}
-                value={this.state.settings.address}
-                id='to-row-address'
-              />
-            </div>
-          </FormField>
-          {this.toRow('rpi_pwm_freq')}
-        </div>
-        <div style={{ marginTop: 'var(--reefpi-space-sm)' }}>
-          <FormField label={i18n.t('language:language')}>
-            <Select
-              value={this.state.currentLanguage}
-              onChange={this.handleSetLang}
-              id='app-language'
-            >
-              <option value='en'>{i18n.t('language:en')}</option>
-              <option value='fr'>{i18n.t('language:fr')}</option>
-              <option value='es'>{i18n.t('language:es')}</option>
-              <option value='pt'>{i18n.t('language:pt')}</option>
-              <option value='de'>{i18n.t('language:de')}</option>
-              <option value='it'>{i18n.t('language:it')}</option>
-              <option value='nl'>{i18n.t('language:nl')}</option>
-              <option value='hi'>{i18n.t('language:hi')}</option>
-              <option value='fa'>{i18n.t('language:fa')}</option>
-              <option value='zh'>{i18n.t('language:zh')}</option>
-            </Select>
-          </FormField>
-        </div>
-
-        <div style={{ marginTop: 'var(--reefpi-space-sm)' }}>
-          <div style={{ display: 'flex', gap: 'var(--reefpi-space-sm)', flexWrap: 'wrap' }}>
-            {this.checkBoxComponent('display')}
-            {this.showDisplay()}
+      <div className='reefpi-core-page'>
+        <section className='reefpi-section-card' aria-labelledby='settings-controller-title'>
+          <h2 id='settings-controller-title' className='reefpi-section-title'>{i18n.t('configuration:section_controller', { defaultValue: 'Controller' })}</h2>
+          <div className='reefpi-settings-grid'>
+            {this.toRow('name')}
+            {this.toRow('interface')}
+            <FormField id='to-row-address' label={i18n.t('configuration:settings:address')}>
+              <AddressInput type='text' onChange={this.handleSetAddress} value={this.state.settings.address}>
+                <div className='reefpi-settings-protocol' role='group' aria-label={i18n.t('configuration:settings:protocol', { defaultValue: 'Protocol' })}>
+                  <Button
+                    className='reefpi-settings-protocol__button reefpi-settings-protocol__button--first'
+                    variant={https ? 'secondary' : 'primary'}
+                    aria-pressed={!https}
+                    onClick={this.handleSetProtocolHttp}
+                    type='button'
+                  >
+                    http://
+                  </Button>
+                  <Button
+                    className='reefpi-settings-protocol__button reefpi-settings-protocol__button--last'
+                    variant={https ? 'primary' : 'secondary'}
+                    aria-pressed={https}
+                    onClick={this.handleSetProtocolHttps}
+                    type='button'
+                  >
+                    https://
+                  </Button>
+                </div>
+              </AddressInput>
+            </FormField>
+            {this.toRow('rpi_pwm_freq')}
+            <FormField label={i18n.t('language:language')}>
+              <Select
+                value={this.state.currentLanguage}
+                onChange={this.handleSetLang}
+                id='app-language'
+              >
+                <option value='en'>{i18n.t('language:en')}</option>
+                <option value='fr'>{i18n.t('language:fr')}</option>
+                <option value='es'>{i18n.t('language:es')}</option>
+                <option value='pt'>{i18n.t('language:pt')}</option>
+                <option value='de'>{i18n.t('language:de')}</option>
+                <option value='it'>{i18n.t('language:it')}</option>
+                <option value='nl'>{i18n.t('language:nl')}</option>
+                <option value='hi'>{i18n.t('language:hi')}</option>
+                <option value='fa'>{i18n.t('language:fa')}</option>
+                <option value='zh'>{i18n.t('language:zh')}</option>
+              </Select>
+            </FormField>
           </div>
-        </div>
+        </section>
 
-        <div style={{ display: 'flex', gap: 'var(--reefpi-space-sm)', flexWrap: 'wrap', marginTop: 'var(--reefpi-space-sm)' }}>
-          {this.checkBoxComponent('notification')}
-          {this.checkBoxComponent('pprof')}
-          {this.checkBoxComponent('prometheus')}
-          {this.checkBoxComponent('cors')}
-        </div>
-        <hr />
-        <div>
+        <section className='reefpi-section-card' aria-labelledby='settings-appearance-title'>
+          <h2 id='settings-appearance-title' className='reefpi-section-title'>{i18n.t('configuration:section_appearance', { defaultValue: 'Appearance' })}</h2>
           <ThemePicker />
-        </div>
-        <hr />
-        <div>
-          <label style={{ fontSize: '1.25rem', fontWeight: 400 }}>
-            {i18n.t('capabilities')}
-          </label>
+        </section>
+
+        <section className='reefpi-section-card' aria-labelledby='settings-capabilities-title'>
+          <h2 id='settings-capabilities-title' className='reefpi-section-title'>{i18n.t('configuration:section_capabilities', { defaultValue: 'Capabilities' })}</h2>
           {this.showCapabilities()}
-        </div>
-        <div>{this.showHealthNotify()}</div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-sm)' }}>
+        </section>
+
+        <section id='settings-advanced' className='reefpi-section-card' aria-labelledby='settings-advanced-title'>
+          <h2 id='settings-advanced-title' className='reefpi-section-title'>{i18n.t('configuration:section_advanced', { defaultValue: 'Advanced' })}</h2>
+          <div className='reefpi-check-grid'>
+            {this.checkBoxComponent('display')}
+            {this.checkBoxComponent('notification')}
+            {this.checkBoxComponent('pprof')}
+            {this.checkBoxComponent('prometheus')}
+            {this.checkBoxComponent('cors')}
+            {capabilityCheck('dev_mode')}
+          </div>
+          {this.showDisplay()}
+          <div className='reefpi-settings-health'>
+            {this.showHealthNotify()}
+          </div>
+        </section>
+
+        <div className='reefpi-save-bar'>
+          <span role='status' aria-live='polite' aria-atomic='true'>{saveMessage}</span>
           <Button
-            variant={updateVariant}
+            variant={this.state.updated ? 'primary' : 'secondary'}
+            disabled={!this.state.updated || this.state.saveState === 'saving'}
             onClick={this.handleUpdate}
             id='systemUpdateSettings'
           >
-            {i18n.t('update')}
+            {i18n.t('configuration:save_changes', { defaultValue: 'Save changes' })}
           </Button>
         </div>
       </div>

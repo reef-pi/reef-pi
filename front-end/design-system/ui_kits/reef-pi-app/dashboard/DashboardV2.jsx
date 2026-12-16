@@ -1,3 +1,4 @@
+import { configuredRange } from 'utils/configured_range'
 import React, { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import SystemStrip from './SystemStrip'
@@ -6,21 +7,11 @@ import TemperatureTile from './TemperatureTile'
 import PhTile from './PhTile'
 import AtoTile from './AtoTile'
 import EquipmentStrip from './EquipmentStrip'
+import SetupPanel from './SetupPanel'
 import { useAlertsStore } from '../hooks/useAlertsStore'
+import i18n from 'utils/i18n'
 
-/*
- * Composed dashboard layout for the dashboard_v2 flag.
- *
- * Usage (in the host app):
- *   <DashboardV2 equipment={items} onToggle={fn} sseEndpoint="/api/alerts">
- *     <LegacyDashboard />   ← rendered when flag is off
- *   </DashboardV2>
- *
- * The component self-guards: when window.FEATURE_FLAGS?.dashboard_v2 is falsy
- * it renders children (the original dashboard) unchanged.
- *
- * Removal ticket: schedule for 2 releases after QA sign-off (flag flipped to true).
- */
+/* Composed dashboard layout for the reef-pi overview. */
 
 // Maps tile metric keys → alert store title keywords for matching
 const METRIC_KEYWORDS = {
@@ -50,24 +41,19 @@ const DASHBOARD_CONFIG_KEY = 'dashboard_config'
 const RESOURCE_META = {
   temperature: {
     aliases: ['temperature', 'temperatures', 'tcs', 'temp', 'temp_current', 'temp_historical'],
-    title: 'Temperature',
-    copy: 'No temperature probe is selected for this chart.',
-    action: 'Configure temperature probe',
     href: '/temperature'
   },
   ph: {
     aliases: ['ph', 'phprobes', 'ph_current', 'ph_historical', 'ph_usage'],
-    title: 'pH',
-    copy: 'No pH probe is selected for this chart.',
-    action: 'Configure pH probe',
     href: '/ph'
   },
   ato: {
     aliases: ['ato', 'atos'],
-    title: 'ATO',
-    copy: 'No ATO controller is selected for this chart.',
-    action: 'Configure ATO',
     href: '/ato'
+  },
+  equipment: {
+    aliases: ['equipment'],
+    href: '/equipment'
   }
 }
 
@@ -119,6 +105,14 @@ function tileStateFor (config, resource, items) {
   return { configured: false, orphan: { resource, id: String(subscription.id) } }
 }
 
+function configuredItemFor (config, resource, items = []) {
+  const subscription = subscriptionFor(config, resource)
+  if (subscription?.id != null && subscription.id !== '') {
+    return items.find(item => String(item.id) === String(subscription.id)) || null
+  }
+  return items[0] || null
+}
+
 function pruneDashboardConfig (config, orphans) {
   if (!config || !orphans.length) return { config, changed: false }
   const orphaned = new Set(orphans.map(item => `${item.resource}:${item.id}`))
@@ -151,81 +145,40 @@ function pruneDashboardConfig (config, orphans) {
   return { config: next, changed }
 }
 
-function NotConfiguredTile ({ resource }) {
-  const meta = RESOURCE_META[resource]
-  return (
-    <div
-      data-testid={`dashboard-tile-${resource}`}
-      style={{
-        background: 'var(--reefpi-color-surface-elevated)',
-        border: '1px solid var(--reefpi-color-border)',
-        borderRadius: 'var(--reefpi-radius-md)',
-        minHeight: resource === 'temperature' ? '320px' : '220px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '0.75rem',
-        padding: '1rem',
-        textAlign: 'center',
-        fontFamily: 'var(--reefpi-font-app)'
-      }}
-    >
-      <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--reefpi-color-text-muted)' }}>
-        {meta.title}
-      </div>
-      <div style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--reefpi-color-text)' }}>Not configured</div>
-      <div style={{ fontSize: '0.8rem', color: 'var(--reefpi-color-text-muted)', maxWidth: '18rem' }}>{meta.copy}</div>
-      <a
-        href={meta.href}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '44px',
-          padding: '0 1rem',
-          borderRadius: 'var(--reefpi-radius-sm)',
-          background: 'var(--reefpi-color-brand)',
-          color: 'var(--reefpi-color-on-brand, #fff)',
-          textDecoration: 'none',
-          fontSize: '0.85rem',
-          fontWeight: 600
-        }}
-      >
-        {meta.action}
-      </a>
-    </div>
-  )
-}
-
-NotConfiguredTile.propTypes = {
-  resource: PropTypes.oneOf(Object.keys(RESOURCE_META)).isRequired
+function setupItem (resource) {
+  return {
+    id: resource,
+    title: i18n.t(`dashboard:setup_${resource}`, { defaultValue: `Set up ${resource}` }),
+    description: i18n.t(`dashboard:setup_${resource}_description`, { defaultValue: `Configure ${resource} to show it on the dashboard.` }),
+    href: RESOURCE_META[resource].href
+  }
 }
 
 export default function DashboardV2 ({
+  children,
   equipment,
+  capabilities,
   temperatureControllers,
   phProbes,
   atos,
   onToggle,
+  refreshEquipment,
   onConfigure,
   sseEndpoint,
   globalRange,
-  targetAtoLevel,
-  children
+  targetAtoLevel
 }) {
   const { alerts } = useAlertsStore({ sseEndpoint })
   const [configRevision, setConfigRevision] = useState(0)
   const [alertCenterOpen, setAlertCenterOpen] = useState(false)
 
-  if (!window.FEATURE_FLAGS?.dashboard_v2) {
-    return children ?? null
-  }
-
   const dashboardConfig = useMemo(() => readDashboardConfig(), [configRevision])
   const tempState = tileStateFor(dashboardConfig, 'temperature', temperatureControllers)
   const phState = tileStateFor(dashboardConfig, 'ph', phProbes)
   const atoState = tileStateFor(dashboardConfig, 'ato', atos)
+  const temperatureController = configuredItemFor(dashboardConfig, 'temperature', temperatureControllers)
+  const phProbe = configuredItemFor(dashboardConfig, 'ph', phProbes)
+  const ato = configuredItemFor(dashboardConfig, 'ato', atos)
   const orphans = [tempState.orphan, phState.orphan, atoState.orphan].filter(Boolean)
 
   useEffect(() => {
@@ -246,6 +199,13 @@ export default function DashboardV2 ({
   const tempAlert = toTileAlert(firstAlertFor(activeAlerts, 'temperature.display'))
   const phAlert = toTileAlert(firstAlertFor(activeAlerts, 'ph.display'))
   const atoAlert = toTileAlert(firstAlertFor(activeAlerts, 'ato.reservoir'))
+  const enabled = resource => capabilities?.[resource] !== false
+  const setupItems = [
+    !tempState.configured && enabled('temperature') ? setupItem('temperature') : null,
+    !phState.configured && enabled('ph') ? setupItem('ph') : null,
+    !atoState.configured && enabled('ato') ? setupItem('ato') : null,
+    !(equipment || []).length && enabled('equipment') ? setupItem('equipment') : null
+  ].filter(Boolean)
 
   return (
     <div
@@ -267,45 +227,76 @@ export default function DashboardV2 ({
         onResetDashboardConfig={handleResetDashboardConfig}
       />
       <AlertCenter open={alertCenterOpen} onClose={() => setAlertCenterOpen(false)} />
+      {children}
+      <SetupPanel items={setupItems} />
 
       {/* Primary metric row */}
-      <div className='row' style={{ margin: 0, gap: '1rem', display: 'flex', flexWrap: 'wrap' }}>
-        <div style={{ flex: '2 1 300px', minWidth: 0 }}>
-          {tempState.configured
-            ? <div data-testid='dashboard-tile-temperature'><TemperatureTile globalRange={globalRange} alert={tempAlert} /></div>
-            : <NotConfiguredTile resource='temperature' />}
+      {(tempState.configured || phState.configured) && (
+        <div className='row' style={{ margin: 0, gap: '1rem', display: 'flex', flexWrap: 'wrap' }}>
+          {tempState.configured && (
+            <div style={{ flex: '2 1 300px', minWidth: 0 }}>
+              <div data-testid='dashboard-tile-temperature'>
+                <TemperatureTile
+                  globalRange={globalRange}
+                  label={temperatureController?.name}
+                  unit={temperatureController?.fahrenheit === false ? '°C' : '°F'}
+                  safe={temperatureController?.control === false ? null : configuredRange(temperatureController?.min, temperatureController?.max)}
+                  warn={temperatureController?.notify?.enable ? configuredRange(temperatureController.notify.min, temperatureController.notify.max) : undefined}
+                  critical={configuredRange(temperatureController?.chart?.ymin, temperatureController?.chart?.ymax)}
+                  period={temperatureController?.period}
+                  alert={tempAlert}
+                  refreshEquipment={refreshEquipment}
+                />
+              </div>
+            </div>
+          )}
+          {phState.configured && (
+            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+              <div data-testid='dashboard-tile-ph'>
+                <PhTile
+                  globalRange={globalRange}
+                  band={configuredRange(phProbe?.min, phProbe?.max)}
+                  unit={phProbe?.chart?.unit || ''}
+                  period={phProbe?.period}
+                  alert={phAlert}
+                />
+              </div>
+            </div>
+          )}
         </div>
-        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-          {phState.configured
-            ? <div data-testid='dashboard-tile-ph'><PhTile globalRange={globalRange} alert={phAlert} /></div>
-            : <NotConfiguredTile resource='ph' />}
-        </div>
-      </div>
+      )}
 
       {/* Secondary metric row */}
-      <div className='row' style={{ margin: 0 }}>
-        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-          {atoState.configured
-            ? <div data-testid='dashboard-tile-ato'><AtoTile globalRange={globalRange} targetLevel={targetAtoLevel} alert={atoAlert} /></div>
-            : <NotConfiguredTile resource='ato' />}
+      {atoState.configured && (
+        <div className='row' style={{ margin: 0 }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+            <div data-testid='dashboard-tile-ato'><AtoTile globalRange={globalRange} targetLevel={targetAtoLevel} period={ato?.period} alert={atoAlert} /></div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Equipment strip — full width footer */}
-      <EquipmentStrip items={equipment} onToggle={onToggle} />
+      {(equipment || []).length > 0 && <EquipmentStrip items={equipment} onToggle={onToggle} />}
     </div>
   )
 }
 
 DashboardV2.propTypes = {
+  children: PropTypes.node,
   equipment: PropTypes.array,
+  capabilities: PropTypes.shape({
+    temperature: PropTypes.bool,
+    ph: PropTypes.bool,
+    ato: PropTypes.bool,
+    equipment: PropTypes.bool
+  }),
   temperatureControllers: PropTypes.array,
   phProbes: PropTypes.array,
   atos: PropTypes.array,
   onToggle: PropTypes.func,
+  refreshEquipment: PropTypes.func,
   onConfigure: PropTypes.func,
   sseEndpoint: PropTypes.string,
   globalRange: PropTypes.string,
-  targetAtoLevel: PropTypes.number,
-  children: PropTypes.node
+  targetAtoLevel: PropTypes.number
 }

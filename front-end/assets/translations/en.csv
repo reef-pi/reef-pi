@@ -13,6 +13,7 @@ charts,Charts
 clear,Clear
 columns,Columns
 configure,Configure
+configured,Configured
 delete,Delete
 devmode_warning,In DevMode
 disabled,Disabled
@@ -43,6 +44,7 @@ minimum,Minimum
 name,Name
 no,No
 none,None
+not_configured,Not configured
 off,Off
 ok,Ok
 on,On
@@ -72,7 +74,10 @@ update,Update
 upgrade_reef_pi,Upgrade reef-pi to version
 width,Width
 yes,Yes
+ato:actions,Actions for {{name}}
+ato:add_ato,Add ATO
 ato:alert_after,Alert After
+ato:alert_summary,After {{seconds}} s pump-on time
 ato:ato_usage,ATO Usage
 ato:chk_freq,Check Frequency
 ato:control,Control
@@ -82,13 +87,32 @@ ato:controlmacro,Macro
 ato:controlnothing,Nothing
 ato:debounce,Debounce
 ato:disable_on_alert,Disable on alert
-ato:reset_usage,Reset
+ato:empty_body,Connect a water level sensor to automate top-off dosing.
+ato:empty_title,No ATO configured
+ato:empty_usage,No top-off usage yet. Usage appears after reef-pi commands the configured target.
+ato:helper_pump,Choose what reef-pi commands when the inlet requests top-off. The target stays unavailable until a control type is selected.
+ato:helper_safety,Alerts use accumulated pump-on time. Disable on alert stops this controller after that alert threshold is reached.
+ato:helper_sensor,Choose the water-level inlet and how reef-pi filters repeated readings.
+ato:no_automatic_control,No automatic control
+ato:pump_control,Pump control
+ato:reset_usage,Reset usage
+ato:safety_alerts,Safety & alerts
+ato:sensor_timing,Sensor & timing
 ato:title_delete,Delete {{name}} ?
 ato:total_seconds_pump_on,Total number of seconds ato pump is on
 ato:warn_delete,This action will delete ATO {{name}}
 ato:warn_reset,This action will reset usage data for ATO {{name}}
+camera:capture_error,Image capture failed.
 camera:capture_flags,Capture flags
+camera:capture_pending,Capturing…
+camera:empty_body,Capture an image to get started.
+camera:empty_title,No images yet
 camera:enable,Enable
+camera:images_error,Images could not be loaded.
+camera:images_loading,Loading images…
+camera:latest_image_alt,Latest camera image
+camera:retry_capture,Retry capture
+camera:retry_images,Retry
 camera:take_photo,Take Photo!
 camera:target_dir,Image Directory
 camera:tick_interval,Tick Interval (in minutes)
@@ -118,29 +142,118 @@ capabilities:timers,Timers
 collapsible:delete,Delete
 collapsible:edit,Edit
 color_picker:choose,Choose
+configuration:about:controller_status,Controller status
+configuration:about:copyright,Copyright
 configuration:about:current_time,Current time
+configuration:about:github,GitHub
+configuration:about:ip_address,IP address
 configuration:about:modifications,Modifications by
+configuration:about:product,Product
+configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Status
 configuration:about:uptime,Uptime
 configuration:about:version,Version
 configuration:about:website,Website
+configuration:admin:account_description,End the current reef-pi session on this device.
 configuration:admin:db_export,Download current database
 configuration:admin:db_import,Import database
-configuration:admin:poweroff,Power Off
+configuration:admin:db_import_description,Replace the current database with the selected backup.
+configuration:admin:db_import_failed,Could not import database
+configuration:admin:db_import_pending,Importing database…
+configuration:admin:db_import_pending_button,Importing…
+configuration:admin:db_import_success,Database import requested
+configuration:admin:db_import_title,Replace current database?
+configuration:admin:install,Install
+configuration:admin:poweroff,Power off
+configuration:admin:poweroff_description,Shut down the host. Physical access may be required to start it again.
+configuration:admin:poweroff_failed,Could not power off controller
+configuration:admin:poweroff_pending,Powering off controller…
+configuration:admin:poweroff_pending_button,Powering off…
+configuration:admin:poweroff_success,Controller power-off requested
+configuration:admin:poweroff_title,Power off controller?
 configuration:admin:reboot,Reboot
+configuration:admin:reboot_description,Restart the host operating system. Control will be unavailable while it restarts.
+configuration:admin:reboot_failed,Could not reboot controller
+configuration:admin:reboot_pending,Rebooting controller…
+configuration:admin:reboot_pending_button,Rebooting…
+configuration:admin:reboot_success,Controller reboot requested
+configuration:admin:reboot_title,Reboot controller?
 configuration:admin:reload,Reload
-configuration:admin:sign_out,Sign Out
+configuration:admin:reload_description,Restart the reef-pi service without rebooting the host.
+configuration:admin:reload_failed,Could not reload reef-pi
+configuration:admin:reload_pending,Reloading reef-pi…
+configuration:admin:reload_pending_button,Reloading…
+configuration:admin:reload_success,reef-pi reloaded
+configuration:admin:reload_title,Reload reef-pi?
+configuration:admin:section_account,Account
+configuration:admin:section_controller,Controller service
+configuration:admin:section_database,Database
+configuration:admin:section_power,System power
+configuration:admin:section_software,Software update
+configuration:admin:select_database,Select database backup
+configuration:admin:selected_file,Selected: {{name}}
+configuration:admin:sign_out,Sign out
+configuration:admin:upgrade_description,Install a reef-pi release by version. The controller service will restart.
+configuration:admin:upgrade_failed,Could not install reef-pi
+configuration:admin:upgrade_pending,Installing reef-pi…
+configuration:admin:upgrade_pending_button,Installing…
+configuration:admin:upgrade_success,reef-pi installation requested
+configuration:admin:upgrade_title,Install reef-pi {{version}}?
+configuration:admin:version,Version
 configuration:authentication:credentials,Credentials
 configuration:authentication:error_pass,You Must Provide a password
 configuration:authentication:error_user,You Must Provide a username
+configuration:changes_saved,Changes saved
 configuration:connectors:title_delete,Delete {{name}} ?
 configuration:connectors:warn_delete,This action will delete connector {{name}}
+configuration:display:brightness,Brightness
+configuration:display:brightness_failed,Could not set brightness
+configuration:display:brightness_pending,Setting brightness…
+configuration:display:brightness_success,Brightness set to {{brightness}}
+configuration:display:display,Display
+configuration:display:state_off,Off
+configuration:display:state_on,On
+configuration:display:toggle_failed_off,Could not turn display off
+configuration:display:toggle_failed_on,Could not turn display on
+configuration:display:toggle_pending_off,Turning display off…
+configuration:display:toggle_pending_on,Turning display on…
+configuration:display:toggle_success_off,Display turned off
+configuration:display:toggle_success_on,Display turned on
+configuration:display:turn_off,Turn off
+configuration:display:turn_on,Turn on
+configuration:display:turning_off,Turning off…
+configuration:display:turning_on,Turning on…
 configuration:drivers:provision,Provision
 configuration:drivers:provision_title,Auto-create outlets/inlets/jacks for all pins of this driver
 configuration:drivers:title_delete,Remove driver {{name}}?
 configuration:drivers:type,Type
 configuration:drivers:warn_delete,This action will remove the driver for {{name}}
 configuration:errors:alert,Alert
+configuration:errors:clear_all,Clear all
+configuration:errors:clear_description,This removes every recorded error from the controller.
+configuration:errors:clear_failed,Could not clear errors
+configuration:errors:clear_title,Clear all errors?
+configuration:errors:cleared,Errors cleared
+configuration:errors:clearing,Clearing errors…
+configuration:errors:count,{{count}} errors recorded
+configuration:errors:dismiss,Dismiss {{module}} error
+configuration:errors:dismiss_action,Dismiss
+configuration:errors:dismissing,Dismissing…
+configuration:errors:empty_body,Controller errors will appear here when they occur.
+configuration:errors:empty_title,No errors recorded
+configuration:errors:history,Error history
+configuration:errors:message,Message
+configuration:errors:module,Module
+configuration:errors:time,Time
+configuration:errors:title,Errors
+configuration:errors:unknown_source,Unknown source
+configuration:save_changes,Save changes
+configuration:save_failed,Save failed
+configuration:saving,Saving
+configuration:section_advanced,Advanced
+configuration:section_appearance,Appearance
+configuration:section_capabilities,Capabilities
+configuration:section_controller,Controller
 configuration:settings:address,Address
 configuration:settings:alert_health_check,Alert on health check
 configuration:settings:brightness,Brightness
@@ -171,26 +284,68 @@ configuration:tab:drivers,Drivers
 configuration:tab:errors,Errors
 configuration:tab:settings,Settings
 configuration:tab:telemetry,Telemetry
+configuration:unsaved_changes,Unsaved changes
+cron:daily_at,Every day at {{time}}
+cron:daily_fields,"Every day: hour {{hour}}, minute {{minute}}, second {{second}}"
 cron:day_of_month,Day of the month
 cron:hour,Hour
 cron:minute,Minute
 cron:month,Month
+cron:schedule_fields,"Day {{day}}, month {{month}}, weekday {{week}}: hour {{hour}}, minute {{minute}}, second {{second}}"
 cron:second,Second
 cron:week,Day of the week (0=Sun - 6=Sat)
 dashboard:back_to_dashboard,Back to dashboard
 dashboard:blank_panel,Unassigned (Blank)
+dashboard:setup_ato,Set up ATO
+dashboard:setup_ato_description,Add an automatic top-off controller.
+dashboard:setup_equipment,Add equipment
+dashboard:setup_equipment_description,Connect pumps heaters or other outlet-controlled equipment.
+dashboard:setup_heading,Finish setup
+dashboard:setup_intro,Add the controller features you plan to use.
+dashboard:setup_ph,Set up pH
+dashboard:setup_ph_description,Add and calibrate a pH probe.
+dashboard:setup_temperature,Set up temperature
+dashboard:setup_temperature_description,Add a temperature probe for live readings.
+doser:actions,Actions for {{name}}
+doser:add_pump,Add dosing pump
 doser:calibrate,Calibrate
 doser:calibration:current_rate,Calibrated rate
+doser:calibration:dispensing,Dispensing {{volume}} mL. Check the cylinder once the pump stops.
+doser:calibration:duration_help,"How long the pump runs, in seconds"
+doser:calibration:intro,"Place the pump outlet in a measuring cylinder, run the pump, then enter the volume it dispensed. reef-pi uses it to work out how many mL the pump doses per second."
+doser:calibration:intro_stepper,"Place the pump outlet in a measuring cylinder and dispense a known volume. If the cylinder shows a different volume, adjust the pump's volume per rotation."
+doser:calibration:measured_help,Dispensed in {{duration}} s at {{speed}} %
 doser:calibration:measured_volume,Measured volume (mL)
+doser:calibration:measured_volume_label,Measured volume
+doser:calibration:not_calibrated,Not calibrated yet
 doser:calibration:rate,Dosing rate
 doser:calibration:run,Run
+doser:calibration:run_failed,The pump did not start. Check the pump and try again.
+doser:calibration:run_hint,Runs at {{speed}} % for {{duration}} s
+doser:calibration:run_hint_stepper,Dispenses {{volume}} mL
+doser:calibration:running,Starting the pump…
+doser:calibration:save_failed,Not saved. Check the volume and try again.
 doser:calibration:save_result,Save calibration
+doser:calibration:saved,Saved
+doser:calibration:saving,Saving…
+doser:calibration:schedule_on,"This pump's schedule is on, so a scheduled dose could run during the measurement. Turn the pump off first for an accurate result."
+doser:calibration:speed_help,"Percent of full speed, 1–100"
+doser:calibration:started,Pump started for {{duration}} s. Measure the volume once it stops.
+doser:calibration:step_dispense,Dispense a volume
+doser:calibration:step_measure,Enter the measured volume
+doser:calibration:step_run,Run the pump
+doser:calibration:volume_help,"Volume to dispense, in mL"
+doser:connection,Connection
 doser:continuous,Continuous (run indefinitely)
+doser:continuous_mode,Continuous
 doser:delay,Delay
 doser:direction, Direction
 doser:direction_pin,Direction Pin
 doser:doser_usage,Pump Usage
+doser:dosing_section,Dosing
 doser:duration,Duration
+doser:empty_body,"Add a pump to automate two-part, calcium, or kalkwasser dosing."
+doser:empty_title,No dosing pumps yet
 doser:microstep:1/16,1/16
 doser:microstep:1/2,Half
 doser:microstep:1/32,1/32
@@ -201,20 +356,32 @@ doser:microstepping,Microstepping
 doser:ms_pin_a,MicroStepping Pin A
 doser:ms_pin_b,MicroStepping Pin B
 doser:ms_pin_c,MicroStepping Pin C 
+doser:pump_section,Pump
 doser:soft_start,Soft Start (ramp up/down)
 doser:speed,Speed
 doser:spr,Steps Per Rotation
 doser:step_pin,Step Pin
 doser:title_delete,Delete {{name}} ?
 doser:type,Type
+doser:type_dcpump,DC motor
+doser:type_stepper,Stepper
 doser:volume,Volume
 doser:volume_ml,Volume (mL per dose)
 doser:vpr,Volume Per Rotation
 doser:warn_delete,This action will delete doser {{name}}
 doser:warn_reset,This action will reset usage data for doser {{name}}
+equipment:actions,Equipment actions
+equipment:add,Add equipment
 equipment:boot_delay,Boot Delay (seconds)
 equipment:chart:barchart,Equipment(Bar Chart)
 equipment:chart:ctrlpanel,Equipment(Switch Panel)
+equipment:command_failed,Command failed
+equipment:command_pending,Command pending
+equipment:command_state_unknown,Command state unknown
+equipment:commanded_off,Commanded off
+equipment:commanded_on,Commanded on
+equipment:no_equipment,No equipment yet
+equipment:no_equipment_body,"Add your first pump, heater, or skimmer."
 equipment:sort,Sort
 equipment:sort_name_az,Name (A→Z)
 equipment:sort_name_za,Name (Z→A)
@@ -244,9 +411,16 @@ health_chart:cpu_memory,CPU/Memory
 health_chart:current,current
 health_chart:historical,historical
 instances:warn_delete,This action will delete instance {{name}}
+journal:actions,Actions for {{name}}
 journal:add_entry,Add entry
 journal:comment,Comment
 journal:description,Description
+journal:details,Details
+journal:empty_body,"Log observations, parameter changes, and livestock additions."
+journal:empty_title,No journal entries
+journal:no_recent_entries,No recent entries
+journal:recent_entries,Recent entries
+journal:recent_entry,Entry {{number}}
 journal:timestamp,Date
 journal:title_delete,Delete journal {{name}} ?
 journal:unit,Unit
@@ -264,22 +438,69 @@ language:nl,Nederlands
 language:pt,Portuguesa
 language:pt-BR,Português (Brasil)
 language:zh,中文
+lighting:actions,Actions
+lighting:add_light,Add light
 lighting:add_point,Add point
 lighting:change_mode,Change Mode
+lighting:channel,Light channel
 lighting:channel_name,Channel Name
+lighting:channels_summary,Channels
 lighting:chart_color,Color
+lighting:configured_intensity,Configured
+lighting:control_mode,Control mode
+lighting:controller_actions,Actions for {{name}}
+lighting:current_intensity,Current
 lighting:cyclic_period,Period
 lighting:cyclic_phase_shift,Phase Shift
+lighting:empty_body,Add an LED fixture or light channel to automate your reef lighting schedule.
+lighting:empty_title,No lights configured
+lighting:fixture_help,"Name the fixture, choose its jack, and configure each PWM channel below."
+lighting:fixture_settings,Light settings
+lighting:fixture_summary,Fixture
+lighting:intensity_at,Intensity at {{time}} (%)
+lighting:intensity_limit,Intensity range: 0–100%
+lighting:intensity_percent,Intensity (%)
+lighting:intensity_slider,Intensity slider
+lighting:interval_preview,24-hour intensity preview
+lighting:interval_preview_caption,Intensity (%) across local time. Exact values are listed below.
+lighting:interval_preview_description,"{{count}} schedule points from {{start}} to {{end}}, with intensity from 0 to 100 percent."
 lighting:jack,Jack
 lighting:lightning_flash_slot,Flash Slot
 lighting:lightning_frequency,Frequency
 lighting:lightning_intensity,Intensity
+lighting:maximum_percent,Maximum (%)
+lighting:minimum_percent,Minimum (%)
 lighting:mode_auto,Auto
 lighting:mode_manual,Manual
 lighting:mode_mixed,Mixed
+lighting:pin,Pin
+lighting:profile_circadian,Circadian
+lighting:profile_cyclic,Cyclic
+lighting:profile_diurnal,Diurnal
+lighting:profile_fixed,Fixed
+lighting:profile_help_circadian,Blend dawn and noon intensities across a daily cycle.
+lighting:profile_help_cyclic,Repeat a cycle using its period and phase shift.
+lighting:profile_help_diurnal,Ramp intensity up and down across a daylight window.
+lighting:profile_help_fixed,Hold one intensity during the configured time range.
+lighting:profile_help_interval,Interpolate evenly between exact intensity points across the configured time range.
+lighting:profile_help_lightning,Generate configured lightning flashes during a time range.
+lighting:profile_help_lunar,Follow the lunar cycle from a known full-moon date.
+lighting:profile_help_random,Vary intensity randomly during the configured time range.
+lighting:profile_help_sine,Follow a smooth sine wave during the configured time range.
+lighting:profile_help_solar,Follow solar timing for the configured latitude and longitude.
+lighting:profile_interval,Interval
+lighting:profile_lightning,Lightning
+lighting:profile_lunar,Lunar
+lighting:profile_random,Random
+lighting:profile_sine,Sine
+lighting:profile_solar,Solar
 lighting:remove,Remove
+lighting:schedule_help,Times are distributed evenly between start and end. Enter each exact intensity from 0 to 100%.
+lighting:schedule_points,Schedule points
 lighting:solar_latitude,Latitude
 lighting:solar_longitude,Longitude
+lighting:time,Time
+lighting:time_not_set,time not set
 lighting:title_delete,Delete lighting {{name}} ?
 lighting:warn_change,This action will change {{name}} from mode {{oldmode}} to {{newmode}}.
 lighting:warn_delete,This action will delete lighting {{name}}
@@ -288,9 +509,13 @@ log:emitter,Emitter
 log:time,Time
 log:type,Type
 macro:action,Action
+macro:actions,Actions for {{name}}
+macro:add_macro,Add macro
 macro:alert:message,message
 macro:alert:title,title
 macro:drag_to_reorder,Drag to reorder
+macro:empty_body,Create a macro to run multiple equipment actions in sequence.
+macro:empty_title,No macros yet
 macro:one_step_required,At least one step is required!
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
@@ -300,45 +525,101 @@ macro:reverting,Reverting
 macro:run,Run
 macro:running,Running
 macro:steps,Steps
+macro:summary_section,Macro
 macro:system,System
 macro:title_delete,Delete {{name}} ?
 macro:turn_off,Turn Off
 macro:turn_on,Turn On
 macro:wait:duration,Duration
 macro:warn_delete,This action will delete macro {{name}}
+nav:collapse,Collapse navigation
+nav:configure,Configure
+nav:expand,Expand navigation
+nav:main,Main navigation
+nav:more,More
+nav:observe,Observe
+nav:operate,Operate
+nav:sign_out,Sign out
+nav:skip_to_content,Skip to main content
+nav:tagline,Aquarium controller
+page:ato,Water level sensing and automatic top-off
+page:camera,Tank photos captured on a schedule
+page:configuration,Controller settings and connected hardware
+page:dashboard,Live readings and equipment for this controller
+page:doser,Dosing pumps and their schedules
+page:equipment,Outlets and the equipment they power
+page:journal,Notes and manual measurements for your tank
+page:lighting,Light channels and their daily profiles
+page:macro,Multi-step routines you can run on demand
+page:manager,Other reef-pi controllers on your network
+page:ph,pH probes and their calibration
+page:temperature,Temperature probes with heater and chiller control
+page:timers,Scheduled actions for equipment and macros
+ph:actions,Actions for {{name}}
+ph:add_probe,Add pH probe
 ph:alert_above,Alert Above
 ph:alert_below,Alert Below
+ph:alert_range,Alert range
+ph:buffer_help,pH of the buffer solution
 ph:calibrate,Calibrate
+ph:calibrate_requires_off,Turn the probe off to calibrate
+ph:calibration_intro,Rinse the probe and place it in each buffer solution. Wait for the reading to settle before storing the point. The midpoint comes first; the second and low points are optional.
 ph:chart:current,pH (latest)
 ph:chart:historical,pH (historical)
 ph:chart:usage,pH (hist.& usage)
+ph:chart_alerts,Chart & alerts
 ph:chart_color, Chart color
+ph:chart_range,Chart range
 ph:chart_unit, Chart unit
 ph:chart_ymax, Chart maximum
 ph:chart_ymin, Chart minimum
 ph:check_frequency,Check Frequency
 ph:control,Control
+ph:control_dependency,Choose equipment or a macro to set the thresholds and mechanisms.
+ph:control_section,Control
 ph:controlequipment,Equipment
 ph:controlmacro,Macro
 ph:controlnothing,Nothing
 ph:current_reading,Current Reading
+ph:empty_body,Add a probe to monitor and control reef pH.
+ph:empty_readings,No pH readings yet. Data appears after the first successful sample.
+ph:empty_title,No pH probes yet
+ph:helper_chart,How readings are charted and the range outside which reef-pi sends an alert.
+ph:helper_control,Equipment or a macro that raises or lowers pH when a reading crosses a threshold. Hysteresis stops it switching back and forth near a threshold.
+ph:helper_probe,The analog input the probe is wired to and how often reef-pi reads it.
 ph:hysteresis,Hysteresis
 ph:hysteresis_less_than,Hysteresis is less than acceptable threshold
 ph:low_point,Low Point
 ph:lower_function,Raising mechanism
 ph:lower_threshold,Lower Threshold
 ph:midpoint,Midpoint
+ph:monitoring_only,Monitoring only
+ph:optional,optional
+ph:probe_sampling,Probe & sampling
 ph:run_calibration,Run
 ph:second_point,Second Point
+ph:step_failed,Not stored. Check the probe and try again.
+ph:step_locked,Store the previous point first.
+ph:step_stored,Stored
+ph:step_storing,Storing…
 ph:transformer,Transform function
 ph:upper_function, Lowering mechanism
 ph:upper_threshold,Upper Threshold
+ph:waiting_reading,Waiting for a reading from the probe…
 ph:warn_delete,This action will delete probe {{name}}
 ph:warn_reset,This action will reset usage data for probe {{name}}
 signin:invalidcredentials,Invalid Credentials
 signin:password,Password
-signin:signin,Sign In
+signin:signin,Sign in
 signin:username,Username
+status:details,System details
+status:error_count,Errors: {{count}}
+status:ip,IP address
+status:no_errors,No errors logged
+status:time,Controller time
+status:title,Controller status
+status:uptime,Up since
+status:version,Version
 telemetry:main:current-limit,Current limit
 telemetry:main:email-alerts,Email alerts
 telemetry:main:historical-limit,Historical limit
@@ -351,8 +632,10 @@ telemetry:notification:port,Port
 telemetry:notification:server,Server
 telemetry:notification:to,To
 telemetry:notification:username,Username
+temperature:actions,Actions for {{name}}
 temperature:alert_above,Alert Above
 temperature:alert_below,Alert Below
+temperature:alert_range,Alert range
 temperature:analog_input,Analog Input
 temperature:calibrate, Calibrate
 temperature:calibration:apply, Apply
@@ -363,47 +646,65 @@ temperature:chart:down,Cooler
 temperature:chart:historical,Temperature(historical)
 temperature:chart:up,Heater
 temperature:chart_color, Chart Color
+temperature:chart_range,Chart range
 temperature:chart_ymax, Chart maximum
 temperature:chart_ymin, Chart minimum
 temperature:check_frequency,Check Frequency
 temperature:control, Control
+temperature:control_safety,Control & safety
 temperature:controlequipment, Equipment
 temperature:controlmacro, Macro
 temperature:controlnothing, Nothing
 temperature:current_reading, Current Reading
+temperature:empty_readings,No temperature readings yet. Data appears after the first successful sample.
 temperature:fahrenheit,Fahrenheit
 temperature:fail_safe,Fail safe (disable heater on sensor error)
 temperature:heater_cooler,Heater/Cooler
+temperature:helper_control,Choose a control target before setting heater or chiller thresholds. Fail-safe disables heater control when the sensor reports an error.
+temperature:helper_sensor,Choose one temperature source and how often reef-pi samples it.
+temperature:helper_visualization,Set the chart range and optional notification thresholds.
 temperature:hysteresis,Hysteresis
 temperature:hysteresis_less_than, Hysteresis is less than acceptable threshold
 temperature:lower_function, Heater
 temperature:lower_threshold, Heater Threshold
+temperature:monitoring_only,Monitoring only
 temperature:sensor,Sensor
+temperature:sensor_sampling,Sensor & sampling
+temperature:source,Source
 temperature:temperature,Temperature
 temperature:unit,Unit
 temperature:upper_function, Chiller
 temperature:upper_threshold, Chiller Threshold
+temperature:visualization_alerts,Visualization & alerts
 temperature:warn_delete,This action will delete controller {{name}}
 temperature:warn_reset,This action will reset usage data for {{name}}
 timers:action,Action
+timers:action_section,Action
+timers:actions,Actions for {{name}}
+timers:add_timer,Add timer
 timers:after,After
 timers:and_then,And Then
 timers:duration,Duration
+timers:empty_body,Schedule equipment on/off events by creating a timer.
+timers:empty_title,No timers yet
 timers:function,Function
 timers:message,Message
 timers:reverse,Reverse
 timers:revert,Revert
 timers:run,Run
+timers:schedule_section,Schedule
 timers:sec,sec
 timers:stay_off,Stay off
 timers:stay_on,Stay on
 timers:subject,Subject
+timers:target,Target
 timers:title_delete,Delete {{name}} ?
 timers:turn_back_off,Turn back off
 timers:turn_back_on,Turn back on
 timers:turn_off,Turn Off
 timers:turn_on,Turn On
 timers:warn_delete,This action will delete timer {{name}}
+timers:when,When
 validation:a_must_be_greater_than_b,{{a}} must be greater than {{b}}
 validation:a_must_be_less_than_b,{{a}} must be less than {{b}}
 validation:a_must_differ_from_b,{{a}} and {{b}} must be different

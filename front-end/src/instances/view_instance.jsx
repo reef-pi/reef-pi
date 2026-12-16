@@ -1,47 +1,24 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import i18next from 'i18next'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
+import { FaEllipsisV } from 'react-icons/fa'
+import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
 
-const ViewInstance = ({ instance, onStateChange, onDelete, onEdit }) => {
-/*
-  const toggleState = (e) => {
-    const payload = {
-      name: instance.name,
-      address: instance.address,
-      user: instance.user,
-      password: instance.password
-    }
-    onStateChange(instance.id, payload)
-  }
-  */
-
+const ViewInstance = ({ instance, onDelete, onEdit }) => {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-sm)' }}>
-      <div style={{ flex: 1 }}>
-        <b>{instance.name}</b>
+    <div className='reefpi-instance-summary'>
+      <div className='reefpi-instance-summary__identity'>
+        <strong>{instance.name}</strong>
+        <span>{instance.address}</span>
       </div>
-      <div>
-        <b>{instance.address}</b>
-      </div>
-      <div style={{ display: 'flex', gap: 'var(--reefpi-space-xs)', marginLeft: 'auto' }}>
-        <Button
-          variant='secondary'
-          style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem' }}
-          type='button'
-          onClick={onEdit}
-        >
-          {i18next.t('edit')}
-        </Button>
-        <Button
-          variant='danger'
-          style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem' }}
-          type='button'
-          onClick={onDelete}
-        >
-          {i18next.t('delete')}
-        </Button>
-      </div>
+      <Menu
+        buttonAriaLabel={i18next.t('instances:actions', { defaultValue: 'Instance actions' })}
+        buttonLabel={<span aria-hidden='true'><FaEllipsisV /></span>}
+        items={[
+          { label: i18next.t('edit'), onSelect: onEdit },
+          { label: i18next.t('delete'), onSelect: onDelete }
+        ]}
+      />
     </div>
   )
 }

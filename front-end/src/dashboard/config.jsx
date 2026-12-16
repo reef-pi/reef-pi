@@ -43,7 +43,8 @@ export class RawDashboardConfig extends React.Component {
     return { ...state, config: JSON.parse(JSON.stringify(props.config)) }
   }
 
-  handleSave () {
+  async handleSave () {
+    if (this.saving) return
     let error = false
     const payload = { ...this.state.config }
     payload.width = parseInt(payload.width)
@@ -52,15 +53,26 @@ export class RawDashboardConfig extends React.Component {
     payload.row = parseInt(payload.row)
     const fieldsToCheck = ['width', 'height', 'column', 'row']
     for (const prop of fieldsToCheck) {
-      if (payload[prop] <= 0) {
+      if (!Number.isInteger(payload[prop]) || payload[prop] <= 0) {
         showError('It seems like there is wrong data in your configuration. Please ensure you only have valid integers in fields.')
         error = true
       }
     }
     if (!error) {
-      this.props.updateDashboard(payload)
-      this.setState({ updated: false })
-      showUpdateSuccessful()
+      this.saving = true
+      this.setState({ saving: true, failed: false, updated: true })
+      let saved = false
+      try {
+        const result = await this.props.updateDashboard(payload)
+        saved = result?.type === 'DASHBOARD_UPDATED'
+      } catch {
+        // A rejected transport leaves the same editable draft as an HTTP error.
+        saved = false
+      } finally {
+        this.saving = false
+        this.setState({ saving: false, failed: !saved, updated: !saved })
+      }
+      if (saved) showUpdateSuccessful()
     }
   }
 
@@ -114,7 +126,7 @@ export class RawDashboardConfig extends React.Component {
       return <div />
     }
     return (
-      <div style={{ width: '100%' }}>
+      <fieldset disabled={this.state.saving} aria-busy={this.state.saving} style={{ width: '100%', minWidth: 0, border: 0, padding: 0, margin: 0 }}>
         <div style={formGridStyle}>
           {this.toRow('row', i18next.t('rows'), 1, 12)}
           {this.toRow('column', i18next.t('columns'), 1, 12)}
@@ -145,10 +157,11 @@ export class RawDashboardConfig extends React.Component {
             data-testid='smoke-dashboard-save'
             style={{ width: '100%' }}
           >
-            {i18next.t('update')}
+            {this.state.saving ? i18next.t('dashboard:saving', { defaultValue: 'Saving…' }) : i18next.t('update')}
           </Button>
         </div>
-      </div>
+        {this.state.failed && <p role='alert'>{i18next.t('dashboard:save_failed', { defaultValue: 'Layout not saved. Check the connection and try again.' })}</p>}
+      </fieldset>
     )
   }
 }

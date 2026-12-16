@@ -1,7 +1,7 @@
 package system
 
 import (
-	"io/ioutil"
+	"fmt"
 	"log"
 	"net"
 	"strings"
@@ -10,10 +10,6 @@ import (
 	"github.com/shirou/gopsutil/v4/host"
 
 	"github.com/reef-pi/reef-pi/controller/utils"
-)
-
-const (
-	_modelFilePath = "/proc/device-tree/model"
 )
 
 //swagger:model systemSummary
@@ -79,20 +75,22 @@ func (c *Controller) CPUTemperature() (string, error) {
 		return "", err
 	}
 	if c.config.DevMode {
-		out = []byte("foo=23.23 ")
+		return "23.23 ", nil
 	}
-	return strings.Split(string(out), "=")[1], nil
+	_, temp, ok := strings.Cut(string(out), "=")
+	if !ok {
+		return "", fmt.Errorf("invalid temperature response")
+	}
+	return strings.TrimSpace(temp), nil
 }
 
 func GetModel() string {
-	stats, err := host.Info()
-	if err == nil && !strings.HasPrefix(stats.KernelArch, "arm") {
-		return stats.Platform + ", " + stats.PlatformVersion + "(" + stats.KernelArch + ")"
+	if model := utils.RaspberryPiModel(); model != "" {
+		return model
 	}
-	data, err := ioutil.ReadFile("/proc/device-tree/model")
+	stats, err := host.Info()
 	if err != nil {
-		log.Println("Failed to detect Raspberry Pi version. Error:", err)
 		return "unknown"
 	}
-	return strings.TrimSpace(string(data))
+	return stats.Platform + ", " + stats.PlatformVersion + "(" + stats.KernelArch + ")"
 }

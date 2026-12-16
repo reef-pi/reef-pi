@@ -47,7 +47,13 @@ async function jsonRequest (api, method, path, payload) {
 }
 
 async function resetSmokeState (api) {
-  for (const path of resetCollections) {
+  const capabilities = await jsonRequest(api, 'GET', '/api/capabilities')
+  if (capabilities.dev_mode !== true) throw new Error('Smoke reset requires a disposable development controller')
+  const collections = capabilities.journal
+    ? ['/api/journal', ...resetCollections]
+    : resetCollections
+
+  for (const path of collections) {
     const items = await listItems(api, path)
     for (const item of items) {
       if (item && item.id && item.id !== 'rpi' && !item.readonly) {
@@ -57,6 +63,7 @@ async function resetSmokeState (api) {
   }
 
   await jsonRequest(api, 'POST', '/api/dev/smoke/reset')
+  return capabilities
 }
 
 async function listItems (api, path) {
@@ -142,6 +149,12 @@ async function createTemperatureController (api, tc) {
   return tcs.find(item => item.name === tc.name)
 }
 
+async function createJournal (api, journal) {
+  await jsonRequest(api, 'PUT', '/api/journal', journal)
+  const journals = await listItems(api, '/api/journal')
+  return journals.find(item => item.name === journal.name)
+}
+
 async function updateDashboard (api, payload) {
   await jsonRequest(api, 'POST', '/api/dashboard', payload)
 }
@@ -193,31 +206,41 @@ async function seedConfiguration (api) {
   }
 }
 
-async function seedFullSmokeConfiguration (api) {
-  await resetSmokeState(api)
+async function seedFullSmokeConfiguration (api, { fileDrivers = false } = {}) {
+  const capabilities = await resetSmokeState(api)
 
-  const pca9685 = await createDriver(api, {
-    name: 'pca9685',
-    type: 'pca9685',
-    config: {
-      address: 64,
-      frequency: 1100
-    }
-  })
-  const phDriver = await createDriver(api, {
-    name: 'ph',
-    type: 'ph-board',
-    config: {
-      address: 69
-    }
-  })
-  const hs103 = await createDriver(api, {
-    name: 'hs103',
-    type: 'hs103',
-    config: {
-      address: '192.168.1.1:9999'
-    }
-  })
+  const pca9685 = await createDriver(api, fileDrivers
+    ? {
+        name: 'Benchmark PWM', type: 'file-digital', config: { Path: 'benchmark-pwm' }
+      }
+    : {
+        name: 'pca9685',
+        type: 'pca9685',
+        config: {
+          address: 64,
+          frequency: 1100
+        }
+      })
+  const phDriver = await createDriver(api, fileDrivers
+    ? {
+        name: 'Benchmark pH', type: 'file-analog', config: { Path: 'benchmark-ph' }
+      }
+    : {
+        name: 'ph',
+        type: 'ph-board',
+        config: {
+          address: 69
+        }
+      })
+  const hs103 = fileDrivers
+    ? null
+    : await createDriver(api, {
+      name: 'hs103',
+      type: 'hs103',
+      config: {
+        address: '192.168.1.1:9999'
+      }
+    })
 
   const outlets = []
   for (const outlet of [
@@ -245,7 +268,7 @@ async function seedFullSmokeConfiguration (api) {
   const jacks = []
   for (const jack of [
     { name: 'J0', pins: [0], driver: pca9685.id },
-    { name: 'J1', pins: [0, 1], driver: pca9685.id }
+    { name: 'J1', pins: fileDrivers ? [0] : [0, 1], driver: pca9685.id }
   ]) {
     jacks.push(await createJack(api, jack))
   }
@@ -397,6 +420,14 @@ async function seedFullSmokeConfiguration (api) {
     chart: { ymin: 70, ymax: 90, color: '#ff0000' }
   })
 
+  const journal = capabilities.journal
+    ? await createJournal(api, {
+      name: 'Tank Notes',
+      description: 'Daily reef observations',
+      unit: 'note'
+    })
+    : null
+
   await updateDashboard(api, {
     row: 3,
     column: 2,
@@ -431,7 +462,8 @@ async function seedFullSmokeConfiguration (api) {
     phProbe,
     ato,
     doser,
-    temperature
+    temperature,
+    journal
   }
 }
 

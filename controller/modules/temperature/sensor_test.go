@@ -101,20 +101,16 @@ func TestReadTemperatureCelsius(t *testing.T) {
 func TestReadDevMode(t *testing.T) {
 	c := setupTempController(t)
 
-	v, err := c.Read(&TC{})
-	if err != nil {
-		t.Fatal(err)
+	defer c.c.Store().Close()
+	tc := &TC{Sensor: "28-devmodeenable", Fahrenheit: true}
+	v, err := c.Read(tc)
+	if err != nil || v != 78.5 {
+		t.Fatalf("initial fake reading = %v, %v; want 78.5°F", v, err)
 	}
-	if v < 24.4 || v > 25.9 {
-		t.Fatalf("expected celsius dev reading in range, got %v", v)
-	}
-
-	v, err = c.Read(&TC{Fahrenheit: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if v < 78 || v > 81 {
-		t.Fatalf("expected fahrenheit dev reading in range, got %v", v)
+	tc.Fahrenheit = false
+	v, err = c.Read(tc)
+	if err != nil || v != 25.83 {
+		t.Fatalf("same fake reading in Celsius = %v, %v; want 25.83°C", v, err)
 	}
 }
 
@@ -170,4 +166,32 @@ func readFromFile(path string) (float32, error) {
 		return 0, err
 	}
 	return float32(t), nil
+}
+
+func TestProbeFileRetries(t *testing.T) {
+	path := t.TempDir() + "/w1_slave"
+	tc := TC{}
+	for _, data := range []string{"crc=00 NO\nt=19937", "crc=f3 YES\nt=bad", "crc=f3 YES\nt=126000", "crc=f3 YES\n"} {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if v, err := tc.readProbeFile(path); err == nil {
+			t.Errorf("invalid frame %q returned successful reading %v", data, v)
+		}
+	}
+	if err := os.WriteFile(path, []byte("crc=f3 YES\nt=-1000"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := tc.readProbeFile(path); err != nil || v != -1 {
+		t.Fatalf("valid negative reading: %v, %v", v, err)
+	}
+}
+
+func TestProbeRequiresDeviceID(t *testing.T) {
+	c := &Controller{}
+	for _, id := range []string{"", ".", "..", "28-device/child", "devices/10-device"} {
+		if _, err := c.Read(&TC{Sensor: id}); err == nil || os.IsNotExist(err) {
+			t.Errorf("expected invalid ID %q to be rejected before opening a file, got %v", id, err)
+		}
+	}
 }

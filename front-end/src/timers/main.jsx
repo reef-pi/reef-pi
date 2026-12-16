@@ -8,8 +8,9 @@ import Collapsible from '../ui_components/collapsible'
 import CollapsibleList from '../ui_components/collapsible_list'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddToggle from '../ui_components/add_toggle'
+import TimerSummary from './timer_summary'
 
 export class RawTimersMain extends React.Component {
   constructor (props) {
@@ -42,11 +43,29 @@ export class RawTimersMain extends React.Component {
             item={timer}
             onToggleState={handleToggleState}
             enabled={timer.enable}
-            title={<b style={{ marginLeft: 'var(--reefpi-space-xxs)', verticalAlign: 'middle' }}>{timer.name}</b>}
+            title={(
+              <span className='reefpi-controller-title'>
+                <span>{timer.name}</span>
+                <span className='reefpi-controller-title__state'>{i18n.t(timer.enable ? 'enabled' : 'disabled')}</span>
+              </span>
+            )}
             onDelete={this.handleRemoveTimer}
+            separateEdit
+            overflowActions
+            switchLabel={timer.name}
+            actionsLabel={i18n.t('timers:actions', { name: timer.name, defaultValue: `Actions for ${timer.name}` })}
           >
+            <TimerSummary
+              timer={timer}
+              equipment={this.props.equipment}
+              macros={this.props.macros}
+              atos={this.props.atos}
+              phprobes={this.props.phprobes}
+              tcs={this.props.tcs}
+              dosers={this.props.dosers}
+              lights={this.props.lights}
+            />
             <TimerForm
-              readOnly={timer.readOnly}
               onSubmit={this.handleUpdateTimer}
               equipment={this.props.equipment}
               macros={this.props.macros}
@@ -120,9 +139,9 @@ export class RawTimersMain extends React.Component {
       return (
         <EmptyState
           icon={<TimerIcon />}
-          title='No timers yet'
-          body='Schedule equipment on/off events by creating a timer.'
-          action={{ label: 'Add timer', onClick: this.handleToggleAddTimerDiv, testId: 'smoke-timer-add-toggle' }}
+          title={i18n.t('timers:empty_title', { defaultValue: 'No timers yet' })}
+          body={i18n.t('timers:empty_body', { defaultValue: 'Schedule equipment on/off events by creating a timer.' })}
+          action={{ label: i18n.t('timers:add_timer', { defaultValue: 'Add timer' }), onClick: this.handleToggleAddTimerDiv, testId: 'smoke-timer-add-toggle' }}
         />
       )
     }
@@ -132,14 +151,7 @@ export class RawTimersMain extends React.Component {
         <CollapsibleList>{this.timerList()}</CollapsibleList>
         <ListItem>
           <div className='add-timer'>
-            <Button
-              id='add_timer'
-              data-testid='smoke-timer-add-toggle'
-              onClick={this.handleToggleAddTimerDiv}
-              variant='primary'
-            >
-              {this.state.addTimer ? '-' : '+'}
-            </Button>
+            <AddToggle id='add_timer' testId='smoke-timer-add-toggle' open={this.state.addTimer} onClick={this.handleToggleAddTimerDiv} />
           </div>
           {nT}
         </ListItem>
@@ -152,7 +164,12 @@ const mapStateToProps = state => {
   return {
     timers: state.timers,
     equipment: state.equipment,
-    macros: state.macros
+    macros: state.macros,
+    atos: state.atos,
+    phprobes: state.phprobes,
+    tcs: state.tcs,
+    dosers: state.dosers,
+    lights: state.lights
   }
 }
 

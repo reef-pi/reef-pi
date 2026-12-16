@@ -1,5 +1,5 @@
 const { expect } = require('@playwright/test')
-const { expectValidationVisible } = require('../fixtures/e2eAssertions')
+const { expectValidationVisible, confirmDialog } = require('../fixtures/e2eAssertions')
 const { selectByLabelOrValue } = require('./connectorsPage')
 
 class EquipmentPage {
@@ -27,6 +27,41 @@ class EquipmentPage {
     await selectByLabelOrValue(this.page.getByTestId('smoke-equipment-outlet'), equipment.outlet)
     await this.page.getByTestId('smoke-equipment-submit').click()
     await expect(this.page.locator('body')).toContainText(equipment.name)
+  }
+
+  async findEquipment (name) {
+    const response = await this.page.request.get('/api/equipment')
+    await expect(response).toBeOK()
+    const equipment = (await response.json()).find(item => item.name === name)
+    expect(equipment).toBeTruthy()
+    return equipment
+  }
+
+  // Rows are addressed by id so a name that also appears elsewhere on the page cannot match.
+  async row (name) {
+    const equipment = await this.findEquipment(name)
+    return this.page.getByTestId(`equipment-row-${equipment.id}`)
+  }
+
+  async rename (name, newName) {
+    const row = await this.row(name)
+    await row.getByRole('button', { name: 'Equipment actions' }).click()
+    await this.page.getByRole('menuitem', { name: 'Edit' }).click()
+    await this.page.getByTestId('smoke-equipment-name').fill(newName)
+    await this.page.getByTestId('smoke-equipment-submit').click()
+    await expect(this.page.getByText(newName, { exact: true })).toBeVisible()
+  }
+
+  async toggle (name) {
+    await (await this.row(name)).getByRole('switch').click()
+  }
+
+  async remove (name) {
+    const row = await this.row(name)
+    await row.getByRole('button', { name: 'Equipment actions' }).click()
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click()
+    await confirmDialog(this.page)
+    await expect(row).toHaveCount(0)
   }
 }
 

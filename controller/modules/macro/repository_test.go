@@ -47,8 +47,15 @@ func TestStoreRepositoryCRUD(t *testing.T) {
 		t.Fatalf("unexpected macros: %#v", macros)
 	}
 
+	if err := store.Update(UsageBucket, got.ID, 1); err != nil {
+		t.Fatalf("macro setup did not prepare usage storage: %v", err)
+	}
 	if err := repo.Delete(got.ID); err != nil {
 		t.Fatal(err)
+	}
+	var usage int
+	if err := store.Get(UsageBucket, got.ID, &usage); err == nil {
+		t.Fatal("deleted macro retained usage")
 	}
 	if _, err := repo.Get(got.ID); err == nil {
 		t.Fatal("expected deleted macro lookup to fail")

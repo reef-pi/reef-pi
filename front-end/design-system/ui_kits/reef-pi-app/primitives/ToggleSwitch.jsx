@@ -8,8 +8,6 @@ import PropTypes from 'prop-types'
  *   pending — thumb centered, spinner ring in --reefpi-color-pending
  *   error   — red ring + retry icon; track stays last-known color
  *
- * Flag: pending_states (E4). Component is exported normally; parent decides
- * whether to render it based on window.FEATURE_FLAGS?.pending_states.
  */
 
 const TRACK_W  = 44
@@ -26,12 +24,13 @@ function thumbX (state) {
 
 const TRACK_COLOR = {
   on:      'var(--reefpi-color-brand)',
-  off:     'var(--reefpi-color-border-strong)',
+  off:     'var(--reefpi-color-pending)',
   pending: null,   // inherits last-known; set by parent via lastKnown
   error:   null
 }
 
 export default function ToggleSwitch ({
+  label,
   state = 'off',
   onRequestChange,
   onRetry,
@@ -40,13 +39,13 @@ export default function ToggleSwitch ({
   const isInteractive = state === 'on' || state === 'off'
   const lastKnownTrack = state === 'on' || state === 'pending'
     ? 'var(--reefpi-color-brand)'
-    : 'var(--reefpi-color-border-strong)'
+    : 'var(--reefpi-color-pending)'
 
   // For pending, keep track at last-known. We approximate by storing it.
   const trackColor = state === 'on'
     ? 'var(--reefpi-color-brand)'
     : state === 'off'
-      ? 'var(--reefpi-color-border-strong)'
+      ? 'var(--reefpi-color-pending)'
       : lastKnownTrack
 
   const tx = thumbX(state)
@@ -62,7 +61,8 @@ export default function ToggleSwitch ({
       <button
         role='switch'
         aria-checked={state === 'on'}
-        aria-label={`Toggle switch — ${state}`}
+        aria-label={label || `Toggle switch — ${state}`}
+        aria-description={state === 'error' && onRetry ? 'Command failed. Activate to retry.' : undefined}
         onClick={handleClick}
         disabled={state === 'pending'}
         style={{
@@ -70,7 +70,11 @@ export default function ToggleSwitch ({
           border: 'none',
           padding: 0,
           cursor: isInteractive || state === 'error' ? 'pointer' : 'default',
-          display: 'inline-block',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 'var(--reefpi-tap-target-min)',
+          minWidth: 'var(--reefpi-tap-target-min)',
           lineHeight: 0
         }}
       >
@@ -171,6 +175,7 @@ export default function ToggleSwitch ({
 }
 
 ToggleSwitch.propTypes = {
+  label: PropTypes.string,
   state: PropTypes.oneOf(['off', 'on', 'pending', 'error']),
   onRequestChange: PropTypes.func,
   onRetry: PropTypes.func,

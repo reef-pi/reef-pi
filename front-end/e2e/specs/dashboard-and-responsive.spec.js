@@ -1,20 +1,9 @@
 const { test, expect } = require('@playwright/test')
-const { createSmokeApi, seedDashboard, updateDashboard } = require('../fixtures/apiSeed')
+const { createSmokeApi, seedDashboard, seedFullSmokeConfiguration, updateDashboard } = require('../fixtures/apiSeed')
 const { NavBar } = require('../pages/navBar')
 
-async function enableDashboardV2 (page) {
-  await page.addInitScript(() => {
-    window.FEATURE_FLAGS = Object.assign({}, window.FEATURE_FLAGS, { dashboard_v2: true })
-  })
-}
-
 async function expectDashboardReady (page) {
-  const dashboardV2 = page.getByTestId('smoke-dashboard-v2')
-  if (await dashboardV2.count()) {
-    await expect(dashboardV2).toBeVisible()
-  } else {
-    await expect(page.getByTestId('smoke-dashboard-configure')).toBeVisible()
-  }
+  await expect(page.getByTestId('smoke-dashboard-v2')).toBeVisible()
 }
 
 test('seeded dashboard survives reload', async ({ page, baseURL }) => {
@@ -68,7 +57,6 @@ test('prunes orphaned dashboard chart subscriptions from local storage', async (
     await api.dispose()
   }
 
-  await enableDashboardV2(page)
   await page.addInitScript(() => {
     window.localStorage.setItem('dashboard_config', JSON.stringify({
       subscriptions: [
@@ -83,11 +71,11 @@ test('prunes orphaned dashboard chart subscriptions from local storage', async (
 
   const dashboard = page.getByTestId('smoke-dashboard-v2')
   await expect(dashboard).toBeVisible()
-  const temperatureTile = page.getByTestId('dashboard-tile-temperature')
-  await expect(temperatureTile).toContainText('Not configured')
-  await expect(temperatureTile).toContainText('Configure temperature probe')
-  await expect(temperatureTile).not.toContainText('HTTP 404')
-  await expect(temperatureTile).not.toContainText('Retry')
+  const setup = page.getByTestId('dashboard-setup')
+  await expect(setup).toBeVisible()
+  await expect(setup.getByRole('link', { name: 'Set up temperature' })).toHaveAttribute('href', '/temperature')
+  await expect(setup).not.toContainText('HTTP 404')
+  await expect(setup).not.toContainText('Retry')
 
   await expect.poll(async () => page.evaluate(() => window.localStorage.getItem('dashboard_config'))).not.toContain('999')
 })
@@ -106,16 +94,155 @@ test.describe('mobile shell', () => {
 
     await page.goto('/')
     await expect(page.getByTestId('smoke-shell-root')).toBeVisible()
-    const brand = page.getByTestId('smoke-brand')
-    if (await brand.count()) {
-      await expect(brand.first()).toBeVisible()
-      await expect(page.getByTestId('smoke-current-tab')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Toggle navigation' })).toBeVisible()
-    } else {
-      await expect(page.getByTestId('smoke-nav')).toBeVisible()
-      await expect(page.getByTestId('smoke-tab-dashboard')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'More routes' })).toBeVisible()
-    }
+    await expect(page.getByTestId('smoke-nav')).toBeVisible()
+    await expect(page.getByTestId('smoke-tab-dashboard')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'More routes' })).toBeVisible()
     await expectDashboardReady(page)
   })
+
+  test('fits small portrait and landscape viewports with dark theme and reduced motion', async ({ page, baseURL }) => {
+    const api = await createSmokeApi(baseURL)
+
+    try {
+      await seedDashboard(api)
+    } finally {
+      await api.dispose()
+    }
+
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+    await page.addInitScript(() => window.localStorage.setItem('reefpi.theme', 'dark'))
+
+    for (const viewport of [{ width: 375, height: 667 }, { width: 667, height: 375 }]) {
+      await page.setViewportSize(viewport)
+      await page.goto('/')
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      await expect(page.getByTestId('smoke-nav')).toBeVisible()
+      await expectDashboardReady(page)
+      await expect.poll(() => page.evaluate(() => ({
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth
+      }))).toEqual({ documentWidth: viewport.width, viewportWidth: viewport.width })
+
+      await page.getByRole('button', { name: 'More routes' }).click()
+      const drawer = page.getByRole('dialog', { name: 'Navigation drawer' })
+      await expect(drawer).toBeVisible()
+      await expect(drawer).toHaveCSS('animation-name', 'none')
+      const drawerBox = await drawer.boundingBox()
+      expect(drawerBox.x).toBeGreaterThanOrEqual(0)
+      expect(drawerBox.x + drawerBox.width).toBeLessThanOrEqual(viewport.width)
+      await page.getByRole('button', { name: 'Close navigation' }).click()
+    }
+  })
+
+  test('the navigation drawer opens above the Connectors page and its links work', async ({ page, baseURL }) => {
+    const api = await createSmokeApi(baseURL)
+    try {
+      await seedFullSmokeConfiguration(api)
+    } finally {
+      await api.dispose()
+    }
+
+    // The Connectors page has a sticky filter row; it must not paint over the drawer.
+    await page.goto('/configuration/connectors')
+    await new NavBar(page).expectShell()
+    await page.getByRole('button', { name: 'More routes' }).click()
+    const link = page.getByTestId('smoke-tab-ato').locator('visible=true').first()
+    await expect(link).toBeVisible()
+    await link.click()
+    await expect(page).toHaveURL(/\/ato$/)
+  })
+
+  test('a light can be created by choosing a jack from the menu', async ({ page, baseURL }) => {
+    const api = await createSmokeApi(baseURL)
+    try {
+      await seedFullSmokeConfiguration(api)
+    } finally {
+      await api.dispose()
+    }
+
+    await page.goto('/lighting')
+    await new NavBar(page).expectShell()
+    await page.getByTestId('smoke-light-add-toggle').click()
+    await page.getByTestId('smoke-light-jack').getByRole('button').click()
+
+    // The menu stays inside the 390px viewport and its options can be tapped with a real click.
+    const option = page.locator('[id^="select-jack-"]').first()
+    await expect(option).toBeVisible()
+    const box = await page.getByRole('menu').boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+    const jack = await option.textContent()
+    await option.click()
+
+    // Choosing closes the menu and shows the jack on the trigger.
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(page.getByTestId('smoke-light-jack')).toContainText(jack)
+  })
+})
+
+test('dashboard equipment strip shows equipment that is on', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  const navBar = new NavBar(page)
+
+  try {
+    await seedFullSmokeConfiguration(api)
+    const equipment = await (await api.get('/api/equipment')).json()
+    const item = equipment.find(entry => entry.name === 'Skimmer')
+    expect((await api.post(`/api/equipment/${item.id}/control`, { data: { on: true } })).ok()).toBeTruthy()
+
+    await page.goto('/')
+    await navBar.expectShell()
+    const strip = page.getByRole('list', { name: 'Equipment' })
+    await expect(strip).toBeVisible()
+    await expect(strip.getByRole('listitem').filter({ hasText: 'Skimmer' }).getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+    await expect(strip.getByRole('switch', { checked: true })).toHaveCount(1)
+  } finally {
+    await api.dispose()
+  }
+})
+
+test('UX regression: retain a dashboard draft until Update succeeds', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  const endpoint = '**/api/dashboard'
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  let attempts = 0
+  await page.route(endpoint, async route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    attempts++
+    if (attempts === 1) {
+      await pending
+      return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+    }
+    await route.fulfill({ json: { message: 'ok' } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'System menu' }).click()
+  await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
+  const width = page.locator('#to-row-width')
+  const save = page.getByTestId('smoke-dashboard-save')
+  await expect(width).toHaveValue('500')
+  await width.fill('513')
+  await save.click()
+  try {
+    await expect.poll(() => attempts).toBe(1)
+    await expect(save).toBeDisabled()
+    await expect(width).toHaveValue('513')
+  } finally {
+    release()
+  }
+  const failure = page.getByText(/Layout not saved/)
+  await expect(failure).toBeVisible()
+  await expect(width).toHaveValue('513')
+  await save.click()
+  await expect.poll(() => attempts).toBe(2)
+  await expect(save).toBeEnabled()
+  await expect(failure).toHaveCount(0)
+  await expect(width).toHaveValue('513')
 })

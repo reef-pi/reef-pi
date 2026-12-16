@@ -14,12 +14,13 @@ import PropTypes from 'prop-types'
  *   />
  */
 
-export default function EmptyState ({ icon, title, body, action }) {
+export default function EmptyState ({ icon, title, body, action, testId }) {
   const handleActionClick = action?.onClick
 
   return (
     <div
       role='status'
+      data-testid={testId}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -73,10 +74,10 @@ export default function EmptyState ({ icon, title, body, action }) {
           onClick={handleActionClick}
           data-testid={action.testId}
           style={{
-            background: 'var(--reefpi-gradient-brand)',
+            background: 'var(--reefpi-color-brand)',
             border: 'none',
             borderRadius: 'var(--reefpi-radius-sm)',
-            color: 'var(--reefpi-color-nav-text-strong)',
+            color: 'var(--reefpi-color-on-brand)',
             fontSize: '0.875rem',
             fontWeight: 500,
             fontFamily: 'var(--reefpi-font-app)',
@@ -151,6 +152,7 @@ EmptyState.propTypes = {
   icon: PropTypes.node,
   title: PropTypes.string.isRequired,
   body: PropTypes.string,
+  testId: PropTypes.string,
   action: PropTypes.shape({
     label: PropTypes.string.isRequired,
     onClick: PropTypes.func.isRequired,

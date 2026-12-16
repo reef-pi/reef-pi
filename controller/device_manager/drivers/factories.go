@@ -58,11 +58,16 @@ func AbstractFactory(t string) (hal.DriverFactory, error) {
 	return f, nil
 }
 
-var piDriver = Driver{
-	Name:   "Raspberry Pi",
-	ID:     _rpi,
-	Type:   _rpi,
-	Config: []byte(`{"frequency": 150, "Dev Mode": true}`),
+func (d *Drivers) builtInDriver() Driver {
+	hz := d.pwmFrequency
+	if hz <= 0 {
+		hz = 150
+	}
+	config := []byte(fmt.Sprintf(`{"frequency":%d,"Dev Mode":%t}`, hz, d.devMode))
+	return Driver{
+		Name: "Raspberry Pi", ID: _rpi, Type: _rpi,
+		Config: config, Parameters: parseParams(config),
+	}
 }
 
 func (d *Drivers) loadRpi() error {
@@ -70,11 +75,7 @@ func (d *Drivers) loadRpi() error {
 	if err != nil {
 		return err
 	}
-	piDriver.Parameters = parseParams(piDriver.Config)
-	if d.pwm_freq > 0 {
-		piDriver.Parameters["Frequency"] = d.pwm_freq
-	}
-	return d.register(piDriver, factory)
+	return d.register(d.builtInDriver(), factory)
 }
 
 func (d *Drivers) loadAll() error {

@@ -11,7 +11,7 @@ on:
       - '**/*.jsx'
       - '**/*.js'
       - '*.json'
-      - 'yarn.lock'
+      - 'package-lock.json'
       - 'Makefile'
       - 'build/**'
       - '.github/workflows/*.yml'
@@ -25,7 +25,7 @@ on:
       - '**/*.jsx'
       - '**/*.js'
       - '*.json'
-      - 'yarn.lock'
+      - 'package-lock.json'
       - 'Makefile'
       - 'build/**'
       - '.github/workflows/*.yml'
@@ -33,16 +33,16 @@ on:
 jobs:
   build-ui:
     name: Build UI
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: 'yarn'
+          cache: 'npm'
       - name: Install
-        run: yarn
+        run: npm ci
       - name: Build UI
         run: make ui
       - name: Generate API doc
@@ -57,7 +57,7 @@ jobs:
 
   build:
     name: Build Package (${{ matrix.target }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-ui
     strategy:
       matrix:
@@ -65,15 +65,16 @@ jobs:
           - x86
           - pi0
           - pi3
+          - piarm64
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.2.0
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.26.2'
       - name: Download UI artifact
@@ -90,13 +91,19 @@ jobs:
       - name: pi
         if: matrix.target == 'pi3'
         run: make pi
+      - name: pi-arm64
+        if: matrix.target == 'piarm64'
+        run: make pi-arm64
       - name: bundler
         run: gem install bundler -v 2.4 --no-document
       - name: fpm
         run: bundle install
       - name: pi_deb
-        if: matrix.target != 'x86'
+        if: matrix.target == 'pi0' || matrix.target == 'pi3'
         run: make pi_deb_prebuilt
+      - name: pi_arm64_deb
+        if: matrix.target == 'piarm64'
+        run: make pi_deb_prebuilt PI_DEB_ARCH=arm64
       - name: x86_deb
         if: matrix.target == 'x86'
         run: make x86_deb_prebuilt

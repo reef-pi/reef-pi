@@ -26,7 +26,8 @@ const EditMacro = ({
   handleChange,
   setFieldValue,
   dirty,
-  readOnly
+  readOnly,
+  onCancel
 }) => {
   const dragIndex = useRef(null)
 
@@ -53,11 +54,12 @@ const EditMacro = ({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className='reefpi-controller-form' onSubmit={handleSubmit}>
       <div style={formGridStyle}>
         <FormField label={i18n.t('name')} error={ShowError('name', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='name' /> : undefined}>
           <Input
             name='name'
+            data-testid='smoke-macro-name'
             disabled={readOnly}
             onChange={handleChange}
             onBlur={onBlur}
@@ -166,13 +168,22 @@ const EditMacro = ({
       />
 
       {!readOnly && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-xxs)' }}>
+        <div className='reefpi-controller-form__actions'>
+          {onCancel && (
+            <Button
+              type='button'
+              variant='secondary'
+              data-testid='macro-cancel'
+              onClick={onCancel}
+            >
+              {i18n.t('cancel')}
+            </Button>
+          )}
           <Button
             type='submit'
-            variant='primary'
+            variant={dirty ? 'primary' : 'secondary'}
             data-testid='smoke-macro-submit'
             disabled={readOnly}
-            style={{ padding: '0 var(--reefpi-space-xs)', minHeight: '2rem', fontSize: '0.875rem' }}
           >
             {i18n.t('save')}
           </Button>
@@ -188,6 +199,7 @@ EditMacro.propTypes = {
   touched: PropTypes.object,
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
+  onCancel: PropTypes.func,
   onDelete: PropTypes.func,
   handleChange: PropTypes.func
 }

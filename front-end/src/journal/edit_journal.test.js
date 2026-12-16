@@ -4,20 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { Formik } from 'formik'
 import EditJournal from './edit_journal'
 import * as Alert from 'utils/alert'
-import { fetchJournalUsage } from 'redux/actions/journal'
 import 'isomorphic-fetch'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-
-const mockDispatch = jest.fn()
-
-jest.mock('react-redux', () => ({
-  useDispatch: () => mockDispatch
-}))
-
-jest.mock('redux/actions/journal', () => ({
-  fetchJournalUsage: jest.fn(id => ({ type: 'FETCH_JOURNAL_USAGE', id }))
-}))
 
 const initialValues = { id: '1', name: 'pH', description: 'log', unit: 'pH' }
 
@@ -33,6 +22,7 @@ const render = (extraProps = {}) => {
     isValid: true,
     dirty: false,
     readOnly: false,
+    onCancel: jest.fn(),
     ...extraProps
   }
 
@@ -49,6 +39,7 @@ const render = (extraProps = {}) => {
             isValid={props.isValid}
             dirty={props.dirty}
             readOnly={props.readOnly}
+            onCancel={props.onCancel}
           />
         )}
       </Formik>
@@ -92,10 +83,18 @@ describe('EditJournal', () => {
     unmount()
   })
 
-  it('fetches journal usage for existing journal values', () => {
-    const { unmount } = render()
-    expect(fetchJournalUsage).toHaveBeenCalledWith('1')
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'FETCH_JOURNAL_USAGE', id: '1' })
+  it('cancels editing without submitting', () => {
+    const onCancel = jest.fn()
+    const submitForm = jest.fn()
+    const { container, unmount } = render({ onCancel, submitForm })
+
+    act(() => {
+      container.querySelector('[data-testid="journal-cancel-btn"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(submitForm).not.toHaveBeenCalled()
+    expect(container.querySelector('[data-testid="journal-cancel-btn"]').type).toBe('button')
     unmount()
   })
 

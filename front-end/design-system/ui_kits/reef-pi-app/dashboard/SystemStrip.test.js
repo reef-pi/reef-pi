@@ -12,6 +12,7 @@ describe('design-system SystemStrip', () => {
     )
 
     expect(html).toContain('System health: ok')
+    expect(html).toContain('role="img" aria-label="System health: ok"')
     expect(html).toContain('Reef A')
     expect(html).toContain('3d')
     expect(html).toContain('6.0')

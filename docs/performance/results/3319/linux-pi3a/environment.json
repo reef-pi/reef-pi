@@ -1,0 +1,17 @@
+{
+  "native": true,
+  "piModel": "Raspberry Pi 3 Model A Plus Rev 1.0",
+  "architecture": "armv7l",
+  "kernel": "5.4.51-v7+",
+  "memory": "430 MiB visible",
+  "piOS": "Raspbian GNU/Linux 10 (buster)",
+  "clientOS": "Linux 6.8.0-151-generic x86_64",
+  "clientModel": "workstation",
+  "chromeVersion": "159.0.8154.6",
+  "connection": "Linux Chromium to the Pi over LAN (Pi wlan0), SSH sampler",
+  "daemonSha": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+  "seedId": "full-smoke-file-drivers-v1",
+  "backgroundServices": "Existing reef-pi service active on port 80. Isolated daemon on 8080.",
+  "throttlingDuringPreflight": "0x0",
+  "publicEvidence": "LAN host replaced with benchmark-pi.invalid in the published round URLs. Measurements are unchanged."
+}

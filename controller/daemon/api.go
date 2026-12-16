@@ -3,6 +3,7 @@ package daemon
 import (
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 
@@ -94,6 +95,7 @@ func (r *ReefPi) registerTelemetryAPI(router chi.Router) {
 	router.Get("/api/telemetry", r.telemetry.GetConfig)
 	router.Post("/api/telemetry", r.telemetry.UpdateConfig)
 	router.Post("/api/telemetry/test_message", r.telemetry.SendTestMessage)
+	router.Get("/api/telemetry/{metric}", r.telemetrySeries)
 }
 
 func (r *ReefPi) registerErrorAPI(router chi.Router) {
@@ -101,6 +103,7 @@ func (r *ReefPi) registerErrorAPI(router chi.Router) {
 	router.Delete("/api/errors/{id}", r.deleteError)
 	router.Get("/api/errors/{id}", r.getError)
 	router.Get("/api/errors", r.listErrors)
+	router.Get("/api/alerts", r.streamAlerts)
 }
 
 func (r *ReefPi) registerRuntimeAPI(router chi.Router) {
@@ -124,17 +127,35 @@ func (r *ReefPi) registerDashboardAPI(router chi.Router) {
 	router.Post("/api/dashboard", r.UpdateDashboard)
 }
 
+func serveAppShell(w http.ResponseWriter, req *http.Request) {
+	// A rollback can restore older HTML with different hashed asset names.
+	// Ignore timestamps cached by previous releases and keep assets cacheable.
+	req = req.Clone(req.Context())
+	req.Header.Del("If-Modified-Since")
+	w.Header().Set("Cache-Control", "no-store")
+	http.ServeFile(w, req, "ui/home.html")
+}
+
 func (r *ReefPi) serverHandler() http.Handler {
 	root := chi.NewRouter()
 
-	root.Get("/", func(w http.ResponseWriter, req *http.Request) {
-		http.ServeFile(w, req, "ui/home.html")
-	})
+	root.Get("/", serveAppShell)
 	root.Get("/favicon.ico", func(w http.ResponseWriter, req *http.Request) {
 		http.ServeFile(w, req, "ui/favicon.ico")
 	})
 	root.Handle("/assets/*", http.StripPrefix("/assets/", http.FileServer(http.Dir("ui/assets"))))
 	root.Handle("/images/*", http.StripPrefix("/images/", http.FileServer(http.Dir("images"))))
+
+	// The UI uses client-side routing (e.g. /configuration, /equipment), so a reload or a
+	// bookmarked link must get the app shell back instead of a 404. Paths that belong to
+	// the server (API, assets, images, auth, metrics) keep their normal 404.
+	root.NotFound(func(w http.ResponseWriter, req *http.Request) {
+		if isUIRoute(req) {
+			serveAppShell(w, req)
+			return
+		}
+		http.NotFound(w, req)
+	})
 
 	r.UnAuthenticatedAPI(root)
 
@@ -153,6 +174,20 @@ func (r *ReefPi) serverHandler() http.Handler {
 	}
 
 	return root
+}
+
+// isUIRoute reports whether an otherwise unmatched request is a browser navigation to a
+// client-side route that the single page app should handle.
+func isUIRoute(req *http.Request) bool {
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		return false
+	}
+	for _, prefix := range []string{"/api/", "/assets/", "/images/", "/auth/", "/x/"} {
+		if strings.HasPrefix(req.URL.Path, prefix) {
+			return false
+		}
+	}
+	return true
 }
 
 func corsMiddleware(next http.Handler) http.Handler {

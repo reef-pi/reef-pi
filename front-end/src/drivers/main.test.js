@@ -204,17 +204,28 @@ describe('Drivers Main', () => {
 
   it('maps state and dispatch props for the connected driver container', () => {
     const state = { drivers, driverOptions }
-    expect(mapStateToProps(state)).toEqual({ drivers, driverOptions })
+    expect(mapStateToProps(state)).toEqual({
+      drivers,
+      driverOptions,
+      outlets: undefined,
+      inlets: undefined,
+      jacks: undefined,
+      analog_inputs: undefined
+    })
 
     const dispatch = jest.fn(action => action)
     const props = mapDispatchToProps(dispatch)
     props.fetch()
     props.fetchDriverOptions()
+    props.fetchOutlets()
+    props.fetchInlets()
+    props.fetchJacks()
+    props.fetchAnalogInputs()
     props.create({ name: 'new' })
     props.delete('1')
     props.update('2', { name: 'updated' })
     props.provision('2')
 
-    expect(dispatch).toHaveBeenCalledTimes(6)
+    expect(dispatch).toHaveBeenCalledTimes(10)
   })
 })

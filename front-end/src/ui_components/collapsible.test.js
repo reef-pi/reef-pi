@@ -57,6 +57,7 @@ describe('Collapsible', () => {
         matches.push(node)
       }
       visitElements(node.props && node.props.children, predicate, matches)
+      visitElements(node.props && node.props.footer, predicate, matches)
     }
     return matches
   }
@@ -94,6 +95,22 @@ describe('Collapsible', () => {
     instance.handleEdit(event)
     expect(event.stopPropagation).toHaveBeenCalled()
     expect(onEdit).toHaveBeenCalledWith('test')
+  })
+
+  it('returns focus to the edit trigger when an inline edit is cancelled', () => {
+    const focus = jest.fn()
+    const instance = makeCollapsible({ expanded: true, readOnly: false })
+    const originalGetElementById = document.getElementById
+    document.getElementById = jest.fn(() => ({ focus }))
+
+    const form = visitElements(instance.render(), element => element.type === Content)[0]
+    form.props.onCancel()
+    instance.props = { ...instance.props, readOnly: true }
+    instance.componentDidUpdate({ ...instance.props, readOnly: false })
+
+    expect(document.getElementById).toHaveBeenCalledWith('edit-test')
+    expect(focus).toHaveBeenCalled()
+    document.getElementById = originalGetElementById
   })
 
   it('fires delete function', () => {
@@ -162,5 +179,88 @@ describe('Collapsible', () => {
     )
     expect(markup).toContain('role="switch"')
     expect(markup).toContain('aria-checked="true"')
+  })
+
+  describe('with a read-only view followed by a form', () => {
+    const View = () => <div id='view'>chart area</div>
+
+    it('renders both children when expanded and only the form gets readOnly/onSubmit', () => {
+      const formSubmit = jest.fn()
+      const onSubmit = jest.fn()
+      const children = [
+        <View key='view' />,
+        <Content key='form' onSubmit={formSubmit} />
+      ]
+      const instance = makeCollapsible({ expanded: true, readOnly: false, onSubmit, children })
+      const rendered = instance.render()
+      const markup = renderToStaticMarkup(rendered)
+      expect(markup).toContain('chart area')
+      expect(markup).toContain('This is inner content')
+
+      const view = visitElements(rendered, element => element.type === View)[0]
+      expect(view.props.readOnly).toBeUndefined()
+      const form = visitElements(rendered, element => element.type === Content)[0]
+      expect(form.props.readOnly).toBe(false)
+      form.props.onSubmit({ a: 1 })
+      expect(onSubmit).toHaveBeenCalledWith('test')
+      expect(formSubmit).toHaveBeenCalledWith({ a: 1 })
+    })
+
+    it('renders neither child when collapsed', () => {
+      const children = [<View key='view' />, <Content key='form' onSubmit={jest.fn()} />]
+      const markup = renderToStaticMarkup(makeCollapsible({ expanded: false, children }).render())
+      expect(markup).not.toContain('chart area')
+      expect(markup).not.toContain('This is inner content')
+    })
+
+    it('renders only the summary in separate read mode', () => {
+      const children = [<View key='view' />, <Content key='form' onSubmit={jest.fn()} />]
+      const markup = renderToStaticMarkup(makeCollapsible({
+        expanded: true,
+        readOnly: true,
+        separateEdit: true,
+        overflowActions: true,
+        actionsLabel: 'Controller actions',
+        children
+      }).render())
+
+      expect(markup).toContain('chart area')
+      expect(markup).not.toContain('This is inner content')
+      expect(markup).toContain('aria-label="Controller actions"')
+      expect(markup).not.toContain('id="edit-test"')
+    })
+
+    it('renders only the form in separate edit mode and forwards cancel', () => {
+      const onCancel = jest.fn()
+      const children = [<View key='view' />, <Content key='form' onSubmit={jest.fn()} />]
+      const instance = makeCollapsible({
+        expanded: true,
+        readOnly: false,
+        separateEdit: true,
+        overflowActions: true,
+        onCancel,
+        children
+      })
+      const rendered = instance.render()
+      const markup = renderToStaticMarkup(rendered)
+      const form = visitElements(rendered, element => element.type === Content)[0]
+
+      expect(markup).not.toContain('chart area')
+      expect(markup).toContain('This is inner content')
+      expect(markup).not.toContain('role="switch"')
+      form.props.onCancel()
+      expect(onCancel).toHaveBeenCalledWith('test')
+    })
+
+    it('returns an edited panel to its expanded summary when cancelled', () => {
+      const child = <Collapsible name='test' title='title'><Content onSubmit={noop} /></Collapsible>
+      const list = makeCollapsibleList(child)
+      list.onEdit('test')
+
+      list.onCancel('test')
+
+      expect(list.state.expanded.test).toBe(true)
+      expect(list.state.readOnly.test).toBe(true)
+    })
   })
 })

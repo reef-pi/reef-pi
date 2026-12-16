@@ -184,7 +184,7 @@ describe('Telemetry UI', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('<Main /> renders notification controls and sends test messages', () => {
+  it('<Main /> renders notification controls and sends test messages', async () => {
     const m = makeMain()
     m.state = { ...m.state, ...Main.getDerivedStateFromProps({ config: m.props.config }, m.state) }
     const notification = m.notification()
@@ -194,7 +194,9 @@ describe('Telemetry UI', () => {
 
     m.handleTestMessage()
     expect(m.props.sendTestMessage).toHaveBeenCalled()
+    await Promise.resolve()
     expect(Alert.showSuccess).toHaveBeenCalled()
+    expect(m.state.testStatus).toBe('success')
   })
 
   it('<Main /> saves parsed telemetry config without mutating state config', () => {

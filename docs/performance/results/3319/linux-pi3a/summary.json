@@ -1,0 +1,826 @@
+{
+  "schema": "reef-pi.performance-comparison.v1",
+  "environment": {
+    "native": true,
+    "piModel": "Raspberry Pi 3 Model A Plus Rev 1.0",
+    "architecture": "armv7l",
+    "kernel": "5.4.51-v7+",
+    "memory": "430 MiB visible",
+    "piOS": "Raspbian GNU/Linux 10 (buster)",
+    "clientOS": "Linux 6.8.0-151-generic x86_64",
+    "clientModel": "workstation",
+    "chromeVersion": "159.0.8154.6",
+    "connection": "Linux Chromium to the Pi over LAN (Pi wlan0), SSH sampler",
+    "daemonSha": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+    "seedId": "full-smoke-file-drivers-v1",
+    "backgroundServices": "Existing reef-pi service active on port 80. Isolated daemon on 8080.",
+    "throttlingDuringPreflight": "0x0",
+    "publicEvidence": "LAN host replaced with benchmark-pi.invalid in the published round URLs. Measurements are unchanged."
+  },
+  "artifacts": {
+    "baseline": {
+      "schemaVersion": 1,
+      "variant": "baseline",
+      "ref": "6.0",
+      "sha": "e5269b69298e1ddb001c854a60c0627ca92ad144",
+      "toolVersions": {
+        "node": "v22.13.1"
+      },
+      "installCommand": "yarn install --frozen-lockfile",
+      "buildCommand": "yarn build",
+      "generatedAt": "2026-12-15T16:37:22.871Z",
+      "inventory": {
+        "files": [
+          {
+            "path": "assets/css/main.a8bb685f35b64a69dc02.css",
+            "category": "css",
+            "rawBytes": 519247,
+            "gzipBytes": 119810
+          },
+          {
+            "path": "assets/js/469.38a7b7d88aef3ef16488.js",
+            "category": "js",
+            "rawBytes": 12198023,
+            "gzipBytes": 3486280
+          },
+          {
+            "path": "assets/js/main.ba106f4cb7a8b0ec300b.js",
+            "category": "js",
+            "rawBytes": 1706283,
+            "gzipBytes": 364701
+          }
+        ],
+        "totals": {
+          "js": {
+            "files": 2,
+            "rawBytes": 13904306,
+            "gzipBytes": 3850981
+          },
+          "css": {
+            "files": 1,
+            "rawBytes": 519247,
+            "gzipBytes": 119810
+          },
+          "fonts": {
+            "files": 0,
+            "rawBytes": 0,
+            "gzipBytes": 0
+          },
+          "all": {
+            "files": 3,
+            "rawBytes": 14423553,
+            "gzipBytes": 3970791
+          }
+        }
+      }
+    },
+    "candidate": {
+      "schemaVersion": 1,
+      "variant": "candidate",
+      "ref": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+      "sha": "3213b55b128e3bd991691b8cadf74aaf20a30d6f",
+      "toolVersions": {
+        "node": "v22.13.1"
+      },
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "generatedAt": "2026-12-15T16:37:47.993Z",
+      "inventory": {
+        "files": [
+          {
+            "path": "assets/css/home.Dt9dOq6P.css",
+            "category": "css",
+            "rawBytes": 67383,
+            "gzipBytes": 10652
+          },
+          {
+            "path": "assets/css/vendor.DVVTWORN.css",
+            "category": "css",
+            "rawBytes": 29649,
+            "gzipBytes": 3314
+          },
+          {
+            "path": "assets/fonts/jetbrains-mono-latin-ext.Bnd2h4Br.woff2",
+            "category": "fonts",
+            "rawBytes": 11596,
+            "gzipBytes": 11619
+          },
+          {
+            "path": "assets/fonts/jetbrains-mono-latin.Db4Uuiha.woff2",
+            "category": "fonts",
+            "rawBytes": 31340,
+            "gzipBytes": 31368
+          },
+          {
+            "path": "assets/fonts/manrope-latin-ext.CXlhzf6K.woff2",
+            "category": "fonts",
+            "rawBytes": 15212,
+            "gzipBytes": 15235
+          },
+          {
+            "path": "assets/fonts/manrope-latin.BmzK5LJ9.woff2",
+            "category": "fonts",
+            "rawBytes": 24436,
+            "gzipBytes": 24464
+          },
+          {
+            "path": "assets/js/home.Ob5yCTYM.js",
+            "category": "js",
+            "rawBytes": 675785,
+            "gzipBytes": 160290
+          },
+          {
+            "path": "assets/js/rolldown-runtime.DoHqwKmD.js",
+            "category": "js",
+            "rawBytes": 964,
+            "gzipBytes": 531
+          },
+          {
+            "path": "assets/js/vendor.rVAowjhA.js",
+            "category": "js",
+            "rawBytes": 1137672,
+            "gzipBytes": 313318
+          }
+        ],
+        "totals": {
+          "js": {
+            "files": 3,
+            "rawBytes": 1814421,
+            "gzipBytes": 474139
+          },
+          "css": {
+            "files": 2,
+            "rawBytes": 97032,
+            "gzipBytes": 13966
+          },
+          "fonts": {
+            "files": 4,
+            "rawBytes": 82584,
+            "gzipBytes": 82686
+          },
+          "all": {
+            "files": 9,
+            "rawBytes": 1994037,
+            "gzipBytes": 570791
+          }
+        }
+      }
+    }
+  },
+  "metrics": [
+    {
+      "id": "bundle:css:gzip",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 119810,
+        "p95": 119810,
+        "mad": 0,
+        "min": 119810,
+        "max": 119810
+      },
+      "candidate": {
+        "count": 1,
+        "median": 13966,
+        "p95": 13966,
+        "mad": 0,
+        "min": 13966,
+        "max": 13966
+      },
+      "delta": -105844,
+      "deltaPercent": -88.34321008263083,
+      "variabilityAllowance": 0,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "bundle:css:raw",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 519247,
+        "p95": 519247,
+        "mad": 0,
+        "min": 519247,
+        "max": 519247
+      },
+      "candidate": {
+        "count": 1,
+        "median": 97032,
+        "p95": 97032,
+        "mad": 0,
+        "min": 97032,
+        "max": 97032
+      },
+      "delta": -422215,
+      "deltaPercent": -81.31293969921829,
+      "variabilityAllowance": 0,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "bundle:fonts:gzip",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 0,
+        "p95": 0,
+        "mad": 0,
+        "min": 0,
+        "max": 0
+      },
+      "candidate": {
+        "count": 1,
+        "median": 82686,
+        "p95": 82686,
+        "mad": 0,
+        "min": 82686,
+        "max": 82686
+      },
+      "delta": 82686,
+      "deltaPercent": null,
+      "variabilityAllowance": 0,
+      "material": true,
+      "reasons": [
+        "material-regression"
+      ]
+    },
+    {
+      "id": "bundle:fonts:raw",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 0,
+        "p95": 0,
+        "mad": 0,
+        "min": 0,
+        "max": 0
+      },
+      "candidate": {
+        "count": 1,
+        "median": 82584,
+        "p95": 82584,
+        "mad": 0,
+        "min": 82584,
+        "max": 82584
+      },
+      "delta": 82584,
+      "deltaPercent": null,
+      "variabilityAllowance": 0,
+      "material": true,
+      "reasons": [
+        "material-regression"
+      ]
+    },
+    {
+      "id": "bundle:js:gzip",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 3850981,
+        "p95": 3850981,
+        "mad": 0,
+        "min": 3850981,
+        "max": 3850981
+      },
+      "candidate": {
+        "count": 1,
+        "median": 474139,
+        "p95": 474139,
+        "mad": 0,
+        "min": 474139,
+        "max": 474139
+      },
+      "delta": -3376842,
+      "deltaPercent": -87.68783850141043,
+      "variabilityAllowance": 0,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "bundle:js:raw",
+      "kind": "bytes",
+      "baseline": {
+        "count": 1,
+        "median": 13904306,
+        "p95": 13904306,
+        "mad": 0,
+        "min": 13904306,
+        "max": 13904306
+      },
+      "candidate": {
+        "count": 1,
+        "median": 1814421,
+        "p95": 1814421,
+        "mad": 0,
+        "min": 1814421,
+        "max": 1814421
+      },
+      "delta": -12089885,
+      "deltaPercent": -86.95065399164834,
+      "variabilityAllowance": 0,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "cold-load",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 1214.596492999999,
+        "p95": 1301.782912999999,
+        "mad": 27.696609000000535,
+        "min": 1157.9684949999992,
+        "max": 1301.782912999999
+      },
+      "candidate": {
+        "count": 5,
+        "median": 281.98392200000126,
+        "p95": 323.40270299999975,
+        "mad": 9.160296000000017,
+        "min": 268.69783499999903,
+        "max": 323.40270299999975
+      },
+      "delta": -932.6125709999978,
+      "deltaPercent": -76.7837365227761,
+      "variabilityAllowance": 27.696609000000535,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold",
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "polling:cpu-mean",
+      "kind": "cpu",
+      "baseline": {
+        "count": 5,
+        "median": 0.05159434012589352,
+        "p95": 0.05159434012589353,
+        "mad": 6.938893903907228e-18,
+        "min": 0.042925824175824176,
+        "max": 0.05159434012589353
+      },
+      "candidate": {
+        "count": 5,
+        "median": 0.05794492863458381,
+        "p95": 0.05810434961757359,
+        "mad": 0.00015942098298978025,
+        "min": 0.04965580396614879,
+        "max": 0.05810434961757359
+      },
+      "delta": 0.006350588508690289,
+      "deltaPercent": 12.308692180565625,
+      "variabilityAllowance": 0.00015942098298978025,
+      "material": true,
+      "reasons": [
+        "material-regression"
+      ]
+    },
+    {
+      "id": "polling:cpu-peak",
+      "kind": "cpu",
+      "baseline": {
+        "count": 5,
+        "median": 0.24271844660194172,
+        "p95": 0.24271844660194172,
+        "mad": 0,
+        "min": 0.2403846153846154,
+        "max": 0.24271844660194172
+      },
+      "candidate": {
+        "count": 5,
+        "median": 0.2403846153846154,
+        "p95": 0.4807692307692308,
+        "mad": 0,
+        "min": 0.2403846153846154,
+        "max": 0.4807692307692308
+      },
+      "delta": -0.002333831217326332,
+      "deltaPercent": -0.9615384615384489,
+      "variabilityAllowance": 0,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "polling:rss-mean",
+      "kind": "rss",
+      "baseline": {
+        "count": 5,
+        "median": 19092,
+        "p95": 19820,
+        "mad": 516,
+        "min": 18260,
+        "max": 19820
+      },
+      "candidate": {
+        "count": 5,
+        "median": 18968,
+        "p95": 20388,
+        "mad": 196,
+        "min": 18772,
+        "max": 20388
+      },
+      "delta": -124,
+      "deltaPercent": -0.6494866959983239,
+      "variabilityAllowance": 516,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "polling:rss-peak",
+      "kind": "rss",
+      "baseline": {
+        "count": 5,
+        "median": 19092,
+        "p95": 19820,
+        "mad": 516,
+        "min": 18260,
+        "max": 19820
+      },
+      "candidate": {
+        "count": 5,
+        "median": 18968,
+        "p95": 20388,
+        "mad": 196,
+        "min": 18772,
+        "max": 20388
+      },
+      "delta": -124,
+      "deltaPercent": -0.6494866959983239,
+      "variabilityAllowance": 516,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold"
+      ]
+    },
+    {
+      "id": "route-sequence",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 357.13596600000164,
+        "p95": 368.2423519999993,
+        "mad": 10.084640999997646,
+        "min": 322.5074109999987,
+        "max": 368.2423519999993
+      },
+      "candidate": {
+        "count": 5,
+        "median": 596.6530809999986,
+        "p95": 622.053797999999,
+        "mad": 21.63170799999898,
+        "min": 552.128252999999,
+        "max": 622.053797999999
+      },
+      "delta": 239.51711499999692,
+      "deltaPercent": 67.0660862535463,
+      "variabilityAllowance": 21.63170799999898,
+      "material": true,
+      "reasons": [
+        "material-regression"
+      ]
+    },
+    {
+      "id": "route:ato",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 30.94258500000069,
+        "p95": 31.83595400000013,
+        "mad": 0.8933689999994385,
+        "min": 28.596301999999923,
+        "max": 31.83595400000013
+      },
+      "candidate": {
+        "count": 5,
+        "median": 60.895228000001225,
+        "p95": 62.19125399999939,
+        "mad": 0.714178999998694,
+        "min": 59.22972699999991,
+        "max": 62.19125399999939
+      },
+      "delta": 29.952643000000535,
+      "deltaPercent": 96.80071332113936,
+      "variabilityAllowance": 0.8933689999994385,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:configuration-settings",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 35.18890800000008,
+        "p95": 49.19254499999988,
+        "mad": 1.2495820000003732,
+        "min": 33.87275800000134,
+        "max": 49.19254499999988
+      },
+      "candidate": {
+        "count": 5,
+        "median": 68.50716600000123,
+        "p95": 69.4905660000004,
+        "mad": 0.6464650000016263,
+        "min": 67.86070099999961,
+        "max": 69.4905660000004
+      },
+      "delta": 33.31825800000115,
+      "deltaPercent": 94.6839782581519,
+      "variabilityAllowance": 1.2495820000003732,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:dashboard",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 59.0493349999997,
+        "p95": 61.443553999999494,
+        "mad": 2.3942189999997936,
+        "min": 34.921182999998564,
+        "max": 61.443553999999494
+      },
+      "candidate": {
+        "count": 5,
+        "median": 42.66373399999975,
+        "p95": 43.431369999998424,
+        "mad": 0.6092100000005303,
+        "min": 41.141138999999384,
+        "max": 43.431369999998424
+      },
+      "delta": -16.38560099999995,
+      "deltaPercent": -27.74900174574368,
+      "variabilityAllowance": 2.3942189999997936,
+      "material": false,
+      "reasons": [
+        "percent-threshold",
+        "variability-threshold",
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:doser",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 30.710752000000866,
+        "p95": 31.349562999999762,
+        "mad": 0.6388109999988956,
+        "min": 27.53479900000093,
+        "max": 31.349562999999762
+      },
+      "candidate": {
+        "count": 5,
+        "median": 65.05003599999873,
+        "p95": 65.57758099999955,
+        "mad": 0.5275450000008277,
+        "min": 63.08745100000124,
+        "max": 65.57758099999955
+      },
+      "delta": 34.33928399999786,
+      "deltaPercent": 111.81518446698047,
+      "variabilityAllowance": 0.6388109999988956,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:equipment",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 36.24176500000067,
+        "p95": 50.0673740000002,
+        "mad": 2.381293000000369,
+        "min": 33.8604720000003,
+        "max": 50.0673740000002
+      },
+      "candidate": {
+        "count": 5,
+        "median": 62.76468299999942,
+        "p95": 70.77124700000059,
+        "mad": 4.626613999998881,
+        "min": 51.548281000001225,
+        "max": 70.77124700000059
+      },
+      "delta": 26.522917999998754,
+      "deltaPercent": 73.18329557072694,
+      "variabilityAllowance": 4.626613999998881,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:lighting",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 28.681386000000202,
+        "p95": 29.468947999999727,
+        "mad": 0.5877430000000459,
+        "min": 27.830589999999575,
+        "max": 29.468947999999727
+      },
+      "candidate": {
+        "count": 5,
+        "median": 63.104183000001285,
+        "p95": 64.9682069999999,
+        "mad": 1.2604230000015377,
+        "min": 61.731817999998384,
+        "max": 64.9682069999999
+      },
+      "delta": 34.42279700000108,
+      "deltaPercent": 120.01789941392944,
+      "variabilityAllowance": 1.2604230000015377,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:macro",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 33.429791999999,
+        "p95": 33.701232000001255,
+        "mad": 0.21849400000064634,
+        "min": 33.08099100000072,
+        "max": 33.701232000001255
+      },
+      "candidate": {
+        "count": 5,
+        "median": 66.52163300000029,
+        "p95": 67.46450200000072,
+        "mad": 0.8847750000004453,
+        "min": 65.57773700000143,
+        "max": 67.46450200000072
+      },
+      "delta": 33.091841000001295,
+      "deltaPercent": 98.98907238191099,
+      "variabilityAllowance": 0.8847750000004453,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:ph",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 29.627571999999418,
+        "p95": 33.58285100000103,
+        "mad": 0.6243330000015703,
+        "min": 28.849888999999166,
+        "max": 33.58285100000103
+      },
+      "candidate": {
+        "count": 5,
+        "median": 64.29784300000028,
+        "p95": 65.18043300000136,
+        "mad": 0.8825900000010733,
+        "min": 60.68913199999952,
+        "max": 65.18043300000136
+      },
+      "delta": 34.67027100000087,
+      "deltaPercent": 117.0202910991206,
+      "variabilityAllowance": 0.8825900000010733,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:temperature",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 41.31082500000048,
+        "p95": 42.20229999999901,
+        "mad": 0.8914749999985361,
+        "min": 33.24423999999999,
+        "max": 42.20229999999901
+      },
+      "candidate": {
+        "count": 5,
+        "median": 64.52602800000022,
+        "p95": 70.6140720000003,
+        "mad": 2.119267000000036,
+        "min": 57.29754800000046,
+        "max": 70.6140720000003
+      },
+      "delta": 23.215202999999747,
+      "deltaPercent": 56.196415830474166,
+      "variabilityAllowance": 2.119267000000036,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    },
+    {
+      "id": "route:timers",
+      "kind": "timing",
+      "baseline": {
+        "count": 5,
+        "median": 30.30425600000126,
+        "p95": 32.70713700000124,
+        "mad": 0.46973499999876367,
+        "min": 29.665005999999266,
+        "max": 32.70713700000124
+      },
+      "candidate": {
+        "count": 5,
+        "median": 64.34732099999928,
+        "p95": 67.07326599999942,
+        "mad": 1.8591320000014093,
+        "min": 60.67937200000051,
+        "max": 67.07326599999942
+      },
+      "delta": 34.04306499999802,
+      "deltaPercent": 112.33757066993036,
+      "variabilityAllowance": 1.8591320000014093,
+      "material": false,
+      "reasons": [
+        "absolute-timing-threshold"
+      ]
+    }
+  ],
+  "invalidRounds": [],
+  "dispositions": {
+    "bundle:fonts:gzip": {
+      "status": "split",
+      "reason": "Track the added asset cost separately in the frontend size review.",
+      "evidence": "artifacts/baseline.json and artifacts/candidate.json"
+    },
+    "bundle:fonts:raw": {
+      "status": "split",
+      "reason": "Track the added asset cost separately in the frontend size review.",
+      "evidence": "artifacts/baseline.json and artifacts/candidate.json"
+    },
+    "polling:cpu-mean": {
+      "status": "split",
+      "reason": "Repeat with a longer polling window. The relative threshold was crossed at less than 0.1% mean normalized CPU for both variants.",
+      "evidence": "sampler/ CSV files for five alternating pairs"
+    },
+    "route-sequence": {
+      "status": "split",
+      "reason": "Profile the slower in-app navigation separately using the same seeded route sequence.",
+      "evidence": "rounds/ JSON files for five alternating pairs"
+    }
+  },
+  "files": [
+    "artifacts/baseline.json",
+    "artifacts/candidate.json",
+    "dispositions.json",
+    "environment.json",
+    "rounds/baseline-1.json",
+    "rounds/baseline-2.json",
+    "rounds/baseline-3.json",
+    "rounds/baseline-4.json",
+    "rounds/baseline-5.json",
+    "rounds/candidate-1.json",
+    "rounds/candidate-2.json",
+    "rounds/candidate-3.json",
+    "rounds/candidate-4.json",
+    "rounds/candidate-5.json",
+    "sampler/baseline-1.csv",
+    "sampler/baseline-2.csv",
+    "sampler/baseline-3.csv",
+    "sampler/baseline-4.csv",
+    "sampler/baseline-5.csv",
+    "sampler/candidate-1.csv",
+    "sampler/candidate-2.csv",
+    "sampler/candidate-3.csv",
+    "sampler/candidate-4.csv",
+    "sampler/candidate-5.csv"
+  ]
+}

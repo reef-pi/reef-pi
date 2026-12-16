@@ -1,8 +1,12 @@
 package doser
 
 import (
+	"errors"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	cron "github.com/robfig/cron/v3"
 
@@ -226,7 +230,7 @@ func TestControllerStartRegistersEnabledPumps(t *testing.T) {
 	ctrl.Stop()
 
 	ctrl.cronIDs = make(map[string]cron.EntryID)
-	ctrl.quitters = make(map[string]chan struct{})
+	ctrl.quitters = make(map[string]*continuousRun)
 	ctrl.runner = cron.New(cron.WithParser(cron.NewParser(_cronParserSpec)))
 
 	ctrl.Start()
@@ -446,4 +450,134 @@ func TestScheduleContinuousDoesNotAddCronEntry(t *testing.T) {
 	}
 
 	ctrl.stopContinuous("1")
+}
+
+func TestContinuousReplacementWaitsForOutputOff(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	ctrl, err := New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var writes []float64
+	ctrl.continuousControl = func(_ string, values map[int]float64) error {
+		mu.Lock()
+		defer mu.Unlock()
+		writes = append(writes, values[1])
+		return nil
+	}
+	oldPump := Pump{ID: "1", Name: "old", Jack: "jack", Pin: 1, Regiment: DosingRegiment{Speed: 25}}
+	newPump := Pump{ID: "1", Name: "new", Jack: "jack", Pin: 1, Regiment: DosingRegiment{Speed: 50}}
+	ctrl.startContinuous(oldPump)
+	waitForContinuousWrites(t, &mu, &writes, 1)
+	ctrl.startContinuous(newPump)
+	waitForContinuousWrites(t, &mu, &writes, 3)
+	ctrl.stopContinuous("1")
+	waitForContinuousWrites(t, &mu, &writes, 4)
+
+	mu.Lock()
+	defer mu.Unlock()
+	want := []float64{25, 0, 50, 0}
+	if !reflect.DeepEqual(writes, want) {
+		t.Fatalf("continuous output writes = %v, want %v", writes, want)
+	}
+}
+
+func waitForContinuousWrites(t *testing.T, mu *sync.Mutex, writes *[]float64, count int) {
+	t.Helper()
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		mu.Lock()
+		ready := len(*writes) >= count
+		mu.Unlock()
+		if ready {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatalf("timed out waiting for %d continuous output writes", count)
+}
+
+func TestContinuousDeleteAndStopWaitForOutputOff(t *testing.T) {
+	for _, action := range []string{"delete", "stop"} {
+		t.Run(action, func(t *testing.T) {
+			con, err := controller.TestController()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer con.Store().Close()
+
+			ctrl, err := New(true, con)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ctrl.Setup(); err != nil {
+				t.Fatal(err)
+			}
+
+			started := make(chan struct{})
+			stopping := make(chan struct{})
+			releaseStop := make(chan struct{})
+			ctrl.continuousControl = func(_ string, values map[int]float64) error {
+				if values[1] == 0 {
+					close(stopping)
+					<-releaseStop
+					return errors.New("simulated output-off failure")
+				}
+				close(started)
+				return nil
+			}
+
+			pump := Pump{
+				Name: "continuous",
+				Jack: "jack",
+				Pin:  1,
+				Regiment: DosingRegiment{
+					Enable: true, Continuous: true, Speed: 40,
+				},
+			}
+			if err := ctrl.Create(pump); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-started:
+			case <-time.After(time.Second):
+				t.Fatal("continuous pump did not start")
+			}
+
+			done := make(chan error, 1)
+			go func() {
+				if action == "delete" {
+					done <- ctrl.Delete("1")
+					return
+				}
+				ctrl.Stop()
+				done <- nil
+			}()
+			select {
+			case <-stopping:
+			case <-time.After(time.Second):
+				close(releaseStop)
+				t.Fatal("lifecycle action did not request output off")
+			}
+			select {
+			case err := <-done:
+				t.Fatalf("%s returned before output-off completed: %v", action, err)
+			case <-time.After(20 * time.Millisecond):
+			}
+			close(releaseStop)
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Fatalf("%s failed after worker exited: %v", action, err)
+				}
+			case <-time.After(time.Second):
+				t.Fatalf("%s did not return after worker exited", action)
+			}
+		})
+	}
 }

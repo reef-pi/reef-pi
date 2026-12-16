@@ -228,6 +228,18 @@ describe('GenericLightChart', () => {
     expect(tree.type).toBe('span')
   })
 
+  it('does not connect years of downtime to a single new sample', () => {
+    const current = [
+      { time: 'Dec-15-18:02, 2026', channels: { 1: 60 } },
+      { time: 'Sep-28-18:02, 2022', channels: { 1: 0 } }
+    ]
+    const tree = new RawGenericLightChart({ light: lightConfig, usage: { current } }).render()
+    const chart = collectElements(tree, child => child.type === LineChart)[0]
+    expect(chart.props.data.map(r => r.time)).toEqual([current[0].time])
+    expect(chart.props.children[3][0].props.dot).toBe(true)
+    expect(current).toHaveLength(2)
+  })
+
   it('renders chart when light and usage are present', () => {
     const originalCurrent = [
       { time: 'Jul-01-10:10, 2024', channels: { 1: 75 } },

@@ -4,7 +4,7 @@ import { Field } from 'formik'
 import i18n from 'utils/i18n'
 import { Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
-const SelectType = ({ name, readOnly }) => {
+const SelectType = ({ name, readOnly, ...props }) => {
   const list = () => {
     const validTypes = ['alert', 'wait', 'equipment', 'ato', 'temperature', 'lightings', 'doser', 'timers', 'phprobes', 'subsystem', 'macro', 'pwm']
     // capabilities:..  are the subsytem names (plural or cathegory), correspinding to the tab pages, whereas
@@ -24,6 +24,7 @@ const SelectType = ({ name, readOnly }) => {
       component='select'
       as={Select}
       disabled={readOnly}
+      {...props}
     >
       <option value='' className='d-none'>-- {i18n.t('select')} --</option>
       {list()}

@@ -9,6 +9,16 @@ import (
 	"github.com/reef-pi/reef-pi/controller/telemetry"
 )
 
+func (c *Controller) recordReading(tc *TC, reading float64) float64 {
+	c.Lock()
+	defer c.Unlock()
+	if calibrator, ok := c.calibrators[tc.Sensor]; ok {
+		reading = calibrator.Calibrate(reading)
+	}
+	tc.currentValue = reading
+	return reading
+}
+
 func (c *Controller) Check(tc *TC) (float64, error) {
 	if !tc.Enable {
 		return 0, nil
@@ -32,12 +42,7 @@ func (c *Controller) Check(tc *TC) (float64, error) {
 		return reading, err
 	}
 
-	calibrator, exists := c.calibrators[tc.Sensor]
-	if exists {
-		reading = calibrator.Calibrate(reading)
-	}
-
-	tc.currentValue = reading
+	reading = c.recordReading(tc, reading)
 	log.Println("temperature subsystem:  sensor", tc.Name, "value:", reading)
 	c.c.Telemetry().EmitMetric(tc.Name, "reading", reading)
 	u := controller.Observation{

@@ -1,4 +1,7 @@
 import React from 'react'
+import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Provider } from 'react-redux'
 import ControlChart from './control_chart'
 import EditTemperature from './edit_temperature'
 import ReadingsChart from './readings_chart'
@@ -76,6 +79,24 @@ describe('<EditTemperature />', () => {
     jest.clearAllMocks()
   })
 
+  it('groups configuration into the three controller sections', () => {
+    const markup = renderToStaticMarkup(renderComponent({ showChart: false }))
+
+    expect(markup).toContain('Sensor &amp; sampling')
+    expect(markup).toContain('Visualization &amp; alerts')
+    expect(markup).toContain('Control &amp; safety')
+  })
+
+  it('offers a cancel action outside read-only mode', () => {
+    const onCancel = jest.fn()
+    const element = renderComponent({ onCancel })
+    const cancel = findFirst(element, child => child.props['data-testid'] === 'temperature-cancel')
+
+    expect(cancel).toBeTruthy()
+    cancel.props.onClick()
+    expect(onCancel).toHaveBeenCalled()
+  })
+
   it('should not show charts when showChart is false', () => {
     const element = renderComponent({ showChart: false })
 
@@ -138,5 +159,15 @@ describe('<EditTemperature />', () => {
     )
 
     expect(heaterField.props.disabled).toBe(false)
+  })
+
+  it('shows validation messages for touched invalid fields instead of crashing', () => {
+    const errors = { name: 'Name is required' }
+    const touched = { name: true }
+    let element
+    expect(() => { element = renderComponent({ errors, touched }) }).not.toThrow()
+    const store = { getState: () => ({ tcs: [], tc_usage: {}, tc_readings: {}, phprobes: [], ph_readings: {} }), subscribe: () => () => {}, dispatch: jest.fn() }
+    render(<Provider store={store}>{element}</Provider>)
+    expect(screen.getByText('Name is required')).toBeTruthy()
   })
 })

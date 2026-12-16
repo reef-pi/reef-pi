@@ -5,8 +5,6 @@ import ToggleSwitch from '../primitives/ToggleSwitch'
 /*
  * Full-width 96px horizontal-scroll equipment footer.
  * Items sorted by last-toggled desc; scroll-snap per item.
- * Behind dashboard_v2 flag.
- *
  * Usage:
  *   <EquipmentStrip items={[{id,name,state,lastToggledAt,onSince}]} onToggle={(id,next)=>{}} />
  */
@@ -126,6 +124,7 @@ function EquipmentItem ({ item, isLast, onToggle }) {
       }}
     >
       <ToggleSwitch
+        label={item.name}
         state={item.state ?? 'off'}
         onRequestChange={next => onToggle?.(item.id, next)}
         onRetry={requestToggle}
@@ -134,6 +133,8 @@ function EquipmentItem ({ item, isLast, onToggle }) {
       <a
         href={`/equipment?edit=${item.id}`}
         style={{
+          alignItems: 'center',
+          display: 'inline-flex',
           fontSize: '0.78rem',
           fontWeight: 500,
           color: 'var(--reefpi-color-text)',
@@ -143,6 +144,9 @@ function EquipmentItem ({ item, isLast, onToggle }) {
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           maxWidth: '96px',
+          minHeight: 'var(--reefpi-tap-target-min)',
+          minWidth: 'var(--reefpi-tap-target-min)',
+          justifyContent: 'center',
           textAlign: 'center'
         }}
         title={item.name}

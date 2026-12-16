@@ -1,0 +1,167 @@
+{
+  "description": "Warm Equipment to Temperature and back, eight measured pairs after one warm-up pair per variant. eventToFrame is milliseconds from a capture-phase click event to the first animation-frame callback that sees the destination pathname and seeded text. clickReturn is host time in milliseconds until Playwright click() resolves. Candidate ran first. These diagnostics are separate from the five-pair benchmark.",
+  "baseline": [
+    {
+      "route": "temperature",
+      "clickReturn": 37.806541999999354,
+      "eventToFrame": 14.300000011920929
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 37.19624300000032,
+      "eventToFrame": 14.199999988079071
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 39.11212400000022,
+      "eventToFrame": 13.800000011920929
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 39.34626500000013,
+      "eventToFrame": 14.199999988079071
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 37.2569569999996,
+      "eventToFrame": 14.800000011920929
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 38.83709499999986,
+      "eventToFrame": 13.900000035762787
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 38.42565899999954,
+      "eventToFrame": 13.200000047683716
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 40.75619199999983,
+      "eventToFrame": 13.5
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 39.63115199999993,
+      "eventToFrame": 13.800000011920929
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 38.07408699999996,
+      "eventToFrame": 14.600000023841858
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 36.753859000000375,
+      "eventToFrame": 14.599999964237213
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 39.40517600000021,
+      "eventToFrame": 13.900000035762787
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 38.58365700000013,
+      "eventToFrame": 13.900000035762787
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 40.17927400000008,
+      "eventToFrame": 13.700000047683716
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 39.236477999999806,
+      "eventToFrame": 13.800000011920929
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 38.213018000000375,
+      "eventToFrame": 15
+    }
+  ],
+  "candidate": [
+    {
+      "route": "temperature",
+      "clickReturn": 34.385981999999785,
+      "eventToFrame": 30.80000001192093
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 36.06548699999985,
+      "eventToFrame": 32.69999998807907
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 33.98156999999992,
+      "eventToFrame": 31.5
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 34.68325300000015,
+      "eventToFrame": 32.89999997615814
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 35.03892199999973,
+      "eventToFrame": 31.5
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 36.605625000000146,
+      "eventToFrame": 33.69999998807907
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 33.78257399999984,
+      "eventToFrame": 31.30000001192093
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 36.42517500000031,
+      "eventToFrame": 32.80000001192093
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 34.037554999999884,
+      "eventToFrame": 32
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 34.97940000000017,
+      "eventToFrame": 33.200000047683716
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 33.889446000000135,
+      "eventToFrame": 31.600000023841858
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 35.1436190000004,
+      "eventToFrame": 33
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 33.99828199999956,
+      "eventToFrame": 31.30000001192093
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 34.64484900000025,
+      "eventToFrame": 32.69999998807907
+    },
+    {
+      "route": "temperature",
+      "clickReturn": 35.245702000000165,
+      "eventToFrame": 31.69999998807907
+    },
+    {
+      "route": "equipment",
+      "clickReturn": 35.05899099999988,
+      "eventToFrame": 33.39999997615814
+    }
+  ]
+}

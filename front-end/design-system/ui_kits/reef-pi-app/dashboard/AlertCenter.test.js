@@ -62,6 +62,31 @@ describe('design-system AlertCenter', () => {
     act(() => root.unmount())
   })
 
+  it('removes closed panels, wraps focus in either direction and restores the trigger', () => {
+    useAlertsStore.mockReturnValue({ alerts: [alert()], unacknowledgedCount: 1 })
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    act(() => root.render(<AlertCenterBell />))
+    const bell = container.querySelector('button')
+    expect(container.querySelector('dialog')).toBeNull()
+    bell.focus()
+    act(() => bell.click())
+    const controls = container.querySelectorAll('dialog button')
+    expect(document.activeElement).toBe(controls[0])
+    const press = (key, shiftKey = false) => act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey }))
+    })
+    press('Tab', true)
+    expect(document.activeElement).toBe(controls[controls.length - 1])
+    press('Tab')
+    expect(document.activeElement).toBe(controls[0])
+    press('Escape')
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(bell)
+    act(() => root.unmount())
+    container.remove()
+  })
+
   it('renders empty state when open without alerts', () => {
     const html = renderToStaticMarkup(<AlertCenter open onClose={jest.fn()} />)
     expect(html).toContain('No active alerts')

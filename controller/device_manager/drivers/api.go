@@ -14,15 +14,7 @@ func (d *Drivers) LoadAPI(_ chi.Router) {}
 
 func (d *Drivers) list(w http.ResponseWriter, r *http.Request) {
 	fn := func() (interface{}, error) {
-		ds, err := d.List()
-		if err == nil {
-			dr, ok := d.drivers[_rpi]
-			if ok {
-				piDriver.loadPinMap(dr)
-				ds = append(ds, piDriver)
-			}
-		}
-		return ds, err
+		return d.ListAll()
 	}
 	utils.JSONListResponse(fn, w, r)
 }

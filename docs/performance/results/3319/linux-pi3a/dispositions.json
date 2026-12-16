@@ -1,0 +1,22 @@
+{
+  "bundle:fonts:gzip": {
+    "status": "split",
+    "reason": "Track the added asset cost separately in the frontend size review.",
+    "evidence": "artifacts/baseline.json and artifacts/candidate.json"
+  },
+  "bundle:fonts:raw": {
+    "status": "split",
+    "reason": "Track the added asset cost separately in the frontend size review.",
+    "evidence": "artifacts/baseline.json and artifacts/candidate.json"
+  },
+  "polling:cpu-mean": {
+    "status": "split",
+    "reason": "Repeat with a longer polling window. The relative threshold was crossed at less than 0.1% mean normalized CPU for both variants.",
+    "evidence": "sampler/ CSV files for five alternating pairs"
+  },
+  "route-sequence": {
+    "status": "split",
+    "reason": "Profile the slower in-app navigation separately using the same seeded route sequence.",
+    "evidence": "rounds/ JSON files for five alternating pairs"
+  }
+}

@@ -2,6 +2,7 @@ package ph
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
+	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const Bucket = storage.PhBucket
@@ -20,18 +22,19 @@ const CalibrationBucket = storage.PhCalibrationBucket
 
 type Controller struct {
 	sync.Mutex
-	c           controller.Controller
-	repo        repository
-	quitters    map[string]chan struct{}
-	statsMgr    telemetry.StatsManager
-	devMode     bool
-	ais         *connectors.AnalogInputs
-	calibrators map[string]hal.Calibrator
+	lifecycleMu  sync.Mutex
+	c            controller.Controller
+	repo         repository
+	workers      utils.KeyedWorkers
+	statsMgr     telemetry.StatsManager
+	devMode      bool
+	ais          *connectors.AnalogInputs
+	calibrators  map[string]hal.Calibrator
+	pollerRunner func(Probe, <-chan struct{}) error
 }
 
 func New(devMode bool, c controller.Controller) *Controller {
 	return &Controller{
-		quitters:    make(map[string]chan struct{}),
 		c:           c,
 		repo:        newRepository(c.Store()),
 		devMode:     devMode,
@@ -52,13 +55,7 @@ func (c *Controller) Setup() error {
 	for id, ms := range calibrations {
 		c.Lock()
 
-		var calibrator hal.Calibrator
-		var cerr error
-		if len(ms) == 3 {
-			calibrator, cerr = newThreePointCalibrator(ms)
-		} else {
-			calibrator, cerr = hal.CalibratorFactory(ms)
-		}
+		calibrator, cerr := probeCalibrator(ms)
 		if cerr == nil {
 			c.calibrators[id] = calibrator
 		}
@@ -71,38 +68,58 @@ func (c *Controller) Setup() error {
 }
 
 func (c *Controller) Start() {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	probes, err := c.List()
 	if err != nil {
 		log.Println("ERROR: ph subsystem: Failed to list probes. Error:", err)
 		return
 	}
 	for _, p := range probes {
-		if !p.Enable {
-			continue
-		}
 		fn := func(d json.RawMessage) interface{} {
 			u := controller.Observation{}
 			json.Unmarshal(d, &u)
 			return u
 		}
-		if err := c.statsMgr.Load(p.ID, fn); err != nil {
+		if err := c.statsMgr.Load(p.ID, fn); errors.Is(err, storage.ErrDoesNotExist) {
+			c.statsMgr.Initialize(p.ID)
+		} else if err != nil {
 			log.Println("ERROR: ph controller. Failed to load usage. Error:", err)
 		}
-		quit := make(chan struct{})
-		c.quitters[p.ID] = quit
-		go c.Run(p, quit)
+		c.replacePollerLocked(p)
 	}
 }
 
 func (c *Controller) Stop() {
-	for id, quit := range c.quitters {
-		close(quit)
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	for _, id := range c.workers.StopAll() {
 		if err := c.statsMgr.Save(id); err != nil {
 			log.Println("ERROR: ph controller. Failed to save usage. Error:", err)
 		}
 		log.Println("ph subsystem: Saved usage data of sensor:", id)
-		delete(c.quitters, id)
 	}
+}
+
+// replacePollerLocked must be called with lifecycleMu held. It never holds
+// the controller mutex while joining a worker, since workers use that mutex
+// while recording readings and applying control actions.
+func (c *Controller) replacePollerLocked(p Probe) {
+	c.workers.Stop(p.ID)
+	if !p.Enable {
+		return
+	}
+	c.workers.Start(p.ID, func(quit <-chan struct{}) {
+		var err error
+		if c.pollerRunner != nil {
+			err = c.pollerRunner(p, quit)
+		} else {
+			err = c.run(p, quit, true)
+		}
+		if err != nil {
+			log.Println("ERROR: ph subsystem: poller exited with error:", err)
+		}
+	})
 }
 
 func (c *Controller) On(id string, b bool) error {

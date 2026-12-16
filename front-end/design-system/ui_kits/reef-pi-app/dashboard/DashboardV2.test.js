@@ -1,8 +1,5 @@
-import fs from 'fs'
-import path from 'path'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 let mockAlerts = []
 jest.mock('../hooks/useAlertsStore', () => ({
@@ -24,10 +21,10 @@ jest.mock('./AlertCenter', () => ({
   AlertCenter: props => <section data-testid='alert-center' data-open={props.open ? 'yes' : 'no'} />
 }))
 jest.mock('./TemperatureTile', () => function MockTemperatureTile (props) {
-  return <section data-testid='temperature-tile' data-global-range={props.globalRange} data-alert={JSON.stringify(props.alert || null)} />
+  return <section data-testid='temperature-tile' data-global-range={props.globalRange} data-label={props.label} data-config={JSON.stringify({ unit: props.unit, safe: props.safe, warn: props.warn, critical: props.critical, period: props.period })} data-alert={JSON.stringify(props.alert || null)} />
 })
 jest.mock('./PhTile', () => function MockPhTile (props) {
-  return <section data-testid='ph-tile' data-global-range={props.globalRange} data-alert={JSON.stringify(props.alert || null)} />
+  return <section data-testid='ph-tile' data-global-range={props.globalRange} data-config={JSON.stringify({ unit: props.unit, band: props.band, period: props.period })} data-alert={JSON.stringify(props.alert || null)} />
 })
 jest.mock('./AtoTile', () => function MockAtoTile (props) {
   return <section data-testid='ato-tile' data-global-range={props.globalRange} data-target-level={props.targetLevel} data-alert={JSON.stringify(props.alert || null)} />
@@ -39,9 +36,6 @@ jest.mock('./EquipmentStrip', () => function MockEquipmentStrip (props) {
 import DashboardV2 from './DashboardV2'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-
-const repoRoot = path.resolve(__dirname, '../../../../../')
-
 
 function renderDashboard (props = {}) {
   const container = document.createElement('div')
@@ -66,45 +60,13 @@ function dataAlert (container, testId) {
   return JSON.parse(container.querySelector(`[data-testid="${testId}"]`).getAttribute('data-alert'))
 }
 
-describe('dashboard_v2 feature flag wiring', () => {
-  it('has dashboard_v2 enabled in the shipped server-rendered feature config', () => {
-    const html = fs.readFileSync(path.join(repoRoot, 'front-end/assets/home.html'), 'utf8')
-
-    expect(html).toContain('window.FEATURE_FLAGS')
-    expect(html).toContain('dashboard_v2: true')
-    expect(html).not.toContain('dashboard_v2: false')
-  })
-
-  it('exposes dashboard_v2 in the design-system Tweaks object and mirrors it to window.FEATURE_FLAGS', () => {
-    const html = fs.readFileSync(path.join(repoRoot, 'front-end/design-system/ui_kits/reef-pi-app/index.html'), 'utf8')
-
-    expect(html).toContain('"dashboardV2": false')
-    expect(html).toContain('window.FEATURE_FLAGS')
-    expect(html).toContain('dashboard_v2: TWEAKS.dashboardV2')
-    expect(html).toContain('Dashboard v2')
-  })
-})
-
 describe('design-system DashboardV2', () => {
   beforeEach(() => {
     mockAlerts = []
     window.localStorage.clear()
   })
 
-  afterEach(() => {
-    window.FEATURE_FLAGS = {}
-  })
-
-  it('renders children unchanged when dashboard_v2 is disabled', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: false }
-    expect(renderToStaticMarkup(
-      <DashboardV2><span>Legacy dashboard</span></DashboardV2>
-    )).toContain('Legacy dashboard')
-    expect(renderToStaticMarkup(<DashboardV2 />)).toBe('')
-  })
-
-  it('composes dashboard v2 sections when enabled', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
+  it('composes dashboard sections', () => {
     const onToggle = jest.fn()
     const equipment = [{ id: 'pump', name: 'Pump', state: 'on' }]
     const { container, cleanup } = renderDashboard({
@@ -115,8 +77,7 @@ describe('design-system DashboardV2', () => {
       onToggle,
       sseEndpoint: '/api/alerts',
       globalRange: '7d',
-      targetAtoLevel: 50,
-      children: <span>Legacy dashboard</span>
+      targetAtoLevel: 50
     })
 
     expect(container.querySelector('[data-testid="smoke-dashboard-v2"]')).not.toBeNull()
@@ -131,7 +92,6 @@ describe('design-system DashboardV2', () => {
   })
 
   it('passes active alerts into the system strip and opens the alert center from the strip', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     mockAlerts = [
       { id: '1', title: 'Temperature high', detail: 'Water temperature exceeded limit', severity: 'critical', ts: 101 },
       { id: '2', title: 'Old alert', detail: 'Already handled', severity: 'warn', ts: 102, acknowledged: true }
@@ -156,7 +116,6 @@ describe('design-system DashboardV2', () => {
   })
 
   it('maps unacknowledged alert-center messages to matching tiles', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     mockAlerts = [
       { title: 'Temperature high', detail: 'Water temperature exceeded limit', severity: 'critical', ts: 101 },
       { title: 'pH warning', detail: '', severity: 'warn', ts: 102 },
@@ -192,7 +151,6 @@ describe('design-system DashboardV2', () => {
   })
 
   it('leaves tile alerts unset when no alert keywords match', () => {
-    window.FEATURE_FLAGS = { dashboard_v2: true }
     mockAlerts = [
       { title: 'Camera offline', detail: 'No recent images', severity: 'critical', ts: 105 }
     ]
@@ -207,6 +165,142 @@ describe('design-system DashboardV2', () => {
     expect(dataAlert(container, 'temperature-tile')).toBeNull()
     expect(dataAlert(container, 'ph-tile')).toBeNull()
     expect(dataAlert(container, 'ato-tile')).toBeNull()
+
+    cleanup()
+  })
+
+  it('names the temperature tile after the temperature controller', () => {
+    const { container, cleanup } = renderDashboard({
+      equipment: [],
+      temperatureControllers: [{ id: '1', name: 'AdafruitTempSensor' }],
+      phProbes: [],
+      atos: [],
+      sseEndpoint: '/api/alerts'
+    })
+
+    expect(container.querySelector('[data-testid="temperature-tile"]').getAttribute('data-label')).toBe('AdafruitTempSensor')
+    cleanup()
+  })
+
+  it.each([
+    { control: false, min: 77, max: 79 },
+    { control: true, min: 78.5, max: 0 },
+    { min: 0, max: 0 }
+  ])('omits inactive and invalid temperature targets %j', settings => {
+    const { container, cleanup } = renderDashboard({
+      equipment: [],
+      temperatureControllers: [{ id: '1', ...settings, chart: { ymin: 0, ymax: 0 } }],
+      phProbes: [],
+      atos: []
+    })
+    const config = JSON.parse(container.querySelector('[data-testid="temperature-tile"]').getAttribute('data-config'))
+    expect(config.safe).toBeNull()
+    expect(config.critical).toBeNull()
+    cleanup()
+  })
+
+  it('passes selected controller units, thresholds, and check frequencies to telemetry tiles', () => {
+    window.localStorage.setItem('dashboard_config', JSON.stringify({
+      subscriptions: [
+        { resource: 'temperature', id: 'temp-2' },
+        { resource: 'ph', id: 'ph-2' }
+      ]
+    }))
+    const { container, cleanup } = renderDashboard({
+      equipment: [],
+      temperatureControllers: [
+        { id: 'temp-1', name: 'Wrong controller', fahrenheit: true, period: 60 },
+        { id: 'temp-2', name: 'Sump', fahrenheit: false, period: 15, min: 24, max: 27, notify: { enable: true, min: 22, max: 29 }, chart: { ymin: 20, ymax: 32 } }
+      ],
+      phProbes: [
+        { id: 'ph-1', period: 60 },
+        { id: 'ph-2', period: 30, min: 7.8, max: 8.4, chart: { unit: 'pH' } }
+      ],
+      atos: []
+    })
+
+    const temperature = container.querySelector('[data-testid="temperature-tile"]')
+    expect(temperature.getAttribute('data-label')).toBe('Sump')
+    expect(JSON.parse(temperature.getAttribute('data-config'))).toEqual({
+      unit: '°C', safe: [24, 27], warn: [22, 29], critical: [20, 32], period: 15
+    })
+    expect(JSON.parse(container.querySelector('[data-testid="ph-tile"]').getAttribute('data-config'))).toEqual({
+      unit: 'pH', band: [7.8, 8.4], period: 30
+    })
+    cleanup()
+  })
+
+  it('replaces oversized empty tiles with one compact setup checklist on a fresh controller', () => {
+    const { container, cleanup } = renderDashboard({
+      capabilities: { temperature: true, ph: true, ato: true, equipment: true },
+      equipment: [],
+      temperatureControllers: [],
+      phProbes: [],
+      atos: []
+    })
+
+    const setup = container.querySelector('[data-testid="dashboard-setup"]')
+    expect(setup).toBeTruthy()
+    expect(setup.querySelectorAll('h2')).toHaveLength(1)
+    expect(Array.from(setup.querySelectorAll('a')).map(link => link.getAttribute('href'))).toEqual([
+      '/temperature',
+      '/ph',
+      '/ato',
+      '/equipment'
+    ])
+    expect(container.textContent).not.toContain('Not configured')
+    expect(container.querySelector('[data-testid="equipment-strip"]')).toBeNull()
+
+    cleanup()
+  })
+
+  it('keeps configured metrics and lists only supported unfinished setup', () => {
+    const { container, cleanup } = renderDashboard({
+      capabilities: { temperature: true, ph: true, ato: false, equipment: true },
+      equipment: [],
+      temperatureControllers: [{ id: 'temp-1', name: 'Display tank' }],
+      phProbes: [],
+      atos: []
+    })
+
+    expect(container.querySelector('[data-testid="temperature-tile"]')).toBeTruthy()
+    expect(Array.from(container.querySelectorAll('[data-testid="dashboard-setup"] a')).map(link => link.getAttribute('href'))).toEqual([
+      '/ph',
+      '/equipment'
+    ])
+    expect(container.querySelector('[href="/temperature"]')).toBeNull()
+    expect(container.querySelector('[href="/ato"]')).toBeNull()
+
+    cleanup()
+  })
+
+  it('omits setup guidance when every supported resource is configured', () => {
+    const { container, cleanup } = renderDashboard({
+      capabilities: { temperature: true, ph: true, ato: true, equipment: true },
+      equipment: [{ id: 'pump', name: 'Pump', state: 'on' }],
+      temperatureControllers: [{ id: 'temp-1' }],
+      phProbes: [{ id: 'ph-1' }],
+      atos: [{ id: 'ato-1' }]
+    })
+
+    expect(container.querySelector('[data-testid="dashboard-setup"]')).toBeNull()
+    expect(container.querySelector('[data-testid="equipment-strip"]')).toBeTruthy()
+
+    cleanup()
+  })
+
+  it('does not offer setup actions for explicitly disabled capabilities', () => {
+    const { container, cleanup } = renderDashboard({
+      capabilities: { temperature: false, ph: false, ato: false, equipment: false },
+      equipment: [],
+      temperatureControllers: [],
+      phProbes: [],
+      atos: []
+    })
+
+    expect(container.querySelector('[data-testid="dashboard-setup"]')).toBeNull()
+    expect(container.querySelector('[data-testid^="dashboard-tile-"]')).toBeNull()
+    expect(container.querySelector('[data-testid="equipment-strip"]')).toBeNull()
 
     cleanup()
   })

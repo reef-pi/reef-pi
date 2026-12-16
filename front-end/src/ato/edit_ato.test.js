@@ -1,4 +1,6 @@
 import React from 'react'
+import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import EditAto from './edit_ato'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
@@ -77,6 +79,24 @@ describe('<EditAto />', () => {
     expect(findFieldByName(element, 'inlet')).not.toBeNull()
   })
 
+  it('groups configuration into the three controller sections', () => {
+    const markup = renderToStaticMarkup(renderComponent())
+
+    expect(markup).toContain('Sensor &amp; timing')
+    expect(markup).toContain('Pump control')
+    expect(markup).toContain('Safety &amp; alerts')
+  })
+
+  it('offers a cancel action outside read-only mode', () => {
+    const onCancel = jest.fn()
+    const element = renderComponent({ onCancel })
+    const cancel = findFieldByName(element, 'cancel')
+
+    expect(cancel).not.toBeNull()
+    cancel.props.onClick()
+    expect(onCancel).toHaveBeenCalled()
+  })
+
   it('submits when valid', () => {
     const element = renderComponent({ dirty: true, isValid: true })
 
@@ -112,5 +132,14 @@ describe('<EditAto />', () => {
     })
 
     expect(findFieldByName(withControl, 'pump').props.disabled).toBe(false)
+  })
+
+  it('shows validation messages for touched invalid fields instead of crashing', () => {
+    const errors = { name: 'Name is required' }
+    const touched = { name: true }
+    let element
+    expect(() => { element = renderComponent({ errors, touched }) }).not.toThrow()
+    render(element)
+    expect(screen.getByText('Name is required')).toBeTruthy()
   })
 })

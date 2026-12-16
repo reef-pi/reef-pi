@@ -59,9 +59,118 @@ describe('design-system interaction primitives', () => {
 
     act(() => items[0].click())
     expect(select).toHaveBeenCalled()
+    expect(document.querySelector('[role="menu"]')).toBeNull()
 
+    act(() => document.querySelector('button').click())
+    expect(document.querySelector('[role="menu"]')).toBeTruthy()
     act(() => document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
     expect(document.querySelector('[role="menu"]')).toBeNull()
+  })
+
+  it('closes Menu after an item is selected and returns focus to the trigger', () => {
+    const select = jest.fn()
+    render(<Menu buttonLabel='More' items={[{ label: 'Edit', onSelect: select }]} />)
+    const trigger = document.querySelector('button')
+
+    act(() => trigger.click())
+    act(() => document.querySelector('[role="menuitem"]').click())
+
+    expect(select).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('returns focus to the trigger before running a selected item action', () => {
+    let focusDuringSelect
+    render(<Menu buttonLabel='More' items={[{ label: 'Delete', onSelect: () => { focusDuringSelect = document.activeElement } }]} />)
+    const trigger = document.querySelector('.reefpi-menu > button')
+
+    act(() => trigger.click())
+    act(() => document.querySelector('[role="menuitem"]').click())
+
+    expect(focusDuringSelect).toBe(trigger)
+  })
+
+  it('leaves focus in a dialog that the selected item opened (#3314)', () => {
+    const open = () => {
+      const dialog = document.createElement('div')
+      dialog.setAttribute('role', 'dialog')
+      dialog.innerHTML = '<button id="confirm">Ok</button>'
+      document.body.appendChild(dialog)
+      dialog.querySelector('#confirm').focus()
+    }
+    render(<Menu buttonLabel='More' items={[{ label: 'Delete', onSelect: open }]} />)
+    const trigger = document.querySelector('button')
+
+    act(() => trigger.click())
+    act(() => document.querySelector('[role="menuitem"]').click())
+
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(document.getElementById('confirm'))
+  })
+
+  it('gives an icon-only Menu trigger an explicit accessible name', () => {
+    render(
+      <Menu
+        buttonAriaLabel='Equipment actions'
+        buttonLabel={<span aria-hidden='true'>...</span>}
+        items={[{ label: 'Edit' }]}
+      />
+    )
+
+    expect(document.querySelector('button').getAttribute('aria-label')).toBe('Equipment actions')
+  })
+
+  it('closes Menu on Escape and returns focus to the trigger', () => {
+    render(<Menu buttonLabel='More' items={[{ label: 'Edit' }]} />)
+    const trigger = document.querySelector('button')
+
+    act(() => trigger.click())
+    const menu = document.querySelector('[role="menu"]')
+    expect(document.activeElement).toBe(menu.querySelector('[role="menuitem"]'))
+    act(() => menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('closes Menu when a custom child menu item is chosen', () => {
+    const choose = jest.fn()
+    render(<Menu buttonLabel='Select'><button role='menuitem' onClick={choose}>J1</button></Menu>)
+
+    act(() => document.querySelector('button').click())
+    act(() => document.querySelector('[role="menuitem"]').click())
+
+    expect(choose).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+  })
+
+  it('keeps the Menu panel inside the viewport by anchoring it to the trigger edge that has room', () => {
+    const original = Element.prototype.getBoundingClientRect
+    // The panel (anchored to the right of a trigger near the left edge) would start off-screen.
+    Element.prototype.getBoundingClientRect = function () {
+      return this.getAttribute('role') === 'menu'
+        ? { left: this.style.left === '0px' ? 8 : -120, right: 200, top: 0, bottom: 0, width: 192, height: 0, x: 0, y: 0 }
+        : original.call(this)
+    }
+    try {
+      render(<Menu buttonLabel='Select'><button role='menuitem'>J1</button></Menu>)
+      act(() => document.querySelector('button').click())
+
+      const panel = document.querySelector('[role="menu"]')
+      expect(panel.style.left).toBe('0px')
+      expect(panel.style.right).toBe('auto')
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+    }
+  })
+
+  it('leaves the Menu panel right-aligned when it fits', () => {
+    render(<Menu buttonLabel='More' items={[{ label: 'Edit' }]} />)
+    act(() => document.querySelector('button').click())
+
+    expect(document.querySelector('[role="menu"]').style.right).toBe('0px')
   })
 
   it('shows Tooltip on focus and hover with described-by wiring', () => {
