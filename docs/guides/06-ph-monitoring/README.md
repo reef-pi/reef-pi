@@ -28,13 +28,9 @@ Copy-back checklist, per Adafruit page.
 - Image of the pH cycle in Adafruit IO: unchanged.
   **Check against the live page** which of the three images is which: the page source lists them in a
   different order than the timestamps in their file names suggest.
-- Text "Navigate to the pH tab, and create a new probe by clicking the "+" sign. By default EZO circuit
-  has I2C address of 0x99, unless you are changing it, keep it as it is. Add the probe in disable
-  state." -> "Open the **pH** page and click **+**. Give the probe a name, pick its **Analog Input**
-  (the EZO circuit, declared as a pH board driver with address 0x99 = 153, unless you changed it), set
-  **Status** to **Disabled** and click **Save**." The 7.0 form groups its fields into **Probe &
-  sampling**, **Chart & alerts** and **Control**; the guide leaves everything outside Probe & sampling at
-  its defaults.
+- Replace the original probe creation instructions with the driver and address selection below.
+  The 7.0 form groups its fields into **Probe & sampling**, **Chart & alerts** and **Control**.
+  Leave everything outside Probe & sampling at its defaults.
 - Text "Before using pH probe, we have to calibrate it. Depending upon what calibration solutions you are
   using choose the appropriate value and hit "Run"." -> "Click **Calibrate** on the probe's row" (the
   button is only enabled while the probe is off), wait for the **Current Reading** to settle, then
@@ -174,9 +170,18 @@ and head over to the UI. If you are not familiar with the reef-pi installation a
 [the first guide](https://learn.adafruit.com/reef-pi-installation-and-configuration) in this series for
 details.
 
-Open the **pH** page and create a new probe by clicking the **+** sign. Give it a name and pick its
-**Analog Input** (the EZO circuit). By default the EZO circuit has an I2C address of 0x99; unless you
-are changing it, keep it as it is. Add the probe in the **Disabled** state and click **Save**.
+In **Configuration → Drivers**, choose the driver that matches the circuit. Enter the I²C
+address in decimal. If you changed the address, use the value configured on your board.
+
+| Circuit | Driver | Address |
+| --- | --- | --- |
+| [Atlas Scientific EZO pH](https://www.atlas-scientific.com/files/pH_EZO_Datasheet.pdf#page=44) used in this guide | `ph-ezo` | 99 (`0x63`) by default |
+| [reef-pi pH board](https://github.com/reef-pi/ph-board) | `ph-board` | 64 (`0x40`) with all address switches off |
+
+Open **pH**, click **+**, give the probe a name and select the **Analog Input** created
+for that driver. Set **Status** to **Disabled** and click **Save**. The reef-pi board
+reports raw counts before calibration. Connect the probe and let the reading stabilize
+in each reference solution before recording a calibration point.
 
 ![New pH probe form](images/configuration-and-calibration-01-ph-new-probe-desktop.png)
 ![New pH probe form on a phone](images/configuration-and-calibration-01-ph-new-probe-mobile.png)
