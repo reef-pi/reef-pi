@@ -31,23 +31,29 @@ func (c *Controller) Read(tc *TC) (float64, error) {
 		return utils.RoundToTwoDecimal(v), nil
 	}
 
-	log.Println("Reading temperature from device:", tc.Sensor)
-	var v float64
-	var err error
+	sensor := filepath.Base(tc.Sensor)
+	if sensor != tc.Sensor || !(strings.HasPrefix(sensor, "28-") || strings.HasPrefix(sensor, "10-")) {
+		return -1, fmt.Errorf("invalid 1-Wire sensor ID")
+	}
+	log.Println("Reading temperature from device:", sensor)
+	return tc.readProbeFile(filepath.Join("/sys/bus/w1/devices", sensor, "w1_slave"))
+}
 
-	for attempt := 0; attempt <= 3; attempt++ {
-		fi, err := os.Open(filepath.Join("/sys/bus/w1/devices", tc.Sensor, "w1_slave"))
+func (tc *TC) readProbeFile(path string) (float64, error) {
+	var lastErr error
+	for attempt := 0; attempt < 4; attempt++ {
+		fi, err := os.Open(path)
 		if err != nil {
 			return -1, err
 		}
-		v, err = tc.readTemperature(fi)
+		v, err := tc.readTemperature(fi)
 		fi.Close()
 		if err == nil {
-			return v, err
+			return v, nil
 		}
+		lastErr = err
 	}
-
-	return v, err
+	return -1, lastErr
 }
 
 func (t *TC) readTemperature(fi io.Reader) (float64, error) {
