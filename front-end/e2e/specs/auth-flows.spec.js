@@ -57,7 +57,9 @@ test.describe('sign-in and session handling', () => {
     await page.route('**/api/equipment', route => route.fulfill({ status: 401, body: 'unauthorized' }))
     await new NavBar(page).open('equipment')
 
-    await expect(page.getByText('Authentication failure').first()).toBeAttached()
+    await page.getByRole('button', { name: /^Alerts/ }).click()
+    const alerts = page.getByRole('dialog', { name: 'Alert center' })
+    await expect(alerts.getByText('Authentication failure').first()).toBeVisible()
     await expect(page.getByText('Something went wrong')).toHaveCount(0)
   })
 })
