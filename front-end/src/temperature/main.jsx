@@ -36,15 +36,38 @@ export function temperaturePoints (usage, cutoff) {
   return temperatureSeries(usage, cutoff).points
 }
 
-function TemperaturePrimitives ({ probe, usage, currentReading }) {
+function useStaleReading (time, period) {
+  // Stored times have minute resolution. Allow that rounding plus two sample intervals.
+  const expires = time + 60000 + 2000 * (Number(period) || 60)
+  const [tick, setTick] = useState(0)
+  React.useEffect(() => {
+    if (!Number.isFinite(expires)) return
+    const remaining = expires - Date.now()
+    if (remaining <= 0) return
+    const timer = setTimeout(() => setTick(n => n + 1), Math.min(remaining, 2147483647))
+    return () => clearTimeout(timer)
+  }, [expires, tick])
+  return Date.now() >= expires
+}
+
+function TemperaturePrimitives ({ probe, usage, currentReading, live }) {
   const [range, setRange] = useState('1d')
 
   const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
-  const { points, invalid } = temperatureSeries(usage, cutoff)
-  const sampled = points.length ? points[points.length - 1].v : null
-  const validLive = Number.isFinite(currentReading)
-  const invalidReading = invalid || (currentReading !== undefined && !validLive)
-  const latestValue = probe.enable && sampled != null ? sampled : (validLive ? currentReading : sampled)
+  const { points: history, invalid } = temperatureSeries(usage, 0)
+  const points = history.filter(point => point.t >= cutoff)
+  const last = history[history.length - 1]
+  const direct = live ? live.value : currentReading
+  const validLive = Number.isFinite(direct)
+  const invalidReading = invalid || (direct !== undefined && !validLive)
+  const useDirect = validLive && (!last || !probe.enable || live?.time > last.t)
+  const latestValue = useDirect ? direct : last?.v
+  const observedAt = useDirect ? live?.time : last?.t
+  const readFailed = live?.failed && (!last || live.time >= last.t)
+  const stale = useStaleReading(observedAt, probe.period)
+  const source = useDirect
+    ? i18next.t('temperature:direct', { defaultValue: 'Direct reading' })
+    : i18next.t('temperature:recorded', { defaultValue: 'Last recorded' })
   const unit = probe.fahrenheit ? '°F' : '°C'
   const safe = probe.control === false ? null : configuredRange(probe.min, probe.max)
   const warn = probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
@@ -54,7 +77,13 @@ function TemperaturePrimitives ({ probe, usage, currentReading }) {
       {invalidReading && (
         <p role='status'>
           {i18next.t('temperature:invalid_reading', { defaultValue: 'Invalid reading ignored.' })}
-          {sampled != null && latestValue === sampled && ' ' + new Date(points[points.length - 1].t).toLocaleString()}
+        </p>
+      )}
+      {readFailed && <p role='status'>{i18next.t('temperature:offline', { defaultValue: 'Live reading unavailable' })}</p>}
+      {observedAt != null && (
+        <p>
+          {stale ? i18next.t('temperature:stale', { defaultValue: 'Stale' }) + ' · ' : null}
+          {source} · <time dateTime={new Date(observedAt).toISOString()}>{new Date(observedAt).toLocaleString()}</time>
         </p>
       )}
       <RangeSelector value={range} onChange={setRange} compact scope={`temp-${probe.id}`} />
@@ -71,7 +100,7 @@ function TemperaturePrimitives ({ probe, usage, currentReading }) {
             />
           </div>
           )
-        : !invalidReading && !validLive && <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
+        : !last && !readFailed && !invalidReading && !validLive && <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
           {safe || warn
@@ -91,7 +120,7 @@ const namedTarget = (id, items = []) => {
   return items.find(item => item.id === id)?.name || id
 }
 
-export function TemperatureSummary ({ probe, usage, currentReading, analogInputs, equipment, macros }) {
+export function TemperatureSummary ({ probe, usage, currentReading, live, analogInputs, equipment, macros }) {
   const unit = probe.fahrenheit ? '°F' : '°C'
   const source = probe.sensor || namedTarget(probe.analog_input, analogInputs)
   const controlTargets = probe.is_macro ? macros : equipment
@@ -133,7 +162,7 @@ export function TemperatureSummary ({ probe, usage, currentReading, analogInputs
         }
       ]}
     >
-      <TemperaturePrimitives probe={probe} usage={usage} currentReading={currentReading} />
+      <TemperaturePrimitives live={live} probe={probe} usage={usage} currentReading={currentReading} />
     </ControllerSummary>
   )
 }
@@ -142,6 +171,7 @@ export class RawTemperatureMain extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
+      live: {},
       addProbe: false,
       showCalibrate: false,
       currentProbe: null,
@@ -191,8 +221,16 @@ export class RawTemperatureMain extends React.Component {
       clearInterval(previous?.timer)
       const refresh = () => this.props.fetchTCUsage(id)
       const timer = enable ? setInterval(refresh, Math.max(5, Number(period) || 60) * 1000) : null
-      this.probeTimers.set(id, { key, timer })
-      this.props.readTC(id)
+      const entry = { key, timer }
+      this.probeTimers.set(id, entry)
+      const publish = live => {
+        if (this.probeTimers.get(id) !== entry) return
+        this.setState(state => ({ live: { ...state.live, [id]: live } }))
+      }
+      publish({ pending: true })
+      Promise.resolve(this.props.readTC(id)).then(action => {
+        publish({ time: Date.now(), value: action?.payload?.reading, failed: action?.type !== 'TC_READING_COMPLETE' })
+      }, () => publish({ time: Date.now(), failed: true }))
       refresh()
     })
   }
@@ -255,6 +293,7 @@ export class RawTemperatureMain extends React.Component {
         }
         const enhancedView = (
           <TemperatureSummary
+            live={this.state.live?.[probe.id]}
             probe={probe}
             usage={(this.props.tcUsage || {})[probe.id]}
             currentReading={(this.props.currentReading || {})[probe.id]}
