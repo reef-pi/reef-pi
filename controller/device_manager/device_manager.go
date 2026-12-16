@@ -112,6 +112,9 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 	if !s.Capabilities.DevMode && utils.RaspberryPiModel() != "" {
 		b, err := i2c.New()
 		if err != nil {
+			if !s.Capabilities.DevMode {
+				bus = unavailableBus{err: err}
+			}
 			log.Println("ERROR: Failed to initialize i2c. Error:", err)
 			t.LogError("device-manager", "Failed to initialize i2c. Error:"+err.Error())
 		} else {
