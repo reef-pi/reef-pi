@@ -453,7 +453,7 @@ describe('Configuration ui', () => {
     const sections = view.container.querySelectorAll('.reefpi-controller-summary__section')
 
     expect(sections).toHaveLength(2)
-    expect(sections[0].querySelector('h3').textContent).toBe('Product')
+    expect(sections[0].querySelector('h2').textContent).toBe('Product')
     expect(Array.from(sections[0].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
       'Version', 'Website', 'GitHub', 'Copyright'
     ])
@@ -461,7 +461,7 @@ describe('Configuration ui', () => {
     expect(screen.getByRole('link', { name: 'github.com/reef-pi/reef-pi' }).getAttribute('href')).toBe('https://github.com/reef-pi/reef-pi')
     expect(sections[0].textContent).toContain('Ranjib Dey')
 
-    expect(sections[1].querySelector('h3').textContent).toBe('Controller status')
+    expect(sections[1].querySelector('h2').textContent).toBe('Controller status')
     expect(Array.from(sections[1].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
       'Current time', 'Uptime', 'IP address', 'Raspberry Pi'
     ])
