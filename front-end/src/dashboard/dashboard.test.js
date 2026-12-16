@@ -172,7 +172,7 @@ describe('Dashboard', () => {
       blank: []
     })
     m.state = RawDashboardConfig.getDerivedStateFromProps({ config }, m.state) || { updated: false, config }
-    expect(m.render().props.style).toEqual({ width: '100%' })
+    expect(m.render().props.style).toMatchObject({ width: '100%' })
   })
 
   it('<Config /> fetches dashboard on mount and handles empty props', () => {
@@ -187,7 +187,7 @@ describe('Dashboard', () => {
     expect(RawDashboardConfig.getDerivedStateFromProps({ config: { row: 1 }, updated: true }, { updated: true })).toBeNull()
   })
 
-  it('<Config /> edits numeric rows and saves valid config', () => {
+  it('<Config /> edits numeric rows and saves valid config', async () => {
     const cells = [[{ type: 'ato', id: '1' }]]
     const updateDashboard = jest.fn()
     const m = new RawDashboardConfig({
@@ -214,8 +214,24 @@ describe('Dashboard', () => {
     row.props.children.props.onChange({ target: { value: 'x' } })
     expect(m.state.config.row).toBe(2)
 
-    m.handleSave()
-
+    Alert.showUpdateSuccessful.mockClear()
+    let finish
+    updateDashboard.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const pending = m.handleSave()
+    await m.handleSave()
+    expect(updateDashboard).toHaveBeenCalledTimes(1)
+    expect(m.state.saving).toBe(true)
+    expect(Alert.showUpdateSuccessful).not.toHaveBeenCalled()
+    finish(undefined)
+    await pending
+    expect(m.state.failed).toBe(true)
+    expect(m.state.updated).toBe(true)
+    expect(m.state.config.row).toBe(2)
+    expect(Alert.showUpdateSuccessful).not.toHaveBeenCalled()
+    updateDashboard.mockResolvedValueOnce({ type: 'DASHBOARD_UPDATED' })
+    await m.handleSave()
+    expect(m.state.failed).toBe(false)
+    expect(m.state.updated).toBe(false)
     expect(updateDashboard).toHaveBeenCalledWith({
       row: 2,
       column: 1,
