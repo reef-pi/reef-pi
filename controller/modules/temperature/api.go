@@ -23,12 +23,12 @@ func (t *Controller) LoadAPI(_ chi.Router) {}
 
 func (t *Controller) currentReading(w http.ResponseWriter, r *http.Request) {
 	fn := func(id string) (interface{}, error) {
-		tc, err := t.Get(id)
+		reading, err := t.CurrentReading(id)
 		if err != nil {
 			return nil, err
 		}
 		v := make(map[string]float64)
-		v["temperature"] = tc.currentValue
+		v["temperature"] = reading
 		return v, nil
 	}
 	utils.JSONGetResponse(fn, w, r)
@@ -115,6 +115,8 @@ func (t *Controller) CurrentReading(id string) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
+	t.Lock()
+	defer t.Unlock()
 	return tc.currentValue, nil
 }
 
