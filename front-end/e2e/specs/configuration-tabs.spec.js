@@ -140,3 +140,22 @@ test('UX regression: the address label focuses the unique controller textbox', a
     await expect(address).toBeFocused()
   }
 })
+
+test('UX regression: the selected settings tab stays visible across navigation and resize', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  await page.goto('/configuration/admin')
+  const admin = page.locator('#config-admin[aria-current="page"]')
+  const visible = () => admin.evaluate(link => {
+    const tab = link.getBoundingClientRect()
+    const strip = link.closest('ul').getBoundingClientRect()
+    return tab.width > 0 && tab.left >= Math.max(0, strip.left) && tab.right <= Math.min(innerWidth, strip.right)
+  })
+  await expect.poll(visible).toBe(true)
+  await page.locator('#config-nomatch').click()
+  await expect(page.locator('#config-nomatch')).toHaveAttribute('aria-current', 'page')
+  await page.goBack()
+  await expect.poll(visible).toBe(true)
+  await page.setViewportSize({ width: 1440, height: 760 })
+  await page.setViewportSize({ width: 320, height: 760 })
+  await expect.poll(visible).toBe(true)
+})
