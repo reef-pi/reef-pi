@@ -11,6 +11,16 @@ import ThemePicker from '../../design-system/ui_kits/reef-pi-app/shell/ThemePick
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
+// FormField supplies the input id and accessibility attributes to its direct child.
+function AddressInput ({ children, ...input }) {
+  return (
+    <div className='reefpi-settings-address'>
+      {children}
+      <Input {...input} />
+    </div>
+  )
+}
+
 export class RawSettings extends React.Component {
   constructor (props) {
     super(props)
@@ -284,8 +294,8 @@ export class RawSettings extends React.Component {
             {this.toRow('name')}
             {this.toRow('interface')}
             <FormField id='to-row-address' label={i18n.t('configuration:settings:address')}>
-              <div className='reefpi-settings-address'>
-                <div className='reefpi-settings-protocol' role='group' aria-label={i18n.t('configuration:settings:address')}>
+              <AddressInput type='text' onChange={this.handleSetAddress} value={this.state.settings.address}>
+                <div className='reefpi-settings-protocol' role='group' aria-label={i18n.t('configuration:settings:protocol', { defaultValue: 'Protocol' })}>
                   <Button
                     className='reefpi-settings-protocol__button reefpi-settings-protocol__button--first'
                     variant={https ? 'secondary' : 'primary'}
@@ -305,13 +315,7 @@ export class RawSettings extends React.Component {
                     https://
                   </Button>
                 </div>
-                <Input
-                  type='text'
-                  onChange={this.handleSetAddress}
-                  value={this.state.settings.address}
-                  id='to-row-address'
-                />
-              </div>
+              </AddressInput>
             </FormField>
             {this.toRow('rpi_pwm_freq')}
             <FormField label={i18n.t('language:language')}>
