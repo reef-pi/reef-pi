@@ -21,16 +21,24 @@ import ControllerSummary from '../ui_components/controller_summary'
 
 const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
+export function temperaturePoints (usage, cutoff) {
+  const points = samples => (samples || [])
+    .filter(d => d?.time && Number.isFinite(d.value))
+    .map(d => ({ t: timestampToEpoch(d.time), v: d.value }))
+    .filter(d => d.t >= cutoff)
+    .sort((a, b) => a.t - b.t)
+  const current = points(usage?.current)
+  // Prefer individual samples wherever they overlap hourly averages.
+  return points(usage?.historical).filter(d => !current.length || d.t < current[0].t).concat(current)
+}
+
 function TemperaturePrimitives ({ probe, usage, currentReading }) {
   const [range, setRange] = useState('1d')
 
   const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
-  const points = ((usage && usage.current) || [])
-    .filter(d => timestampToEpoch(d.time) >= cutoff)
-    .map(d => ({ t: timestampToEpoch(d.time), v: d.value }))
-    .sort((a, b) => a.t - b.t)
-
-  const latestValue = currentReading != null ? currentReading : (points.length ? points[points.length - 1].v : null)
+  const points = temperaturePoints(usage, cutoff)
+  const sampled = points.length ? points[points.length - 1].v : null
+  const latestValue = probe.enable && sampled != null ? sampled : (currentReading ?? sampled)
   const unit = probe.fahrenheit ? '°F' : '°C'
   const safe = (probe.min != null && probe.max != null) ? [probe.min, probe.max] : undefined
   const warn = (probe.notify && probe.notify.enable && probe.notify.min != null && probe.notify.max != null)
@@ -133,6 +141,7 @@ export class RawTemperatureMain extends React.Component {
       currentProbe: null,
       defaultCalibrationPoint: ''
     }
+    this.probeTimers = new Map()
     this.probeList = this.probeList.bind(this)
     this.handleToggleAddProbeDiv = this.handleToggleAddProbeDiv.bind(this)
     this.handleDelete = this.handleDelete.bind(this)
@@ -149,9 +158,36 @@ export class RawTemperatureMain extends React.Component {
     this.props.fetchTCs()
     this.props.fetchEquipment()
     this.props.fetchAnalogInputs()
-    this.props.probes.forEach(probe => {
-      this.props.readTC(probe.id)
-      this.props.fetchTCUsage(probe.id)
+    this.syncProbes()
+  }
+
+  componentDidUpdate (previous) {
+    if (previous.probes !== this.props.probes) this.syncProbes()
+  }
+
+  componentWillUnmount () {
+    this.probeTimers.forEach(({ timer }) => clearInterval(timer))
+    this.probeTimers.clear()
+  }
+
+  syncProbes () {
+    const ids = new Set(this.props.probes.map(p => p.id))
+    this.probeTimers.forEach(({ timer }, id) => {
+      if (!ids.has(id)) {
+        clearInterval(timer)
+        this.probeTimers.delete(id)
+      }
+    })
+    this.props.probes.forEach(({ id, sensor, analog_input: analog, fahrenheit, enable, period }) => {
+      const key = JSON.stringify([sensor, analog, fahrenheit, enable, period])
+      const previous = this.probeTimers.get(id)
+      if (previous?.key === key) return
+      clearInterval(previous?.timer)
+      const refresh = () => this.props.fetchTCUsage(id)
+      const timer = enable ? setInterval(refresh, Math.max(5, Number(period) || 60) * 1000) : null
+      this.probeTimers.set(id, { key, timer })
+      this.props.readTC(id)
+      refresh()
     })
   }
 
