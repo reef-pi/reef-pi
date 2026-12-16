@@ -49,6 +49,10 @@ test.beforeEach(async ({ page, baseURL }) => {
   } finally {
     await api.dispose()
   }
+  // Scheduled values change with the controller clock. Check a known nonzero sample.
+  await page.route('**/api/lights/*/usage', route => route.fulfill({
+    json: { current: [{ channels: { 'Channel-1': 37 } }] }
+  }))
   await page.goto('/')
   await new NavBar(page).expectShell()
 })
@@ -59,7 +63,7 @@ test('lighting exposes an exact schedule alternative and keyboard profile select
   await expect(row).toContainText('Enabled')
   await expect(row).toContainText('J0')
   await expect(row).toContainText('Channel-1 · Pin 0')
-  await expect(row).toContainText('Interval · Current 0%')
+  await expect(row).toContainText('Interval · Current 37%')
   await expect(row.locator('form')).toHaveCount(0)
   await expectMinTapTarget(row.getByRole('button', { name: /Auto/ }))
 
@@ -101,7 +105,7 @@ test('lighting fits every supported theme and target width', async ({ page }) =>
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport)
       const row = await openSeededSummary(page)
-      await expect(row).toContainText('Interval · Current 0%')
+      await expect(row).toContainText('Interval · Current 37%')
       await expectMinTapTarget(row.getByRole('button', { name: /Auto/ }))
       await expectMinTapTarget(row.getByRole('button', { name: 'Actions for Kessil A360' }))
       await expectNoHorizontalOverflow(page, viewport.width)
