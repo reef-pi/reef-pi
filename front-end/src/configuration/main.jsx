@@ -40,11 +40,11 @@ function SettingsTabs ({ children }) {
       }
     }
     // Back navigation may restore a previous horizontal offset after commit.
-    const frame = requestAnimationFrame(reveal)
-    const observer = new ResizeObserver(reveal)
+    const frame = window.requestAnimationFrame(reveal)
+    const observer = new window.ResizeObserver(reveal)
     observer.observe(tabs)
     return () => {
-      cancelAnimationFrame(frame)
+      window.cancelAnimationFrame(frame)
       observer.disconnect()
     }
   }, [pathname])
