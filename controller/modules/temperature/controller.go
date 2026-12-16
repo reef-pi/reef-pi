@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"sync"
+	"time"
 
 	"github.com/reef-pi/hal"
 
@@ -83,7 +84,7 @@ func (c *Controller) Start() {
 		fn := func(d json.RawMessage) interface{} {
 			var u controller.Observation
 			json.Unmarshal(d, &u)
-			return u
+			return restoreObservation(u, time.Local)
 		}
 		if err := c.statsMgr.Load(t.ID, fn); err != nil {
 			if !t.Enable && errors.Is(err, storage.ErrDoesNotExist) {
@@ -142,4 +143,18 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 
 func (c *Controller) GetEntity(id string) (controller.Entity, error) {
 	return nil, fmt.Errorf("temperature subsystem does not support 'GetEntity' interface")
+}
+
+// Older samples store only the controller wall clock. New samples also
+// preserve the exact instant, including during a daylight-saving fold.
+func restoreObservation(u controller.Observation, zone *time.Location) controller.Observation {
+	t := time.Time(u.Time)
+	if u.TimeMS != 0 {
+		t = time.UnixMilli(u.TimeMS).In(zone)
+	} else if !t.IsZero() {
+		t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), 0, 0, zone)
+		u.TimeMS = t.UnixMilli()
+	}
+	u.Time = telemetry.TeleTime(t)
+	return u
 }
