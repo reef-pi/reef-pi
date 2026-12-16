@@ -1,3 +1,4 @@
+import { configuredRange } from 'utils/configured_range'
 import React, { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import SystemStrip from './SystemStrip'
@@ -110,12 +111,6 @@ function configuredItemFor (config, resource, items = []) {
     return items.find(item => String(item.id) === String(subscription.id)) || null
   }
   return items[0] || null
-}
-
-function configuredRange (minimum, maximum) {
-  return minimum != null && maximum != null && Number.isFinite(Number(minimum)) && Number.isFinite(Number(maximum))
-    ? [Number(minimum), Number(maximum)]
-    : null
 }
 
 function pruneDashboardConfig (config, orphans) {
@@ -245,7 +240,7 @@ export default function DashboardV2 ({
                   globalRange={globalRange}
                   label={temperatureController?.name}
                   unit={temperatureController?.fahrenheit === false ? '°C' : '°F'}
-                  safe={configuredRange(temperatureController?.min, temperatureController?.max)}
+                  safe={temperatureController?.control === false ? null : configuredRange(temperatureController?.min, temperatureController?.max)}
                   warn={temperatureController?.notify?.enable ? configuredRange(temperatureController.notify.min, temperatureController.notify.max) : undefined}
                   critical={configuredRange(temperatureController?.chart?.ymin, temperatureController?.chart?.ymax)}
                   period={temperatureController?.period}

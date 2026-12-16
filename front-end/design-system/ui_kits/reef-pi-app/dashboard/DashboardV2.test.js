@@ -182,6 +182,23 @@ describe('design-system DashboardV2', () => {
     cleanup()
   })
 
+  it.each([
+    { control: false, min: 77, max: 79 },
+    { control: true, min: 78.5, max: 0 },
+    { min: 0, max: 0 }
+  ])('omits inactive and invalid temperature targets %j', settings => {
+    const { container, cleanup } = renderDashboard({
+      equipment: [],
+      temperatureControllers: [{ id: '1', ...settings, chart: { ymin: 0, ymax: 0 } }],
+      phProbes: [],
+      atos: []
+    })
+    const config = JSON.parse(container.querySelector('[data-testid="temperature-tile"]').getAttribute('data-config'))
+    expect(config.safe).toBeNull()
+    expect(config.critical).toBeNull()
+    cleanup()
+  })
+
   it('passes selected controller units, thresholds, and check frequencies to telemetry tiles', () => {
     window.localStorage.setItem('dashboard_config', JSON.stringify({
       subscriptions: [
