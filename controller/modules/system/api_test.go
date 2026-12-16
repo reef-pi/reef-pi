@@ -1,8 +1,10 @@
 package system
 
 import (
+	"errors"
 	"io/ioutil"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller"
@@ -100,5 +102,18 @@ func TestSystemController(t *testing.T) {
 	// GetEntity is not supported
 	if _, err := c.GetEntity("1"); err == nil {
 		t.Error("GetEntity should return error (not supported)")
+	}
+}
+
+func TestReloadQueuesIndependentRestart(t *testing.T) {
+	failure := errors.New("scheduler unavailable")
+	err := queueReload(func(bin string, args ...string) ([]byte, error) {
+		if bin != "/usr/bin/systemd-run" || !slices.Contains(args, "--on-active=1s") || !slices.Equal(args[len(args)-3:], []string{"/bin/systemctl", "restart", "reef-pi.service"}) {
+			t.Fatalf("unexpected command: %s %v", bin, args)
+		}
+		return nil, failure
+	})
+	if !errors.Is(err, failure) {
+		t.Fatalf("lost scheduling error: %v", err)
 	}
 }
