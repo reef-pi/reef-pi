@@ -10,7 +10,7 @@ import CalibrationWizard from './calibration_wizard'
 import i18next from 'i18next'
 import { SortByName } from 'utils/sort_by_name'
 import { configuredRange } from 'utils/configured_range'
-import { timestampToEpoch } from 'utils/timestamp'
+import { probeSamples } from 'utils/probe_samples'
 import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
@@ -28,19 +28,24 @@ function PhPrimitives ({ probe, readings, currentReading }) {
   }
 
   const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
-  const points = readings.current
-    .filter(d => timestampToEpoch(d.time) >= cutoff)
-    .map(d => ({ t: timestampToEpoch(d.time), v: d.value }))
-    .sort((a, b) => a.t - b.t)
+  const { points, invalid } = probeSamples(readings.current, cutoff)
 
   const sampled = points.length ? points[points.length - 1].v : null
-  const latestValue = probe.enable && sampled != null ? sampled : (currentReading ?? sampled)
+  const validLive = Number.isFinite(currentReading)
+  const invalidReading = invalid || (currentReading !== undefined && !validLive)
+  const latestValue = probe.enable && sampled != null ? sampled : (validLive ? currentReading : sampled)
   const unit = probe.chart?.unit || 'pH'
   const safe = probe.control ? configuredRange(probe.min, probe.max) : null
   const warn = probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
+      {invalidReading && (
+        <p role='status'>
+          {i18next.t('ph:invalid_reading', { defaultValue: 'Invalid reading ignored.' })}
+          {sampled != null && latestValue === sampled && ' ' + new Date(points[points.length - 1].t).toLocaleString()}
+        </p>
+      )}
       <RangeSelector value={range} onChange={setRange} compact scope={`ph-${probe.id}`} />
       <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
         <Sparkline
