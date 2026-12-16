@@ -402,6 +402,13 @@ div.dropdown-menu {
   max-width: 100%;
 }
 
+// Recharts keeps the last pointer offset on an inactive tooltip. A desktop
+// offset can widen the document long after its chart shrinks on rotation.
+.recharts-tooltip-wrapper[style*="visibility: hidden"] {
+  transform: none !important;
+}
+
+.recharts-tooltip-wrapper,
 .recharts-legend-wrapper {
   max-width: 100%;
 }
