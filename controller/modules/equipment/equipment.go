@@ -23,7 +23,7 @@ func (c *Controller) Get(id string) (Equipment, error) {
 	return c.repo.Get(id)
 }
 
-func (c Controller) List() ([]Equipment, error) {
+func (c *Controller) List() ([]Equipment, error) {
 	return c.repo.List()
 }
 
@@ -56,14 +56,33 @@ func (c *Controller) Create(eq Equipment) error {
 }
 
 func (c *Controller) Update(id string, eq Equipment) error {
+	c.commandMu.Lock()
+	defer c.commandMu.Unlock()
+	previous, err := c.Get(id)
+	if err != nil {
+		return err
+	}
 	eq.ID = id
 	if err := c.validateOutlet(eq); err != nil {
 		return err
 	}
-	if err := c.repo.Update(id, eq); err != nil {
+	return c.applyUpdate(previous, eq)
+}
+
+// The caller holds commandMu across the outlet write and the database update.
+func (c *Controller) applyUpdate(previous, eq Equipment) error {
+	if err := c.updateOutlet(eq); err != nil {
 		return err
 	}
-	return c.updateOutlet(eq)
+	if err := c.repo.Update(eq.ID, eq); err != nil {
+		if previous.Outlet == eq.Outlet {
+			if rollbackErr := c.updateOutlet(previous); rollbackErr != nil {
+				return fmt.Errorf("saving equipment: %w (restoring outlet: %v)", err, rollbackErr)
+			}
+		}
+		return err
+	}
+	return nil
 }
 
 func (c *Controller) Delete(id string) error {

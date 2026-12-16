@@ -3,6 +3,7 @@ package equipment
 import (
 	"fmt"
 	"log"
+	"sync"
 	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
@@ -12,6 +13,7 @@ import (
 )
 
 type Controller struct {
+	commandMu sync.Mutex
 	telemetry telemetry.Telemetry
 	repo      repository
 	outlets   *connectors.Outlets
@@ -76,13 +78,16 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 }
 
 func (c *Controller) On(id string, b bool) error {
+	c.commandMu.Lock()
+	defer c.commandMu.Unlock()
 	e, err := c.Get(id)
 	if err != nil {
 		return err
 	}
 	log.Println("Equipment:", e.Name, "On:", b)
+	previous := e
 	e.On = b
-	return c.Update(id, e)
+	return c.applyUpdate(previous, e)
 }
 func (c *Controller) updateOutlet(eq Equipment) error {
 	if err := c.outlets.Configure(eq.Outlet, eq.On); err != nil {
