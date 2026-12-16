@@ -15,12 +15,11 @@ func TestTelemetry(store storage.Store) *telemetry {
 		HistoricalLimit: HistoricalLimit,
 	}
 	return &telemetry{
-		config:     c,
-		dispatcher: &NoopMailer{},
-		aStats:     make(map[string]AlertStats),
-		mu:         &sync.Mutex{},
-		logError:   func(_, _ string) error { return nil },
-		store:      store,
-		bucket:     "telemetry",
+		outputs:  outputs{config: c, dispatcher: &NoopMailer{}},
+		aStats:   make(map[string]AlertStats),
+		mu:       &sync.Mutex{},
+		logError: func(_, _ string) error { return nil },
+		store:    store,
+		bucket:   "telemetry",
 	}
 }
