@@ -1,8 +1,11 @@
 package connectors
 
 import (
+	"errors"
 	"fmt"
 	"log"
+	"os"
+	"time"
 
 	"net/http"
 
@@ -108,6 +111,17 @@ func (pv PinValues) String() (res string) {
 	return
 }
 
+// Raspberry Pi OS applies group permissions asynchronously after PWM export.
+// Allow udev a short window to finish before failing the first output update.
+func setPWM(driver string, set func(float64) error, value float64) error {
+	err := set(value)
+	for retry := 0; driver == "rpi" && retry < 10 && errors.Is(err, os.ErrPermission); retry++ {
+		time.Sleep(20 * time.Millisecond)
+		err = set(value)
+	}
+	return err
+}
+
 func (jacks *Jacks) Control(id string, values PinValues) error {
 	j, err := jacks.Get(id)
 	if err != nil {
@@ -128,7 +142,7 @@ func (jacks *Jacks) Control(id string, values PinValues) error {
 		if j.Reverse {
 			v = 100 - v
 		}
-		if err := channel.Set(v); err != nil {
+		if err := setPWM(j.Driver, channel.Set, v); err != nil {
 			return err
 		}
 	}
