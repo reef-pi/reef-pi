@@ -158,4 +158,13 @@ test('UX regression: the selected settings tab stays visible across navigation a
   await page.setViewportSize({ width: 1440, height: 760 })
   await page.setViewportSize({ width: 320, height: 760 })
   await expect.poll(visible).toBe(true)
+
+  // A rapid round trip can reset scrollLeft while the strip ends the
+  // frame at its original width. ResizeObserver then has no size change.
+  await admin.evaluate(async link => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    link.closest('ul').scrollLeft = 0
+    window.dispatchEvent(new Event('resize'))
+  })
+  await expect.poll(visible).toBe(true)
 })
