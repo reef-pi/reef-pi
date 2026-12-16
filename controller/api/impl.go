@@ -1338,15 +1338,18 @@ func (s *ReefPiServer) CalibratePhProbePoint(_ context.Context, request gen.Cali
 
 func (s *ReefPiServer) ReadPhProbe(_ context.Context, request gen.ReadPhProbeRequestObject) (gen.ReadPhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.ReadPhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	probe, err := s.ph.Get(request.Id)
+	if isNotFound(err) {
+		return gen.ReadPhProbe404JSONResponse{Message: err.Error()}, nil
+	}
 	if err != nil {
-		return gen.ReadPhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: err.Error()}, nil
 	}
 	reading, err := s.ph.Read(probe)
 	if err != nil {
-		return gen.ReadPhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadPhProbe503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadPhProbe200JSONResponse{Value: &reading}, nil
 }

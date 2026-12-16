@@ -3,12 +3,14 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/api/gen"
 	atoModule "github.com/reef-pi/reef-pi/controller/modules/ato"
 	macroModule "github.com/reef-pi/reef-pi/controller/modules/macro"
+	phModule "github.com/reef-pi/reef-pi/controller/modules/ph"
 	temperatureModule "github.com/reef-pi/reef-pi/controller/modules/temperature"
 )
 
@@ -226,4 +228,37 @@ func TestTemperatureReadErrors(t *testing.T) {
 	if _, ok := v.(gen.ReadTemperatureSensor503JSONResponse); !ok || err != nil {
 		t.Fatalf("disconnected sensor: %T %v", v, err)
 	}
+}
+
+func TestReadPhProbeErrors(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	s := &ReefPiServer{}
+	check := func(id string, want int) {
+		t.Helper()
+		r, err := s.ReadPhProbe(context.Background(), gen.ReadPhProbeRequestObject{Id: id})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		if err := r.VisitReadPhProbeResponse(rec); err != nil {
+			t.Fatal(err)
+		}
+		if rec.Code != want {
+			t.Fatalf("got %d, want %d: %s", rec.Code, want, rec.Body)
+		}
+	}
+	check("1", 503)
+	s.ph = phModule.New(false, c)
+	if err := s.ph.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	check("missing", 404)
+	if err := s.ph.Create(phModule.Probe{Name: "probe", Period: 5, AnalogInput: "missing"}); err != nil {
+		t.Fatal(err)
+	}
+	check("1", 503)
 }
