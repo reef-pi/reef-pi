@@ -7,6 +7,7 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/api/gen"
+	atoModule "github.com/reef-pi/reef-pi/controller/modules/ato"
 	macroModule "github.com/reef-pi/reef-pi/controller/modules/macro"
 	temperatureModule "github.com/reef-pi/reef-pi/controller/modules/temperature"
 )
@@ -163,5 +164,66 @@ func TestUpdateMacroReplacesStepsOnlyWhenProvided(t *testing.T) {
 	}
 	if len(stored.Steps) != 2 {
 		t.Fatalf("steps were not replaced: %#v", stored.Steps)
+	}
+}
+
+func TestMissingUsageIsNotAnAuthenticationFailure(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ato, err := atoModule.New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	temp, err := temperatureModule.New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewReefPiServer(ServerConfig{Temperature: temp, ATO: ato})
+	ctx := context.Background()
+	a, err := s.GetATOUsage(ctx, gen.GetATOUsageRequestObject{Id: "missing"})
+	if _, ok := a.(gen.GetATOUsage404JSONResponse); !ok || err != nil {
+		t.Errorf("missing ATO history: %T %v", a, err)
+	}
+	v, err := s.GetTemperatureUsage(ctx, gen.GetTemperatureUsageRequestObject{Id: "missing"})
+	if _, ok := v.(gen.GetTemperatureUsage404JSONResponse); !ok || err != nil {
+		t.Errorf("missing temperature history: %T %v", v, err)
+	}
+}
+
+func TestTemperatureReadErrors(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	temp, err := temperatureModule.New(false, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	req := gen.ReadTemperatureSensorRequestObject{Id: "missing"}
+	s := NewReefPiServer(ServerConfig{})
+	v, err := s.ReadTemperatureSensor(ctx, req)
+	if _, ok := v.(gen.ReadTemperatureSensor503JSONResponse); !ok || err != nil {
+		t.Fatalf("unavailable temperature subsystem: %T %v", v, err)
+	}
+	s.temperature = temp
+	v, err = s.ReadTemperatureSensor(ctx, req)
+	if _, ok := v.(gen.ReadTemperatureSensor404JSONResponse); !ok || err != nil {
+		t.Fatalf("missing temperature controller: %T %v", v, err)
+	}
+
+	if err := temp.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	tc := &temperatureModule.TC{Name: "Offline", Sensor: "missing-test-probe", Period: 60}
+	if err := temp.Create(tc); err != nil {
+		t.Fatal(err)
+	}
+	req.Id = tc.ID
+	v, err = s.ReadTemperatureSensor(ctx, req)
+	if _, ok := v.(gen.ReadTemperatureSensor503JSONResponse); !ok || err != nil {
+		t.Fatalf("disconnected sensor: %T %v", v, err)
 	}
 }
