@@ -9,6 +9,7 @@ import { confirm } from 'utils/confirm'
 import CalibrationWizard from './calibration_wizard'
 import i18next from 'i18next'
 import { SortByName } from 'utils/sort_by_name'
+import { configuredRange } from 'utils/configured_range'
 import { timestampToEpoch } from 'utils/timestamp'
 import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
@@ -32,11 +33,11 @@ function PhPrimitives ({ probe, readings, currentReading }) {
     .map(d => ({ t: timestampToEpoch(d.time), v: d.value }))
     .sort((a, b) => a.t - b.t)
 
-  const latestValue = currentReading != null ? currentReading : (points.length ? points[points.length - 1].v : null)
-  const safe = (probe.min != null && probe.max != null) ? [probe.min, probe.max] : undefined
-  const warn = (probe.notify && probe.notify.enable && probe.notify.min != null && probe.notify.max != null)
-    ? [probe.notify.min, probe.notify.max]
-    : undefined
+  const sampled = points.length ? points[points.length - 1].v : null
+  const latestValue = probe.enable && sampled != null ? sampled : (currentReading ?? sampled)
+  const unit = probe.chart?.unit || 'pH'
+  const safe = probe.control ? configuredRange(probe.min, probe.max) : null
+  const warn = probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
@@ -53,13 +54,9 @@ function PhPrimitives ({ probe, readings, currentReading }) {
       </div>
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-          <ThresholdGauge
-            value={latestValue}
-            safe={safe}
-            warn={warn}
-            unit='pH'
-            label={probe.name}
-          />
+          {safe || warn
+            ? <ThresholdGauge value={latestValue} safe={safe} warn={warn} unit={unit} label={probe.name} />
+            : <span>{latestValue} {unit}</span>}
         </div>
       )}
     </div>
