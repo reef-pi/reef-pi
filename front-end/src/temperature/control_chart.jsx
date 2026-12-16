@@ -46,6 +46,15 @@ export class RawControlChart extends React.Component {
       .sort((a, b) => timestampToEpoch(a.time) - timestampToEpoch(b.time))
       .map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
 
+    const first = new Date(usage[0]?.ts)
+    const last = new Date(usage[usage.length - 1]?.ts)
+    const multipleDays = usage.length > 1 && first.toDateString() !== last.toDateString()
+    const tickDate = new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: first.getFullYear() === last.getFullYear() ? undefined : 'numeric'
+    })
+    const formatTick = ts => multipleDays ? tickDate.format(ts) + ' ' + formatChartTime(ts) : formatChartTime(ts)
     const c = this.props.config.chart
     const unit = this.props.config.fahrenheit ? '°F' : '°C'
     return (
@@ -65,8 +74,8 @@ export class RawControlChart extends React.Component {
             />
             <YAxis yAxisId='right' orientation='right' />
             <ReferenceLine yAxisId='right' y={0} />
-            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
-            <Tooltip formatter={(value, name) => formatLegend(value, name, unit)} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatTick} minTickGap={16} />
+            <Tooltip labelFormatter={ts => new Date(Number(ts)).toLocaleString()} formatter={(value, name) => formatLegend(value, name, unit)} />
             <Bar dataKey='up' fill='#ffbb33' isAnimationActive={false} yAxisId='right' stackId='t' />
             <Bar dataKey='down' fill='#33b5e5' isAnimationActive={false} yAxisId='right' stackId='t' />
             <Line
