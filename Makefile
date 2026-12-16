@@ -22,6 +22,10 @@ go:
 pi:
 	env GOOS=linux GOARCH=arm go build -o $(BINARY) -ldflags "-s -w -X main.Version=$(VERSION)"  ./commands
 
+.PHONY: pi-arm64
+pi-arm64:
+	env CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o $(BINARY) -ldflags "-s -w -X main.Version=$(VERSION)" ./commands
+
 .PHONY: pi-zero
 pi-zero:
 	env GOARM=6 GOOS=linux GOARCH=arm go build -o $(BINARY) -ldflags "-s -w -X main.Version=$(VERSION)"  ./commands
@@ -70,9 +74,11 @@ ui-dev:
 .PHONY: common_deb
 common_deb: ui api-doc _dist_layout
 
+PI_DEB_ARCH ?= armhf
+
 .PHONY: pi_deb
 pi_deb: common_deb
-	bundle exec fpm -t deb -s dir -a armhf -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb
 x86_deb: common_deb
@@ -90,7 +96,7 @@ _dist_layout:
 
 .PHONY: pi_deb_prebuilt
 pi_deb_prebuilt: _dist_layout
-	bundle exec fpm -t deb -s dir -a armhf -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb_prebuilt
 x86_deb_prebuilt: _dist_layout
