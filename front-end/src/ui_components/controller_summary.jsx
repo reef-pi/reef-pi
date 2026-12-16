@@ -6,14 +6,14 @@ const displayValue = value => {
   return value
 }
 
-export default function ControllerSummary ({ children, sections }) {
+export default function ControllerSummary ({ children, sections, heading: Heading = 'h3' }) {
   return (
     <div className='reefpi-controller-summary'>
       {children}
       <div className='reefpi-controller-summary__sections'>
         {sections.map(section => (
           <section className='reefpi-controller-summary__section' key={section.title}>
-            <h3>{section.title}</h3>
+            <Heading>{section.title}</Heading>
             <dl>
               {section.items.map(item => (
                 <div className='reefpi-controller-summary__item' key={item.label}>
@@ -30,6 +30,7 @@ export default function ControllerSummary ({ children, sections }) {
 }
 
 ControllerSummary.propTypes = {
+  heading: PropTypes.oneOf(['h2', 'h3']),
   children: PropTypes.node,
   sections: PropTypes.arrayOf(PropTypes.shape({
     title: PropTypes.string.isRequired,

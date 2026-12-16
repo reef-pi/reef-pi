@@ -54,7 +54,7 @@ class about extends React.Component {
 
     return (
       <div className='reefpi-core-page reefpi-about-page'>
-        <ControllerSummary sections={sections} />
+        <ControllerSummary heading='h2' sections={sections} />
       </div>
     )
   }

@@ -126,3 +126,19 @@ test('configuration sub-pages fit every supported theme and target width', async
 
   expect(problems).toEqual([])
 })
+
+test('UX regression: configuration sections follow the page heading', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedConfiguration(api)
+  } finally {
+    await api.dispose()
+  }
+  for (const section of ['drivers', 'telemetry', 'about']) {
+    await page.goto('/configuration/' + section)
+    await expect(page.locator('section :is(h2, h3)').first()).toBeVisible()
+    expect(await page.locator('h1, h2, h3').evaluateAll(headings =>
+      headings.slice(0, 2).map(heading => heading.tagName)
+    ), section).toEqual(['H1', 'H2'])
+  }
+})
