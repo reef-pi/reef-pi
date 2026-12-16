@@ -167,3 +167,22 @@ func readFromFile(path string) (float32, error) {
 	}
 	return float32(t), nil
 }
+
+func TestProbeFileRetries(t *testing.T) {
+	path := t.TempDir() + "/w1_slave"
+	tc := TC{}
+	for _, data := range []string{"crc=00 NO\nt=19937", "crc=f3 YES\nt=bad", "crc=f3 YES\nt=126000", "crc=f3 YES\n"} {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if v, err := tc.readProbeFile(path); err == nil {
+			t.Errorf("invalid frame %q returned successful reading %v", data, v)
+		}
+	}
+	if err := os.WriteFile(path, []byte("crc=f3 YES\nt=-1000"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := tc.readProbeFile(path); err != nil || v != -1 {
+		t.Fatalf("valid negative reading: %v, %v", v, err)
+	}
+}
