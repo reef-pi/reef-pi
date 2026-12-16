@@ -102,7 +102,8 @@ func (m *mgr) Load(id string, fn func(json.RawMessage) interface{}) error {
 		stats.Current.Value = fn(c)
 		stats.Current = stats.Current.Next()
 	}
-	stats.Current = stats.Current.Prev()
+	// Current points to the next free slot. Only Historical needs to
+	// revisit its last sample so Update can continue the active rollup.
 	for _, h := range resp.Historical {
 		stats.Historical.Value = fn(h)
 		stats.Historical = stats.Historical.Next()
