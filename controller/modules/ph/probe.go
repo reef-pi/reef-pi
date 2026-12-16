@@ -138,6 +138,10 @@ func (c *Controller) Update(id string, p Probe) error {
 		p.CreateFeed(c.c.Telemetry())
 	}
 	c.replacePollerLocked(p)
+	// Save the last sample after the poller exits. Stop only flushes active workers.
+	if !p.Enable && c.statsMgr.IsLoaded(id) {
+		return c.statsMgr.Save(id)
+	}
 	return nil
 }
 
