@@ -1397,9 +1397,13 @@ func (s *ReefPiServer) ListTemperatureControllers(_ context.Context, _ gen.ListT
 	if err != nil {
 		return gen.ListTemperatureControllers401JSONResponse{Message: err.Error()}, nil
 	}
+	points, err := s.temperature.CalibrationPoints()
+	if err != nil {
+		return nil, err
+	}
 	resp := make(gen.ListTemperatureControllers200JSONResponse, len(tcs))
 	for i, tc := range tcs {
-		resp[i] = toGenTC(tc)
+		resp[i] = calibratedTC(tc, points[tc.Sensor])
 	}
 	return resp, nil
 }
@@ -1438,7 +1442,11 @@ func (s *ReefPiServer) GetTemperatureController(_ context.Context, request gen.G
 		}
 		return gen.GetTemperatureController401JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetTemperatureController200JSONResponse(toGenTC(tc)), nil
+	points, err := s.temperature.CalibrationPoints()
+	if err != nil {
+		return nil, err
+	}
+	return gen.GetTemperatureController200JSONResponse(calibratedTC(tc, points[tc.Sensor])), nil
 }
 
 func (s *ReefPiServer) UpdateTemperatureController(_ context.Context, request gen.UpdateTemperatureControllerRequestObject) (gen.UpdateTemperatureControllerResponseObject, error) {
@@ -1524,12 +1532,12 @@ func (s *ReefPiServer) CalibrateTemperatureSensor(_ context.Context, request gen
 	if s.temperature == nil {
 		return gen.CalibrateTemperatureSensor401JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
-	var ms []hal.Measurement
-	if request.Body != nil && request.Body.Expected != nil {
-		ms = []hal.Measurement{{Expected: *request.Body.Expected}}
+	if request.Body == nil || request.Body.Expected == nil || request.Body.Observed == nil {
+		return gen.CalibrateTemperatureSensor400JSONResponse{Message: "expected and observed temperature readings are required"}, nil
 	}
+	ms := []hal.Measurement{{Expected: *request.Body.Expected, Observed: *request.Body.Observed}}
 	if err := s.temperature.Calibrate(request.Id, ms); err != nil {
-		return gen.CalibrateTemperatureSensor401JSONResponse{Message: err.Error()}, nil
+		return gen.CalibrateTemperatureSensor400JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.CalibrateTemperatureSensor200JSONResponse{Message: "calibrated"}, nil
 }
@@ -1546,6 +1554,18 @@ func (s *ReefPiServer) GetTemperatureUsage(_ context.Context, request gen.GetTem
 		return gen.GetTemperatureUsage503JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetTemperatureUsage200JSONResponse(toGenUsageStats(stats)), nil
+}
+
+func calibratedTC(tc *temperatureModule.TC, ms []hal.Measurement) gen.TemperatureController {
+	out := toGenTC(tc)
+	if len(ms) > 0 {
+		points := make([]gen.TemperatureCalibrationPoint, len(ms))
+		for i, m := range ms {
+			points[i] = gen.TemperatureCalibrationPoint{Expected: m.Expected, Observed: m.Observed}
+		}
+		out.CalibrationPoints = &points
+	}
+	return out
 }
 
 func toGenTC(tc *temperatureModule.TC) gen.TemperatureController {

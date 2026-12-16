@@ -105,7 +105,7 @@ test('UX regression: failed calibration retains its reference and retries once',
       await pending
       return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
     }
-    await route.fulfill({ json: { message: 'ok' } })
+    await route.continue()
   })
   await page.route('**/api/tcs/*/read', route => route.fulfill({ json: { value: 77.2 } }))
   await page.goto('/temperature')
@@ -129,4 +129,11 @@ test('UX regression: failed calibration retains its reference and retries once',
   await expect(field).toHaveCount(0)
   await expect(trigger).toBeFocused()
   expect(attempts).toBe(2)
+  const fresh = await page.request.get('/api/tcs')
+  expect(fresh.ok()).toBeTruthy()
+  const saved = (await fresh.json()).find(tc => tc.name === 'Biocube29 Temperature')
+  expect(saved.calibration_points).toEqual([{ expected: 78.4, observed: 77.2 }])
+  await page.reload()
+  await trigger.click()
+  await expect(field).toHaveValue('78.4')
 })

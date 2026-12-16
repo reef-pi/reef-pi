@@ -492,7 +492,7 @@ describe('Temperature controller ui', () => {
     expect(component.state.showCalibrate).toBe(true)
     calibrateSensor.mockResolvedValueOnce({ type: 'TC_CALIBRATED' })
     expect(await component.handleCalibrate(tcState.tcs[0], 76)).toBe(true)
-    expect(calibrateSensor).toHaveBeenCalledWith('1', [{ expected: 76, observed: 77.4 }])
+    expect(calibrateSensor).toHaveBeenCalledWith('1', { expected: 76, observed: 77.4 })
     expect(component.state).toMatchObject({ currentProbe: null, showCalibrate: false })
   })
 
