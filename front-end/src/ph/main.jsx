@@ -156,6 +156,7 @@ class ph extends React.Component {
       showCalibrate: false,
       currentProbe: null
     }
+    this.pollers = new Map()
     this.probeList = this.probeList.bind(this)
     this.handleToggleAddProbeDiv = this.handleToggleAddProbeDiv.bind(this)
     this.handleDeleteProbe = this.handleDeleteProbe.bind(this)
@@ -168,7 +169,36 @@ class ph extends React.Component {
 
   componentDidMount () {
     this.props.fetchPhProbes()
-    this.props.probes.forEach(probe => this.props.fetchProbeReadings?.(probe.id))
+    this.syncReadings()
+  }
+
+  componentDidUpdate (previous) {
+    if (previous.probes !== this.props.probes) this.syncReadings()
+  }
+
+  componentWillUnmount () {
+    this.pollers.forEach(({ timer }) => clearInterval(timer))
+    this.pollers.clear()
+  }
+
+  syncReadings () {
+    const ids = new Set(this.props.probes.map(p => p.id))
+    this.pollers.forEach(({ timer }, id) => {
+      if (!ids.has(id)) {
+        clearInterval(timer)
+        this.pollers.delete(id)
+      }
+    })
+    this.props.probes.forEach(({ id, enable, period, analog_input: input }) => {
+      const delay = enable ? Math.max(5, Number(period) || 60) * 1000 : 0
+      const existing = this.pollers.get(id)
+      if (existing && existing.delay === delay && existing.input === input) return
+      clearInterval(existing?.timer)
+      const refresh = () => this.props.fetchProbeReadings?.(id)
+      const timer = delay ? setInterval(refresh, delay) : null
+      this.pollers.set(id, { timer, delay, input })
+      refresh()
+    })
   }
 
   probeList () {
