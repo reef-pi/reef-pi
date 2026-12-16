@@ -127,12 +127,19 @@ func (r *ReefPi) registerDashboardAPI(router chi.Router) {
 	router.Post("/api/dashboard", r.UpdateDashboard)
 }
 
+func serveAppShell(w http.ResponseWriter, req *http.Request) {
+	// A rollback can restore older HTML with different hashed asset names.
+	// Ignore timestamps cached by previous releases and keep assets cacheable.
+	req = req.Clone(req.Context())
+	req.Header.Del("If-Modified-Since")
+	w.Header().Set("Cache-Control", "no-store")
+	http.ServeFile(w, req, "ui/home.html")
+}
+
 func (r *ReefPi) serverHandler() http.Handler {
 	root := chi.NewRouter()
 
-	root.Get("/", func(w http.ResponseWriter, req *http.Request) {
-		http.ServeFile(w, req, "ui/home.html")
-	})
+	root.Get("/", serveAppShell)
 	root.Get("/favicon.ico", func(w http.ResponseWriter, req *http.Request) {
 		http.ServeFile(w, req, "ui/favicon.ico")
 	})
@@ -144,7 +151,7 @@ func (r *ReefPi) serverHandler() http.Handler {
 	// the server (API, assets, images, auth, metrics) keep their normal 404.
 	root.NotFound(func(w http.ResponseWriter, req *http.Request) {
 		if isUIRoute(req) {
-			http.ServeFile(w, req, "ui/home.html")
+			serveAppShell(w, req)
 			return
 		}
 		http.NotFound(w, req)
