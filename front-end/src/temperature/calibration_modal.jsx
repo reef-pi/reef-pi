@@ -17,11 +17,12 @@ export class CalibrationForm extends React.Component {
 
   componentDidMount () {
     this.timer = setInterval(async () => {
-      if (this.pending) return
+      if (this.pending || this.props.isSubmitting) return
+      const generation = this.generation
       this.pending = true
       try {
         const action = await this.props.readProbe(this.props.probe.id)
-        if (this.timer != null) this.setState({ observed: action?.payload?.reading })
+        if (this.timer != null && generation === this.generation) this.setState({ observed: action?.payload?.reading })
       } catch {
         if (this.timer != null) this.setState({ observed: null })
       } finally {
@@ -30,19 +31,27 @@ export class CalibrationForm extends React.Component {
     }, 500)
   }
 
+  componentDidUpdate (previous) {
+    if (!previous.isSubmitting && this.props.isSubmitting) {
+      // Discard reads started before the save, even if they complete after it.
+      this.generation = (this.generation || 0) + 1
+      this.setState({ observed: null })
+    }
+  }
+
   componentWillUnmount () {
     window.clearInterval(this.timer)
     this.timer = null
   }
 
   handleCancel () {
-    this.props.cancel()
+    if (!this.props.isSubmitting) this.props.cancel()
   }
 
   render () {
     const unit = this.props.probe.fahrenheit ? '°F' : '°C'
     const { observed } = this.state
-    const ready = Number.isFinite(observed) && observed === this.props.currentReading[this.props.probe.id]
+    const ready = !this.props.isSubmitting && Number.isFinite(observed) && observed === this.props.currentReading[this.props.probe.id]
     const submit = event => {
       if (ready) return this.props.handleSubmit(event)
       event.preventDefault()
@@ -58,6 +67,7 @@ export class CalibrationForm extends React.Component {
               data-action='abort'
               type='button'
               variant='secondary'
+              disabled={this.props.isSubmitting}
               onClick={this.handleCancel}
             >
               {i18n.t('cancel')}
@@ -69,7 +79,7 @@ export class CalibrationForm extends React.Component {
               disabled={!ready}
               onClick={submit}
             >
-              {i18n.t('apply')}
+              {this.props.isSubmitting ? i18n.t('temperature:saving', { defaultValue: 'Saving…' }) : i18n.t('apply')}
             </Button>
           </div>
         }
@@ -85,6 +95,7 @@ export class CalibrationForm extends React.Component {
                   <Input
                     {...field}
                     type='number'
+                    disabled={this.props.isSubmitting}
                     step='any'
                     invalid={ShowError('value', this.props.touched, this.props.errors)}
                   />
@@ -98,6 +109,9 @@ export class CalibrationForm extends React.Component {
               <div>{ready ? `${observed} ${unit}` : '—'}</div>
             </div>
           </div>
+          {this.props.status === 'failed' && (
+            <p role='alert'>{i18n.t('temperature:save_failed', { defaultValue: 'Calibration not saved. Wait for a fresh reading and try again.' })}</p>
+          )}
         </form>
       </Dialog>
     )
@@ -116,15 +130,16 @@ export const mapCalibrationPropsToValues = props => {
 }
 
 export const submitCalibrationForm = (values, props) => {
-  props.onSubmit(props.probe, parseFloat(values.value))
+  return props.onSubmit(props.probe, parseFloat(values.value))
 }
 
 const CalibrationModal = withFormik({
   displayName: 'CalibrateForm',
   mapPropsToValues: mapCalibrationPropsToValues,
   validationSchema: CalibrateSchema,
-  handleSubmit: (values, { props }) => {
-    submitCalibrationForm(values, props)
+  handleSubmit: async (values, { props, setStatus }) => {
+    setStatus(undefined)
+    if (!await submitCalibrationForm(values, props)) setStatus('failed')
   }
 })(CalibrationForm)
 

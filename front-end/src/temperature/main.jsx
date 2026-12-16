@@ -303,14 +303,24 @@ export class RawTemperatureMain extends React.Component {
     this.setState({ currentProbe: null, showCalibrate: false })
   }
 
-  handleCalibrate (probe, value) {
+  async handleCalibrate (probe, value) {
     const calibrationPoints = [{
       expected: value,
       observed: this.props.currentReading[probe.id]
     }]
 
-    this.props.calibrateSensor(probe.id, calibrationPoints)
-    this.setState({ currentProbe: null, showCalibrate: false })
+    if (this.calibrating || !Number.isFinite(calibrationPoints[0].observed)) return false
+    this.calibrating = true
+    try {
+      const result = await this.props.calibrateSensor(probe.id, calibrationPoints)
+      if (result?.type !== 'TC_CALIBRATED') return false
+      this.dismissModal()
+      return true
+    } catch {
+      return false
+    } finally {
+      this.calibrating = false
+    }
   }
 
   handleUpdate (values) {
