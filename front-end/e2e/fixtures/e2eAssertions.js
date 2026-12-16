@@ -28,6 +28,11 @@ async function expectValidationVisible (page) {
     return
   }
 
+  // Errors sent to the alert center are only visible after opening the drawer.
+  const bell = page.getByRole('button', { name: /^Alerts/ }).first()
+  if (await bell.isVisible() && await bell.getAttribute('aria-expanded') === 'false') {
+    await bell.click()
+  }
   await expect(page.getByText(/Failed to create|cannot be empty|is required|select one entry|HTTP 500/i).first()).toBeVisible()
   await dismissAlertCenter(page)
   await expectNoFatalError(page)
