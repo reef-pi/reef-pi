@@ -520,6 +520,7 @@ macro:one_step_required,Um passo é necessáio
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
 macro:reversible,Reversivel
+macro:idle,Em espera
 macro:revert,Reverter
 macro:reverting,Revertendo
 macro:run,Correr
