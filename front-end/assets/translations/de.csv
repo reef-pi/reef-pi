@@ -523,6 +523,7 @@ macro:one_step_required,Mindestens ein Schritt ist erforderlich!
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
 macro:reversible,Umkehrbar
+macro:idle,Inaktiv
 macro:revert,Umgekehrt
 macro:reverting,Umkehr
 macro:run,Ausführen

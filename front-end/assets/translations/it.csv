@@ -523,6 +523,7 @@ macro:one_step_required,
 macro:pwm:jack,Jack
 macro:pwm:value,Value (%)
 macro:reversible,
+macro:idle,In attesa
 macro:revert,
 macro:reverting,
 macro:run,

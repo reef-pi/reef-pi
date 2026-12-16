@@ -26,6 +26,7 @@ export class RawMacroMain extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
+      pending: {},
       addMacro: false
     }
     this.macroList = this.macroList.bind(this)
@@ -61,7 +62,9 @@ export class RawMacroMain extends React.Component {
     return (
       this.props.macros.slice().sort((a, b) => SortByName(a, b))
         .map(macro => {
-          const active = isTrue(macro.enable)
+          const pending = this.state.pending[macro.id]
+          const active = Boolean(pending) || isTrue(macro.enable)
+          const status = pending === 'revert' ? 'reverting' : active ? 'running' : 'idle'
           const buttons = []
           buttons.push(
             <Button
@@ -74,7 +77,7 @@ export class RawMacroMain extends React.Component {
               onClick={(e) => this.runMacro(e, macro)}
               key='run'
             >
-              {active ? i18n.t('macro:running') : i18n.t('macro:run')}
+              {active && pending !== 'revert' ? i18n.t('macro:running') : i18n.t('macro:run')}
             </Button>
           )
           if (macro.reversible) {
@@ -88,7 +91,7 @@ export class RawMacroMain extends React.Component {
                 onClick={(e) => this.revertMacro(e, macro)}
                 key='revert'
               >
-                {active ? i18n.t('macro:reverting') : i18n.t('macro:revert')}
+                {pending === 'revert' ? i18n.t('macro:reverting') : i18n.t('macro:revert')}
               </Button>
             )
           }
@@ -102,7 +105,7 @@ export class RawMacroMain extends React.Component {
               title={(
                 <span className='reefpi-controller-title'>
                   <span>{macro.name}</span>
-                  <span className='reefpi-controller-title__state'>{i18n.t(active ? 'enabled' : 'disabled')}</span>
+                  <span className='reefpi-controller-title__state' role='status'>{i18n.t('macro:' + status, { defaultValue: status === 'idle' ? 'Idle' : status })}</span>
                 </span>
               )}
               onDelete={this.handleDeleteMacro}
@@ -179,16 +182,25 @@ export class RawMacroMain extends React.Component {
     )
   }
 
+  async execute (event, macro, action) {
+    event.stopPropagation()
+    const { id } = macro
+    if (this.state.pending[id] || isTrue(macro.enable)) return
+    this.setState(({ pending }) => ({ pending: { ...pending, [id]: action } }))
+    try {
+      await this.props[action](id)
+    } finally {
+      this.setState(({ pending }) => ({ pending: { ...pending, [id]: undefined } }))
+      this.props.fetch()
+    }
+  }
+
   runMacro (e, macro) {
-    e.stopPropagation()
-    this.props.run(macro.id)
-    this.props.fetch()
+    return this.execute(e, macro, 'run')
   }
 
   revertMacro (e, macro) {
-    e.stopPropagation()
-    this.props.revert(macro.id)
-    this.props.fetch()
+    return this.execute(e, macro, 'revert')
   }
 
   render () {

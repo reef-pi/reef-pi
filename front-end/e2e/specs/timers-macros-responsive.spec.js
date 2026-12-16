@@ -112,3 +112,25 @@ test('Macro summary and editor fit every supported theme and target width', asyn
 
   expect(errors).toEqual([])
 })
+
+test('UX regression: macro actions report progress until the request settles', async ({ page }) => {
+  let finish
+  const waiting = new Promise(resolve => { finish = resolve })
+  await page.route('**/api/macros/*/run', async route => {
+    await waiting
+    await route.fulfill({ json: { message: 'ok' } })
+  })
+  const row = await openSummary(page, '/macro', MACRO_NAME, 'Macro')
+  const state = row.locator('.reefpi-controller-title__state')
+  const run = row.getByTestId(/smoke-macro-run-/)
+  try {
+    expect(await state.textContent()).toBe('Idle')
+    await run.click()
+    await expect(state).toHaveText('Running')
+    await expect(run).toBeDisabled()
+  } finally {
+    finish()
+  }
+  await expect(state).toHaveText('Idle')
+  await expect(run).toBeEnabled()
+})
