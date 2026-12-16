@@ -39,9 +39,9 @@ test('API failures appear in Alert Center, can be acknowledged, and update the b
   const expectedLabel = countAfterAcknowledge > 0
     ? `Alerts — ${countAfterAcknowledge} unacknowledged`
     : 'Alerts'
-  await expect(alertBell).toHaveAttribute('aria-label', expectedLabel)
-
+  // The modal makes the background bell inert until it closes.
   await alertCenter.getByRole('button', { name: 'Close alert center' }).click()
+  await expect(alertBell).toHaveAttribute('aria-label', expectedLabel)
   await expect(alertBell).toHaveAttribute('aria-expanded', 'false')
 })
 
