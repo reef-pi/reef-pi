@@ -46,3 +46,6 @@ export const chartTickFormatter = samples => {
   })
   return ts => multipleDays ? tickDate.format(ts) + ' ' + formatChartTime(ts) : formatChartTime(ts)
 }
+
+export const formatChartEvent = epoch =>
+  Number.isFinite(epoch) ? new Date(epoch).toLocaleDateString() + ' ' + formatChartTime(epoch) : '—'
