@@ -70,8 +70,14 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, dashboard: action.payload }
     case 'PH_PROBES_LOADED':
       return { ...state, phprobes: action.payload }
+    case 'PH_HISTORY_FAILED':
+      return { ...state, ph_history_errors: updateByID(state.ph_history_errors, action.payload.id, action.payload.error) }
     case 'PH_PROBE_READINGS_LOADED':
-      return { ...state, ph_readings: updateByID(state.ph_readings, action.payload.id, action.payload.readings) }
+      return {
+        ...state,
+        ph_history_errors: updateByID(state.ph_history_errors, action.payload.id, null),
+        ph_readings: updateByID(state.ph_readings, action.payload.id, action.payload.readings)
+      }
     case 'PH_PROBE_READING_COMPLETE':
       return { ...state, ph_reading: updateByID(state.ph_reading, action.payload.id, action.payload.reading) }
     case 'CAPABILITIES_LOADED':
