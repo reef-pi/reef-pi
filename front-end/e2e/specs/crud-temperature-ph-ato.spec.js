@@ -166,3 +166,29 @@ test('UX regression: distinguish old history from failed and fresh direct readin
     offline = false
   }
 })
+
+test('UX regression: a stale ATO edit cannot rearm a tripped worker', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+    const path = '/api/atos'
+    const a = await findByName(api, path, 'Biocube29 ATO')
+    const url = path + '/' + a.id
+    const armed = { ...a, enable: true, period: 60, disable_on_alert: true }
+    await expect(await api.post(url, { data: armed })).toBeOK()
+    await page.goto('/ato')
+    await savePanelEdit(page, 'panel-ato-' + a.id, a.name, async () => {
+      await page.getByTestId('smoke-ato-name').fill('Edited ATO')
+      // The stored state changes after the form has loaded.
+      await expect(await api.post(url, { data: { ...armed, enable: false } })).toBeOK()
+    }, 'smoke-ato-submit')
+    const read = async () => (await api.get(url)).json()
+    await expect.poll(async () => (await read()).name).toBe('Edited ATO')
+    expect((await read()).enable).toBe(false)
+    await page.reload()
+    await page.getByRole('switch', { name: 'Edited ATO' }).click()
+    await expect.poll(async () => (await read()).enable).toBe(true)
+  } finally {
+    await api.dispose()
+  }
+})

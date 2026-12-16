@@ -903,7 +903,11 @@ func (s *ReefPiServer) UpdateATO(_ context.Context, request gen.UpdateATORequest
 		return gen.UpdateATO400JSONResponse{Message: "missing request body"}, nil
 	}
 	a := fromGenATO(*request.Body)
-	if err := s.ato.Update(request.Id, a); err != nil {
+	update := s.ato.Update
+	if request.Body.Enable == nil {
+		update = s.ato.UpdateSettings
+	}
+	if err := update(request.Id, a); err != nil {
 		if isNotFound(err) {
 			return gen.UpdateATO404JSONResponse{Message: err.Error()}, nil
 		}

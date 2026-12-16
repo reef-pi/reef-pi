@@ -311,3 +311,46 @@ func TestStopWhileAlertWriteUnavailable(t *testing.T) {
 		t.Fatalf("Start rearmed a pending alert: %+v %v", got, err)
 	}
 }
+
+func TestSettingsAfterCompletedTripDoNotRearm(t *testing.T) {
+	c := setupATOController(t)
+	defer c.c.Store().Close()
+	defer c.Stop()
+	p := &alertPump{}
+	c.c = alertController{Controller: c.c, pump: p, reported: make(chan string, 1)}
+	a := alertATO()
+	a.Control = true
+	a.Pump = "1"
+	if err := c.Create(a); err != nil {
+		t.Fatal(err)
+	}
+	until := time.Now().Add(4 * time.Second)
+	for {
+		got, err := c.Get("1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !got.Enable {
+			break
+		}
+		if time.Now().After(until) {
+			t.Fatal("no trip")
+		}
+		time.Sleep(time.Millisecond * 10)
+	}
+	a.Name = "edited"
+	if err := c.UpdateSettings("1", a); err != nil {
+		t.Fatal(err)
+	}
+	got, err := c.Get("1")
+	if err != nil || got.Enable || got.Name != "edited" || p.on.Load() != 1 || p.off.Load() != 1 || c.workers.Count() != 0 {
+		t.Fatalf("stale edit rearmed: %+v %v", got, err)
+	}
+	if err := c.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	got, err = c.Get("1")
+	if err != nil || !got.Enable || c.workers.Count() != 1 {
+		t.Fatalf("explicit enable failed: %+v %v", got, err)
+	}
+}

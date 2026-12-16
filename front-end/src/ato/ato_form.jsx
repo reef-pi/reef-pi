@@ -35,12 +35,15 @@ export const mapAtoPropsToValues = props => {
 }
 
 export const submitAtoForm = (values, props) => {
-  props.onSubmit(values)
+  // Use the original Formik snapshot even if the controller has since tripped.
+  const { initialEnable, ...edit } = values
+  if (edit.id && initialEnable === edit.enable) delete edit.enable
+  props.onSubmit(edit)
 }
 
 const AtoForm = withFormik({
   displayName: 'AtoForm',
-  mapPropsToValues: mapAtoPropsToValues,
+  mapPropsToValues: props => ({ ...mapAtoPropsToValues(props), initialEnable: props.data?.enable }),
   validationSchema: AtoSchema,
   handleSubmit: (values, { props }) => {
     submitAtoForm(values, props)

@@ -81,7 +81,19 @@ func (c *Controller) Update(id string, a ATO) error {
 	return c.updateLocked(id, a)
 }
 
+// UpdateSettings preserves the enable state when a form changes only settings.
+// A worker may finish disabling itself while we wait for it to exit.
+func (c *Controller) UpdateSettings(id string, a ATO) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	return c.saveLocked(id, a, true)
+}
+
 func (c *Controller) updateLocked(id string, a ATO) error {
+	return c.saveLocked(id, a, false)
+}
+
+func (c *Controller) saveLocked(id string, a ATO, preserveEnable bool) error {
 	a.ID = id
 	if a.Period <= 0 {
 		return fmt.Errorf("Period should be positive. Supplied:%d", a.Period)
@@ -100,7 +112,9 @@ func (c *Controller) updateLocked(id string, a ATO) error {
 	if err != nil {
 		return err
 	}
-	if before.Enable && !previous.Enable && a.Enable {
+	if preserveEnable {
+		a.Enable = previous.Enable
+	} else if before.Enable && !previous.Enable && a.Enable {
 		return fmt.Errorf("ATO %s disabled during update; reload before re-enabling", id)
 	}
 	if err := c.repo.Update(id, a); err != nil {
