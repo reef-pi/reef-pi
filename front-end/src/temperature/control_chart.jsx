@@ -1,6 +1,6 @@
 import React from 'react'
 import { Tooltip, ResponsiveContainer, ComposedChart, Line, YAxis, XAxis, Bar, ReferenceLine } from 'recharts'
-import { timestampToEpoch, formatChartTime } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter } from 'utils/timestamp'
 import { fetchTCUsage } from '../redux/actions/tcs'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
@@ -46,15 +46,7 @@ export class RawControlChart extends React.Component {
       .sort((a, b) => timestampToEpoch(a.time) - timestampToEpoch(b.time))
       .map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
 
-    const first = new Date(usage[0]?.ts)
-    const last = new Date(usage[usage.length - 1]?.ts)
-    const multipleDays = usage.length > 1 && first.toDateString() !== last.toDateString()
-    const tickDate = new Intl.DateTimeFormat(undefined, {
-      month: 'short',
-      day: 'numeric',
-      year: first.getFullYear() === last.getFullYear() ? undefined : 'numeric'
-    })
-    const formatTick = ts => multipleDays ? tickDate.format(ts) + ' ' + formatChartTime(ts) : formatChartTime(ts)
+    const formatTick = chartTickFormatter(usage)
     const c = this.props.config.chart
     const unit = this.props.config.fahrenheit ? '°F' : '°C'
     return (

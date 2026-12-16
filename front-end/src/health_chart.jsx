@@ -1,5 +1,5 @@
 import React from 'react'
-import { timestampToEpoch, formatChartTime } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter } from 'utils/timestamp'
 import { ResponsiveContainer, Line, Tooltip, YAxis, XAxis, LineChart } from 'recharts'
 import { fetchHealth } from './redux/actions/health'
 import { connect } from 'react-redux'
@@ -53,11 +53,11 @@ export class RawHealthChart extends React.Component {
             <YAxis yAxisId='right' orientation='right' stroke='var(--reefpi-color-warn)' />
             <YAxis yAxisId='temp' orientation='right' stroke='var(--reefpi-color-error)' />
             {/* Space samples evenly so downtime cannot squeeze recent readings into one pixel. */}
-            <XAxis dataKey='ts' type='category' tickFormatter={formatChartTime} />
+            <XAxis dataKey='ts' type='category' tickFormatter={chartTickFormatter(healthStats)} minTickGap={16} />
             <Tooltip labelFormatter={ts => new Date(Number(ts)).toLocaleString()} />
             <Line dot={singlePoint} type='linear' dataKey='cpu' stroke='var(--reefpi-color-success)' isAnimationActive={false} yAxisId='left' />
             <Line dot={singlePoint} type='linear' dataKey='memory' stroke='var(--reefpi-color-warn)' isAnimationActive={false} yAxisId='right' />
-            <Line dot={singlePoint} type='linear' dataKey='cpu_temp' stroke='var(--reefpi-color-error)' isAnimationActive={false} yAxisId='temp' />
+            <Line dot={healthStats.filter(row => row.cpu_temp !== null).length === 1} type='linear' dataKey='cpu_temp' stroke='var(--reefpi-color-error)' isAnimationActive={false} yAxisId='temp' />
           </LineChart>
         </ResponsiveContainer>
       </div>

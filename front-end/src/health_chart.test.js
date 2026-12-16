@@ -93,6 +93,20 @@ describe('Health', () => {
     expect(lineChart.props.children[3].props.type).toBe('category')
   })
 
+  it('dates historical ticks and draws the first measured temperature after an upgrade', () => {
+    const historical = [
+      { time: 'Sep-28-18:00, 2022', cpu: 0.1, memory: 15, cpu_temp: 0 },
+      { time: 'Dec-15-18:00, 2026', cpu: 0.2, memory: 21, cpu_temp: 40.62 }
+    ]
+    const view = new RawHealthChart({ fetchHealth, trend: 'historical', health_stats: { historical } }).render()
+    const chart = view.props.children[1].props.children
+    const axis = chart.props.children[3]
+    expect(chart.props.data.map(row => axis.props.tickFormatter(row.ts))).toEqual([
+      expect.stringContaining('2022'), expect.stringContaining('2026')
+    ])
+    expect(chart.props.children[7].props.dot).toBe(true)
+  })
+
   it('uses constructor trend fallback and clears no timer when absent', () => {
     const chart = new RawHealthChart({
       fetchHealth,
