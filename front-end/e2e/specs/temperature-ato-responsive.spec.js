@@ -37,6 +37,23 @@ test.beforeEach(async ({ page, baseURL }) => {
   await new NavBar(page).expectShell()
 })
 
+test('UX regression: chart ranges and sidebar links have 44px hit surfaces', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/temperature')
+  const equipment = page.locator('.reefpi-sidebar a[href="/equipment"]')
+  await expect(equipment).toBeVisible()
+  await expectMinTapTarget(equipment)
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.getByText('Biocube29 Temperature', { exact: true }).first().click()
+  const labels = page.locator('.reefpi-range-selector').first().locator('label')
+  await expect(labels).toHaveCount(5)
+  for (const size of ['100%', '150%']) {
+    await page.evaluate(value => { document.documentElement.style.fontSize = value }, size)
+    for (const label of await labels.all()) await expectMinTapTarget(label)
+    await expectNoHorizontalOverflow(page, 320)
+  }
+})
+
 test('temperature and ATO separate readable summaries from edit forms', async ({ page }) => {
   await page.goto('/temperature')
   await page.getByText('Biocube29 Temperature', { exact: true }).click()

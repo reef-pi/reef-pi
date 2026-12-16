@@ -255,7 +255,7 @@
   align-items: center;
   gap: var(--reefpi-space-sm);
   width: 100%;
-  min-height: 2.5rem;
+  min-height: max(44px, 2.75rem);
   padding: 0 var(--reefpi-space-sm);
   border: 0;
   border-radius: var(--reefpi-radius-sm);
