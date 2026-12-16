@@ -261,21 +261,21 @@ class telemetry extends React.Component {
       <div className='reefpi-view reefpi-core-page reefpi-integrations-page'>
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
-            <h3>{i18n.t('telemetry:main:adafruit-title', { defaultValue: 'Adafruit.IO' })}</h3>
+            <h2>{i18n.t('telemetry:main:adafruit-title', { defaultValue: 'Adafruit.IO' })}</h2>
             <p>{i18n.t('telemetry:main:adafruit-description', { defaultValue: 'Publish reef-pi measurements to an Adafruit IO feed.' })}</p>
           </div>
           {this.showAdafruitIO()}
         </section>
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
-            <h3>{i18n.t('telemetry:main:mqtt-title', { defaultValue: 'MQTT' })}</h3>
+            <h2>{i18n.t('telemetry:main:mqtt-title', { defaultValue: 'MQTT' })}</h2>
             <p>{i18n.t('telemetry:main:mqtt-description', { defaultValue: 'Publish controller data to an MQTT broker.' })}</p>
           </div>
           {this.showMqtt()}
         </section>
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
-            <h3>{i18n.t('telemetry:main:prometheus-title', { defaultValue: 'Prometheus and retention' })}</h3>
+            <h2>{i18n.t('telemetry:main:prometheus-title', { defaultValue: 'Prometheus and retention' })}</h2>
             <p>{i18n.t('telemetry:main:prometheus-description', { defaultValue: 'Set the number of recent and historical measurements retained for metrics.' })}</p>
           </div>
           <div className='reefpi-telemetry-limits'>
@@ -299,7 +299,7 @@ class telemetry extends React.Component {
         </section>
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
-            <h3>{i18n.t('telemetry:main:mailer-title', { defaultValue: 'Email notifications' })}</h3>
+            <h2>{i18n.t('telemetry:main:mailer-title', { defaultValue: 'Email notifications' })}</h2>
             <p>{i18n.t('telemetry:main:mailer-description', { defaultValue: 'Send alert email through the configured mail server.' })}</p>
           </div>
           <label className='reefpi-check-row'>

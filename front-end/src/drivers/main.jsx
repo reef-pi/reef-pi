@@ -88,7 +88,7 @@ export class RawDriversMain extends React.Component {
         {Object.keys(groups).sort().map(type => (
           <section className='reefpi-integration-section' key={type}>
             <div className='reefpi-integration-section__header'>
-              <h3>{type}</h3>
+              <h2>{type}</h2>
               <p>{i18n.t('configuration:drivers:type_help', { defaultValue: 'Configure the bus address and pins supplied by this driver.' })}</p>
             </div>
             <List density='compact'>

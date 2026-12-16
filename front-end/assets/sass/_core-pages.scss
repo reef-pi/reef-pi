@@ -450,7 +450,7 @@
 }
 
 .reefpi-controller-section__header h3,
-.reefpi-controller-summary__section h3 {
+.reefpi-controller-summary__section :is(h2, h3) {
   margin: 0;
   color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-section);
@@ -1178,7 +1178,7 @@
   min-width: 0;
 }
 
-.reefpi-integration-section__header h3,
+.reefpi-integration-section__header :is(h2, h3),
 .reefpi-integration-section__header p {
   margin: 0;
 }
@@ -1198,7 +1198,7 @@
   min-width: 0;
 }
 
-.reefpi-integration-section__header h3 {
+.reefpi-integration-section__header :is(h2, h3) {
   color: var(--reefpi-color-text);
   font-size: var(--reefpi-font-size-section);
 }
