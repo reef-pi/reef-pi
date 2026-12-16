@@ -2,7 +2,7 @@ import React from 'react'
 import Light from './light_form'
 import { showError } from 'utils/alert'
 import { confirm } from 'utils/confirm'
-import { updateLight, fetchLights, createLight, deleteLight } from 'redux/actions/lights'
+import { updateLight, fetchLights, fetchLightUsage, createLight, deleteLight } from 'redux/actions/lights'
 import EmptyState, { LightingIcon } from '../../design-system/ui_kits/reef-pi-app/shell/EmptyState'
 import { fetchJacks } from 'redux/actions/jacks'
 import { connect } from 'react-redux'
@@ -185,7 +185,7 @@ class main extends React.Component {
               overflowActions
               actionsLabel={i18n.t('lighting:controller_actions', { name: light.name, defaultValue: `Actions for ${light.name}` })}
             >
-              <LightSummary light={light} jacks={this.props.jacks} mode={mode}>
+              <LightSummary light={light} jacks={this.props.jacks} mode={mode} usage={this.props.usage?.[light.id]} fetchUsage={this.props.fetchLightUsage}>
                 {mode === 'manual' && <ManualLight light={light} handleChange={this.props.updateLight} />}
               </LightSummary>
               <Light
@@ -343,6 +343,7 @@ class main extends React.Component {
 const mapStateToProps = state => {
   return {
     lights: state.lights,
+    usage: state.light_usage,
     jacks: state.jacks
   }
 }
@@ -351,6 +352,7 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
   return {
     fetchLights: () => dispatch(fetchLights()),
+    fetchLightUsage: id => dispatch(fetchLightUsage(id)),
     fetchJacks: () => dispatch(fetchJacks()),
     createLight: l => dispatch(createLight(l)), // TEST
     deleteLight: id => dispatch(deleteLight(id)),

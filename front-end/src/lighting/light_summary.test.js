@@ -73,3 +73,19 @@ describe('<LightSummary /> (#3309)', () => {
     expect(html).toContain('Manual intensity controls')
   })
 })
+
+it('uses the latest automatic intensity and keeps configured and manual values separate', () => {
+  const light = {
+    enable: true,
+    channels: {
+      0: { name: 'Blue', manual: false, value: 0, profile: { type: 'fixed', config: { value: 25 } } },
+      1: { name: 'White', manual: true, value: 15 }
+    }
+  }
+  const usage = { current: [{ channels: { Blue: 0 } }, { channels: { Blue: 25, White: 80 } }] }
+  const html = renderToStaticMarkup(<LightSummary light={light} mode='mixed' usage={usage} />)
+  expect(html).toContain('Current 25% · Configured 25%')
+  expect(html).toContain('Current 15%')
+  expect(renderSummary(light)).not.toContain('Current 0%')
+  expect(renderSummary({ ...light, enable: false })).not.toContain('Current 15%')
+})
