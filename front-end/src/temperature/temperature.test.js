@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RawControlChart } from './control_chart'
-import { RawTemperatureMain } from './main'
+import { RawTemperatureMain, temperaturePoints } from './main'
 import { RawReadingsChart } from './readings_chart'
 import 'isomorphic-fetch'
 import TemperatureForm, { mapTemperaturePropsToValues } from './temperature_form'
@@ -170,6 +170,38 @@ describe('Temperature controller ui', () => {
     expect(props.fetchSensors).toHaveBeenCalled()
     expect(props.fetchTCs).toHaveBeenCalled()
     expect(component.render().type).toBe('div')
+  })
+
+  it('fills earlier history without mixing rollups into individual samples', () => {
+    const usage = {
+      current: [{ time: 'Jul-08-23:38, 2022', value: 21 }],
+      historical: [{ time: 'Jul-08-23:38, 2022', value: 23 }, { time: 'Jul-07-23:38, 2022', value: 20 }]
+    }
+    expect(temperaturePoints(usage, 0).map(p => p.v)).toEqual([20, 21])
+    expect(temperaturePoints(usage, new Date(2022, 6, 8).getTime()).map(p => p.v)).toEqual([21])
+  })
+
+  it('loads probes arriving after mount and refreshes history until removal', () => {
+    jest.useFakeTimers()
+    try {
+      const props = { probes: [], readTC: jest.fn(), fetchTCUsage: jest.fn(), fetchSensors: jest.fn(), fetchTCs: jest.fn(), fetchEquipment: jest.fn(), fetchAnalogInputs: jest.fn() }
+      const page = new RawTemperatureMain(props)
+      page.componentDidMount()
+      page.props = { ...props, probes: [{ id: '5', enable: true, period: 60 }] }
+      page.componentDidUpdate(props)
+      expect(props.fetchTCUsage).toHaveBeenCalledWith('5')
+      page.componentDidUpdate(page.props)
+      jest.advanceTimersByTime(60000)
+      expect(props.fetchTCUsage).toHaveBeenCalledTimes(2)
+      const previous = page.props
+      page.props = props
+      page.componentDidUpdate(previous)
+      jest.advanceTimersByTime(60000)
+      expect(props.fetchTCUsage).toHaveBeenCalledTimes(2)
+      page.componentWillUnmount()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   it('<Main /> mounts with tcs', () => {
