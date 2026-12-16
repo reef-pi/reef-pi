@@ -49,6 +49,11 @@ describe('Temperature ControlChart', () => {
     expect(tooltip.props.labelFormatter(second.ts)).toBe(new Date(second.ts).toLocaleString())
   })
 
+  it('explains empty historical data for an unused probe', () => {
+    const view = new RawControlChart({ config, usage: { historical: [] } }).render()
+    expect(view.props.children.join('')).toContain('Water — No temperature history yet')
+  })
+
   it('renders sorted control usage and chart props without mutating data', () => {
     const originalHistorical = usage.historical.map(reading => ({ ...reading }))
     const chart = new RawControlChart({
