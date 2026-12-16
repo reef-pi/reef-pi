@@ -10,6 +10,7 @@ import CalibrationModal from './calibration_modal'
 import i18next from 'i18next'
 import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
+import { configuredRange } from 'utils/configured_range'
 import { timestampToEpoch } from 'utils/timestamp'
 import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
@@ -32,10 +33,8 @@ function TemperaturePrimitives ({ probe, usage, currentReading }) {
 
   const latestValue = currentReading != null ? currentReading : (points.length ? points[points.length - 1].v : null)
   const unit = probe.fahrenheit ? '°F' : '°C'
-  const safe = (probe.min != null && probe.max != null) ? [probe.min, probe.max] : undefined
-  const warn = (probe.notify && probe.notify.enable && probe.notify.min != null && probe.notify.max != null)
-    ? [probe.notify.min, probe.notify.max]
-    : undefined
+  const safe = probe.control === false ? null : configuredRange(probe.min, probe.max)
+  const warn = probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
@@ -56,13 +55,9 @@ function TemperaturePrimitives ({ probe, usage, currentReading }) {
         : <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-          <ThresholdGauge
-            value={latestValue}
-            safe={safe}
-            warn={warn}
-            unit={unit}
-            label={probe.name}
-          />
+          {safe || warn
+            ? <ThresholdGauge value={latestValue} safe={safe} warn={warn} unit={unit} label={probe.name} />
+            : <span>{latestValue} {unit}</span>}
         </div>
       )}
     </div>
@@ -104,7 +99,7 @@ export function TemperatureSummary ({ probe, usage, currentReading, analogInputs
         {
           title: i18next.t('temperature:visualization_alerts', { defaultValue: 'Visualization & alerts' }),
           items: [
-            { label: i18next.t('temperature:chart_range', { defaultValue: 'Chart range' }), value: chart.ymin != null && chart.ymax != null ? `${chart.ymin}–${chart.ymax} ${unit}` : undefined },
+            { label: i18next.t('temperature:chart_range', { defaultValue: 'Chart range' }), value: configuredRange(chart.ymin, chart.ymax) ? `${chart.ymin}–${chart.ymax} ${unit}` : undefined },
             { label: i18next.t('temperature:alert_range', { defaultValue: 'Alert range' }), value: alertText }
           ]
         },
