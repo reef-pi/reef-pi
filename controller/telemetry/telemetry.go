@@ -75,12 +75,16 @@ var DefaultTelemetryConfig = TelemetryConfig{
 	MQTT:            DefaultMQTTConfig,
 }
 
-type telemetry struct {
-	name       string
+type outputs struct {
 	aClient    *adafruitio.Client
 	mClient    *MQTTClient
 	dispatcher Mailer
 	config     TelemetryConfig
+}
+
+type telemetry struct {
+	name string
+	outputs
 	aStats     map[string]AlertStats
 	mu         *sync.Mutex
 	logError   ErrorLogger
@@ -88,6 +92,14 @@ type telemetry struct {
 	bucket     string
 	configRepo *telemetryConfigRepository
 	pMs        map[string]prometheus.Gauge
+}
+
+// Snapshot the configuration and its clients together. Never hold mu during
+// network I/O or callbacks, which may themselves emit metrics.
+func (t *telemetry) snapshot() outputs {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.outputs
 }
 
 func Initialize(name, bucket string, store storage.Store, logError ErrorLogger, prom bool) Telemetry {
@@ -117,8 +129,7 @@ func NewTelemetry(name, bucket string, store storage.Store, config TelemetryConf
 	}
 	t := &telemetry{
 		name:       name,
-		config:     config,
-		dispatcher: mailer,
+		outputs:    outputs{config: config, dispatcher: mailer},
 		aStats:     make(map[string]AlertStats),
 		mu:         &sync.Mutex{},
 		logError:   lr,
@@ -151,36 +162,39 @@ func (t *telemetry) mqttReconnectLoop() {
 	for {
 		time.Sleep(30 * time.Second)
 		t.mu.Lock()
-		enabled := t.config.MQTT.Enable
+		cfg := t.config.MQTT
 		already := t.mClient != nil
 		t.mu.Unlock()
-		if !enabled || already {
+		if !cfg.Enable || already {
 			return
 		}
-		mClient, err := NewMQTTClient(t.config.MQTT)
+		mClient, err := NewMQTTClient(cfg)
 		if err != nil {
 			log.Println("WARNING: telemetry: mqtt reconnect failed:", err)
 			continue
 		}
 		t.mu.Lock()
-		if t.mClient == nil { // check again in case applyConfig ran concurrently
-			t.mClient = mClient
-			log.Println("INFO: telemetry: mqtt client reconnected successfully")
-		} else {
-			mClient.client.Disconnect(250) // applyConfig already set a new one
+		// A reload may have disabled MQTT or changed brokers while connecting.
+		if t.mClient != nil || t.config.MQTT != cfg {
+			t.mu.Unlock()
+			mClient.client.Disconnect(250)
+			continue
 		}
+		t.mClient = mClient
 		t.mu.Unlock()
+		log.Println("INFO: telemetry: mqtt client reconnected successfully")
 		return
 	}
 }
 
 func (t *telemetry) NewStatsManager(b string) StatsManager {
+	cfg := t.snapshot().config
 	return &mgr{
 		inMemory:        make(map[string]Stats),
 		bucket:          b,
 		repo:            newStatsRepository(t.store, b),
-		HistoricalLimit: t.config.HistoricalLimit,
-		CurrentLimit:    t.config.CurrentLimit,
+		HistoricalLimit: cfg.HistoricalLimit,
+		CurrentLimit:    cfg.CurrentLimit,
 	}
 }
 
@@ -219,11 +233,12 @@ func (t *telemetry) Alert(subject, body string) (bool, error) {
 
 func (t *telemetry) Mail(subject, body string) (bool, error) {
 	stat := t.updateAlertStats(subject)
-	if (t.config.Throttle > 0) && (stat.Count > t.config.Throttle) {
+	out := t.snapshot()
+	if out.config.Throttle > 0 && stat.Count > out.config.Throttle {
 		log.Println("WARNING: Alert is above throttle limits. Skipping. Subject:", subject)
 		return false, nil
 	}
-	if err := t.dispatcher.Email(subject, body); err != nil {
+	if err := out.dispatcher.Email(subject, body); err != nil {
 		log.Println("ERROR: Failed to dispatch alert:", subject, "Error:", err)
 		t.logError("alert-failure", err.Error())
 		return false, err
@@ -261,10 +276,11 @@ func (t *telemetry) EmitMetricWithStatus(module, name string, v float64) error {
 }
 
 func (t *telemetry) emitMetric(module, name string, v float64) error {
-	aio := t.config.AdafruitIO
+	out := t.snapshot()
+	aio := out.config.AdafruitIO
 	pName := SanitizePrometheusMetricName(module + "_" + name)
 
-	if t.config.Prometheus {
+	if out.config.Prometheus {
 		t.mu.Lock()
 		g, ok := t.pMs[pName]
 		if !ok {
@@ -279,14 +295,14 @@ func (t *telemetry) emitMetric(module, name string, v float64) error {
 	}
 	if aio.Enable {
 		aFeed := SanitizeAdafruitIOFeedName(aio.Prefix + module + "-" + name)
-		if err := t.EmitAIO(aio.User, aFeed, v); err != nil {
+		if err := out.emitAIO(aio.User, aFeed, v); err != nil {
 			log.Println("ERROR: Failed to submit data to adafruit.io. User: ", aio.User, "Feed:", aFeed, "Error:", err)
 			t.logError("telemetry-"+aFeed, err.Error())
 		}
 	}
 	var mqttErr error
-	if t.config.MQTT.Enable {
-		if err := t.EmitMQTT(pName, v); err != nil {
+	if out.config.MQTT.Enable {
+		if err := out.emitMQTT(pName, v); err != nil {
 			mqttErr = err
 			log.Println("ERROR: Failed to publish data via mqtt. Error:", err)
 			t.logError("telemetry-mqtt", err.Error())
@@ -296,9 +312,11 @@ func (t *telemetry) emitMetric(module, name string, v float64) error {
 }
 
 func (t *telemetry) EmitMQTT(topic string, v float64) error {
-	t.mu.Lock()
-	client := t.mClient
-	t.mu.Unlock()
+	return t.snapshot().emitMQTT(topic, v)
+}
+
+func (out outputs) emitMQTT(topic string, v float64) error {
+	client := out.mClient
 	if client == nil {
 		return errors.New("mqtt client is not initialized")
 	}
@@ -306,14 +324,22 @@ func (t *telemetry) EmitMQTT(topic string, v float64) error {
 }
 
 func (t *telemetry) EmitAIO(user, feed string, v float64) error {
-	return t.aClient.SubmitData(user, feed,
+	return t.snapshot().emitAIO(user, feed, v)
+}
+
+func (out outputs) emitAIO(user, feed string, v float64) error {
+	if out.aClient == nil {
+		return errors.New("adafruit client is not initialized")
+	}
+	return out.aClient.SubmitData(user, feed,
 		adafruitio.Data{
 			Value: v,
 		})
 }
 
 func (t *telemetry) CreateFeedIfNotExist(f string) {
-	aio := t.config.AdafruitIO
+	out := t.snapshot()
+	aio := out.config.AdafruitIO
 	if !aio.Enable {
 		//log.Println("Telemetry disabled. Skipping creating feed:", f)
 		return
@@ -324,9 +350,9 @@ func (t *telemetry) CreateFeedIfNotExist(f string) {
 		Key:     f,
 		Enabled: true,
 	}
-	if _, err := t.aClient.GetFeed(aio.User, f); err != nil {
+	if _, err := out.aClient.GetFeed(aio.User, f); err != nil {
 		log.Println("Telemetry subsystem: Creating missing feed:", f)
-		if e := t.aClient.CreateFeed(aio.User, feed); e != nil {
+		if e := out.aClient.CreateFeed(aio.User, feed); e != nil {
 			log.Println("ERROR: Telemetry subsystem: Failed to create feed:", f, "Error:", e)
 		}
 	}
@@ -354,24 +380,22 @@ func (t *telemetry) applyConfig(c TelemetryConfig) {
 	}
 	t.mu.Lock()
 	oldMClient := t.mClient
-	t.config = c
-	t.mClient = newMClient
+	t.outputs = outputs{config: c, dispatcher: newDispatcher, aClient: newAClient, mClient: newMClient}
 	t.mu.Unlock()
-	t.dispatcher = newDispatcher
-	t.aClient = newAClient
 	if oldMClient != nil {
 		oldMClient.client.Disconnect(250)
 	}
 }
 
 func (t *telemetry) DeleteFeedIfExist(f string) {
-	aio := t.config.AdafruitIO
+	out := t.snapshot()
+	aio := out.config.AdafruitIO
 	f = strings.ToLower(aio.Prefix + f)
 	if !aio.Enable {
 		return
 	}
 	log.Println("Telemetry subsystem: Deleting feed:", f)
-	if err := t.aClient.DeleteFeed(aio.User, f); err != nil {
+	if err := out.aClient.DeleteFeed(aio.User, f); err != nil {
 		log.Println("ERROR: Telemetry subsystem: Failed to delete feed:", f, "Error:", err)
 	}
 }
