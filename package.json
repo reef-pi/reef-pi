@@ -74,6 +74,7 @@
     "sass-lint": "sass-lint 'front-end/assets/sass/**/*.scss' --verbose",
     "a11y": "playwright test front-end/e2e/specs/accessibility --project=a11y-chromium",
     "smoke": "playwright test --project=smoke-chromium",
+    "ux:regression": "playwright test --config playwright.ux.config.js",
     "pw-smoke": "playwright test --project=smoke-chromium",
     "pw-smoke:headed": "playwright test --project=smoke-chromium --headed",
     "ui-audit:reset": "node -e \"require('./front-end/e2e/fixtures/uiAudit').resetUiAuditArtifacts()\"",
