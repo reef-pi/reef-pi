@@ -30,3 +30,25 @@ func TestSubsystemComposite(t *testing.T) {
 		t.Error("Expected error for unknown subsystem")
 	}
 }
+
+type stopHook struct {
+	Subsystem
+	stop func()
+}
+
+func (s stopHook) Stop() { s.stop() }
+
+func TestEquipmentAvailableDuringShutdown(t *testing.T) {
+	s := NewSubsystemComposite()
+	stopped := false
+	s.Load("equipment", stopHook{stop: func() { stopped = true }})
+	s.Load("ato", stopHook{stop: func() {
+		if _, err := s.Sub("equipment"); err != nil || stopped {
+			t.Error("equipment unavailable during pump shutdown")
+		}
+	}})
+	s.UnloadAll()
+	if !stopped {
+		t.Error("equipment not stopped")
+	}
+}

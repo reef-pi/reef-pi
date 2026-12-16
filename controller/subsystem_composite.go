@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/reef-pi/reef-pi/controller/storage"
 )
 
 type SubsystemComposite struct {
@@ -27,7 +28,25 @@ func (s *SubsystemComposite) Unload(name string) {
 }
 
 func (s *SubsystemComposite) UnloadAll() {
-	for sName, sController := range s.components {
+	// ATO and other consumers can request equipment-off from Stop.
+	// Snapshot the order without holding a lock during those callbacks.
+	s.mu.RLock()
+	names := make([]string, 0, len(s.components))
+	for name := range s.components {
+		if name != storage.EquipmentBucket {
+			names = append(names, name)
+		}
+	}
+	if _, ok := s.components[storage.EquipmentBucket]; ok {
+		names = append(names, storage.EquipmentBucket)
+	}
+	s.mu.RUnlock()
+
+	for _, sName := range names {
+		sController, err := s.Sub(sName)
+		if err != nil {
+			continue
+		}
 		log.Println("Unloading module:", sName)
 		sController.Stop()
 		s.Unload(sName)
