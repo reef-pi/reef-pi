@@ -217,6 +217,7 @@ export class RawATOMain extends React.Component {
             buttons={resetButton}
             separateEdit
             overflowActions
+            switchLabel={probe.name}
             actionsLabel={i18n.t('ato:actions', { name: probe.name, defaultValue: `Actions for ${probe.name}` })}
           >
             {enhancedView}

@@ -39,6 +39,7 @@ function PendingToggle ({ equipment, onStateChange }) {
         {commandStateLabel(state, equipment.on)}
       </span>
       <ToggleSwitch
+        label={equipment.name}
         state={state === 'idle' || state === 'ok'
           ? (equipment.on === true ? 'on' : 'off')
           : state}
@@ -58,7 +59,7 @@ const ViewEquipment = ({ equipment, outletName, onStateChange, onDelete, onEdit 
       </div>
       <PendingToggle equipment={equipment} onStateChange={onStateChange} />
       <Menu
-        buttonAriaLabel={i18next.t('equipment:actions', { defaultValue: 'Equipment actions' })}
+        buttonAriaLabel={`${i18next.t('equipment:actions', { defaultValue: 'Equipment actions' })} — ${equipment.name}`}
         buttonLabel={<span aria-hidden='true'><FaEllipsisV /></span>}
         items={[
           { label: i18next.t('edit', { defaultValue: 'Edit' }), onSelect: onEdit },

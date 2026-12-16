@@ -30,6 +30,7 @@ const TRACK_COLOR = {
 }
 
 export default function ToggleSwitch ({
+  label,
   state = 'off',
   onRequestChange,
   onRetry,
@@ -60,7 +61,8 @@ export default function ToggleSwitch ({
       <button
         role='switch'
         aria-checked={state === 'on'}
-        aria-label={`Toggle switch — ${state}`}
+        aria-label={label || `Toggle switch — ${state}`}
+        aria-description={state === 'error' && onRetry ? 'Command failed. Activate to retry.' : undefined}
         onClick={handleClick}
         disabled={state === 'pending'}
         style={{
@@ -173,6 +175,7 @@ export default function ToggleSwitch ({
 }
 
 ToggleSwitch.propTypes = {
+  label: PropTypes.string,
   state: PropTypes.oneOf(['off', 'on', 'pending', 'error']),
   onRequestChange: PropTypes.func,
   onRetry: PropTypes.func,

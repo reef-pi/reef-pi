@@ -124,6 +124,7 @@ function EquipmentItem ({ item, isLast, onToggle }) {
       }}
     >
       <ToggleSwitch
+        label={item.name}
         state={item.state ?? 'off'}
         onRequestChange={next => onToggle?.(item.id, next)}
         onRetry={requestToggle}

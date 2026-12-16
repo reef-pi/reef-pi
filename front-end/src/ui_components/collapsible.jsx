@@ -67,6 +67,7 @@ class Collapsible extends React.Component {
     if (onToggleState) {
       toggleStateButton = (
         <ToggleSwitch
+          label={this.props.switchLabel}
           state={enabled ? 'on' : 'off'}
           onRequestChange={() => onToggleState()}
         />
@@ -149,6 +150,7 @@ Collapsible.propTypes = {
   disableEdit: PropTypes.bool,
   separateEdit: PropTypes.bool,
   overflowActions: PropTypes.bool,
+  switchLabel: PropTypes.string,
   actionsLabel: PropTypes.string,
   onToggle: PropTypes.func,
   onDelete: PropTypes.func,

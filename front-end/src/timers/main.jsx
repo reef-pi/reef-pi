@@ -52,6 +52,7 @@ export class RawTimersMain extends React.Component {
             onDelete={this.handleRemoveTimer}
             separateEdit
             overflowActions
+            switchLabel={timer.name}
             actionsLabel={i18n.t('timers:actions', { name: timer.name, defaultValue: `Actions for ${timer.name}` })}
           >
             <TimerSummary
