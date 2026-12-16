@@ -20,3 +20,21 @@ test('the alert center can open its server-sent event stream', async ({ page }) 
   expect(opened).toBe(true)
   expect(failed).toEqual([])
 })
+
+test('UX regression: closed alerts stay out of focus order and open alerts contain focus', async ({ page }) => {
+  await page.goto('/')
+  const bell = page.getByRole('button', { name: /^Alerts/ }).first()
+  const drawer = page.getByRole('dialog', { name: 'Alert center' })
+  await expect(bell).toBeVisible()
+  await expect(drawer).toHaveCount(0)
+  await bell.focus()
+  await page.keyboard.press('Enter')
+  await expect(drawer).toHaveCount(1)
+  for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key)
+    await expect.poll(() => drawer.evaluate(el => el.contains(document.activeElement))).toBe(true)
+  }
+  await page.keyboard.press('Escape')
+  await expect(drawer).toHaveCount(0)
+  await expect(bell).toBeFocused()
+})
