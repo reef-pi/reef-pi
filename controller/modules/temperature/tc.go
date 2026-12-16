@@ -252,6 +252,11 @@ func (tc *TC) CreateFeed(telemetry telemetry.Telemetry) {
 	}
 }
 
+// CalibrationPoints reads the durable measurements shared by each sensor.
+func (c *Controller) CalibrationPoints() (map[string][]hal.Measurement, error) {
+	return c.repo.ListCalibrations()
+}
+
 func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
 	tc, err := c.Get(id)
 	if err != nil {
