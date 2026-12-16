@@ -129,7 +129,11 @@ export function AlertCenter ({ open, onClose }) {
       aria-label='Alert center'
       aria-modal='true'
       onCancel={event => { event.preventDefault(); onClose?.() }}
-      style={{ margin: 0, padding: 0, border: 0, background: 'transparent' }}
+      style={{
+        // Both children are fixed, so the native dialog needs its own bounds.
+        width: '100%', height: '100%', maxWidth: 'none', maxHeight: 'none',
+        margin: 0, padding: 0, border: 0, background: 'transparent'
+      }}
     >
       {/* Backdrop */}
       {open && (
