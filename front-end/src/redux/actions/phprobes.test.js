@@ -48,6 +48,15 @@ describe('probe actions', () => {
     })
   })
 
+  it('distinguishes a missing history from an unavailable controller', async () => {
+    for (const [status, error] of [[404, 'missing'], [503, 'unavailable']]) {
+      const store = mockStore()
+      fetchMock.getOnce('/api/phprobes/1/readings', status)
+      await store.dispatch(fetchProbeReadings('1'))
+      expect(store.getActions()).toContainEqual({ type: 'PH_HISTORY_FAILED', payload: { id: '1', error } })
+    }
+  })
+
   it('createProbe', () => {
     fetchMock.putOnce('/api/phprobes', {})
     fetchMock.getOnce('/api/phprobes', {})

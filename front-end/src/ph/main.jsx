@@ -1,3 +1,4 @@
+import { historyStatus } from './history_status'
 import React, { useState } from 'react'
 import { fetchPhProbes, createProbe, updateProbe, deleteProbe, calibrateProbe, readProbe, fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
@@ -21,10 +22,10 @@ import ControllerSummary from '../ui_components/controller_summary'
 
 const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
-function PhPrimitives ({ probe, readings, currentReading }) {
+function PhPrimitives ({ probe, readings, currentReading, historyError }) {
   const [range, setRange] = useState('1d')
   if (!readings || !readings.current || readings.current.length === 0) {
-    return <p className='reefpi-controller-empty'>{i18next.t('ph:empty_readings', { defaultValue: 'No pH readings yet. Data appears after the first successful sample.' })}</p>
+    return <p className='reefpi-controller-empty'>{historyStatus(probe, readings, historyError)}</p>
   }
 
   const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
@@ -40,6 +41,7 @@ function PhPrimitives ({ probe, readings, currentReading }) {
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
+      {historyError && <p role='status'>{historyStatus(probe, readings, historyError)}</p>}
       {invalidReading && (
         <p role='status'>
           {i18next.t('ph:invalid_reading', { defaultValue: 'Invalid reading ignored.' })}
@@ -78,7 +80,7 @@ const namedTarget = (id, items = []) => {
 const range = (min, max, unit) => (min != null && max != null ? `${min}–${max}${unit ? ' ' + unit : ''}` : undefined)
 
 // Read-only view of a probe (#3301): labelled values, not disabled form controls.
-export function PhSummary ({ probe, readings, currentReading, analogInputs, equipment, macros }) {
+export function PhSummary ({ probe, readings, historyError, currentReading, analogInputs, equipment, macros }) {
   const chart = probe.chart || {}
   const unit = chart.unit || ''
   const targets = probe.is_macro ? macros : equipment
@@ -120,7 +122,7 @@ export function PhSummary ({ probe, readings, currentReading, analogInputs, equi
         { title: i18next.t('ph:control_section', { defaultValue: 'Control' }), items: controlItems }
       ]}
     >
-      <PhPrimitives probe={probe} readings={readings} currentReading={currentReading} />
+      <PhPrimitives historyError={historyError} probe={probe} readings={readings} currentReading={currentReading} />
     </ControllerSummary>
   )
 }
@@ -234,6 +236,7 @@ class ph extends React.Component {
           >
             <PhSummary
               probe={probe}
+              historyError={this.props.historyErrors?.[probe.id]}
               readings={(this.props.phReadings || {})[probe.id]}
               currentReading={(this.props.currentReading || {})[probe.id]}
               analogInputs={this.props.ais}
@@ -398,6 +401,7 @@ const mapStateToProps = state => {
     probes: state.phprobes,
     ais: state.analog_inputs,
     currentReading: state.ph_reading,
+    historyErrors: state.ph_history_errors,
     phReadings: state.ph_readings || {},
     macros: state.macros,
     equipment: state.equipment

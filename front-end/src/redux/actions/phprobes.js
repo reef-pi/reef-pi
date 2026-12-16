@@ -46,7 +46,14 @@ export const probeReadComplete = (id) => {
 }
 
 export const fetchProbeReadings = (id) => {
-  return getAction(['phprobes', id, 'readings'], probeReadingsLoaded(id), { silent404: true })
+  return async dispatch => {
+    let error = 'unavailable'
+    const result = await dispatch(getAction(['phprobes', id, 'readings'], probeReadingsLoaded(id), {
+      failure: response => { if (response.status === 404) error = 'missing' }
+    }))
+    if (!result) dispatch({ type: 'PH_HISTORY_FAILED', payload: { id, error } })
+    return result
+  }
 }
 
 export const updateProbe = (id, a) => {

@@ -272,3 +272,32 @@ test('Doser fits every supported theme and target width', async ({ page }) => {
   expect(unexpectedDoserCalibrationRequests).toEqual([])
   expect(browserErrors).toEqual([])
 })
+
+test('UX regression: distinguish loading, missing and disabled pH history', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  let missing = true
+  await page.route('**/api/phprobes/*/readings', async route => {
+    await pending
+    await route.fulfill(missing ? { status: 404, json: {} } : { json: { current: [], historical: [] } })
+  })
+  await page.goto('/ph')
+  const name = page.getByText(PH_NAME, { exact: true }).first()
+  await name.click()
+  try {
+    await expect(page.getByText(/Loading pH history/)).toBeVisible()
+  } finally {
+    release()
+  }
+  await expect(page.getByText('No stored history found.')).toBeVisible()
+  missing = false
+  await page.reload()
+  await name.click()
+  await expect(page.getByText(/Sampling disabled/)).toBeVisible()
+})
