@@ -153,6 +153,14 @@ func TestStatsManagerLoadSuccess(t *testing.T) {
 	if !m2.IsLoaded("sensor-load") {
 		t.Error("Expected sensor-load to be loaded after Load")
 	}
+	m2.Update("sensor-load", testMetric{V: 3.0})
+	stats, err := m2.Get("sensor-load")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stats.Current) != 3 {
+		t.Fatalf("first sample after reload overwrote history: %v", stats.Current)
+	}
 }
 
 func TestStatsManagerUpdateRollupSameHour(t *testing.T) {
