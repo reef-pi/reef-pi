@@ -345,3 +345,37 @@ func TestPHControllerSetupReturnsCalibrationError(t *testing.T) {
 		t.Fatal("expected setup to fail on invalid three point calibration")
 	}
 }
+
+type failingCalibrationStore struct{ repository }
+
+func (failingCalibrationStore) SaveCalibration(string, []hal.Measurement) error {
+	return errors.New("write failed")
+}
+
+func TestPHRejectsDuplicateADCValuesAndFailedSaves(t *testing.T) {
+	c := setupPHController(t)
+	defer c.c.Store().Close()
+	p, err := c.repo.Create(Probe{Name: "Open input", Period: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.CalibratePoint(p.ID, CalibrationPoint{Type: "mid", Expected: 7, Observed: -32768}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.CalibratePoint(p.ID, CalibrationPoint{Type: "low", Expected: 4, Observed: -32768}); err == nil {
+		t.Error("accepted identical ADC observations")
+	}
+	if err := c.Calibrate(p.ID, []hal.Measurement{{Expected: 7, Observed: 100}, {Expected: 4, Observed: 100}}); err == nil {
+		t.Error("accepted zero input span")
+	}
+	if ms, err := c.repo.GetCalibration(p.ID); err != nil || len(ms) != 1 {
+		t.Errorf("lost previous calibration: %v %v", ms, err)
+	}
+	c.repo = failingCalibrationStore{c.repo}
+	if err := c.Calibrate(p.ID, []hal.Measurement{{Expected: 8, Observed: 0}}); err == nil {
+		t.Error("missing save error")
+	}
+	if got := c.calibrators[p.ID].Calibrate(-32768); got != 7 {
+		t.Errorf("live calibration changed after failure: %v", got)
+	}
+}

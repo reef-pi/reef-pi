@@ -259,6 +259,8 @@ func (c *Controller) checkAndControl(p Probe) (float64, error) {
 }
 
 func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	p, err := c.Get(id)
 	if err != nil {
 		return err
@@ -267,23 +269,36 @@ func (c *Controller) Calibrate(id string, ms []hal.Measurement) error {
 		return fmt.Errorf("Probe must be disabled from automatic polling before running calibration")
 	}
 
-	var cal hal.Calibrator
+	c.Lock()
+	defer c.Unlock()
+	return c.saveCalibrationLocked(id, ms)
+}
+
+func probeCalibrator(ms []hal.Measurement) (hal.Calibrator, error) {
 	if len(ms) == 3 {
-		cal, err = newThreePointCalibrator(ms)
-	} else {
-		cal, err = hal.CalibratorFactory(ms)
+		return newThreePointCalibrator(ms)
 	}
+	if len(ms) == 2 && ms[0].Observed == ms[1].Observed {
+		return nil, fmt.Errorf("two-point calibration requires distinct observed values")
+	}
+	return hal.CalibratorFactory(ms)
+}
+
+func (c *Controller) saveCalibrationLocked(id string, ms []hal.Measurement) error {
+	cal, err := probeCalibrator(ms)
 	if err != nil {
 		return err
 	}
-	c.Lock()
-	defer c.Unlock()
-
-	c.calibrators[p.ID] = cal
-	return c.repo.SaveCalibration(p.ID, ms)
+	if err := c.repo.SaveCalibration(id, ms); err != nil {
+		return err
+	}
+	c.calibrators[id] = cal
+	return nil
 }
 
 func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	p, err := c.Get(id)
 	if err != nil {
 		return err
@@ -292,6 +307,8 @@ func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
 		return fmt.Errorf("Probe must be disabled from automatic polling before running calibration")
 	}
 
+	c.Lock()
+	defer c.Unlock()
 	var calibration []hal.Measurement
 
 	//Append to existing calibration unless the point is the mid point.
@@ -312,22 +329,8 @@ func (c *Controller) CalibratePoint(id string, point CalibrationPoint) error {
 		}
 		calibration = filtered
 	}
-	c.Lock()
-	defer c.Unlock()
-
 	calibration = append(calibration, hal.Measurement{Expected: point.Expected, Observed: point.Observed})
-
-	var cal hal.Calibrator
-	if len(calibration) == 3 {
-		cal, err = newThreePointCalibrator(calibration)
-	} else {
-		cal, err = hal.CalibratorFactory(calibration)
-	}
-	if err != nil {
-		return err
-	}
-	c.calibrators[p.ID] = cal
-	return c.repo.SaveCalibration(p.ID, calibration)
+	return c.saveCalibrationLocked(id, calibration)
 }
 
 func (p Probe) CreateFeed(t telemetry.Telemetry) {
