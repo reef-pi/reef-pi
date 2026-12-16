@@ -43,9 +43,12 @@ function SettingsTabs ({ children }) {
     const frame = window.requestAnimationFrame(reveal)
     const observer = new window.ResizeObserver(reveal)
     observer.observe(tabs)
+    // A rapid rotation can reset scrolling without changing the final observed width.
+    window.addEventListener('resize', reveal)
     return () => {
       window.cancelAnimationFrame(frame)
       observer.disconnect()
+      window.removeEventListener('resize', reveal)
     }
   }, [pathname])
   return <ul ref={strip} className='conf-nav nav nav-tabs'>{children}</ul>
