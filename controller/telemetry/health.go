@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	cron "github.com/robfig/cron/v3"
@@ -40,6 +41,7 @@ type hc struct {
 	statsMgr      StatsManager
 	isRaspberryPi bool
 	reporter      *cron.Cron
+	metricMu      sync.Mutex
 	lastMetric    HealthMetric
 }
 
@@ -166,8 +168,10 @@ func (h *hc) Check() {
 	h.t.EmitMetric("system", "mem-used", usedMemory)
 	h.t.EmitMetric("system", "under-voltage", metric.UnderVoltage)
 	log.Println("health check: Used memory:", usedMemory, " Load5:", loadStat.Load5, " CPUTemp:", metric.CPUTemp)
+	h.metricMu.Lock()
 	h.statsMgr.Update(HealthStatsKey, metric)
 	h.lastMetric = metric
+	h.metricMu.Unlock()
 	h.NotifyIfNeeded(usedMemory, loadStat.Load5, metric.CPUTemp)
 }
 
@@ -195,7 +199,9 @@ func (h *hc) NotifyIfNeeded(memory, load, cpuTemp float64) {
 }
 
 func (h *hc) sendReport() {
+	h.metricMu.Lock()
 	m := h.lastMetric
+	h.metricMu.Unlock()
 	subject := fmt.Sprintf("[reef-pi] Status Report - %s", time.Now().Format("Jan 2 15:04"))
 	body := fmt.Sprintf(
 		"reef-pi Status Report\n\nCPU Load (5m avg): %.2f\nMemory used: %.2f%%\nCPU Temp: %.2f°C\nUnder-voltage events: %.0f\nTime: %s",

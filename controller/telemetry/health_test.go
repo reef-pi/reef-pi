@@ -168,3 +168,19 @@ func TestHealthMetricRollupNewHourCarriesNewMetric(t *testing.T) {
 		t.Fatalf("expected new metric to be returned, got %#v", rolled)
 	}
 }
+
+func TestConcurrentHealthChecks(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	checker := NewHealthChecker("reef-pi", time.Hour, settings.HealthCheckNotify{}, TestTelemetry(store), store).(*hc)
+	done := make(chan struct{})
+	go func() { checker.Check(); close(done) }()
+	checker.Check()
+	<-done
+	if checker.lastMetric.UsedMemory <= 0 {
+		t.Fatal("missing measured health sample")
+	}
+}
