@@ -51,7 +51,8 @@ describe('<ViewEquipment />', () => {
     expect(container.textContent).toContain('Return Pump')
     expect(container.textContent).toContain('Outlet 1')
 
-    const trigger = container.querySelector('[aria-label="Equipment actions"]')
+    expect(container.querySelector('[role="switch"]').getAttribute('aria-label')).toBe('Return Pump')
+    const trigger = container.querySelector('[aria-label="Equipment actions — Return Pump"]')
     expect(trigger).toBeTruthy()
 
     act(() => trigger.click())
@@ -146,7 +147,8 @@ describe('<ViewEquipment />', () => {
 
     expect(onStateChange).not.toHaveBeenCalled()
     expect(container.querySelector('[role="status"]').textContent).toBe('Command failed')
-    expect(container.querySelector('button[role="switch"]').getAttribute('aria-label')).toContain('error')
+    expect(container.querySelector('button[role="switch"]').getAttribute('aria-label')).toBe('Return Pump')
+    expect(container.querySelector('[role="switch"]').getAttribute('aria-description')).toContain('retry')
 
     await act(async () => {
       container.querySelector('button[role="switch"]').click()

@@ -114,6 +114,7 @@ export class RawDoser extends React.Component {
               onDelete={this.handleDeleteDoser}
               separateEdit
               overflowActions
+              switchLabel={doser.name}
               actionsLabel={i18n.t('doser:actions', { name: doser.name, defaultValue: `Actions for ${doser.name}` })}
             >
               <DoserSummary doser={doser} jacks={this.props.jacks} outlets={this.props.outlets}>

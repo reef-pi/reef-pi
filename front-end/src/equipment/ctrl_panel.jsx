@@ -34,6 +34,7 @@ function PendingEquipmentToggle ({ item, dispatch }) {
 
   return (
     <ToggleSwitch
+      label={item.name}
       state={state === 'idle' || state === 'ok'
         ? (item.on ? 'on' : 'off')
         : state}
@@ -58,7 +59,7 @@ export class RawEquipmentCtrlPanel extends React.Component {
     }
 
     return (
-      <div style={panelStyle}>
+      <div role='group' aria-label='Saved equipment panel' style={panelStyle}>
         {sortEquipment(this.props.equipment)
           .map(item => (
             <label style={itemStyle} key={'eq-' + item.id}>

@@ -183,6 +183,7 @@ class main extends React.Component {
               onDelete={this.handleDeleteLight}
               separateEdit
               overflowActions
+              switchLabel={light.name}
               actionsLabel={i18n.t('lighting:controller_actions', { name: light.name, defaultValue: `Actions for ${light.name}` })}
             >
               <LightSummary light={light} jacks={this.props.jacks} mode={mode} usage={this.props.usage?.[light.id]} fetchUsage={this.props.fetchLightUsage}>

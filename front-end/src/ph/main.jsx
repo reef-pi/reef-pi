@@ -229,6 +229,7 @@ class ph extends React.Component {
             enabled={probe.enable}
             separateEdit
             overflowActions
+            switchLabel={probe.name}
             actionsLabel={i18next.t('ph:actions', { name: probe.name, defaultValue: `Actions for ${probe.name}` })}
           >
             <PhSummary

@@ -319,6 +319,7 @@ export class RawTemperatureMain extends React.Component {
             enabled={probe.enable}
             separateEdit
             overflowActions
+            switchLabel={probe.name}
             actionsLabel={i18next.t('temperature:actions', { name: probe.name, defaultValue: `Actions for ${probe.name}` })}
           >
             {enhancedView}

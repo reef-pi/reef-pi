@@ -176,3 +176,23 @@ test('P1 core screens fit every supported theme and target width', async ({ page
     }
   }
 })
+
+test('UX regression: equipment actions identify their targets across layouts', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  await page.goto('/equipment')
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const name of ['Return', 'Skimmer', 'Fan']) {
+      await expect(page.getByRole('switch', { name, exact: true })).toHaveCount(1)
+      await expect(page.getByRole('button', { name: 'Equipment actions — ' + name })).toHaveCount(1)
+    }
+  }
+  await page.goto('/')
+  await expect(page.getByRole('group', { name: 'Saved equipment panel' }).getByRole('switch', { name: 'Return' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Equipment', exact: true }).getByRole('switch', { name: 'Return' })).toBeVisible()
+})
