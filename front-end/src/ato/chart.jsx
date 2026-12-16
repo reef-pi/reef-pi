@@ -52,7 +52,7 @@ export class RawATOChart extends React.Component {
         <span className='h6'>{this.props.config.name}</span>
         <ResponsiveContainer height={this.props.height} width='100%'>
           <BarChart data={metrics} barSize={8}>
-            <Bar dataKey='pump' unit={' ' + (i18next.t('sec') || 's')} fill='#33b5e5' isAnimationActive={false} />
+            <Bar dataKey='pump' unit=' s' fill='#33b5e5' isAnimationActive={false} />
             <YAxis type='number'>
               <Label
                 value={i18next.t('sec')}
