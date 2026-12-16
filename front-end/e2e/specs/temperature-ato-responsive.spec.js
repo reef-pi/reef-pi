@@ -111,7 +111,7 @@ test('UX regression: failed calibration retains its reference and retries once',
   await page.goto('/temperature')
   const trigger = page.getByRole('button', { name: 'Calibrate', exact: true })
   await trigger.click()
-  const field = page.locator('input[name="value"]')
+  const field = page.getByRole('spinbutton', { name: /Set Temperature/i })
   const apply = page.locator('[data-action="confirm"]')
   await field.fill('78.4')
   await apply.click()

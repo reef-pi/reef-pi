@@ -86,12 +86,12 @@ export class CalibrationForm extends React.Component {
       >
         <form onSubmit={submit}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--reefpi-space-md)' }}>
-            <FormField
-              label={`${i18n.t('temperature:calibration:set_temperature')} (${unit})`}
-              error={ShowError('value', this.props.touched, this.props.errors) ? ErrorMessage(this.props.errors, 'value') : undefined}
-            >
-              <FormikField name='value'>
-                {({ field }) => (
+            <FormikField name='value'>
+              {({ field }) => (
+                <FormField
+                  label={`${i18n.t('temperature:calibration:set_temperature')} (${unit})`}
+                  error={ShowError('value', this.props.touched, this.props.errors) ? ErrorMessage(this.props.errors, 'value') : undefined}
+                >
                   <Input
                     {...field}
                     type='number'
@@ -99,9 +99,9 @@ export class CalibrationForm extends React.Component {
                     step='any'
                     invalid={ShowError('value', this.props.touched, this.props.errors)}
                   />
-                )}
-              </FormikField>
-            </FormField>
+                </FormField>
+              )}
+            </FormikField>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: 'var(--reefpi-space-xxs)' }}>
                 {i18n.t('temperature:current_reading')}
