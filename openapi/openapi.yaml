@@ -201,6 +201,11 @@ components:
           type: boolean
         disable_on_alert:
           type: boolean
+        one_shot_timeout:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Seconds from one-shot pump worker start including sampling and debounce. Zero disables the timeout.
         one_shot:
           type: boolean
         notify:
@@ -1284,6 +1289,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: A macro step failed. Further steps were skipped.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthorized
           content:
@@ -1316,6 +1327,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
           description: Macro not reversible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: A macro step failed. Further steps were skipped.
           content:
             application/json:
               schema:

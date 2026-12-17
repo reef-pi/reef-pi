@@ -198,3 +198,27 @@ test('UX regression: a stale ATO edit cannot rearm a tripped worker', async ({ p
     await api.dispose()
   }
 })
+
+test('UX regression: a one-shot timeout survives edits from older clients', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    const { ato } = await seedFullSmokeConfiguration(api, { fileDrivers: true })
+    const url = '/api/atos/' + ato.id
+    const read = async () => (await api.get(url)).json()
+    await expect(await api.post(url, { data: { ...ato, enable: false } })).toBeOK()
+    await page.goto('/ato')
+    await savePanelEdit(page, 'panel-ato-' + ato.id, ato.name, async () => {
+      await page.locator('select[name="one_shot"]').selectOption('true')
+      await page.locator('input[name="one_shot_timeout"]').fill('120')
+    }, 'smoke-ato-submit')
+    await expect.poll(async () => (await read()).one_shot_timeout).toBe(120)
+    const legacy = await read()
+    delete legacy.one_shot_timeout
+    await expect(await api.post(url, { data: legacy })).toBeOK()
+    expect((await read()).one_shot_timeout).toBe(120)
+    await expect(await api.post(url, { data: { ...legacy, one_shot_timeout: 0 } })).toBeOK()
+    expect((await read()).one_shot_timeout).toBe(0)
+  } finally {
+    await api.dispose()
+  }
+})

@@ -26,6 +26,7 @@ type ATO struct {
 	Notify         Notify        `json:"notify"`
 	Name           string        `json:"name"`
 	DisableOnAlert bool          `json:"disable_on_alert"`
+	OneShotTimeout int           `json:"one_shot_timeout"`
 	OneShot        bool          `json:"one_shot"`
 }
 
@@ -37,9 +38,19 @@ func (a ATO) Status() (interface{}, error) { return ATO{}, nil }
 func (c *Controller) On(id string, b bool) error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	return c.onLocked(id, b)
+}
+
+func (c *Controller) onLocked(id string, b bool) error {
+	if c.stopped {
+		return fmt.Errorf("ATO controller stopped")
+	}
 	a, err := c.repo.Get(id)
 	if err != nil {
 		return err
+	}
+	if _, pending := c.pendingOff.Load(id); pending && b {
+		return fmt.Errorf("ATO %s is waiting for pump shutdown", id)
 	}
 	if b && a.OneShot {
 		// Retriggers must not reset the sampling timer or interrupt shutdown.
@@ -61,10 +72,16 @@ func (c *Controller) On(id string, b bool) error {
 	return c.updateLocked(id, a)
 }
 
+func (c *Controller) active(id string) bool {
+	_, running := c.oneShots.Load(id)
+	_, pending := c.pendingOff.Load(id)
+	return running || pending
+}
+
 // Report the live state to clients without persisting a transient command.
 func (c *Controller) Get(id string) (ATO, error) {
 	a, err := c.repo.Get(id)
-	if _, running := c.oneShots.Load(id); err == nil && running {
+	if err == nil && c.active(id) {
 		a.Enable = true
 	}
 	return a, err
@@ -72,7 +89,7 @@ func (c *Controller) Get(id string) (ATO, error) {
 func (c *Controller) List() ([]ATO, error) {
 	atos, err := c.repo.List()
 	for i := range atos {
-		if _, running := c.oneShots.Load(atos[i].ID); running {
+		if c.active(atos[i].ID) {
 			atos[i].Enable = true
 		}
 	}
@@ -84,6 +101,9 @@ func (c *Controller) Create(a ATO) error {
 	defer c.lifecycleMu.Unlock()
 	if a.Period <= 0 {
 		return fmt.Errorf("Check period for ato controller must be greater than zero")
+	}
+	if a.OneShotTimeout < 0 || a.OneShotTimeout > 2147483647 {
+		return fmt.Errorf("one-shot timeout must be between 0 and 2147483647 seconds")
 	}
 	var err error
 	a, err = c.repo.Create(a)
@@ -120,9 +140,29 @@ func (c *Controller) saveLocked(id string, a ATO, preserveEnable bool) error {
 	if a.Period <= 0 {
 		return fmt.Errorf("Period should be positive. Supplied:%d", a.Period)
 	}
+	if a.OneShotTimeout < 0 || a.OneShotTimeout > 2147483647 {
+		return fmt.Errorf("one-shot timeout must be between 0 and 2147483647 seconds")
+	}
 	before, err := c.Get(id)
 	if err != nil {
 		return err
+	}
+	// A command run owns only live state. Save a rename without resetting
+	// sampling or copying the transient enable bit into the database.
+	if _, running := c.oneShots.Load(id); running && (preserveEnable || a.Enable) {
+		if !preserveEnable {
+			return fmt.Errorf("ATO %s is already running", id)
+		}
+		stored, err := c.repo.Get(id)
+		if err != nil {
+			return err
+		}
+		stored.Name = a.Name
+		a.Enable = stored.Enable
+		if a != stored {
+			return fmt.Errorf("stop ATO %s before changing control settings", id)
+		}
+		return c.repo.Update(id, stored)
 	}
 	// A retiring worker may persist an alert or one-shot completion. Join
 	// before writing edits, and never silently re-arm a concurrent trip.
@@ -197,6 +237,10 @@ func (c *Controller) Delete(id string) error {
 // Check reads the sensor, drives the pump and sends alerts. The bool is true
 // when an alert asks to disable the ATO (DisableOnAlert).
 func (c *Controller) Check(a ATO) (int, bool, error) {
+	return c.check(a, time.Time{})
+}
+
+func (c *Controller) check(a ATO, deadline time.Time) (int, bool, error) {
 	if !a.Enable {
 		return 0, false, nil
 	}
@@ -229,17 +273,20 @@ func (c *Controller) Check(a ATO) (int, bool, error) {
 			c.lowSince[a.ID] = nil
 			c.mu.Unlock()
 		}
+		// The input read may have crossed the deadline.
+		if reading == 0 && !deadline.IsZero() && !time.Now().Before(deadline) {
+			return reading, false, fmt.Errorf("ATO %s timed out during sampling", a.ID)
+		}
 		if shouldControl {
 			if err := c.Control(a, reading); err != nil {
 				log.Println("ERROR: Failed to execute ato control logic. Error:", err)
 				if a.OneShot {
 					return reading, false, err
 				}
+			} else if reading == 0 && a.Pump != "" {
+				// Charge the sampling interval only after an accepted ON.
+				usage.Pump = int(a.Period)
 			}
-		}
-		usage.Pump = int(a.Period)
-		if reading == 1 {
-			usage.Pump = 0
 		}
 	}
 	c.statsMgr.Update(a.ID, usage)
@@ -251,30 +298,47 @@ func (c *Controller) Run(a ATO, quit chan struct{}) error {
 	return c.run(a, quit, nil)
 }
 
-func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) error {
+func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) (runErr error) {
+	defer func() {
+		if r := recover(); r != nil {
+			runErr = fmt.Errorf("ATO worker panicked: %v", r)
+			if shutdown != nil {
+				shutdown.stopPump, shutdown.disable = true, true
+				shutdown.retry(c, quit)
+			} else if err := c.stopPump(a); err != nil {
+				runErr = fmt.Errorf("%v: %w", runErr, err)
+			} else if err := c.disableCurrent(a.ID); err != nil {
+				runErr = fmt.Errorf("%v: %w", runErr, err)
+			}
+		}
+	}()
 	if a.Period <= 0 {
 		log.Printf("ERROR: ato-subsystem. Invalid period set for sensor:%s. Expected positive, found:%d\n", a.Name, a.Period)
 		return fmt.Errorf("invalid check period:%d", a.Period)
 	}
+	// Bound the entire command, including the first sampling delay and
+	// debounce. Low readings and retriggers must never extend this deadline.
+	var timeout <-chan time.Time
+	var deadline time.Time
+	if a.OneShot && a.Control && a.OneShotTimeout > 0 {
+		duration := time.Duration(a.OneShotTimeout) * time.Second
+		deadline = time.Now().Add(duration)
+		timer := time.NewTimer(duration)
+		defer timer.Stop()
+		timeout = timer.C
+	}
 	a.CreateFeed(c.c.Telemetry())
 	ticker := time.NewTicker(a.Period * time.Second)
-	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("ERROR: ato-subsystem. Panic in Run goroutine for sensor:%s: %v\n", a.Name, r)
-			c.c.LogError("ato-"+a.ID, fmt.Sprintf("ato controller goroutine panicked: %v", r))
-		}
-	}()
 	defer ticker.Stop()
-	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("ERROR: ato-subsystem. Panic in Run goroutine for sensor:%s: %v\n", a.Name, r)
-			c.c.LogError("ato-"+a.ID, fmt.Sprintf("ato controller goroutine panicked: %v", r))
-		}
-	}()
 	for {
 		select {
+		case <-timeout:
+			return c.timeoutRun(a, quit, shutdown)
 		case <-ticker.C:
-			reading, disable, err := c.Check(a)
+			if !deadline.IsZero() && !time.Now().Before(deadline) {
+				return c.timeoutRun(a, quit, shutdown)
+			}
+			reading, disable, err := c.check(a, deadline)
 			if disable {
 				if shutdown == nil {
 					if err := c.stopPump(a); err != nil {
@@ -318,6 +382,21 @@ func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) 
 			return shutdown.finish(c)
 		}
 	}
+}
+
+func (c *Controller) timeoutRun(a ATO, quit <-chan struct{}, shutdown *workerShutdown) error {
+	if shutdown != nil {
+		shutdown.stopPump, shutdown.disable = true, true
+		shutdown.retry(c, quit)
+	} else {
+		if err := c.stopPump(a); err != nil {
+			return err
+		}
+		if err := c.disableCurrent(a.ID); err != nil {
+			return err
+		}
+	}
+	return fmt.Errorf("ATO %s reached its one-shot timeout of %d seconds", a.ID, a.OneShotTimeout)
 }
 
 func (c *Controller) Read(a ATO) (int, error) {

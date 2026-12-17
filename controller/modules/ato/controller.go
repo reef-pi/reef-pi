@@ -2,6 +2,7 @@ package ato
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -21,6 +22,7 @@ type Controller struct {
 	statsMgr     telemetry.StatsManager
 	devMode      bool
 	workers      utils.KeyedWorkers
+	pendingOff   sync.Map // unresolved OFF commands, including after the worker exits
 	oneShots     sync.Map // IDs of command-triggered runs, visible to Get and List
 	shutdowns    map[string]*workerShutdown
 	mu           *sync.Mutex
@@ -29,6 +31,8 @@ type Controller struct {
 	c            controller.Controller
 	repo         repository
 	lowSince     map[string]*time.Time
+	stopped      bool
+	reverts      map[string]chan struct{}
 	workerRunner func(ATO, <-chan struct{}) error
 }
 
@@ -75,6 +79,7 @@ func (c *Controller) Setup() error {
 func (c *Controller) Start() {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	c.stopped = false
 	atos, err := c.List()
 	if err != nil {
 		log.Println("ERROR: ato subsystem: Failed to list sensors. Error:", err)
@@ -105,16 +110,35 @@ func (c *Controller) Start() {
 	}
 }
 
-func (c *Controller) Stop() {
+func (c *Controller) Stop() { _ = c.StopWithError() }
+
+// StopWithError retries pending commands while equipment is available.
+// No worker may outlive the device manager or storage.
+func (c *Controller) StopWithError() error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	c.stopped = true
+	for id := range c.reverts {
+		c.cancelRevertLocked(id)
+	}
 	ids := c.workers.StopAll()
-	for id, shutdown := range c.shutdowns {
-		if err := shutdown.finish(c); err != nil {
-			c.reportWorkerError(id, err)
-			continue
+	// Give every pump a chance in each round before backing off.
+	var result error
+	for attempt := 0; attempt < 4 && len(c.shutdowns) > 0; attempt++ {
+		if attempt > 0 {
+			time.Sleep(100 * time.Millisecond)
 		}
-		delete(c.shutdowns, id)
+		result = nil
+		for id, shutdown := range c.shutdowns {
+			if err := shutdown.finish(c); err != nil {
+				if attempt == 0 || attempt == 3 {
+					c.reportWorkerError(id, err)
+				}
+				result = errors.Join(result, fmt.Errorf("ATO %s: %w", id, err))
+				continue
+			}
+			delete(c.shutdowns, id)
+		}
 	}
 	for _, id := range ids {
 		if err := c.statsMgr.Save(id); err != nil {
@@ -122,13 +146,15 @@ func (c *Controller) Stop() {
 		}
 		log.Println("ato subsystem: Saved usage data of sensor:", id)
 	}
+	return result
 }
 
 // Worker lifecycle helpers must be called with lifecycleMu held. The worker
 // itself does not acquire lifecycleMu when exiting, so joining here cannot
 // block on the debounce mutex or the lifecycle mutex.
 func (c *Controller) startWorkerLocked(a ATO) {
-	shutdown := &workerShutdown{ato: a}
+	_, transient := c.oneShots.Load(a.ID)
+	shutdown := &workerShutdown{ato: a, transient: transient}
 	c.shutdowns[a.ID] = shutdown
 	c.workers.Start(a.ID, func(quit <-chan struct{}) {
 		defer c.oneShots.Delete(a.ID)
@@ -145,6 +171,7 @@ func (c *Controller) startWorkerLocked(a ATO) {
 }
 
 func (c *Controller) stopWorkerLocked(id string) (bool, error) {
+	c.cancelRevertLocked(id)
 	hadWorker := c.workers.Stop(id)
 	if shutdown := c.shutdowns[id]; shutdown != nil {
 		if err := shutdown.finish(c); err != nil {

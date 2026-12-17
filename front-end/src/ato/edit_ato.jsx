@@ -250,6 +250,24 @@ const EditAto = ({
           </div>
           <div style={{ ...gridStyle, marginTop: 'var(--reefpi-space-md)' }}>
             <FormField
+              label={i18next.t('ato:one_shot_timeout')}
+              error={ShowError('one_shot_timeout', touched, errors) ? ErrorMessage(errors, 'one_shot_timeout') : undefined}
+              helpText={i18next.t('ato:one_shot_timeout_help')}
+            >
+              <Input
+                name='one_shot_timeout'
+                readOnly={readOnly}
+                disabled={!values.one_shot || !values.control}
+                type='number'
+                min='0'
+                max='2147483647'
+                value={values.one_shot_timeout ?? 0}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                invalid={ShowError('one_shot_timeout', touched, errors)}
+              />
+            </FormField>
+            <FormField
               label={i18next.t('alerts')}
               error={ShowError('notify', touched, errors) ? ErrorMessage(errors, 'notify') : undefined}
             >

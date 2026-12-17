@@ -86,6 +86,8 @@ ato:controlequipment,
 ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
+ato:one_shot_timeout,Tempo limite del pompaggio singolo (secondi)
+ato:one_shot_timeout_help,Include campionamento e antirimbalzo dall’avvio. Zero disattiva il limite.
 ato:disable_on_alert,
 ato:empty_body,Collega un sensore di livello dell'acqua per automatizzare il dosaggio di rabbocco.
 ato:empty_title,Nessun ATO configurato
