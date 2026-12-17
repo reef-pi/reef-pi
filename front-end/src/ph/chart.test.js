@@ -57,7 +57,7 @@ describe('pH Chart', () => {
     const lineChart = responsiveContainer.props.children
     const [line, xAxis, tooltip, yAxis, minLine, maxLine] = lineChart.props.children
 
-    expect(rendered.props.children[0].props.children.join('')).toBe('pH Probe (7.40 pH)')
+    expect(rendered.props.children[0].props.children.join('')).toContain('pH Probe (7.40 pH) · ')
     expect(responsiveContainer.props.height).toBe(220)
     expect(lineChart.props.data.map(reading => reading.value)).toEqual([7.1, 7.2, 7.4])
     expect(readings.historical).toEqual(originalHistorical)
@@ -134,4 +134,22 @@ describe('pH Chart', () => {
     expect(fetchProbeReadings).toHaveBeenCalledWith('1')
     expect(fetchProbeReadings).toHaveBeenCalledTimes(2)
   })
+})
+
+it('labels retained zero readings and recovers on a fresh epoch sample', () => {
+  const now = new Date(2026, 4, 12, 15, 0)
+  jest.useFakeTimers().setSystemTime(now)
+  try {
+    const title = (age, enable = true) => new RawPhChart({
+      type: 'current',
+      config: { ...probeConfig, period: 60, enable },
+      readings: { current: [{ time: 'May-12-15:00, 2026', time_ms: now.getTime() - age, value: 0 }] }
+    }).render().props.children[0].props.children.join('')
+    expect(title(240000)).toContain('0.00 pH')
+    expect(title(240000)).toContain('14:56')
+    expect(title(0, false)).toContain('15:00')
+    expect(title(0)).toBe('pH Probe (0.00 pH)')
+  } finally {
+    jest.useRealTimers()
+  }
 })

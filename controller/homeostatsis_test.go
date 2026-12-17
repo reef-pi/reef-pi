@@ -185,3 +185,10 @@ func TestObservation(t *testing.T) {
 		t.Error("Observation should be sorted by their time")
 	}
 }
+
+func TestObservationEpochMatchesSample(t *testing.T) {
+	o := NewObservation(0)
+	if o.TimeMS == 0 || o.TimeMS != time.Time(o.Time).UnixMilli() {
+		t.Fatal("observation missing absolute sample time")
+	}
+}

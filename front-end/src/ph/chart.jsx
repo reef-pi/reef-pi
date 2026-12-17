@@ -1,6 +1,6 @@
 import { historyStatus } from './history_status'
 import React from 'react'
-import { ParseTimestamp, filterToday, timestampToEpoch, formatChartTime, formatChartEvent } from 'utils/timestamp'
+import { chartTickFormatter, formatChartEvent, timestampToEpoch } from 'utils/timestamp'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line, ReferenceLine } from 'recharts'
 import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
@@ -38,21 +38,25 @@ class chart extends React.Component {
       return (<div />)
     }
     const { config, readings, historyError } = this.props
-    const rows = (readings?.[this.props.type] || []).filter(row => typeof row?.time === 'string' && Number.isFinite(row.value))
-    const raw = this.props.type === 'current' ? filterToday(rows) : [...rows]
-    if (!raw.length) {
+    const historical = this.props.type === 'historical'
+    const cutoff = historical ? -Infinity : new Date().setHours(0, 0, 0, 0)
+    const rows = readings?.[this.props.type]
+    const metrics = (Array.isArray(rows) ? rows : [])
+      .filter(row => Number.isFinite(row?.value))
+      .map(row => ({
+        ...row,
+        ts: Number.isFinite(row.time_ms) ? row.time_ms : (typeof row.time === 'string' ? timestampToEpoch(row.time) : NaN)
+      }))
+      .filter(row => Number.isFinite(row.ts) && Math.abs(row.ts) <= 8640000000000000 && row.ts >= cutoff)
+      .sort((a, b) => a.ts - b.ts)
+    if (!metrics.length) {
       return <div role='status'>{config.name} — {historyStatus(config, readings, historyError)}</div>
     }
-    const metrics = raw.sort((a, b) => {
-      return ParseTimestamp(a.time).getTime() - ParseTimestamp(b.time).getTime()
-    }).map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
-    let current = ''
-    if (metrics.length >= 1) {
-      current = metrics[metrics.length - 1].value
-      if (current !== '') {
-        current = TwoDecimalParse(current)
-      }
-    }
+    const latest = metrics[metrics.length - 1]
+    const current = TwoDecimalParse(latest.value)
+    const age = Date.now() - latest.ts
+    const dated = historical || config.enable === false || historyError || age < -60000 || age > (2 * (config.period || 60) + 60) * 1000
+    const recorded = dated ? ' · ' + formatChartEvent(latest.ts) : ''
     const c = this.props.config.chart
     const notify = this.props.config.notify
     const showMin = notify && notify.enable && notify.min > 0
@@ -60,13 +64,13 @@ class chart extends React.Component {
     return (
       <div className='reefpi-view'>
         <span className='h6'>
-          {this.props.config.name} ({current} {c.unit})
+          {this.props.config.name} ({current} {c.unit}){recorded}
           {historyError && <span role='status'> — {historyStatus(config, readings, historyError)}</span>}
         </span>
         <ResponsiveContainer height={this.props.height}>
           <LineChart data={metrics}>
             <Line dataKey='value' stroke={c.color} isAnimationActive={false} dot={false} />
-            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} />
             <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value), c.unit]} />
             <YAxis dataKey='value' domain={[c.ymin, c.ymax]} />
             {showMin && (
