@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 func TestFactory_Metadata(t *testing.T) {

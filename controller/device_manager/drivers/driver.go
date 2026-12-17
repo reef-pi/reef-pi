@@ -3,7 +3,7 @@ package drivers
 import (
 	"encoding/json"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
