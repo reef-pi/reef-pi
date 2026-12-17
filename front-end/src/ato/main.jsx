@@ -125,6 +125,7 @@ export class RawATOMain extends React.Component {
       enable: values.enable,
       inlet: values.inlet,
       period: parseInt(values.period),
+      one_shot_timeout: Number(values.one_shot_timeout || 0),
       debounce: parseInt(values.debounce) || 0,
       control: (values.control === 'macro' || values.control === 'equipment'),
       pump: values.pump,

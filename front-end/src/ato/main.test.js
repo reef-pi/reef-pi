@@ -101,7 +101,7 @@ describe('ATO Main', () => {
     const component = new RawATOMain(makeProps({ update }))
     component.handleSubmit({
       id: '1', name: 'Top-off', enable: true,
-      inlet: 'inlet1', period: '30', debounce: '5',
+      inlet: 'inlet1', period: '30', debounce: '5', one_shot_timeout: '80',
       control: 'macro', pump: { id: 'pump1' },
       disable_on_alert: true, one_shot: true,
       notify: true, maxAlert: 5
@@ -109,6 +109,7 @@ describe('ATO Main', () => {
     expect(update).toHaveBeenCalledWith('1', expect.objectContaining({
       control: true,
       is_macro: true,
+      one_shot_timeout: 80,
       debounce: 5
     }))
   })

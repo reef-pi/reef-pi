@@ -86,6 +86,8 @@ ato:controlequipment,
 ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
+ato:one_shot_timeout,Durée limite du pompage ponctuel (secondes)
+ato:one_shot_timeout_help,Comprend l’échantillonnage et l’anti-rebond dès le démarrage. Zéro désactive la limite.
 ato:disable_on_alert,
 ato:empty_body,Connectez un capteur de niveau d'eau pour automatiser le dosage de complément.
 ato:empty_title,Aucun ATO configuré

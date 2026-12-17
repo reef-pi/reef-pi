@@ -201,6 +201,11 @@ components:
           type: boolean
         disable_on_alert:
           type: boolean
+        one_shot_timeout:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Seconds from one-shot pump worker start including sampling and debounce. Zero disables the timeout.
         one_shot:
           type: boolean
         notify:

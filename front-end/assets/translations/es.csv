@@ -86,6 +86,8 @@ ato:controlequipment,Equipo
 ato:controlmacro,Macro
 ato:controlnothing,Nada
 ato:debounce,Debounce
+ato:one_shot_timeout,Tiempo límite de bombeo único (segundos)
+ato:one_shot_timeout_help,Incluye el muestreo y el filtrado de rebotes desde el inicio. Cero desactiva el límite.
 ato:disable_on_alert,Desactivar si ocurre la alerta
 ato:empty_body,Conecte un sensor de nivel de agua para automatizar la dosificación de relleno.
 ato:empty_title,No hay ATO configurado

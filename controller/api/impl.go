@@ -906,6 +906,14 @@ func (s *ReefPiServer) UpdateATO(_ context.Context, request gen.UpdateATORequest
 		return gen.UpdateATO400JSONResponse{Message: "missing request body"}, nil
 	}
 	a := fromGenATO(*request.Body)
+	// Older forms omit the timeout. Only an explicit zero may clear it.
+	if request.Body.OneShotTimeout == nil {
+		current, err := s.ato.Get(request.Id)
+		if err != nil {
+			return gen.UpdateATO400JSONResponse{Message: err.Error()}, nil
+		}
+		a.OneShotTimeout = current.OneShotTimeout
+	}
 	update := s.ato.Update
 	if request.Body.Enable == nil {
 		update = s.ato.UpdateSettings
