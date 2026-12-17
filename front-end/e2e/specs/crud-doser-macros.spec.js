@@ -129,3 +129,28 @@ test('UX regression: a one-shot ATO lets the next macro step run before sampling
     await api.dispose()
   }
 })
+
+test('an unavailable ATO fails Run without starting the next device', async ({ baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    const { equipment } = await seedFullSmokeConfiguration(api, { fileDrivers: true })
+    const fan = equipment.find(item => item.name === 'Fan')
+    const name = 'Missing target'
+    await expect(await api.put('/api/macros', {
+      data: {
+        name,
+        steps: [
+          { type: 'ato', config: { id: '99999', on: true } },
+          { type: 'equipment', config: { id: fan.id, on: true } }
+        ]
+      }
+    })).toBeOK()
+    const macro = (await list(api, '/api/macros')).find(item => item.name === name)
+    const result = await api.post('/api/macros/' + macro.id + '/run')
+    expect(result.status()).toBe(500)
+    expect((await result.json()).message).toContain('step 1')
+    expect((await list(api, '/api/equipment')).find(item => item.id === fan.id).on).toBe(false)
+  } finally {
+    await api.dispose()
+  }
+})

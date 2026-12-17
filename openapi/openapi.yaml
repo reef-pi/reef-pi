@@ -1284,6 +1284,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: A macro step failed. Further steps were skipped.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthorized
           content:
@@ -1316,6 +1322,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
           description: Macro not reversible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: A macro step failed. Further steps were skipped.
           content:
             application/json:
               schema:

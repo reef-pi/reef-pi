@@ -219,3 +219,25 @@ func TestMacroReversible(t *testing.T) {
 		t.Error("Expected error running non-reversible macro in reverse")
 	}
 }
+
+type stepRecorder struct {
+	controller.Controller
+	calls int
+}
+
+func (r *stepRecorder) Subsystem(name string) (controller.Subsystem, error) {
+	r.calls++
+	return nil, errors.New("missing target")
+}
+
+func TestFailedStepStopsMacro(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		recorder := &stepRecorder{}
+		s := &Subsystem{controller: recorder}
+		step := Step{Type: "ato", Config: []byte(`{"id":"missing","on":true}`)}
+		err := s.Run(Macro{Steps: []Step{step, step}, Reversible: true}, reverse)
+		if err == nil || recorder.calls != 1 {
+			t.Fatalf("reverse=%v calls=%d error=%v", reverse, recorder.calls, err)
+		}
+	}
+}
