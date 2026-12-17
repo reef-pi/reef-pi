@@ -1,4 +1,4 @@
-// https://github.com/reef-pi/hal/blob/main/driver.go#L22
+// Capability names are defined in hal/driver.go.
 export const byCapability = (cap) => {
   return (driver) => {
     for (const pcap in driver.pinmap) {

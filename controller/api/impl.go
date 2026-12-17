@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller/api/gen"
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"

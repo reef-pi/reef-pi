@@ -7,7 +7,7 @@ import (
 	"log"
 	"sync"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"

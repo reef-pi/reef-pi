@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 const w1Base = "/sys/bus/w1/devices"

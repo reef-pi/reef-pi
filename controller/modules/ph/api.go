@@ -3,7 +3,7 @@ package ph
 import (
 	"net/http"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/go-chi/chi/v5"
 

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 // threePointCalibrator performs piecewise linear calibration using three reference points.

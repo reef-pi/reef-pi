@@ -3,7 +3,7 @@ SOURCES = $(shell find $(SOURCEDIR) -name '*.go')
 VERSION:=$(shell git describe --always --tags)
 BINARY=bin/reef-pi
 DETECT_RACE='-race'
-GO_TEST_PACKAGES=$(shell go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./commands ./controller/...)
+GO_TEST_PACKAGES=$(shell go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./...)
 
 .PHONY:bin
 bin:
@@ -57,7 +57,7 @@ install:
 .PHONY: lint
 lint:
 	go fmt ./...
-	goimports -w -local github.com/reef-pi/reef-pi -d ./controller
+	goimports -w -local github.com/reef-pi/reef-pi -d ./controller ./drivers ./hal ./rpi
 	go vet ./...
 
 .PHONY: build

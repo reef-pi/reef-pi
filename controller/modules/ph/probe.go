@@ -10,7 +10,7 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller/utils"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/storage"

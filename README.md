@@ -67,6 +67,19 @@ dpkg -i reef-pi-*.deb
 
 To ensure a good development process please follow the Code Of Conduct and the Pull Request Template. To setup your development environment please read [this document](https://reef-pi.github.io/additional-documentation/development/).
 
+### Hardware packages
+
+The controller and hardware packages share the root Go module. Run `make test` for
+the full suite or `go test ./hal/... ./drivers/... ./rpi/...` for hardware tests.
+
+- [hal](hal/) defines the interfaces that the controller uses for device I/O.
+- [drivers](drivers/) implements support for peripheral devices.
+- [rpi](rpi/) provides Raspberry Pi GPIO, I²C, PWM and the board driver.
+
+For external Go projects, insert `reef-pi/` before the package name in each
+former import path. For example, use `github.com/reef-pi/reef-pi/rpi/i2c`.
+Update all three package families together so driver interfaces use the same types.
+
 ## Internationalization
 
 If you want to edit or provide translations to the project, please follow the [guide for internationalization](i18n.md).

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
-	"github.com/reef-pi/rpi/i2c"
+	"github.com/reef-pi/reef-pi/rpi/i2c"
 )
 
 func TestUnavailableBusRejectsHardwareDrivers(t *testing.T) {

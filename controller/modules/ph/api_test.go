@@ -3,7 +3,7 @@ package ph
 import (
 	"testing"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller"
 )

@@ -9,8 +9,9 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/reef-pi/hal"
-	"github.com/reef-pi/rpi/i2c"
+
+	"github.com/reef-pi/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/rpi/i2c"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"

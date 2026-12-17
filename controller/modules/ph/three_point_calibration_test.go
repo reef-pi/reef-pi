@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 func TestNewThreePointCalibrator_errors(t *testing.T) {
