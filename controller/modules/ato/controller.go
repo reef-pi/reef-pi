@@ -2,6 +2,7 @@ package ato
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -21,6 +22,7 @@ type Controller struct {
 	statsMgr     telemetry.StatsManager
 	devMode      bool
 	workers      utils.KeyedWorkers
+	pendingOff   sync.Map // unresolved OFF commands, including after the worker exits
 	oneShots     sync.Map // IDs of command-triggered runs, visible to Get and List
 	shutdowns    map[string]*workerShutdown
 	mu           *sync.Mutex
@@ -105,16 +107,31 @@ func (c *Controller) Start() {
 	}
 }
 
-func (c *Controller) Stop() {
+func (c *Controller) Stop() { _ = c.StopWithError() }
+
+// StopWithError retries pending commands while equipment is available.
+// No worker may outlive the device manager or storage.
+func (c *Controller) StopWithError() error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
 	ids := c.workers.StopAll()
-	for id, shutdown := range c.shutdowns {
-		if err := shutdown.finish(c); err != nil {
-			c.reportWorkerError(id, err)
-			continue
+	// Give every pump a chance in each round before backing off.
+	var result error
+	for attempt := 0; attempt < 4 && len(c.shutdowns) > 0; attempt++ {
+		if attempt > 0 {
+			time.Sleep(100 * time.Millisecond)
 		}
-		delete(c.shutdowns, id)
+		result = nil
+		for id, shutdown := range c.shutdowns {
+			if err := shutdown.finish(c); err != nil {
+				if attempt == 0 || attempt == 3 {
+					c.reportWorkerError(id, err)
+				}
+				result = errors.Join(result, fmt.Errorf("ATO %s: %w", id, err))
+				continue
+			}
+			delete(c.shutdowns, id)
+		}
 	}
 	for _, id := range ids {
 		if err := c.statsMgr.Save(id); err != nil {
@@ -122,6 +139,7 @@ func (c *Controller) Stop() {
 		}
 		log.Println("ato subsystem: Saved usage data of sensor:", id)
 	}
+	return result
 }
 
 // Worker lifecycle helpers must be called with lifecycleMu held. The worker
