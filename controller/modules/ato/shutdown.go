@@ -19,8 +19,10 @@ type workerShutdown struct {
 func (s *workerShutdown) finish(c *Controller) error {
 	if s.stopPump {
 		if err := c.stopPump(s.ato); err != nil {
+			c.pendingOff.Store(s.ato.ID, true)
 			return err
 		}
+		c.pendingOff.Delete(s.ato.ID)
 		s.stopPump = false
 	}
 	// A transient command was never armed in storage. Its snapshot

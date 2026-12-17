@@ -41,6 +41,9 @@ func (c *Controller) On(id string, b bool) error {
 	if err != nil {
 		return err
 	}
+	if _, pending := c.pendingOff.Load(id); pending && b {
+		return fmt.Errorf("ATO %s is waiting for pump shutdown", id)
+	}
 	if b && a.OneShot {
 		// Retriggers must not reset the sampling timer or interrupt shutdown.
 		if _, active := c.oneShots.Load(id); active || (a.Enable && c.shutdowns[id] != nil) {
@@ -61,10 +64,16 @@ func (c *Controller) On(id string, b bool) error {
 	return c.updateLocked(id, a)
 }
 
+func (c *Controller) active(id string) bool {
+	_, running := c.oneShots.Load(id)
+	_, pending := c.pendingOff.Load(id)
+	return running || pending
+}
+
 // Report the live state to clients without persisting a transient command.
 func (c *Controller) Get(id string) (ATO, error) {
 	a, err := c.repo.Get(id)
-	if _, running := c.oneShots.Load(id); err == nil && running {
+	if err == nil && c.active(id) {
 		a.Enable = true
 	}
 	return a, err
@@ -72,7 +81,7 @@ func (c *Controller) Get(id string) (ATO, error) {
 func (c *Controller) List() ([]ATO, error) {
 	atos, err := c.repo.List()
 	for i := range atos {
-		if _, running := c.oneShots.Load(atos[i].ID); running {
+		if c.active(atos[i].ID) {
 			atos[i].Enable = true
 		}
 	}

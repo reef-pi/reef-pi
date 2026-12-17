@@ -94,14 +94,14 @@ func (r *ReefPi) Start() error {
 }
 
 func (r *ReefPi) Stop() error {
-	r.subsystems.UnloadAll()
+	shutdownErr := r.subsystems.UnloadAll()
 	if r.settings.Capabilities.HealthCheck {
 		r.h.Stop()
 	}
 	dmError := r.dm.Close()
 	log.Println("reef-pi is shutting down")
 	storeError := r.store.Close()
-	return errors.Join(dmError, storeError)
+	return errors.Join(shutdownErr, dmError, storeError)
 }
 
 func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {
