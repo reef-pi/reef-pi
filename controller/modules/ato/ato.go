@@ -124,6 +124,23 @@ func (c *Controller) saveLocked(id string, a ATO, preserveEnable bool) error {
 	if err != nil {
 		return err
 	}
+	// A command run owns only live state. Save a rename without resetting
+	// sampling or copying the transient enable bit into the database.
+	if _, running := c.oneShots.Load(id); running && (preserveEnable || a.Enable) {
+		if !preserveEnable {
+			return fmt.Errorf("ATO %s is already running", id)
+		}
+		stored, err := c.repo.Get(id)
+		if err != nil {
+			return err
+		}
+		stored.Name = a.Name
+		a.Enable = stored.Enable
+		if a != stored {
+			return fmt.Errorf("stop ATO %s before changing control settings", id)
+		}
+		return c.repo.Update(id, stored)
+	}
 	// A retiring worker may persist an alert or one-shot completion. Join
 	// before writing edits, and never silently re-arm a concurrent trip.
 	hadWorker, err := c.stopWorkerLocked(id)

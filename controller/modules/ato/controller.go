@@ -128,7 +128,8 @@ func (c *Controller) Stop() {
 // itself does not acquire lifecycleMu when exiting, so joining here cannot
 // block on the debounce mutex or the lifecycle mutex.
 func (c *Controller) startWorkerLocked(a ATO) {
-	shutdown := &workerShutdown{ato: a}
+	_, transient := c.oneShots.Load(a.ID)
+	shutdown := &workerShutdown{ato: a, transient: transient}
 	c.shutdowns[a.ID] = shutdown
 	c.workers.Start(a.ID, func(quit <-chan struct{}) {
 		defer c.oneShots.Delete(a.ID)
