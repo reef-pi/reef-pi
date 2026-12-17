@@ -86,6 +86,8 @@ ato:controlequipment,Apparatuur
 ato:controlmacro,Macro
 ato:controlnothing,Niets
 ato:debounce,Debounce
+ato:one_shot_timeout,Tijdslimiet voor eenmalig pompen (seconden)
+ato:one_shot_timeout_help,Inclusief metingen en ontdendering vanaf de start. Nul schakelt de limiet uit.
 ato:disable_on_alert,Uitschakelen bij alarm
 ato:empty_body,Koppel een watersniveausensor om het bijvullen automatisch te regelen.
 ato:empty_title,Geen ATO geconfigureerd

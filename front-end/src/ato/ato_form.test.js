@@ -16,6 +16,7 @@ describe('AtoForm', () => {
       one_shot: false,
       disable_on_alert: false,
       period: 60,
+      one_shot_timeout: 0,
       debounce: 0,
       pump: '',
       notify: false,
@@ -28,7 +29,7 @@ describe('AtoForm', () => {
     const onSubmit = jest.fn()
     const data = {
       id: '1', name: 'Main ATO', enable: true, control: true, is_macro: false,
-      inlet: '1', pump: '2', period: 60, debounce: 5, one_shot: false,
+      inlet: '1', pump: '2', period: 60, debounce: 5, one_shot_timeout: 90, one_shot: false,
       disable_on_alert: false, notify: { enable: true, max: 120 }
     }
 
@@ -41,6 +42,7 @@ describe('AtoForm', () => {
       one_shot: false,
       disable_on_alert: false,
       period: 60,
+      one_shot_timeout: 90,
       debounce: 5,
       pump: '2',
       notify: true,
@@ -77,6 +79,7 @@ describe('AtoForm', () => {
       one_shot: false,
       disable_on_alert: false,
       period: 60,
+      one_shot_timeout: 0,
       debounce: 0,
       pump: '',
       notify: false,
@@ -103,6 +106,7 @@ describe('AtoForm', () => {
       one_shot: false,
       disable_on_alert: false,
       period: 60,
+      one_shot_timeout: 0,
       debounce: 0,
       pump: '',
       notify: false,

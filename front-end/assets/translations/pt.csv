@@ -86,6 +86,8 @@ ato:controlequipment,Controlo do equipamento
 ato:controlmacro,Macro do equipamento
 ato:controlnothing,Não controlar
 ato:debounce,Debounce
+ato:one_shot_timeout,Limite de tempo da bombagem única (segundos)
+ato:one_shot_timeout_help,Inclui a amostragem e a filtragem de oscilações desde o início. Zero desativa o limite.
 ato:disable_on_alert,Desativar alerta
 ato:empty_body,Ligue um sensor de nível de água para automatizar a dosagem de reabastecimento.
 ato:empty_title,Nenhum ATO configurado

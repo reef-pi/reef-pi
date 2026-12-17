@@ -86,6 +86,8 @@ ato:controlequipment,
 ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
+ato:one_shot_timeout,مهلت کارکرد یک‌بارهٔ پمپ (ثانیه)
+ato:one_shot_timeout_help,زمان نمونه‌برداری و حذف نوسان از شروع کار محاسبه می‌شود. صفر محدودیت را غیرفعال می‌کند.
 ato:disable_on_alert,
 ato:empty_body,برای خودکارسازی دوزینگ پر کردن سطح آب، یک سنسور سطح آب را متصل کنید.
 ato:empty_title,ATO پیکربندی نشده است

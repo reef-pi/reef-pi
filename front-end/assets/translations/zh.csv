@@ -86,6 +86,8 @@ ato:controlequipment,
 ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
+ato:one_shot_timeout,单次水泵运行超时（秒）
+ato:one_shot_timeout_help,从启动时开始计时，包括采样和防抖时间。设为零可禁用超时。
 ato:disable_on_alert,禁用发生于告警
 ato:empty_body,连接水位传感器以自动化补水。
 ato:empty_title,未配置 ATO

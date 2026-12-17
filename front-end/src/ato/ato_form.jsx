@@ -27,6 +27,7 @@ export const mapAtoPropsToValues = props => {
     one_shot: data.one_shot || false,
     disable_on_alert: data.disable_on_alert || false,
     period: data.period || 60,
+    one_shot_timeout: data.one_shot_timeout || 0,
     debounce: data.debounce || 0,
     pump: data.pump || '',
     notify: (data.notify && data.notify.enable) || false,

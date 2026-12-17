@@ -86,6 +86,8 @@ ato:controlequipment,
 ato:controlmacro,
 ato:controlnothing,
 ato:debounce,Debounce
+ato:one_shot_timeout,एक बार पंप चलाने की समय सीमा (सेकंड)
+ato:one_shot_timeout_help,शुरुआत से सैंपलिंग और डिबाउंस का समय शामिल है। शून्य रखने पर सीमा बंद रहती है।
 ato:disable_on_alert,
 ato:empty_body,टॉप-ऑफ़ डोज़िंग को स्वचालित करने के लिए एक वॉटर लेवल सेंसर कनेक्ट करें।
 ato:empty_title,कोई ATO कॉन्फ़िगर नहीं किया गया

@@ -86,6 +86,8 @@ ato:controlequipment,Equipment
 ato:controlmacro,Macro
 ato:controlnothing,Nothing
 ato:debounce,Debounce
+ato:one_shot_timeout,One-shot pump timeout (seconds)
+ato:one_shot_timeout_help,Includes sampling and debounce from the start of each run. Zero disables the timeout.
 ato:disable_on_alert,Disable on alert
 ato:empty_body,Connect a water level sensor to automate top-off dosing.
 ato:empty_title,No ATO configured

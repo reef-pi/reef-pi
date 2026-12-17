@@ -86,6 +86,8 @@ ato:controlequipment,Gerät schalten
 ato:controlmacro,Makro ausführen
 ato:controlnothing,-keine Steuerung-
 ato:debounce,Debounce
+ato:one_shot_timeout,Zeitlimit für einmaligen Pumpenlauf (Sekunden)
+ato:one_shot_timeout_help,Die Zeit ab Start umfasst Abtastung und Entprellung. Null deaktiviert das Zeitlimit.
 ato:disable_on_alert,ATO nach Alarm ausschalten
 ato:empty_body,"Schließen Sie einen Wasserstandssensor an, um die automatische Nachfüllung zu steuern."
 ato:empty_title,Kein ATO konfiguriert

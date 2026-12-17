@@ -25,6 +25,11 @@ const AtoSchema = Yup.object().shape({
 
   notify: Yup.bool(),
   one_shot: Yup.bool(),
+  one_shot_timeout: Yup.number()
+    .transform((value, raw) => raw === '' ? 0 : value)
+    .integer(i18n.t('validation:number_required'))
+    .min(0, i18n.t('validation:number_required'))
+    .max(2147483647, i18n.t('validation:number_required')),
   disable_on_alert: Yup.bool(),
   maxAlert: Yup.mixed()
     .when('notify', (notify, schema) => {
