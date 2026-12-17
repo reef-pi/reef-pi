@@ -37,6 +37,13 @@ func (a ATO) Status() (interface{}, error) { return ATO{}, nil }
 func (c *Controller) On(id string, b bool) error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	return c.onLocked(id, b)
+}
+
+func (c *Controller) onLocked(id string, b bool) error {
+	if c.stopped {
+		return fmt.Errorf("ATO controller stopped")
+	}
 	a, err := c.repo.Get(id)
 	if err != nil {
 		return err

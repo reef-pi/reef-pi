@@ -42,8 +42,19 @@ func NewSubSystemRunner(j Job, c controller.Controller) (cron.Job, error) {
 
 func (m *SubSystemRunner) Run() {
 	log.Println("timer subsystem. Executing module ", m.Type, "element", m.trigger.ID)
+	// A subsystem with background workers can tie the revert to the
+	// exact command that started it and cancel it on replacement.
+	if timed, ok := m.sub.(interface {
+		OnFor(string, bool, time.Duration) error
+	}); ok && m.trigger.Revert {
+		if err := timed.OnFor(m.trigger.ID, m.trigger.On, m.trigger.Duration*time.Second); err != nil {
+			log.Println("ERROR:", m.Type, "timed command failed:", err)
+		}
+		return
+	}
 	if err := m.sub.On(m.trigger.ID, m.trigger.On); err != nil {
 		log.Println("ERROR:", m.Type, "subsystem, Failed to trigger. Error:", err)
+		return
 	}
 	if m.trigger.Revert {
 		select {
