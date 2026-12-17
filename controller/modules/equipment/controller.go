@@ -1,8 +1,10 @@
 package equipment
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
+	"slices"
 	"sync"
 	"time"
 
@@ -14,6 +16,7 @@ import (
 
 type Controller struct {
 	commandMu sync.Mutex
+	store     storage.Store
 	telemetry telemetry.Telemetry
 	repo      repository
 	outlets   *connectors.Outlets
@@ -22,6 +25,7 @@ type Controller struct {
 func New(c controller.Controller) *Controller {
 	return &Controller{
 		telemetry: c.Telemetry(),
+		store:     c.Store(),
 		repo:      newRepository(c.Store()),
 		outlets:   c.DM().Outlets(),
 	}
@@ -31,23 +35,58 @@ func (c *Controller) Setup() error {
 	return c.repo.Setup()
 }
 
+// Read persisted assignments before restoring any outputs. The ATO subsystem
+// may not have started yet, and a transient fill is deliberately not armed on disk.
+func (c *Controller) atoPumps() (map[string]bool, error) {
+	pumps := make(map[string]bool)
+	buckets, err := c.store.Buckets()
+	if err != nil || !slices.Contains(buckets, storage.ATOBucket) {
+		return pumps, err
+	}
+	err = c.store.List(storage.ATOBucket, func(_ string, raw []byte) error {
+		var target struct {
+			Pump    string `json:"pump"`
+			Control bool   `json:"control"`
+			IsMacro bool   `json:"is_macro"`
+		}
+		if err := json.Unmarshal(raw, &target); err != nil {
+			return err
+		}
+		if target.Control && !target.IsMacro && target.Pump != "" {
+			pumps[target.Pump] = true
+		}
+		return nil
+	})
+	return pumps, err
+}
+
 func (c *Controller) Start() {
+	pumps, err := c.atoPumps()
+	if err != nil {
+		log.Println("ERROR: cannot verify ATO assignments, skipping equipment restore:", err)
+		return
+	}
 	eqs, err := c.List()
 	if err != nil {
 		log.Println("ERROR: equipment subsystem: failed to list equipment. Error:", err)
 		return
 	}
 	for _, eq := range eqs {
-		if eq.StayOffOnBoot {
+		forceOff := eq.StayOffOnBoot || pumps[eq.ID]
+		if forceOff {
 			eq.On = false
-			if err := c.Update(eq.ID, eq); err != nil {
-				log.Println("ERROR: equipment subsystem: Failed to turn off ", eq.Name, " which is set up to stay off upon boot. Error:", err)
-			}
 		}
 		if err := c.updateOutlet(eq); err != nil {
 			log.Println("ERROR: equipment subsystem: Failed to sync equipment", eq.Name, ". Error:", err)
+			continue
 		}
-		if !eq.StayOffOnBoot && eq.On && eq.BootDelay > 0 {
+		if forceOff {
+			// Never roll a safety OFF back to ON if recording the change fails.
+			if err := c.repo.Update(eq.ID, eq); err != nil {
+				log.Println("ERROR: equipment subsystem: cannot record boot OFF", eq.Name, err)
+			}
+		}
+		if eq.On && eq.BootDelay > 0 {
 			log.Printf("INFO: equipment subsystem: waiting %d second(s) after powering on %s\n", eq.BootDelay, eq.Name)
 			time.Sleep(time.Duration(eq.BootDelay) * time.Second)
 		}
