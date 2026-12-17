@@ -32,29 +32,51 @@ type ATO struct {
 func (a ATO) EName() string                { return a.Name }
 func (a ATO) Status() (interface{}, error) { return ATO{}, nil }
 
+// On starts a one-shot in the background so a macro can advance to its
+// next step. A command must not arm a disabled ATO across a restart.
 func (c *Controller) On(id string, b bool) error {
 	c.lifecycleMu.Lock()
-	a, err := c.Get(id)
+	defer c.lifecycleMu.Unlock()
+	a, err := c.repo.Get(id)
 	if err != nil {
-		c.lifecycleMu.Unlock()
 		return err
 	}
-	a.Enable = b
 	if b && a.OneShot {
-		c.lifecycleMu.Unlock()
-		q := make(chan struct{})
-		defer close(q)
-		return c.Run(a, q)
+		// Retriggers must not reset the sampling timer or interrupt shutdown.
+		if _, active := c.oneShots.Load(id); active || (a.Enable && c.shutdowns[id] != nil) {
+			return nil
+		}
+		if a.Period <= 0 {
+			return fmt.Errorf("invalid check period: %d", a.Period)
+		}
+		if _, err := c.stopWorkerLocked(id); err != nil {
+			return err
+		}
+		a.Enable = true
+		c.oneShots.Store(id, true)
+		c.startWorkerLocked(a)
+		return nil
 	}
-	defer c.lifecycleMu.Unlock()
+	a.Enable = b
 	return c.updateLocked(id, a)
 }
 
+// Report the live state to clients without persisting a transient command.
 func (c *Controller) Get(id string) (ATO, error) {
-	return c.repo.Get(id)
+	a, err := c.repo.Get(id)
+	if _, running := c.oneShots.Load(id); err == nil && running {
+		a.Enable = true
+	}
+	return a, err
 }
 func (c *Controller) List() ([]ATO, error) {
-	return c.repo.List()
+	atos, err := c.repo.List()
+	for i := range atos {
+		if _, running := c.oneShots.Load(atos[i].ID); running {
+			atos[i].Enable = true
+		}
+	}
+	return atos, err
 }
 
 func (c *Controller) Create(a ATO) error {
@@ -210,6 +232,9 @@ func (c *Controller) Check(a ATO) (int, bool, error) {
 		if shouldControl {
 			if err := c.Control(a, reading); err != nil {
 				log.Println("ERROR: Failed to execute ato control logic. Error:", err)
+				if a.OneShot {
+					return reading, false, err
+				}
 			}
 		}
 		usage.Pump = int(a.Period)
@@ -267,20 +292,23 @@ func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) 
 				return nil
 			}
 			if a.OneShot {
-				if err != nil {
-					return err
+				// A full tank has already commanded OFF in Check. With no
+				// pump, the first low reading completes the sensor watch.
+				complete := (a.Control && reading == 1) || (!a.Control && reading == 0)
+				if !complete && err == nil {
+					continue
 				}
-				// With pump control: disable once tank is full (reading==1)
-				// Without pump control (Nothing): disable once low level detected (reading==0)
-				if (a.Control && reading == 1) || (!a.Control && reading == 0) {
-					a.Enable = false
-					if shutdown != nil {
-						// This worker may be joined while lifecycleMu is held. Persist
-						// one-shot completion directly instead of re-entering Update.
-						return c.repo.Update(a.ID, a)
+				if shutdown == nil {
+					if err != nil {
+						return err
 					}
 					return c.disableCurrent(a.ID)
 				}
+				// On read or control failure the pump may still be on.
+				shutdown.stopPump = err != nil
+				shutdown.disable = true
+				shutdown.retry(c, quit)
+				return err
 			}
 		case <-quit:
 			if shutdown == nil {

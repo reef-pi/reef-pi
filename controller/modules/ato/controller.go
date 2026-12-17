@@ -21,6 +21,7 @@ type Controller struct {
 	statsMgr     telemetry.StatsManager
 	devMode      bool
 	workers      utils.KeyedWorkers
+	oneShots     sync.Map // IDs of command-triggered runs, visible to Get and List
 	shutdowns    map[string]*workerShutdown
 	mu           *sync.Mutex
 	lifecycleMu  sync.Mutex
@@ -130,6 +131,7 @@ func (c *Controller) startWorkerLocked(a ATO) {
 	shutdown := &workerShutdown{ato: a}
 	c.shutdowns[a.ID] = shutdown
 	c.workers.Start(a.ID, func(quit <-chan struct{}) {
+		defer c.oneShots.Delete(a.ID)
 		var err error
 		if c.workerRunner != nil {
 			err = c.workerRunner(a, quit)
