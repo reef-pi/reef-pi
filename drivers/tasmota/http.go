@@ -290,9 +290,20 @@ func (c *channelDriver) Number() int {
 	return c.index
 }
 
+// dimmerCommand returns the Tasmota command that sets the value of this channel.
+// A driver with a single output (or output 0, which addresses every output)
+// keeps using the device wide Dimmer command, so existing single channel lights
+// behave as before. With several outputs each channel is set independently with
+// Channel<x>, which follows the Power<x> numbering when SetOption68 is enabled.
+func (c *channelDriver) dimmerCommand(value float64) string {
+	if len(c.driver.channels) > 1 && c.number > 0 {
+		return fmt.Sprintf("Channel%d%%20%.0f", c.number, value)
+	}
+	return fmt.Sprintf("Dimmer%%20%.0f", value)
+}
+
 func (c *channelDriver) Set(value float64) error {
-	const urlBase = "http://%s/cm?cmnd=Dimmer%%20%.0f"
-	uri := fmt.Sprintf(urlBase, c.driver.address, value)
+	uri := fmt.Sprintf("http://%s/cm?cmnd=%s", c.driver.address, c.dimmerCommand(value))
 	resp, err := c.driver.doRequest(uri)
 	if err != nil {
 		return err

@@ -90,6 +90,16 @@ func mockTasmotaServer(t *testing.T) *httptest.Server {
 					response[fmt.Sprintf("POWER%d", outputNum)] = stateStr
 				}
 			}
+		} else if len(cmnd) > 7 && cmnd[:7] == "Channel" {
+			// Handle Channel<n> command (independent PWM channels, SetOption68 1)
+			var channelNum int
+			var value float64
+			n, _ := fmt.Sscanf(cmnd[7:], "%d %f", &channelNum, &value)
+			if n == 2 {
+				dimmerStates[channelNum] = value
+				powerStates[channelNum] = value > 0
+			}
+			response[fmt.Sprintf("Channel%d", channelNum)] = int(dimmerStates[channelNum])
 		} else if len(cmnd) >= 6 && cmnd[:6] == "Dimmer" {
 			// Handle Dimmer command
 			var value float64
@@ -465,7 +475,7 @@ func TestHttpDriver_MultiOutput_DiscreteOutputs(t *testing.T) {
 		t.Errorf("Expected 3 PWM channels, got %d", len(pwm.PWMChannels()))
 	}
 
-	// Test each channel - note: Dimmer is a global Tasmota command
+	// Test each channel - with several outputs each one uses Channel<n>
 	for i := 0; i < 3; i++ {
 		ch, err := pwm.PWMChannel(i)
 		if err != nil {
@@ -1115,4 +1125,92 @@ func TestHttpDriver_OutputParameterMetadata(t *testing.T) {
 		return
 	}
 	t.Error("Output parameter not found")
+}
+
+// recordingTasmotaServer answers every command with an empty JSON object and
+// records the commands it receives.
+func recordingTasmotaServer(t *testing.T, commands *[]string) *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*commands = append(*commands, r.URL.Query().Get("cmnd"))
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte("{}"))
+	}))
+}
+
+func TestHttpDriver_PWM_SetCommands(t *testing.T) {
+	cases := []struct {
+		name     string
+		output   interface{}
+		expected []string
+	}{
+		{"single output keeps device dimmer", "1", []string{"Dimmer 42"}},
+		{"single integer output keeps device dimmer", 3, []string{"Dimmer 42"}},
+		{"output zero addresses every output", "0", []string{"Dimmer 42"}},
+		{"multiple outputs use their own channel", "2,4-5", []string{"Channel2 42", "Channel4 42", "Channel5 42"}},
+		{"output zero within multiple outputs", "0-1", []string{"Dimmer 42", "Channel1 42"}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var commands []string
+			server := recordingTasmotaServer(t, &commands)
+			defer server.Close()
+
+			params := map[string]interface{}{
+				"Address": server.URL[7:],
+				"Output":  tc.output,
+			}
+			d, err := HttpDriverFactory().NewDriver(params, nil)
+			if err != nil {
+				t.Fatal("Failed to create driver:", err)
+			}
+
+			for _, ch := range d.(hal.PWMDriver).PWMChannels() {
+				if err := ch.Set(42); err != nil {
+					t.Fatal("Failed to set channel:", err)
+				}
+			}
+
+			if len(commands) != len(tc.expected) {
+				t.Fatalf("Expected commands %v, got %v", tc.expected, commands)
+			}
+			for i := range tc.expected {
+				if commands[i] != tc.expected[i] {
+					t.Errorf("Command %d: expected %q, got %q", i, tc.expected[i], commands[i])
+				}
+			}
+		})
+	}
+}
+
+func TestHttpDriver_PWM_ChannelsAreIndependent(t *testing.T) {
+	server := mockTasmotaServer(t)
+	defer server.Close()
+
+	params := map[string]interface{}{
+		"Address": server.URL[7:],
+		"Output":  "1-2",
+	}
+	d, err := HttpDriverFactory().NewDriver(params, nil)
+	if err != nil {
+		t.Fatal("Failed to create driver:", err)
+	}
+
+	pwm := d.(hal.PWMDriver)
+	ch1, _ := pwm.PWMChannel(0)
+	ch2, _ := pwm.PWMChannel(1)
+
+	if err := ch1.Set(0); err != nil {
+		t.Fatal("Failed to set channel 1:", err)
+	}
+	if err := ch2.Set(80); err != nil {
+		t.Fatal("Failed to set channel 2:", err)
+	}
+
+	if ch1.LastState() {
+		t.Error("Expected channel 1 to be off")
+	}
+	if !ch2.LastState() {
+		t.Error("Expected channel 2 to be on")
+	}
 }
