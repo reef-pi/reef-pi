@@ -29,6 +29,8 @@ type Controller struct {
 	c            controller.Controller
 	repo         repository
 	lowSince     map[string]*time.Time
+	stopped      bool
+	reverts      map[string]chan struct{}
 	workerRunner func(ATO, <-chan struct{}) error
 }
 
@@ -75,6 +77,7 @@ func (c *Controller) Setup() error {
 func (c *Controller) Start() {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	c.stopped = false
 	atos, err := c.List()
 	if err != nil {
 		log.Println("ERROR: ato subsystem: Failed to list sensors. Error:", err)
@@ -108,6 +111,10 @@ func (c *Controller) Start() {
 func (c *Controller) Stop() {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	c.stopped = true
+	for id := range c.reverts {
+		c.cancelRevertLocked(id)
+	}
 	ids := c.workers.StopAll()
 	for id, shutdown := range c.shutdowns {
 		if err := shutdown.finish(c); err != nil {
@@ -145,6 +152,7 @@ func (c *Controller) startWorkerLocked(a ATO) {
 }
 
 func (c *Controller) stopWorkerLocked(id string) (bool, error) {
+	c.cancelRevertLocked(id)
 	hadWorker := c.workers.Stop(id)
 	if shutdown := c.shutdowns[id]; shutdown != nil {
 		if err := shutdown.finish(c); err != nil {
