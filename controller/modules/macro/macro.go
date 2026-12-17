@@ -46,7 +46,7 @@ func (s *Subsystem) Run(m Macro, reverse bool) error {
 	}
 	for i, step := range steps {
 		if err := step.Run(s.controller, reverse); err != nil {
-			log.Println("ERROR: macro-subsystem. Failed to execute step:", i, "of macro", m.Name, ". Error:", err)
+			return fmt.Errorf("macro %q step %d (%s): %w", m.Name, i+1, step.Type, err)
 		}
 	}
 	log.Println("macro-subsystem. Finished:", m.Name)

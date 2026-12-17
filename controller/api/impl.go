@@ -647,7 +647,7 @@ func (s *ReefPiServer) RunMacro(_ context.Context, request gen.RunMacroRequestOb
 		return gen.RunMacro401JSONResponse{Message: err.Error()}, nil
 	}
 	if err := s.macro.Run(m, false); err != nil {
-		return gen.RunMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.RunMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.RunMacro200JSONResponse{Message: "ok"}, nil
 }
@@ -663,8 +663,11 @@ func (s *ReefPiServer) RevertMacro(_ context.Context, request gen.RevertMacroReq
 		}
 		return gen.RevertMacro401JSONResponse{Message: err.Error()}, nil
 	}
+	if !m.Reversible {
+		return gen.RevertMacro400JSONResponse{Message: "macro is not reversible"}, nil
+	}
 	if err := s.macro.Run(m, true); err != nil {
-		return gen.RevertMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.RevertMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.RevertMacro200JSONResponse{Message: "ok"}, nil
 }
