@@ -47,11 +47,13 @@ func (o1 Observation) Rollup(o telemetry.Metric) (telemetry.Metric, bool) {
 }
 
 func NewObservation(v float64) Observation {
+	now := time.Now()
 	return Observation{
-		Value: v,
-		total: v,
-		len:   1,
-		Time:  telemetry.TeleTime(time.Now()),
+		Value:  v,
+		total:  v,
+		len:    1,
+		Time:   telemetry.TeleTime(now),
+		TimeMS: now.UnixMilli(),
 	}
 }
 
