@@ -251,26 +251,27 @@ func (c *Controller) Run(a ATO, quit chan struct{}) error {
 	return c.run(a, quit, nil)
 }
 
-func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) error {
+func (c *Controller) run(a ATO, quit <-chan struct{}, shutdown *workerShutdown) (runErr error) {
+	defer func() {
+		if r := recover(); r != nil {
+			runErr = fmt.Errorf("ATO worker panicked: %v", r)
+			if shutdown != nil {
+				shutdown.stopPump, shutdown.disable = true, true
+				shutdown.retry(c, quit)
+			} else if err := c.stopPump(a); err != nil {
+				runErr = fmt.Errorf("%v: %w", runErr, err)
+			} else if err := c.disableCurrent(a.ID); err != nil {
+				runErr = fmt.Errorf("%v: %w", runErr, err)
+			}
+		}
+	}()
 	if a.Period <= 0 {
 		log.Printf("ERROR: ato-subsystem. Invalid period set for sensor:%s. Expected positive, found:%d\n", a.Name, a.Period)
 		return fmt.Errorf("invalid check period:%d", a.Period)
 	}
 	a.CreateFeed(c.c.Telemetry())
 	ticker := time.NewTicker(a.Period * time.Second)
-	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("ERROR: ato-subsystem. Panic in Run goroutine for sensor:%s: %v\n", a.Name, r)
-			c.c.LogError("ato-"+a.ID, fmt.Sprintf("ato controller goroutine panicked: %v", r))
-		}
-	}()
 	defer ticker.Stop()
-	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("ERROR: ato-subsystem. Panic in Run goroutine for sensor:%s: %v\n", a.Name, r)
-			c.c.LogError("ato-"+a.ID, fmt.Sprintf("ato controller goroutine panicked: %v", r))
-		}
-	}()
 	for {
 		select {
 		case <-ticker.C:

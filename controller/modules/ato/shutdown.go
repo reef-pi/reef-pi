@@ -33,7 +33,13 @@ func (s *workerShutdown) finish(c *Controller) error {
 	return nil
 }
 
-func (c *Controller) stopPump(a ATO) error {
+func (c *Controller) stopPump(a ATO) (err error) {
+	// Treat a driver panic during recovery like any other failed OFF.
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("pump shutdown panicked; check pump immediately: %v", r)
+		}
+	}()
 	if a.Control && a.Pump != "" {
 		if err := c.Control(a, 1); err != nil {
 			return fmt.Errorf("pump shutdown failed; check pump immediately: %w", err)
