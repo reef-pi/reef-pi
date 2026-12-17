@@ -10,19 +10,24 @@ import (
 // lifecycle operations must complete any unfinished step before replacing
 // the worker. A failed write must never repeat a successful pump command.
 type workerShutdown struct {
-	ato      ATO
-	stopPump bool
-	disable  bool
+	transient bool
+	ato       ATO
+	stopPump  bool
+	disable   bool
 }
 
 func (s *workerShutdown) finish(c *Controller) error {
 	if s.stopPump {
 		if err := c.stopPump(s.ato); err != nil {
+			c.pendingOff.Store(s.ato.ID, true)
 			return err
 		}
+		c.pendingOff.Delete(s.ato.ID)
 		s.stopPump = false
 	}
-	if s.disable {
+	// A transient command was never armed in storage. Its snapshot
+	// may predate a rename made during the fill.
+	if s.disable && !s.transient {
 		a := s.ato
 		a.Enable = false
 		if err := c.repo.Update(a.ID, a); err != nil {
@@ -33,7 +38,13 @@ func (s *workerShutdown) finish(c *Controller) error {
 	return nil
 }
 
-func (c *Controller) stopPump(a ATO) error {
+func (c *Controller) stopPump(a ATO) (err error) {
+	// Treat a driver panic during recovery like any other failed OFF.
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("pump shutdown panicked; check pump immediately: %v", r)
+		}
+	}()
 	if a.Control && a.Pump != "" {
 		if err := c.Control(a, 1); err != nil {
 			return fmt.Errorf("pump shutdown failed; check pump immediately: %w", err)

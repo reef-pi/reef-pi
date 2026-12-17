@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"sync"
@@ -27,7 +28,8 @@ func (s *SubsystemComposite) Unload(name string) {
 	delete(s.components, name)
 }
 
-func (s *SubsystemComposite) UnloadAll() {
+func (s *SubsystemComposite) UnloadAll() error {
+	var result error
 	// ATO and other consumers can request equipment-off from Stop.
 	// Snapshot the order without holding a lock during those callbacks.
 	s.mu.RLock()
@@ -48,10 +50,17 @@ func (s *SubsystemComposite) UnloadAll() {
 			continue
 		}
 		log.Println("Unloading module:", sName)
-		sController.Stop()
+		if checked, ok := sController.(interface{ StopWithError() error }); ok {
+			if err := checked.StopWithError(); err != nil {
+				result = errors.Join(result, fmt.Errorf("%s shutdown: %w", sName, err))
+			}
+		} else {
+			sController.Stop()
+		}
 		s.Unload(sName)
 		log.Println("Successfully unloaded module:", sName)
 	}
+	return result
 }
 
 func (s *SubsystemComposite) Load(name string, sub Subsystem) {
