@@ -1,6 +1,6 @@
 package hal
 
-import "fmt"
+import "sync"
 
 type DigitalPin interface {
 	SetDirection(bool) error
@@ -10,6 +10,7 @@ type DigitalPin interface {
 }
 
 type pin struct {
+	mu        sync.Mutex
 	number    int
 	name      string
 	lastState bool
@@ -25,29 +26,34 @@ func (p *pin) Number() int {
 }
 
 func (p *pin) Close() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	return p.digitalPin.Close()
 }
 
 func (p *pin) Read() (bool, error) {
-	if err := p.digitalPin.SetDirection(false); err != nil {
-		return false, fmt.Errorf("can't read input from pin %d: %v", p.number, err)
-	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	v, err := p.digitalPin.Read()
 	return v == 1, err
 }
 
 func (p *pin) Write(state bool) error {
-	if err := p.digitalPin.SetDirection(true); err != nil {
-		return fmt.Errorf("can't set output on pin %d: %v", p.number, err)
-	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	value := 0
 	if state {
 		value = 1
 	}
+	if err := p.digitalPin.Write(value); err != nil {
+		return err
+	}
 	p.lastState = state
-	return p.digitalPin.Write(value)
+	return nil
 }
 
 func (p *pin) LastState() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	return p.lastState
 }
