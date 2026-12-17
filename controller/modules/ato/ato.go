@@ -252,11 +252,10 @@ func (c *Controller) Check(a ATO) (int, bool, error) {
 				if a.OneShot {
 					return reading, false, err
 				}
+			} else if reading == 0 && a.Pump != "" {
+				// Charge the sampling interval only after an accepted ON.
+				usage.Pump = int(a.Period)
 			}
-		}
-		usage.Pump = int(a.Period)
-		if reading == 1 {
-			usage.Pump = 0
 		}
 	}
 	c.statsMgr.Update(a.ID, usage)
