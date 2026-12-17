@@ -994,3 +994,125 @@ func TestEdgeCase_MultipleOutputsConsistentState(t *testing.T) {
 		}
 	}
 }
+
+func TestHttpDriver_Pins_ExposesAllOutputs(t *testing.T) {
+	f := HttpDriverFactory()
+
+	params := map[string]interface{}{
+		"Address": "127.0.0.1",
+		"Output":  "2,4-5",
+	}
+
+	d, err := f.NewDriver(params, nil)
+	if err != nil {
+		t.Fatal("Failed to create driver:", err)
+	}
+
+	for _, capability := range []hal.Capability{hal.DigitalOutput, hal.PWM} {
+		pins, err := d.Pins(capability)
+		if err != nil {
+			t.Fatalf("%s: unexpected error: %v", capability, err)
+		}
+		if len(pins) != 3 {
+			t.Fatalf("%s: expected 3 pins, got %d", capability, len(pins))
+		}
+		for i, p := range pins {
+			if p.Number() != i {
+				t.Errorf("%s: pin %d: expected Number() %d, got %d", capability, i, i, p.Number())
+			}
+		}
+	}
+
+	if _, err := d.Pins(hal.AnalogInput); err == nil {
+		t.Error("Expected error for unsupported capability")
+	}
+}
+
+func TestHttpDriver_PinNumberMatchesIndex(t *testing.T) {
+	f := HttpDriverFactory()
+
+	params := map[string]interface{}{
+		"Address": "127.0.0.1",
+		"Output":  "3,7",
+	}
+
+	d, err := f.NewDriver(params, nil)
+	if err != nil {
+		t.Fatal("Failed to create driver:", err)
+	}
+
+	dout := d.(hal.DigitalOutputDriver)
+	pwm := d.(hal.PWMDriver)
+	for i := 0; i < 2; i++ {
+		pin, err := dout.DigitalOutputPin(i)
+		if err != nil {
+			t.Fatalf("Failed to get pin %d: %v", i, err)
+		}
+		if pin.Number() != i {
+			t.Errorf("Expected pin Number() %d, got %d", i, pin.Number())
+		}
+		ch, err := pwm.PWMChannel(i)
+		if err != nil {
+			t.Fatalf("Failed to get channel %d: %v", i, err)
+		}
+		if ch.Number() != i {
+			t.Errorf("Expected channel Number() %d, got %d", i, ch.Number())
+		}
+	}
+}
+
+func TestHttpDriver_JSONNumberOutput(t *testing.T) {
+	server := mockTasmotaServer(t)
+	defer server.Close()
+
+	f := HttpDriverFactory()
+
+	// Parameters decoded from JSON carry numbers as float64
+	params := map[string]interface{}{
+		"Address": server.URL[7:],
+		"Output":  float64(2),
+	}
+
+	if valid, failures := f.ValidateParameters(params); !valid {
+		t.Fatal("Expected float64 integer output to be valid, got:", failures)
+	}
+
+	d, err := f.NewDriver(params, nil)
+	if err != nil {
+		t.Fatal("Failed to create driver:", err)
+	}
+
+	pin, err := d.(hal.DigitalOutputDriver).DigitalOutputPin(0)
+	if err != nil {
+		t.Fatal("Failed to get pin:", err)
+	}
+	if err := pin.Write(true); err != nil {
+		t.Fatal("Failed to write:", err)
+	}
+	if !pin.LastState() {
+		t.Error("Expected state true")
+	}
+
+	params["Output"] = 1.5
+	if valid, _ := f.ValidateParameters(params); valid {
+		t.Error("Expected non-integer float output to be invalid")
+	}
+}
+
+func TestHttpDriver_OutputParameterMetadata(t *testing.T) {
+	f := HttpDriverFactory()
+
+	for _, p := range f.GetParameters() {
+		if p.Name != "Output" {
+			continue
+		}
+		if p.Type != hal.String {
+			t.Errorf("Expected Output parameter to be a string, got %v", p.Type)
+		}
+		if p.Default != "1" {
+			t.Errorf("Expected Output default \"1\", got %v", p.Default)
+		}
+		return
+	}
+	t.Error("Output parameter not found")
+}

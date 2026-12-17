@@ -98,6 +98,19 @@ func parseOutputs(config string) ([]int, error) {
 	return outputs, nil
 }
 
+// outputString normalizes the output parameter to its string configuration.
+// Strings are returned as is; integers (including the float64 values produced
+// when the parameters are decoded from JSON) are converted to their decimal form.
+func outputString(v interface{}) (string, bool) {
+	if s, ok := v.(string); ok {
+		return s, true
+	}
+	if i, ok := hal.ConvertToInt(v); ok {
+		return strconv.Itoa(i), true
+	}
+	return "", false
+}
+
 type httpDriver struct {
 	meta     hal.Metadata
 	address  string
@@ -106,15 +119,21 @@ type httpDriver struct {
 	channels []hal.PWMChannel
 }
 
-// pinDriver represents a digital output pin on a Tasmota device
+// pinDriver represents a digital output pin on a Tasmota device.
+// index is the position of the pin within the driver (what reef-pi uses to
+// address it) and number is the Tasmota output (PowerN) it controls.
 type pinDriver struct {
 	driver *httpDriver
+	index  int
 	number int
 }
 
-// channelDriver represents a PWM channel on a Tasmota device
+// channelDriver represents a PWM channel on a Tasmota device.
+// index is the position of the channel within the driver (what reef-pi uses
+// to address it) and number is the Tasmota output (PowerN) it controls.
 type channelDriver struct {
 	driver *httpDriver
+	index  int
 	number int
 }
 
@@ -137,9 +156,17 @@ func (m *httpDriver) Number() int {
 func (m *httpDriver) Pins(capability hal.Capability) ([]hal.Pin, error) {
 	switch capability {
 	case hal.DigitalOutput:
-		return []hal.Pin{m}, nil
+		pins := make([]hal.Pin, len(m.pins))
+		for i, p := range m.pins {
+			pins[i] = p
+		}
+		return pins, nil
 	case hal.PWM:
-		return []hal.Pin{m}, nil
+		pins := make([]hal.Pin, len(m.channels))
+		for i, c := range m.channels {
+			pins[i] = c
+		}
+		return pins, nil
 	default:
 		return nil, fmt.Errorf("unsupported capability:%s", capability.String())
 	}
@@ -198,7 +225,7 @@ func (p *pinDriver) Name() string {
 }
 
 func (p *pinDriver) Number() int {
-	return 0
+	return p.index
 }
 
 func (p *pinDriver) Write(b bool) error {
@@ -260,7 +287,7 @@ func (c *channelDriver) Name() string {
 }
 
 func (c *channelDriver) Number() int {
-	return 0
+	return c.index
 }
 
 func (c *channelDriver) Set(value float64) error {
@@ -357,9 +384,9 @@ func HttpDriverFactory() hal.DriverFactory {
 				},
 				{
 					Name:    output,
-					Type:    hal.Integer,
+					Type:    hal.String,
 					Order:   1,
-					Default: 0,
+					Default: "1",
 				},
 			},
 		}
@@ -394,13 +421,8 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 
 	if v, ok := parameters[output]; ok {
 		// Accept both string and integer for backward compatibility
-		var outputConfig string
-		switch val := v.(type) {
-		case string:
-			outputConfig = val
-		case int:
-			outputConfig = strconv.Itoa(val)
-		default:
+		outputConfig, ok := outputString(v)
+		if !ok {
 			failure := fmt.Sprint(output, " must be string or integer. ", v, " was received.")
 			failures[output] = append(failures[output], failure)
 		}
@@ -431,12 +453,8 @@ func (f *factory) NewDriver(parameters map[string]interface{}, hardwareResources
 	}
 
 	// Convert output to string for consistent processing
-	var outputStr string
-	if outputInt, ok := parameters[output].(int); ok {
-		outputStr = strconv.Itoa(outputInt)
-	} else if str, ok := parameters[output].(string); ok {
-		outputStr = str
-	} else {
+	outputStr, ok := outputString(parameters[output])
+	if !ok {
 		return nil, fmt.Errorf("output must be int or string, got %T", parameters[output])
 	}
 	parameters[output] = outputStr
@@ -461,13 +479,15 @@ func (f *factory) NewDriver(parameters map[string]interface{}, hardwareResources
 	}
 
 	// Create pin and channel objects for each output
-	for _, outNum := range outputs {
+	for i, outNum := range outputs {
 		driver.pins = append(driver.pins, &pinDriver{
 			driver: driver,
+			index:  i,
 			number: outNum,
 		})
 		driver.channels = append(driver.channels, &channelDriver{
 			driver: driver,
+			index:  i,
 			number: outNum,
 		})
 	}
