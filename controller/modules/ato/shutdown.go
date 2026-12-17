@@ -10,9 +10,10 @@ import (
 // lifecycle operations must complete any unfinished step before replacing
 // the worker. A failed write must never repeat a successful pump command.
 type workerShutdown struct {
-	ato      ATO
-	stopPump bool
-	disable  bool
+	transient bool
+	ato       ATO
+	stopPump  bool
+	disable   bool
 }
 
 func (s *workerShutdown) finish(c *Controller) error {
@@ -22,7 +23,9 @@ func (s *workerShutdown) finish(c *Controller) error {
 		}
 		s.stopPump = false
 	}
-	if s.disable {
+	// A transient command was never armed in storage. Its snapshot
+	// may predate a rename made during the fill.
+	if s.disable && !s.transient {
 		a := s.ato
 		a.Enable = false
 		if err := c.repo.Update(a.ID, a); err != nil {
