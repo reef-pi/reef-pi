@@ -90,6 +90,8 @@ func (p *pin) Set(v float64) error {
 		return err
 	}
 	if resp.StatusCode == 200 {
+		defer resp.Body.Close()
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 		return nil
 	}
 	body, err := p.readBody(resp.Body)
@@ -114,6 +116,8 @@ func (p *pin) Write(b bool) error {
 		return err
 	}
 	if resp.StatusCode == 200 {
+		defer resp.Body.Close()
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 		return nil
 	}
 	body, err := p.readBody(resp.Body)
