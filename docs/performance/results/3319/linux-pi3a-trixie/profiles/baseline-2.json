@@ -1,0 +1,154 @@
+[
+  {
+    "width": 1280,
+    "firstChartMs": 1236.3119799999995,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": false,
+        "clickReturnMs": 26.450269000000844,
+        "eventToFrameMs": 11.200000017881393,
+        "actionMs": 44.98929600000065
+      },
+      {
+        "id": "temperature",
+        "menu": false,
+        "clickReturnMs": 42.10952600000019,
+        "eventToFrameMs": 13.900000005960464,
+        "actionMs": 50.501000000000204
+      },
+      {
+        "id": "ato",
+        "menu": false,
+        "clickReturnMs": 35.11895300000015,
+        "eventToFrameMs": 13.900000005960464,
+        "actionMs": 46.47411499999998
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 34.723801000000094,
+        "eventToFrameMs": 14.700000017881393,
+        "actionMs": 47.34925899999962
+      },
+      {
+        "id": "ph",
+        "menu": false,
+        "clickReturnMs": 35.277500999999575,
+        "eventToFrameMs": 14.400000005960464,
+        "actionMs": 48.14447299999938
+      },
+      {
+        "id": "doser",
+        "menu": false,
+        "clickReturnMs": 36.14023199999974,
+        "eventToFrameMs": 14.400000005960464,
+        "actionMs": 47.84721499999978
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 36.28381099999933,
+        "eventToFrameMs": 14.300000011920929,
+        "actionMs": 47.9941400000007
+      },
+      {
+        "id": "macro",
+        "menu": false,
+        "clickReturnMs": 36.26507599999968,
+        "eventToFrameMs": 14.400000005960464,
+        "actionMs": 47.87575799999922
+      },
+      {
+        "id": "configuration-settings",
+        "menu": false,
+        "clickReturnMs": 35.64553299999989,
+        "eventToFrameMs": 48,
+        "actionMs": 81.50980200000049
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 38.63032000000021,
+        "eventToFrameMs": 14,
+        "actionMs": 46.805607999998756
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "firstChartMs": 1218.3841200000006,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": true,
+        "clickReturnMs": 33.581035999999585,
+        "eventToFrameMs": 17.099999994039536,
+        "actionMs": 68.35480300000017
+      },
+      {
+        "id": "temperature",
+        "menu": false,
+        "clickReturnMs": 31.50904399999854,
+        "eventToFrameMs": 14.300000011920929,
+        "actionMs": 42.14562500000102
+      },
+      {
+        "id": "ato",
+        "menu": false,
+        "clickReturnMs": 34.58241700000144,
+        "eventToFrameMs": 14.699999988079071,
+        "actionMs": 47.2998979999993
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 36.53003599999829,
+        "eventToFrameMs": 14.099999994039536,
+        "actionMs": 47.98969500000021
+      },
+      {
+        "id": "ph",
+        "menu": false,
+        "clickReturnMs": 236.82990299999983,
+        "eventToFrameMs": 14,
+        "actionMs": 247.8774169999997
+      },
+      {
+        "id": "doser",
+        "menu": false,
+        "clickReturnMs": 35.155453999999736,
+        "eventToFrameMs": 14.400000005960464,
+        "actionMs": 48.005253999999695
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 35.42399800000021,
+        "eventToFrameMs": 14.5,
+        "actionMs": 48.18054299999858
+      },
+      {
+        "id": "macro",
+        "menu": false,
+        "clickReturnMs": 36.08703400000013,
+        "eventToFrameMs": 15.100000023841858,
+        "actionMs": 50.83448900000076
+      },
+      {
+        "id": "configuration-settings",
+        "menu": false,
+        "clickReturnMs": 33.99227900000005,
+        "eventToFrameMs": 36.099999994039536,
+        "actionMs": 67.52161700000033
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 33.89349299999958,
+        "eventToFrameMs": 13.899999976158142,
+        "actionMs": 41.97946299999967
+      }
+    ]
+  }
+]

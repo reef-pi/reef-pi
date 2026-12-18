@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "variant": "baseline",
+  "ref": "6.0",
+  "sha": "e5269b69298e1ddb001c854a60c0627ca92ad144",
+  "toolVersions": {
+    "node": "v22.13.1"
+  },
+  "installCommand": "yarn install --frozen-lockfile",
+  "buildCommand": "NODE_OPTIONS=--openssl-legacy-provider yarn build",
+  "generatedAt": "2026-12-18T17:00:29.699Z",
+  "inventory": {
+    "files": [
+      {
+        "path": "assets/css/main.a8bb685f35b64a69dc02.css",
+        "category": "css",
+        "rawBytes": 519247,
+        "gzipBytes": 119810
+      },
+      {
+        "path": "assets/js/469.38a7b7d88aef3ef16488.js",
+        "category": "js",
+        "rawBytes": 12198023,
+        "gzipBytes": 3486280
+      },
+      {
+        "path": "assets/js/main.ba106f4cb7a8b0ec300b.js",
+        "category": "js",
+        "rawBytes": 1706283,
+        "gzipBytes": 364701
+      }
+    ],
+    "totals": {
+      "js": {
+        "files": 2,
+        "rawBytes": 13904306,
+        "gzipBytes": 3850981
+      },
+      "css": {
+        "files": 1,
+        "rawBytes": 519247,
+        "gzipBytes": 119810
+      },
+      "fonts": {
+        "files": 0,
+        "rawBytes": 0,
+        "gzipBytes": 0
+      },
+      "all": {
+        "files": 3,
+        "rawBytes": 14423553,
+        "gzipBytes": 3970791
+      }
+    }
+  }
+}

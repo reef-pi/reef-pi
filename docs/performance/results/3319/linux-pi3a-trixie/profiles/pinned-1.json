@@ -1,0 +1,154 @@
+[
+  {
+    "width": 1280,
+    "firstChartMs": 499.4533110000002,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": false,
+        "clickReturnMs": 19.335173000000395,
+        "eventToFrameMs": 13.599999994039536,
+        "actionMs": 44.51368300000013
+      },
+      {
+        "id": "temperature",
+        "menu": false,
+        "clickReturnMs": 42.152828999999656,
+        "eventToFrameMs": 31.599999994039536,
+        "actionMs": 74.15030399999978
+      },
+      {
+        "id": "ato",
+        "menu": false,
+        "clickReturnMs": 31.049474999999802,
+        "eventToFrameMs": 32,
+        "actionMs": 62.98434300000008
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 31.37109899999996,
+        "eventToFrameMs": 32.39999997615814,
+        "actionMs": 64.40471100000013
+      },
+      {
+        "id": "ph",
+        "menu": false,
+        "clickReturnMs": 32.89763700000003,
+        "eventToFrameMs": 32,
+        "actionMs": 64.65158499999961
+      },
+      {
+        "id": "doser",
+        "menu": false,
+        "clickReturnMs": 32.97969099999955,
+        "eventToFrameMs": 32.19999998807907,
+        "actionMs": 64.83412800000042
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 33.089216000000306,
+        "eventToFrameMs": 32.099999994039536,
+        "actionMs": 64.92722200000026
+      },
+      {
+        "id": "macro",
+        "menu": false,
+        "clickReturnMs": 33.314580000000205,
+        "eventToFrameMs": 31.700000017881393,
+        "actionMs": 64.5946870000007
+      },
+      {
+        "id": "configuration-settings",
+        "menu": false,
+        "clickReturnMs": 33.003084000000854,
+        "eventToFrameMs": 41,
+        "actionMs": 73.65541499999927
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 39.720791000000645,
+        "eventToFrameMs": 35.5,
+        "actionMs": 74.86761200000001
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "firstChartMs": 379.6057099999998,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": false,
+        "clickReturnMs": 17.24537000000055,
+        "eventToFrameMs": 13.299999982118607,
+        "actionMs": 37.828198000001066
+      },
+      {
+        "id": "temperature",
+        "menu": true,
+        "clickReturnMs": 362.4624339999991,
+        "eventToFrameMs": 30.5,
+        "actionMs": 441.0544950000003
+      },
+      {
+        "id": "ato",
+        "menu": true,
+        "clickReturnMs": 364.0604650000005,
+        "eventToFrameMs": 31.599999994039536,
+        "actionMs": 432.30017299999963
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 32.81057499999952,
+        "eventToFrameMs": 32,
+        "actionMs": 64.49712800000088
+      },
+      {
+        "id": "ph",
+        "menu": true,
+        "clickReturnMs": 365.5261609999998,
+        "eventToFrameMs": 31.69999998807907,
+        "actionMs": 431.1224030000012
+      },
+      {
+        "id": "doser",
+        "menu": true,
+        "clickReturnMs": 364.7452839999987,
+        "eventToFrameMs": 31.69999998807907,
+        "actionMs": 431.5138790000001
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 32.52894599999854,
+        "eventToFrameMs": 31.900000005960464,
+        "actionMs": 64.47872300000017
+      },
+      {
+        "id": "macro",
+        "menu": true,
+        "clickReturnMs": 364.9299429999992,
+        "eventToFrameMs": 32.10000002384186,
+        "actionMs": 431.48159999999916
+      },
+      {
+        "id": "configuration-settings",
+        "menu": true,
+        "clickReturnMs": 364.2499260000004,
+        "eventToFrameMs": 36.900000005960464,
+        "actionMs": 435.92159000000174
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 27.711727999998402,
+        "eventToFrameMs": 38.5,
+        "actionMs": 65.80400400000144
+      }
+    ]
+  }
+]

@@ -1,0 +1,1801 @@
+{
+  "schema": "reef-pi.performance-round.v1",
+  "variant": "baseline",
+  "round": 1,
+  "startedAt": "2026-12-18T17:01:16.382Z",
+  "completedAt": "2026-12-18T17:02:20.623Z",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "baseUrl": "http://127.0.0.1:18319",
+    "pageUrl": "http://127.0.0.1:18319/",
+    "origin": "http://127.0.0.1:18319",
+    "clientPlatform": "Linux"
+  },
+  "coldLoad": {
+    "phase": "cold",
+    "durationMs": 1874.7408030000006,
+    "ready": true,
+    "documentReloaded": true,
+    "resources": [
+      {
+        "name": "http://127.0.0.1:18319/assets/js/main.ba106f4cb7a8b0ec300b.js",
+        "initiatorType": "script",
+        "durationMs": 663.7999999821186,
+        "transferSize": 1706583,
+        "encodedBodySize": 1706283,
+        "decodedBodySize": 1706283
+      },
+      {
+        "name": "http://127.0.0.1:18319/assets/js/469.38a7b7d88aef3ef16488.js",
+        "initiatorType": "script",
+        "durationMs": 1642,
+        "transferSize": 12198323,
+        "encodedBodySize": 12198023,
+        "decodedBodySize": 12198023
+      },
+      {
+        "name": "http://127.0.0.1:18319/assets/css/main.a8bb685f35b64a69dc02.css",
+        "initiatorType": "link",
+        "durationMs": 385.09999999403954,
+        "transferSize": 519547,
+        "encodedBodySize": 519247,
+        "decodedBodySize": 519247
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 7.0999999940395355,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/dashboard",
+        "initiatorType": "fetch",
+        "durationMs": 4.699999988079071,
+        "transferSize": 563,
+        "encodedBodySize": 263,
+        "decodedBodySize": 263
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/capabilities",
+        "initiatorType": "fetch",
+        "durationMs": 4.600000023841858,
+        "transferSize": 518,
+        "encodedBodySize": 218,
+        "decodedBodySize": 218
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 5.800000011920929,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 5.299999982118607,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 6.9000000059604645,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 12.199999988079071,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/health_stats",
+        "initiatorType": "fetch",
+        "durationMs": 12,
+        "transferSize": 497,
+        "encodedBodySize": 197,
+        "decodedBodySize": 197
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/drivers",
+        "initiatorType": "fetch",
+        "durationMs": 14.099999994039536,
+        "transferSize": 984,
+        "encodedBodySize": 684,
+        "decodedBodySize": 684
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/inlets",
+        "initiatorType": "fetch",
+        "durationMs": 10.5,
+        "transferSize": 624,
+        "encodedBodySize": 324,
+        "decodedBodySize": 324
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/errors",
+        "initiatorType": "fetch",
+        "durationMs": 11,
+        "transferSize": 303,
+        "encodedBodySize": 3,
+        "decodedBodySize": 3
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/info",
+        "initiatorType": "fetch",
+        "durationMs": 13.800000011920929,
+        "transferSize": 502,
+        "encodedBodySize": 202,
+        "decodedBodySize": 202
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/jacks",
+        "initiatorType": "fetch",
+        "durationMs": 17.80000001192093,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/outlets",
+        "initiatorType": "fetch",
+        "durationMs": 21.099999994039536,
+        "transferSize": 1013,
+        "encodedBodySize": 713,
+        "decodedBodySize": 713
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/analog_inputs",
+        "initiatorType": "fetch",
+        "durationMs": 21.099999994039536,
+        "transferSize": 448,
+        "encodedBodySize": 148,
+        "decodedBodySize": 148
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 21,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/timers",
+        "initiatorType": "fetch",
+        "durationMs": 20,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights",
+        "initiatorType": "fetch",
+        "durationMs": 20.799999982118607,
+        "transferSize": 593,
+        "encodedBodySize": 293,
+        "decodedBodySize": 293
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs",
+        "initiatorType": "fetch",
+        "durationMs": 22.69999998807907,
+        "transferSize": 659,
+        "encodedBodySize": 359,
+        "decodedBodySize": 359
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos",
+        "initiatorType": "fetch",
+        "durationMs": 24.900000005960464,
+        "transferSize": 527,
+        "encodedBodySize": 227,
+        "decodedBodySize": 227
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/doser/pumps",
+        "initiatorType": "fetch",
+        "durationMs": 28.80000001192093,
+        "transferSize": 581,
+        "encodedBodySize": 281,
+        "decodedBodySize": 281
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes",
+        "initiatorType": "fetch",
+        "durationMs": 29.30000001192093,
+        "transferSize": 614,
+        "encodedBodySize": 314,
+        "decodedBodySize": 314
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/macros",
+        "initiatorType": "fetch",
+        "durationMs": 29.200000017881393,
+        "transferSize": 714,
+        "encodedBodySize": 414,
+        "decodedBodySize": 414
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/journal",
+        "initiatorType": "fetch",
+        "durationMs": 29.099999994039536,
+        "transferSize": 387,
+        "encodedBodySize": 87,
+        "decodedBodySize": 87
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": [
+      {
+        "durationMs": 102,
+        "startTimeMs": 1683.800000011921
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "dashboard",
+      "phase": "route",
+      "durationMs": 30.36453999999867,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "equipment",
+      "phase": "route",
+      "durationMs": 41.21212100000048,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 4.300000011920929,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+          "initiatorType": "fetch",
+          "durationMs": 6.0999999940395355,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/atos/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 6.300000011920929,
+          "transferSize": 331,
+          "encodedBodySize": 31,
+          "decodedBodySize": 31
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/lights/1/usage",
+          "initiatorType": "fetch",
+          "durationMs": 6.200000017881393,
+          "transferSize": 443,
+          "encodedBodySize": 143,
+          "decodedBodySize": 143
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/health_stats",
+          "initiatorType": "fetch",
+          "durationMs": 7.0999999940395355,
+          "transferSize": 497,
+          "encodedBodySize": 197,
+          "decodedBodySize": 197
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/dashboard",
+          "initiatorType": "fetch",
+          "durationMs": 6.799999982118607,
+          "transferSize": 563,
+          "encodedBodySize": 263,
+          "decodedBodySize": 263
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 8.199999988079071,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/outlets",
+          "initiatorType": "fetch",
+          "durationMs": 7.800000011920929,
+          "transferSize": 1013,
+          "encodedBodySize": 713,
+          "decodedBodySize": 713
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "temperature",
+      "phase": "route",
+      "durationMs": 31.454482000001008,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "ato",
+      "phase": "route",
+      "durationMs": 31.602600000000166,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/tcs/sensors",
+          "initiatorType": "fetch",
+          "durationMs": 8.299999982118607,
+          "transferSize": 340,
+          "encodedBodySize": 40,
+          "decodedBodySize": 40
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/tcs",
+          "initiatorType": "fetch",
+          "durationMs": 9.400000005960464,
+          "transferSize": 659,
+          "encodedBodySize": 359,
+          "decodedBodySize": 359
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 8.699999988079071,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/tcs/1/read",
+          "initiatorType": "fetch",
+          "durationMs": 8.5,
+          "transferSize": 315,
+          "encodedBodySize": 15,
+          "decodedBodySize": 15
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "lighting",
+      "phase": "route",
+      "durationMs": 30.755395999998655,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/atos",
+          "initiatorType": "fetch",
+          "durationMs": 4.5,
+          "transferSize": 527,
+          "encodedBodySize": 227,
+          "decodedBodySize": 227
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/equipment",
+          "initiatorType": "fetch",
+          "durationMs": 6.100000023841858,
+          "transferSize": 847,
+          "encodedBodySize": 547,
+          "decodedBodySize": 547
+        },
+        {
+          "name": "http://127.0.0.1:18319/api/inlets",
+          "initiatorType": "fetch",
+          "durationMs": 5.699999988079071,
+          "transferSize": 624,
+          "encodedBodySize": 324,
+          "decodedBodySize": 324
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "ph",
+      "phase": "route",
+      "durationMs": 31.44088600000032,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "doser",
+      "phase": "route",
+      "durationMs": 31.11243800000011,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/phprobes",
+          "initiatorType": "fetch",
+          "durationMs": 12.400000005960464,
+          "transferSize": 614,
+          "encodedBodySize": 314,
+          "decodedBodySize": 314
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "timers",
+      "phase": "route",
+      "durationMs": 32.958313000001,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "macro",
+      "phase": "route",
+      "durationMs": 32.36997599999995,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/timers",
+          "initiatorType": "fetch",
+          "durationMs": 5,
+          "transferSize": 504,
+          "encodedBodySize": 204,
+          "decodedBodySize": 204
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    },
+    {
+      "id": "configuration-settings",
+      "phase": "route",
+      "durationMs": 34.1512989999992,
+      "ready": true,
+      "documentReloaded": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:18319/api/macros",
+          "initiatorType": "fetch",
+          "durationMs": 5,
+          "transferSize": 714,
+          "encodedBodySize": 414,
+          "decodedBodySize": 414
+        }
+      ],
+      "failedRequests": [],
+      "longTasks": []
+    }
+  ],
+  "aggregate": {
+    "durationMs": 346.8401219999996,
+    "ready": true,
+    "resources": [
+      {
+        "name": "http://127.0.0.1:18319/api/settings",
+        "initiatorType": "fetch",
+        "durationMs": 7.4000000059604645,
+        "transferSize": 837,
+        "encodedBodySize": 537,
+        "decodedBodySize": 537
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 7.199999988079071,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 12.699999988079071,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11.900000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 12.199999988079071,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/health_stats",
+        "initiatorType": "fetch",
+        "durationMs": 12,
+        "transferSize": 497,
+        "encodedBodySize": 197,
+        "decodedBodySize": 197
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/dashboard",
+        "initiatorType": "fetch",
+        "durationMs": 12.100000023841858,
+        "transferSize": 563,
+        "encodedBodySize": 263,
+        "decodedBodySize": 263
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 8.700000017881393,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/outlets",
+        "initiatorType": "fetch",
+        "durationMs": 9.400000005960464,
+        "transferSize": 1013,
+        "encodedBodySize": 713,
+        "decodedBodySize": 713
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/sensors",
+        "initiatorType": "fetch",
+        "durationMs": 11,
+        "transferSize": 340,
+        "encodedBodySize": 40,
+        "decodedBodySize": 40
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs",
+        "initiatorType": "fetch",
+        "durationMs": 10.900000005960464,
+        "transferSize": 659,
+        "encodedBodySize": 359,
+        "decodedBodySize": 359
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 10.599999994039536,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/read",
+        "initiatorType": "fetch",
+        "durationMs": 10,
+        "transferSize": 316,
+        "encodedBodySize": 16,
+        "decodedBodySize": 16
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos",
+        "initiatorType": "fetch",
+        "durationMs": 5.200000017881393,
+        "transferSize": 527,
+        "encodedBodySize": 227,
+        "decodedBodySize": 227
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 7.9000000059604645,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/inlets",
+        "initiatorType": "fetch",
+        "durationMs": 7.4000000059604645,
+        "transferSize": 624,
+        "encodedBodySize": 324,
+        "decodedBodySize": 324
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes",
+        "initiatorType": "fetch",
+        "durationMs": 8.599999994039536,
+        "transferSize": 614,
+        "encodedBodySize": 314,
+        "decodedBodySize": 314
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/timers",
+        "initiatorType": "fetch",
+        "durationMs": 4.899999976158142,
+        "transferSize": 504,
+        "encodedBodySize": 204,
+        "decodedBodySize": 204
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/macros",
+        "initiatorType": "fetch",
+        "durationMs": 7.300000011920929,
+        "transferSize": 714,
+        "encodedBodySize": 414,
+        "decodedBodySize": 414
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": []
+  },
+  "resources": [
+    {
+      "name": "http://127.0.0.1:18319/assets/js/main.ba106f4cb7a8b0ec300b.js",
+      "initiatorType": "script",
+      "durationMs": 663.7999999821186,
+      "transferSize": 1706583,
+      "encodedBodySize": 1706283,
+      "decodedBodySize": 1706283
+    },
+    {
+      "name": "http://127.0.0.1:18319/assets/js/469.38a7b7d88aef3ef16488.js",
+      "initiatorType": "script",
+      "durationMs": 1642,
+      "transferSize": 12198323,
+      "encodedBodySize": 12198023,
+      "decodedBodySize": 12198023
+    },
+    {
+      "name": "http://127.0.0.1:18319/assets/css/main.a8bb685f35b64a69dc02.css",
+      "initiatorType": "link",
+      "durationMs": 385.09999999403954,
+      "transferSize": 519547,
+      "encodedBodySize": 519247,
+      "decodedBodySize": 519247
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 7.0999999940395355,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 4.699999988079071,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/capabilities",
+      "initiatorType": "fetch",
+      "durationMs": 4.600000023841858,
+      "transferSize": 518,
+      "encodedBodySize": 218,
+      "decodedBodySize": 218
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 5.800000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 5.299999982118607,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 6.9000000059604645,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 12.199999988079071,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 12,
+      "transferSize": 497,
+      "encodedBodySize": 197,
+      "decodedBodySize": 197
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/drivers",
+      "initiatorType": "fetch",
+      "durationMs": 14.099999994039536,
+      "transferSize": 984,
+      "encodedBodySize": 684,
+      "decodedBodySize": 684
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 10.5,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/errors",
+      "initiatorType": "fetch",
+      "durationMs": 11,
+      "transferSize": 303,
+      "encodedBodySize": 3,
+      "decodedBodySize": 3
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/info",
+      "initiatorType": "fetch",
+      "durationMs": 13.800000011920929,
+      "transferSize": 502,
+      "encodedBodySize": 202,
+      "decodedBodySize": 202
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/jacks",
+      "initiatorType": "fetch",
+      "durationMs": 17.80000001192093,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/outlets",
+      "initiatorType": "fetch",
+      "durationMs": 21.099999994039536,
+      "transferSize": 1013,
+      "encodedBodySize": 713,
+      "decodedBodySize": 713
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/analog_inputs",
+      "initiatorType": "fetch",
+      "durationMs": 21.099999994039536,
+      "transferSize": 448,
+      "encodedBodySize": 148,
+      "decodedBodySize": 148
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 21,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 20,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights",
+      "initiatorType": "fetch",
+      "durationMs": 20.799999982118607,
+      "transferSize": 593,
+      "encodedBodySize": 293,
+      "decodedBodySize": 293
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 22.69999998807907,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 24.900000005960464,
+      "transferSize": 527,
+      "encodedBodySize": 227,
+      "decodedBodySize": 227
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/doser/pumps",
+      "initiatorType": "fetch",
+      "durationMs": 28.80000001192093,
+      "transferSize": 581,
+      "encodedBodySize": 281,
+      "decodedBodySize": 281
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 29.30000001192093,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 29.200000017881393,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/journal",
+      "initiatorType": "fetch",
+      "durationMs": 29.099999994039536,
+      "transferSize": 387,
+      "encodedBodySize": 87,
+      "decodedBodySize": 87
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 4.300000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 6.0999999940395355,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 6.300000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 6.200000017881393,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 7.0999999940395355,
+      "transferSize": 497,
+      "encodedBodySize": 197,
+      "decodedBodySize": 197
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 6.799999982118607,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.199999988079071,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/outlets",
+      "initiatorType": "fetch",
+      "durationMs": 7.800000011920929,
+      "transferSize": 1013,
+      "encodedBodySize": 713,
+      "decodedBodySize": 713
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/sensors",
+      "initiatorType": "fetch",
+      "durationMs": 8.299999982118607,
+      "transferSize": 340,
+      "encodedBodySize": 40,
+      "decodedBodySize": 40
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 9.400000005960464,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.699999988079071,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/read",
+      "initiatorType": "fetch",
+      "durationMs": 8.5,
+      "transferSize": 315,
+      "encodedBodySize": 15,
+      "decodedBodySize": 15
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 4.5,
+      "transferSize": 527,
+      "encodedBodySize": 227,
+      "decodedBodySize": 227
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 6.100000023841858,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 5.699999988079071,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 12.400000005960464,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 5,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 5,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/settings",
+      "initiatorType": "fetch",
+      "durationMs": 7.4000000059604645,
+      "transferSize": 837,
+      "encodedBodySize": 537,
+      "decodedBodySize": 537
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 7.199999988079071,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 12.699999988079071,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11.900000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 12.199999988079071,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 12,
+      "transferSize": 497,
+      "encodedBodySize": 197,
+      "decodedBodySize": 197
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/dashboard",
+      "initiatorType": "fetch",
+      "durationMs": 12.100000023841858,
+      "transferSize": 563,
+      "encodedBodySize": 263,
+      "decodedBodySize": 263
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 8.700000017881393,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/outlets",
+      "initiatorType": "fetch",
+      "durationMs": 9.400000005960464,
+      "transferSize": 1013,
+      "encodedBodySize": 713,
+      "decodedBodySize": 713
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/sensors",
+      "initiatorType": "fetch",
+      "durationMs": 11,
+      "transferSize": 340,
+      "encodedBodySize": 40,
+      "decodedBodySize": 40
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs",
+      "initiatorType": "fetch",
+      "durationMs": 10.900000005960464,
+      "transferSize": 659,
+      "encodedBodySize": 359,
+      "decodedBodySize": 359
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 10.599999994039536,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/read",
+      "initiatorType": "fetch",
+      "durationMs": 10,
+      "transferSize": 316,
+      "encodedBodySize": 16,
+      "decodedBodySize": 16
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos",
+      "initiatorType": "fetch",
+      "durationMs": 5.200000017881393,
+      "transferSize": 527,
+      "encodedBodySize": 227,
+      "decodedBodySize": 227
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 7.9000000059604645,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/inlets",
+      "initiatorType": "fetch",
+      "durationMs": 7.4000000059604645,
+      "transferSize": 624,
+      "encodedBodySize": 324,
+      "decodedBodySize": 324
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes",
+      "initiatorType": "fetch",
+      "durationMs": 8.599999994039536,
+      "transferSize": 614,
+      "encodedBodySize": 314,
+      "decodedBodySize": 314
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/timers",
+      "initiatorType": "fetch",
+      "durationMs": 4.899999976158142,
+      "transferSize": 504,
+      "encodedBodySize": 204,
+      "decodedBodySize": 204
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/macros",
+      "initiatorType": "fetch",
+      "durationMs": 7.300000011920929,
+      "transferSize": 714,
+      "encodedBodySize": 414,
+      "decodedBodySize": 414
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/settings",
+      "initiatorType": "fetch",
+      "durationMs": 8.299999982118607,
+      "transferSize": 837,
+      "encodedBodySize": 537,
+      "decodedBodySize": 537
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 103.2999999821186,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 9.5,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 10.900000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 8.900000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 12.699999988079071,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 10.799999982118607,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 10,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 66.5,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 66.40000000596046,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 65.69999998807907,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 68.80000001192093,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 65.19999998807907,
+      "transferSize": 443,
+      "encodedBodySize": 143,
+      "decodedBodySize": 143
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 17.30000001192093,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11.799999982118607,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 11.699999988079071,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 11.599999994039536,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 10.599999994039536,
+      "transferSize": 557,
+      "encodedBodySize": 257,
+      "decodedBodySize": 257
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 95.19999998807907,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11.800000011920929,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 11.900000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 12.400000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 12.100000023841858,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11.199999988079071,
+      "transferSize": 557,
+      "encodedBodySize": 257,
+      "decodedBodySize": 257
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 29,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 12.900000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 12.5,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 12.599999994039536,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 12.300000011920929,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 11.299999982118607,
+      "transferSize": 557,
+      "encodedBodySize": 257,
+      "decodedBodySize": 257
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/me",
+      "initiatorType": "fetch",
+      "durationMs": 63.79999998211861,
+      "transferSize": 307,
+      "encodedBodySize": 7,
+      "decodedBodySize": 7
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/health_stats",
+      "initiatorType": "fetch",
+      "durationMs": 24.80000001192093,
+      "transferSize": 584,
+      "encodedBodySize": 284,
+      "decodedBodySize": 284
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 24.400000005960464,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+      "initiatorType": "fetch",
+      "durationMs": 24.200000017881393,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/atos/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 25.899999976158142,
+      "transferSize": 331,
+      "encodedBodySize": 31,
+      "decodedBodySize": 31
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/equipment",
+      "initiatorType": "fetch",
+      "durationMs": 25.799999982118607,
+      "transferSize": 847,
+      "encodedBodySize": 547,
+      "decodedBodySize": 547
+    },
+    {
+      "name": "http://127.0.0.1:18319/api/lights/1/usage",
+      "initiatorType": "fetch",
+      "durationMs": 24.599999994039536,
+      "transferSize": 671,
+      "encodedBodySize": 371,
+      "decodedBodySize": 371
+    }
+  ],
+  "failedRequests": [],
+  "longTasks": [
+    {
+      "durationMs": 102,
+      "startTimeMs": 1683.800000011921
+    }
+  ],
+  "polling": {
+    "route": "dashboard",
+    "seconds": 60,
+    "resources": [
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 103.2999999821186,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 9.5,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 10.900000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 8.900000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 12.699999988079071,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 10.799999982118607,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 10,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 66.5,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 66.40000000596046,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 65.69999998807907,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 68.80000001192093,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 65.19999998807907,
+        "transferSize": 443,
+        "encodedBodySize": 143,
+        "decodedBodySize": 143
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 17.30000001192093,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11.799999982118607,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 11.699999988079071,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 11.599999994039536,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 10.599999994039536,
+        "transferSize": 557,
+        "encodedBodySize": 257,
+        "decodedBodySize": 257
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 95.19999998807907,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11.800000011920929,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 11.900000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 12.400000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 12.100000023841858,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11.199999988079071,
+        "transferSize": 557,
+        "encodedBodySize": 257,
+        "decodedBodySize": 257
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 29,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 12.900000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 12.5,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 12.599999994039536,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 12.300000011920929,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 11.299999982118607,
+        "transferSize": 557,
+        "encodedBodySize": 257,
+        "decodedBodySize": 257
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/me",
+        "initiatorType": "fetch",
+        "durationMs": 63.79999998211861,
+        "transferSize": 307,
+        "encodedBodySize": 7,
+        "decodedBodySize": 7
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/health_stats",
+        "initiatorType": "fetch",
+        "durationMs": 24.80000001192093,
+        "transferSize": 584,
+        "encodedBodySize": 284,
+        "decodedBodySize": 284
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/tcs/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 24.400000005960464,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/phprobes/1/readings",
+        "initiatorType": "fetch",
+        "durationMs": 24.200000017881393,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/atos/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 25.899999976158142,
+        "transferSize": 331,
+        "encodedBodySize": 31,
+        "decodedBodySize": 31
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/equipment",
+        "initiatorType": "fetch",
+        "durationMs": 25.799999982118607,
+        "transferSize": 847,
+        "encodedBodySize": 547,
+        "decodedBodySize": 547
+      },
+      {
+        "name": "http://127.0.0.1:18319/api/lights/1/usage",
+        "initiatorType": "fetch",
+        "durationMs": 24.599999994039536,
+        "transferSize": 671,
+        "encodedBodySize": 371,
+        "decodedBodySize": 371
+      }
+    ],
+    "failedRequests": [],
+    "longTasks": []
+  },
+  "sampler": {
+    "reference": "../sampler/baseline-1.csv",
+    "rows": 59,
+    "startPid": 11211,
+    "endPid": 11211,
+    "startTicks": 21951590,
+    "endStartTicks": 21951590
+  },
+  "daemon": {
+    "startPid": 11211,
+    "endPid": 11211
+  },
+  "disconnected": false,
+  "valid": true,
+  "errors": []
+}
