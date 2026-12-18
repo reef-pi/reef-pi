@@ -603,8 +603,8 @@
 }
 
 @keyframes reefpi-drawer-in {
-  from { transform: translateX(-1.5rem); opacity: 0.6; }
-  to { transform: none; opacity: 1; }
+  from { opacity: 0.6; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

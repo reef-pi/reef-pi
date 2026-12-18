@@ -135,6 +135,26 @@ test.describe('mobile shell', () => {
     }
   })
 
+  test('UX regression: drawer links are stationary from the first frame', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await new NavBar(page).expectShell()
+    // Freeze the entrance at its first frame instead of racing a wall-clock deadline.
+    await page.addStyleTag({ content: '.reefpi-drawer { animation-play-state: paused !important; }' })
+    await page.getByRole('button', { name: 'More routes' }).click()
+    const drawer = page.getByRole('dialog', { name: 'Navigation drawer' })
+    await expect(drawer).toBeVisible()
+    const link = drawer.getByTestId('smoke-tab-ato')
+    await expect(link).toBeVisible()
+    const initial = await link.boundingBox()
+    await drawer.evaluate(element => element.getAnimations().forEach(animation => animation.finish()))
+    const final = await link.boundingBox()
+    expect(initial.x).toBeCloseTo(final.x)
+    expect(initial.y).toBeCloseTo(final.y)
+    await link.click()
+    await expect(page).toHaveURL(/\/ato$/)
+  })
+
   test('the navigation drawer opens above the Connectors page and its links work', async ({ page, baseURL }) => {
     const api = await createSmokeApi(baseURL)
     try {
