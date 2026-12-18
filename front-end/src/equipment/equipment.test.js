@@ -374,7 +374,7 @@ describe('Equipment ui', () => {
       { id: '2', outlet: '2', name: 'Bar', on: false }
     ]
     const originalEquipment = equipment.map(eq => ({ ...eq }))
-    const component = new RawEquipmentChart({ equipment, fetchEquipment, height: 200 })
+    const component = new RawEquipmentChart({ equipment, fetchEquipment, dispatch: jest.fn(), height: 200 })
 
     component.componentDidMount()
 

@@ -43,17 +43,17 @@ describe('<EquipmentCtrlPanel />', () => {
 
   it('starts polling on mount and clears interval on unmount', () => {
     jest.useFakeTimers()
-    const fetchEquipment = jest.fn()
+    const dispatch = jest.fn()
     const panel = new RawEquipmentCtrlPanel({
       equipment,
       outlets,
-      fetchEquipment
+      dispatch
     })
     panel.componentDidMount()
     jest.advanceTimersByTime(16000)
     panel.componentWillUnmount()
     jest.useRealTimers()
-    expect(fetchEquipment).toHaveBeenCalled()
+    expect(dispatch).toHaveBeenCalledTimes(1)
   })
 
   it('always renders a ToggleSwitch per equipment item', () => {
@@ -74,8 +74,7 @@ describe('<EquipmentCtrlPanel />', () => {
     expect(mapStateToProps({ equipment, outlets })).toEqual({ equipment, outlets })
     const dispatch = jest.fn(action => action)
     const props = mapDispatchToProps(dispatch)
-    props.fetchEquipment()
-    expect(dispatch).toHaveBeenCalledTimes(1)
+    expect(props.dispatch).toBe(dispatch)
   })
 
   it('renders ToggleSwitch per item', () => {

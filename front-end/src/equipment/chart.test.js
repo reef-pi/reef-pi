@@ -71,10 +71,12 @@ describe('Equipment Chart', () => {
 
   it('polls equipment on mount and clears the timer on unmount', () => {
     jest.useFakeTimers()
+    const dispatch = jest.fn()
     const fetchEquipment = jest.fn()
     const chart = new RawEquipmentChart({
       equipment,
       height: 200,
+      dispatch,
       fetchEquipment
     })
 
@@ -82,6 +84,8 @@ describe('Equipment Chart', () => {
     jest.advanceTimersByTime(EQUIPMENT_POLL_INTERVAL_MS)
     chart.componentWillUnmount()
 
-    expect(fetchEquipment).toHaveBeenCalledTimes(2)
+    jest.advanceTimersByTime(EQUIPMENT_POLL_INTERVAL_MS)
+    expect(fetchEquipment).toHaveBeenCalledTimes(1)
+    expect(dispatch).toHaveBeenCalledTimes(1)
   })
 })
