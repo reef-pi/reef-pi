@@ -48,6 +48,7 @@ export function validateEvidence (evidence) {
 
   if (invalidRounds.length > 0) errors.push(`${invalidRounds.length} invalid round(s) remain in evidence`)
 
+  const polling = rounds[0]?.polling
   const expectedRoutes = rounds[0]?.routes?.map(route => route.id).sort() || []
   for (const round of rounds) {
     try {
@@ -69,6 +70,9 @@ export function validateEvidence (evidence) {
     if (round?.metadata?.daemonSha !== evidence?.environment?.daemonSha) errors.push(`mixed daemon metadata in ${round?.variant}:${round?.round}`)
     if (round?.metadata?.seedId !== evidence?.environment?.seedId) errors.push(`mixed seed metadata in ${round?.variant}:${round?.round}`)
     if (!round?.sampler || !Number.isInteger(round.sampler.rows) || round.sampler.rows < 1) errors.push(`missing sampler rows in ${round?.variant}:${round?.round}`)
+    if (round?.polling?.route !== polling?.route || round?.polling?.seconds !== polling?.seconds) {
+      errors.push(`mixed polling route or duration in ${round?.variant}:${round?.round}`)
+    }
     const routes = round?.routes?.map(route => route.id).sort() || []
     if (!sameValues(routes, expectedRoutes)) errors.push(`route set mismatch in ${round?.variant}:${round?.round}`)
   }

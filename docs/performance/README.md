@@ -31,7 +31,7 @@ ssh <pi> sh <workspace>/scripts/performance/target-control.sh validate --workspa
 
 Set `PI_URL` to the disposable daemon's LAN origin on port 8080, `PI_TARGET` to the SSH user and host, `PI_WORKSPACE` to the absolute benchmark directory on the Pi, and `RESULTS` to a fresh local directory. For an existing SSH control connection, export `REEF_PI_SSH_SOCKET` with its absolute socket path.
 
-Each invocation launches a fresh local Chromium browser. Before timing, the runner authenticates through the API and creates the same fixture for both UIs. The fixture uses file-backed PWM and pH drivers in the disposable daemon directory. The cold dashboard measurement disables the browser cache. One discarded warm-up sequence precedes ten timed in-app route transitions. The aggregate sums the ten transition times from a second sequence, excluding the waits for outstanding requests to finish. The Pi sampler runs during the polling dwell. Run the following from the checkout on Linux or macOS.
+Each invocation launches a fresh local Chromium browser. Before timing, the runner authenticates through the API and creates the same fixture for both UIs. The fixture uses file-backed PWM and pH drivers in the disposable daemon directory. The page stays blank until the cache-disabled cold dashboard navigation. The API sign-in and seed are outside the timer. One discarded warm-up sequence precedes ten timed in-app route transitions. The aggregate sums the ten transition times from a second sequence, excluding the waits for outstanding requests to finish. After the second sequence, return to the dashboard and wait for readiness before starting the Pi sampler. The polling dwell records resource requests, failures and long tasks. Keep the dwell duration identical for all rounds. Run the following from the checkout on Linux or macOS.
 
 ```sh
 for round in 1 2 3 4 5; do
@@ -53,7 +53,7 @@ Record `environment.json` with `native: true`, Pi model/architecture/kernel/memo
 npm run perf:report -- --results <absolute-results-directory>
 ```
 
-The report command validates immutable SHAs, five alternating valid rounds per variant, consistent device/browser/daemon/seed metadata, identical route sets, and usable sampler rows. It derives mean/peak normalized CPU and RSS from the raw CSV files, then atomically writes `summary.json` and `report.md`. A material result without a complete disposition prevents final report generation.
+The report command validates immutable SHAs, five alternating valid rounds per variant, consistent device/browser/daemon/seed metadata, identical route sets, matching polling routes and durations, and usable sampler rows. It derives mean/peak normalized CPU and RSS from the raw CSV files, then atomically writes `summary.json` and `report.md`. A material result without a complete disposition prevents final report generation.
 
 Stop the isolated daemon after the last round (or an interrupted run).
 
@@ -74,3 +74,46 @@ bash scripts/performance/run-native-tests.sh "$PI_TARGET"
 ```
 
 The command cross-compiles tests for the target's ARMv7 or ARM64 userspace, copies them over SSH, and runs each suite in a temporary directory. It covers storage, controller utilities, DS18B20 parsing, lighting profiles, and telemetry. It uses the same optional SSH control socket as the browser runner. Sensor parsing uses fixtures. No Go installation is needed on the Pi.
+
+## Trixie repeat and compact navigation profile
+
+The [Trixie run](results/3319/linux-pi3a-trixie/README.md) uses SSH forwarding for the browser as well as sampler control. Keep these results separate from direct LAN runs. The original Buster runner loaded the app before timing and sampled the final Configuration route.
+
+To reproduce the forwarded setup, build the daemon from the candidate checkout with `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.Version=0405cb58" -o reef-pi ./commands`. Before first activation, initialize a fresh disposable database with the development defaults and loopback address. For example, save this as `seed.go` outside the checkout and run `go run /path/to/seed.go` from the candidate module. Copy the resulting new database into the empty target workspace as `data/benchmark.db`. Never reuse an installed database.
+
+```go
+package main
+
+import (
+    "os"
+
+    "github.com/reef-pi/reef-pi/controller/settings"
+    "github.com/reef-pi/reef-pi/controller/storage"
+)
+
+func check(err error) {
+    if err != nil { panic(err) }
+}
+
+func main() {
+    const path = "benchmark.db"
+    f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+    check(err)
+    check(f.Close())
+    db, err := storage.NewStore(path)
+    check(err)
+    defer db.Close()
+    s := settings.DefaultSettings
+    s.Address = "127.0.0.1:18319"
+    c := &s.Capabilities
+    c.DevMode, c.Dashboard, c.Equipment, c.Timers = true, true, true, true
+    c.Lighting, c.Temperature, c.ATO, c.Macro = true, true, true, true
+    c.Doser, c.Ph, c.Camera, c.Journal = true, true, true, true
+    check(db.CreateBucket(storage.ReefPiBucket))
+    check(db.Update(storage.ReefPiBucket, "settings", s))
+}
+```
+
+Forward with `ssh -N -L 127.0.0.1:18319:127.0.0.1:18319 "$PI_TARGET"` in another terminal. Set `PI_URL=http://127.0.0.1:18319` and add `--polling-seconds 60` to each desktop invocation above. Check the listener on the Pi with `ss -lntp`. Only the disposable daemon should be listening on that loopback port.
+
+For supplemental profiles, keep the seeded database. Use the target control command above with `activate` in place of `validate`, wait for HTTP readiness, then run `node front-end/scripts/performance/profile-navigation.mjs` once per build and repetition. Save stdout separately from the main rounds. Stop the daemon between builds. Use a separate candidate artifact directory for the CSS fix. Restore the original candidate directory before any further paired runs. Stop the daemon and close the tunnel when done.

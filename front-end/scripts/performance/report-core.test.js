@@ -48,6 +48,7 @@ function evidence () {
         round: number,
         startedAt: `2026-11-29T00:${String((number - 1) * 2 + (candidate ? 1 : 0)).padStart(2, '0')}:00.000Z`,
         valid: true,
+        polling: { route: 'dashboard', seconds: 60 },
         errors: [],
         environment: {
           userAgent: 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/142.0 Safari/537.36',
@@ -108,6 +109,8 @@ describe('performance evidence validation', () => {
     ['mixed browser', value => { value.rounds[0].metadata.browser = '141.0' }, 'browser'],
     ['mixed daemon', value => { value.rounds[0].metadata.daemonSha = 'c'.repeat(40) }, 'daemon'],
     ['mixed seed', value => { value.rounds[0].metadata.seedId = 'other' }, 'seed'],
+    ['mixed polling duration', value => { value.rounds[1].polling.seconds = 30 }, 'polling'],
+    ['mixed polling route', value => { delete value.rounds[1].polling.route }, 'polling'],
     ['non-alternating timestamps', value => { value.rounds[1].startedAt = '2026-11-28T00:00:00.000Z' }, 'alternating'],
     ['invalid round', value => { value.rounds[0].valid = false; value.rounds[0].errors = ['request failed'] }, 'invalid'],
     ['missing sampler rows', value => { value.rounds[0].sampler.rows = 0 }, 'sampler'],
