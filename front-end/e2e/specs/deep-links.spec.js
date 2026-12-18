@@ -31,6 +31,26 @@ test('UX regression: compact navigation restores focus and fits direct routes', 
     await expect(drawer).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(more).toBeFocused()
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
   }
+})
+
+test('UX regression: desktop active link follows the URL on the first frame', async ({ page }) => {
+  await page.goto('/equipment')
+  const timers = page.getByTestId('smoke-tab-timers')
+  await expect(timers).toBeVisible()
+  await timers.evaluate(link => {
+    link.addEventListener('click', () => {
+      window.firstRouteFrame = new Promise(resolve => {
+        window.requestAnimationFrame(() => resolve({
+          path: window.location.pathname,
+          current: link.getAttribute('aria-current')
+        }))
+      })
+    }, { once: true })
+  })
+  await timers.click()
+  expect(await page.evaluate(() => window.firstRouteFrame)).toEqual({ path: '/timers', current: 'page' })
+  await page.goBack()
+  await expect(page.getByTestId('smoke-tab-equipment')).toHaveAttribute('aria-current', 'page')
 })

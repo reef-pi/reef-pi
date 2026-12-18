@@ -141,7 +141,8 @@ export class RawMainPanel extends React.Component {
     const currentCaps = this.props.capabilities
 
     return (
-      <BrowserRouter>
+      // Routes are eager. Commit the new page and active link with the URL change.
+      <BrowserRouter useTransitions={false}>
         <div id='content' data-testid='smoke-shell-root'>
           <a className='reefpi-skip-link' href='#main-content'>{i18n.t('nav:skip_to_content')}</a>
           <NewShellNav capabilities={currentCaps} status={this.renderStatus} />
