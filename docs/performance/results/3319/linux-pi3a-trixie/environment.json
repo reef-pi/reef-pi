@@ -1,0 +1,18 @@
+{
+  "native": true,
+  "piModel": "Raspberry Pi 3 Model A Plus Rev 1.0",
+  "architecture": "aarch64",
+  "kernel": "6.18.65+rpt-rpi-v8",
+  "memory": "425040 KiB visible",
+  "piOS": "Debian GNU/Linux 13 (trixie)",
+  "clientOS": "Linux 7.0.0-48-generic x86_64",
+  "clientModel": "Linux workstation, 1280 × 720 CSS px",
+  "chromeVersion": "159.0.8154.6",
+  "connection": "Wi-Fi LAN via SSH loopback forward, separate Pi process sampler",
+  "daemonSha": "0405cb589b8b31aeb2154b2c7675ee1cb1db8032",
+  "seedId": "full-smoke-file-drivers-v1",
+  "backgroundServices": "Installed controller left running. Benchmark daemon on loopback only.",
+  "throttlingDuringPreflight": "0x0",
+  "polling": "Dashboard, 60 seconds per round",
+  "limitations": "Forwarded traffic includes SSH overhead. The compact profile uses desktop Chromium, not physical phone hardware."
+}

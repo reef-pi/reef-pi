@@ -42,3 +42,4 @@ The automated benchmark compares two pinned UI builds on one disposable Raspberr
 
 - [Run the benchmark and reproduce the report](performance/README.md)
 - [Read the Pi 3 Model A+ and Linux Chromium measurements](performance/results/3319/linux-pi3a/report.md)
+- [Read the Trixie Pi 3 A+ repeat, polling corrections and compact drawer comparison](performance/results/3319/linux-pi3a-trixie/README.md)

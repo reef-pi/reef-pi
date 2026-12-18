@@ -1,0 +1,154 @@
+[
+  {
+    "width": 1280,
+    "firstChartMs": 406.6023519999999,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": false,
+        "clickReturnMs": 28.662334999999985,
+        "eventToFrameMs": 15.100000023841858,
+        "actionMs": 54.72659100000055
+      },
+      {
+        "id": "temperature",
+        "menu": false,
+        "clickReturnMs": 41.0231219999996,
+        "eventToFrameMs": 32,
+        "actionMs": 73.39917299999979
+      },
+      {
+        "id": "ato",
+        "menu": false,
+        "clickReturnMs": 32.05563799999982,
+        "eventToFrameMs": 32,
+        "actionMs": 63.576522999999725
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 32.48506499999985,
+        "eventToFrameMs": 31.5,
+        "actionMs": 63.867919999999685
+      },
+      {
+        "id": "ph",
+        "menu": false,
+        "clickReturnMs": 32.732530000000224,
+        "eventToFrameMs": 32.099999994039536,
+        "actionMs": 64.86297899999954
+      },
+      {
+        "id": "doser",
+        "menu": false,
+        "clickReturnMs": 32.63067899999987,
+        "eventToFrameMs": 31.900000005960464,
+        "actionMs": 64.39805700000034
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 32.59945999999945,
+        "eventToFrameMs": 31.5,
+        "actionMs": 63.9946689999997
+      },
+      {
+        "id": "macro",
+        "menu": false,
+        "clickReturnMs": 32.55145999999968,
+        "eventToFrameMs": 32.29999998211861,
+        "actionMs": 64.54735599999913
+      },
+      {
+        "id": "configuration-settings",
+        "menu": false,
+        "clickReturnMs": 32.251948000000084,
+        "eventToFrameMs": 40.79999998211861,
+        "actionMs": 72.82049499999994
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 39.78002699999979,
+        "eventToFrameMs": 35.900000005960464,
+        "actionMs": 75.05956100000003
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "firstChartMs": 366.79409900000064,
+    "routes": [
+      {
+        "id": "equipment",
+        "menu": false,
+        "clickReturnMs": 14.676948000000266,
+        "eventToFrameMs": 13.5,
+        "actionMs": 35.819038999999975
+      },
+      {
+        "id": "temperature",
+        "menu": true,
+        "clickReturnMs": 29.087594999999055,
+        "eventToFrameMs": 31.5,
+        "actionMs": 108.39447800000016
+      },
+      {
+        "id": "ato",
+        "menu": true,
+        "clickReturnMs": 30.95073500000035,
+        "eventToFrameMs": 31.69999998807907,
+        "actionMs": 97.35211700000036
+      },
+      {
+        "id": "lighting",
+        "menu": false,
+        "clickReturnMs": 33.39290299999993,
+        "eventToFrameMs": 32.099999994039536,
+        "actionMs": 65.02596900000026
+      },
+      {
+        "id": "ph",
+        "menu": true,
+        "clickReturnMs": 30.984889000001203,
+        "eventToFrameMs": 31.80000001192093,
+        "actionMs": 99.25788599999942
+      },
+      {
+        "id": "doser",
+        "menu": true,
+        "clickReturnMs": 31.231111000000965,
+        "eventToFrameMs": 31.900000005960464,
+        "actionMs": 96.91451499999857
+      },
+      {
+        "id": "timers",
+        "menu": false,
+        "clickReturnMs": 32.40113999999994,
+        "eventToFrameMs": 31.80000001192093,
+        "actionMs": 64.18181299999924
+      },
+      {
+        "id": "macro",
+        "menu": true,
+        "clickReturnMs": 31.758151999998518,
+        "eventToFrameMs": 31.599999994039536,
+        "actionMs": 96.9014900000002
+      },
+      {
+        "id": "configuration-settings",
+        "menu": true,
+        "clickReturnMs": 31.67376400000103,
+        "eventToFrameMs": 37,
+        "actionMs": 103.42896199999996
+      },
+      {
+        "id": "dashboard",
+        "menu": false,
+        "clickReturnMs": 27.769830000001093,
+        "eventToFrameMs": 35.599999994039536,
+        "actionMs": 62.89554700000008
+      }
+    ]
+  }
+]

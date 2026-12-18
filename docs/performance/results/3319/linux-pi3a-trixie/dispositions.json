@@ -1,0 +1,27 @@
+{
+  "bundle:fonts:gzip": {
+    "status": "accepted",
+    "reason": "Offline typography is intentional. The fonts already use Unicode subsets. Only the Latin Manrope subset was requested during cold startup.",
+    "evidence": "artifacts/candidate.json and candidate coldLoad.resources"
+  },
+  "bundle:fonts:raw": {
+    "status": "accepted",
+    "reason": "Keep the four variable font subsets for offline use. The entire asset inventory is smaller than 6.0 even with these files.",
+    "evidence": "artifacts/baseline.json and artifacts/candidate.json"
+  },
+  "polling:cpu-mean": {
+    "status": "split",
+    "reason": "Both medians are below 0.15% normalized CPU. Development temperature simulation refreshes equipment every five seconds alongside the saved panel. Share the equipment poll with the panel while preserving freshness when the temperature tile is absent.",
+    "evidence": "sampler/*.csv and rounds/*.json polling.resources"
+  },
+  "route-sequence": {
+    "status": "split",
+    "reason": "The desktop sequence remains slower. Profile shell render commits and defer chart work outside the active route. The compact drawer fix addresses a separate delay.",
+    "evidence": "rounds/*.json aggregate.durationMs and profiles/"
+  },
+  "polling:cpu-peak": {
+    "status": "split",
+    "reason": "Compare the peak again after consolidating duplicate equipment GETs. One-second samples on a four-core Pi are quantized by process ticks.",
+    "evidence": "sampler/*.csv and rounds/*.json polling.resources"
+  }
+}

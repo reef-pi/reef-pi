@@ -103,7 +103,7 @@ describe('desktop performance measurement', () => {
       const environment = input.environment;
       let navigation = 0;
       const browser = {
-        environment: async () => environment,
+        environment: async () => ({ ...environment, pageUrl: navigation ? environment.pageUrl : 'about:blank' }),
         setCacheDisabled: async value => { calls.push(['cache', value]) },
         navigate: async (route, options) => {
           calls.push(['navigate', route.id, options.phase]);
@@ -149,7 +149,7 @@ describe('desktop performance measurement', () => {
     expect(result.round.coldLoad.durationMs).toBe(10)
     expect(result.round.resources.length).toBeGreaterThan(0)
     expect(result.round.longTasks).toEqual([{ durationMs: 55 }])
-    expect(result.round.polling.seconds).toBe(30)
+    expect(result.round.polling).toMatchObject({ route: 'dashboard', seconds: 30 })
     expect(result.round.sampler.reference).toBe('sampler/baseline-1.csv')
     expect(result.round.valid).toBe(true)
 
@@ -162,11 +162,30 @@ describe('desktop performance measurement', () => {
     expect(result.calls.filter(call => call[2] === 'route')).toHaveLength(2)
     expect(result.calls.filter(call => call[0] === 'aggregate')).toHaveLength(1)
     expect(result.calls.filter(call => call[0] === 'poll')).toEqual([['poll', 30]])
-    expect(result.calls.slice(-3)).toEqual([
+    expect(result.calls.slice(-4)).toEqual([
+      ['navigate', 'dashboard', 'polling'],
       ['sampler-start', 30],
       ['poll', 30],
       ['sampler-finish', 'sample']
     ])
+  })
+
+  it('never starts sampling when the dashboard return fails', () => {
+    const message = runCore(`
+      const browser = {
+        environment: async () => input,
+        setCacheDisabled: async () => {},
+        navigate: async (_, { phase }) => ({ ready: phase !== 'polling' }),
+        measureSequence: async () => ({ ready: true })
+      };
+      try {
+        await core.measureRound({
+          browser, baseUrl: input.baseUrl, variant: 'candidate', round: 1, pollingSeconds: 60,
+          remoteSampler: { start: () => { throw new Error('unexpected sampler start') } }
+        })
+      } catch (error) { return error.message }
+    `, validRound().environment)
+    expect(message).toMatch(/dashboard is not ready/i)
   })
 
   it('writes atomically and refuses to overwrite a duplicate variant/round output', () => {

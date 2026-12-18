@@ -130,7 +130,6 @@ export async function measureRound ({
     }
   }
 
-  const environment = validateEnvironment({ ...(await browser.environment()), baseUrl })
   const evidence = { resources: [], failedRequests: [], longTasks: [] }
   const startedAt = now()
 
@@ -141,6 +140,7 @@ export async function measureRound ({
   } finally {
     await browser.setCacheDisabled(false)
   }
+  const environment = validateEnvironment({ ...(await browser.environment()), baseUrl })
   appendEvidence(evidence, coldLoad)
 
   for (const route of routes) await browser.navigate(route, { phase: 'warmup' })
@@ -155,6 +155,9 @@ export async function measureRound ({
   const aggregate = await browser.measureSequence(routes)
   appendEvidence(evidence, aggregate)
 
+  const dashboard = await browser.navigate(routes[0], { phase: 'polling' })
+  if (!dashboard.ready) throw new Error('Dashboard is not ready for polling')
+  appendEvidence(evidence, dashboard)
   const samplerToken = await remoteSampler.start(pollingSeconds)
   const polling = await browser.poll(pollingSeconds)
   const sampler = await remoteSampler.finish(samplerToken)
@@ -173,7 +176,7 @@ export async function measureRound ({
     resources: evidence.resources,
     failedRequests: evidence.failedRequests,
     longTasks: evidence.longTasks,
-    polling: { seconds: pollingSeconds, ...polling },
+    polling: { route: routes[0].id, seconds: pollingSeconds, ...polling },
     sampler,
     daemon,
     disconnected: !browser.isConnected()

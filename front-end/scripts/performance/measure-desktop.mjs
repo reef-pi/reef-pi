@@ -25,7 +25,7 @@ const usage = `Usage: node front-end/scripts/performance/measure-desktop.mjs \\
   --target <ssh-alias> \\
   --target-workspace <absolute-path> [--polling-seconds <seconds>]
 
-The browser must load --base-url directly over the LAN. CDP and SSH are control-plane connections only.`
+Use a disposable Pi origin. Record direct LAN and SSH-forwarded runs separately.`
 
 function parseArguments (argv) {
   const options = { pollingSeconds: 30 }
@@ -168,7 +168,7 @@ async function createBrowserAdapter (browser, page, baseUrl) {
     }
   })
 
-  async function navigate (route, { phase }) {
+  function observeFailures () {
     const failedRequests = []
     const onRequestFailed = request => failedRequests.push({
       url: request.url(),
@@ -188,6 +188,17 @@ async function createBrowserAdapter (browser, page, baseUrl) {
     }
     page.on('requestfailed', onRequestFailed)
     page.on('response', onResponse)
+    return {
+      failedRequests,
+      stop () {
+        page.off('requestfailed', onRequestFailed)
+        page.off('response', onResponse)
+      }
+    }
+  }
+
+  async function navigate (route, { phase }) {
+    const { failedRequests, stop } = observeFailures()
 
     try {
       const documentStart = await page.evaluate(() => {
@@ -229,8 +240,7 @@ async function createBrowserAdapter (browser, page, baseUrl) {
         longTasks: pageEvidence.longTasks
       }
     } finally {
-      page.off('requestfailed', onRequestFailed)
-      page.off('response', onResponse)
+      stop()
     }
   }
 
@@ -250,20 +260,31 @@ async function createBrowserAdapter (browser, page, baseUrl) {
       }
     },
     async poll (seconds) {
-      const before = await page.evaluate(() => performance.getEntriesByType('resource').length)
-      await page.waitForTimeout(seconds * 1000)
-      const resources = await page.evaluate(start => performance.getEntriesByType('resource').slice(start).map(entry => entry.toJSON()), before)
-      return { resources: collectEntryEvidence(resources), failedRequests: [], longTasks: [] }
+      const { failedRequests, stop } = observeFailures()
+      try {
+        await page.evaluate(() => {
+          performance.clearResourceTimings()
+          globalThis.__reefPiLongTasks = []
+        })
+        await page.waitForTimeout(seconds * 1000)
+        const { resources, longTasks } = await page.evaluate(() => ({
+          resources: performance.getEntriesByType('resource').map(entry => entry.toJSON()),
+          longTasks: globalThis.__reefPiLongTasks
+        }))
+        return { resources: collectEntryEvidence(resources), failedRequests, longTasks }
+      } finally {
+        stop()
+      }
     },
     isConnected: () => browser.isConnected()
   }
 }
 
-async function ensureAuthenticatedAndSeeded (page, baseUrl) {
+async function ensureAuthenticatedAndSeeded (request) {
   const deadline = Date.now() + 30000
   while (true) {
     try {
-      const probe = await page.request.get('/', { timeout: 2000 })
+      const probe = await request.get('/', { timeout: 2000 })
       if (probe.ok()) break
     } catch (error) {
       if (Date.now() >= deadline) throw error
@@ -271,10 +292,9 @@ async function ensureAuthenticatedAndSeeded (page, baseUrl) {
     if (Date.now() >= deadline) throw new Error('Benchmark HTTP server did not become ready')
     await new Promise(resolve => setTimeout(resolve, 250))
   }
-  const response = await page.request.post('/auth/signin', { data: { user: 'reef-pi', password: 'reef-pi' } })
+  const response = await request.post('/auth/signin', { data: { user: 'reef-pi', password: 'reef-pi' } })
   if (!response.ok()) throw new Error(`Benchmark sign-in failed: ${response.status()}`)
-  await seedFullSmokeConfiguration(page.request, { fileDrivers: true })
-  await page.goto(baseUrl, { waitUntil: 'networkidle' })
+  await seedFullSmokeConfiguration(request, { fileDrivers: true })
 }
 
 async function assertOutputAvailable (output, variant, round) {
@@ -310,7 +330,7 @@ try {
   try {
     const context = await browser.newContext({ baseURL: options.baseUrl })
     const page = await context.newPage()
-    await ensureAuthenticatedAndSeeded(page, options.baseUrl)
+    await ensureAuthenticatedAndSeeded(context.request)
     const daemon = { startPid: null, endPid: null }
     const adapter = await createBrowserAdapter(browser, page, options.baseUrl)
     const remoteSampler = createRemoteSampler({
