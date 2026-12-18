@@ -125,6 +125,21 @@ describe('design-system dashboard tiles', () => {
     })
   })
 
+  it.each([
+    [30_000, 'current'],
+    [30_001, 'stale']
+  ])('marks a %i ms old pH reading as %s with a 15-second period', (age, state) => {
+    useTimeSeries.mockReturnValueOnce({
+      points: [{ t: Date.now() - age, v: 8.2 }],
+      loading: false,
+      error: null,
+      refetch: jest.fn()
+    })
+
+    const html = renderToStaticMarkup(<PhTile period={15} />)
+    expect(html).toContain(`data-state="${state}"`)
+  })
+
   it('shows configured units and thresholds with tabular numerals', () => {
     useTimeSeries.mockReturnValueOnce({
       points: [{ t: Date.now() - 1000, v: 25.4 }],
