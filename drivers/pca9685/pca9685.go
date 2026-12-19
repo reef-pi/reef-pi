@@ -12,6 +12,8 @@ const (
 	clockFreq        = 25000000
 	pwmControlPoints = 4096
 	mode1RegAddr     = 0x00
+	mode1Sleep       = 0x10
+	mode1Restart     = 0x80
 	preScaleRegAddr  = 0xFE
 	pwm0OnLowReg     = 0x6
 	defaultFreq      = 490
@@ -32,8 +34,9 @@ func New(addr byte, bus i2c.Bus) *PCA9685 {
 }
 
 func (p *PCA9685) mode1Reg() (byte, error) {
-	mode1Reg := make([]byte, 1)
-	return mode1Reg[0], p.bus.WriteToReg(p.addr, mode1RegAddr, mode1Reg)
+	var mode [1]byte
+	err := p.bus.ReadFromReg(p.addr, mode1RegAddr, mode[:])
+	return mode[0], err
 }
 
 // Set the sleep flag on the PCA. This will shut down the oscillators.
@@ -43,15 +46,11 @@ func (p *PCA9685) Sleep() error {
 		return err
 	}
 
-	sleepmode := (mode1Reg & 0x7F) | 0x10 // Mask restart bit and set sleep bit
+	sleepmode := mode1Reg&^mode1Restart | mode1Sleep
 	return p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{sleepmode})
 }
 
 func (p *PCA9685) Wake() error {
-	mode1Reg, err := p.mode1Reg()
-	if err != nil {
-		return err
-	}
 	if err := p.Sleep(); err != nil {
 		return err
 	}
@@ -62,21 +61,23 @@ func (p *PCA9685) Wake() error {
 	if err := p.bus.WriteToReg(p.addr, preScaleRegAddr, []byte{preScaleValue}); err != nil {
 		return err
 	}
-	wakeMode := mode1Reg & 0xEF
-	if (mode1Reg & 0x80) == 0x80 {
-		if err := p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{wakeMode}); err != nil {
-			return err
-		}
-		time.Sleep(500 * time.Microsecond)
-	}
-
-	restartOpCode := wakeMode | 0x80
-	if err := p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{restartOpCode}); err != nil {
+	// Sleeping active channels can latch RESTART. Read it after entering
+	// sleep, then wake without acknowledging this write-one-to-clear bit.
+	mode, err := p.mode1Reg()
+	if err != nil {
 		return err
 	}
-
-	newmode := ((mode1Reg | 0x01) & 0xDF)
-	return p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{newmode})
+	awake := mode &^ (mode1Sleep | mode1Restart)
+	if err := p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{awake}); err != nil {
+		return err
+	}
+	// NXP PCA9685 section 7.3.1.1 requires oscillator stabilization
+	// before restart or subsequent PWM access.
+	time.Sleep(500 * time.Microsecond)
+	if mode&mode1Restart != 0 {
+		return p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{awake | mode1Restart})
+	}
+	return nil
 }
 
 func (p *PCA9685) SetPwm(channel int, onTime, offTime uint16) error {
