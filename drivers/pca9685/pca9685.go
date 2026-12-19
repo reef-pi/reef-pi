@@ -1,6 +1,8 @@
 package pca9685
 
 import (
+	"errors"
+	"fmt"
 	"log"
 	"math"
 	"time"
@@ -103,11 +105,14 @@ func (p *PCA9685) SetPwm(channel int, onTime, offTime uint16) error {
 }
 
 func (p *PCA9685) Close() error {
-	// Clear all channels to full off
-	for regAddr := 0x06; regAddr < 0x50; regAddr += 4 {
-		if err := p.bus.WriteToReg(p.addr, byte(regAddr), []byte{0x00, 0x00, 0x00, 0x10}); err != nil {
-			return err
+	// Address each LEDn_OFF_H directly, independent of MODE1 auto-increment.
+	// A failed transfer must not prevent shutdown of the remaining outputs.
+	var failures []error
+	for channel := 0; channel < 16; channel++ {
+		offHigh := byte(pwm0OnLowReg + 4*channel + 3)
+		if err := p.bus.WriteToReg(p.addr, offHigh, []byte{0x10}); err != nil {
+			failures = append(failures, fmt.Errorf("pca9685: full off channel %d: %w", channel, err))
 		}
 	}
-	return nil
+	return errors.Join(failures...)
 }

@@ -50,7 +50,7 @@ type pca9685Driver struct {
 }
 
 func (p *pca9685Driver) Close() error {
-	// Close the driver (will clear all registers)
+	// Request full off on all channels before sleeping
 	if err := p.hwDriver.Close(); err != nil {
 		return err
 	}
