@@ -82,7 +82,7 @@ pi_deb: common_deb
 
 .PHONY: x86_deb
 x86_deb: common_deb
-	bundle exec fpm -t deb -s dir -a all -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 # Internal helper: populate dist/ from a pre-built ui/ and bin/reef-pi. Called by
 # common_deb (via prerequisites) and pi_deb_prebuilt/x86_deb_prebuilt.
@@ -100,7 +100,7 @@ pi_deb_prebuilt: _dist_layout
 
 .PHONY: x86_deb_prebuilt
 x86_deb_prebuilt: _dist_layout
-	bundle exec fpm -t deb -s dir -a all -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: clean
 clean:

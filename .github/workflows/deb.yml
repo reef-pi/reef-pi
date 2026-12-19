@@ -110,6 +110,7 @@ jobs:
       - name: Rename deb package
         run: |
           VERSION=$(git describe --always --tags)
+          sh build/check-deb-arch.sh "reef-pi-${VERSION}.deb"
           mv reef-pi-${VERSION}.deb reef-pi-${VERSION}-${{ matrix.target }}.deb
       - name: "Upload ${{ matrix.target }} deb package"
         uses: actions/upload-artifact@v7
