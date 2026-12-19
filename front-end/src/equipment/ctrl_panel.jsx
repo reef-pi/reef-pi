@@ -3,7 +3,8 @@ import { fetchEquipment } from '../redux/actions/equipment'
 import { connect } from 'react-redux'
 import ToggleSwitch from '../../design-system/ui_kits/reef-pi-app/primitives/ToggleSwitch'
 import { useEquipmentToggle } from '../../design-system/ui_kits/reef-pi-app/hooks/useEquipmentToggle'
-import { controlEquipment, EQUIPMENT_POLL_INTERVAL_MS, sortEquipment } from './utils'
+import { watchEquipment } from './polling'
+import { controlEquipment, sortEquipment } from './utils'
 
 const panelStyle = {
   display: 'grid',
@@ -46,11 +47,11 @@ function PendingEquipmentToggle ({ item, dispatch }) {
 
 export class RawEquipmentCtrlPanel extends React.Component {
   componentDidMount () {
-    this.timer = window.setInterval(this.props.fetchEquipment, EQUIPMENT_POLL_INTERVAL_MS)
+    this.stopPolling = watchEquipment(this.props.dispatch)
   }
 
   componentWillUnmount () {
-    window.clearInterval(this.timer)
+    this.stopPolling()
   }
 
   render () {
@@ -81,7 +82,6 @@ export const mapStateToProps = state => {
 
 export const mapDispatchToProps = dispatch => {
   return {
-    fetchEquipment: () => dispatch(fetchEquipment()),
     dispatch
   }
 }

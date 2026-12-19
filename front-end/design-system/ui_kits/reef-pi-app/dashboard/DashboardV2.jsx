@@ -162,7 +162,7 @@ export default function DashboardV2 ({
   phProbes,
   atos,
   onToggle,
-  refreshEquipment,
+  watchEquipment,
   onConfigure,
   sseEndpoint,
   globalRange,
@@ -245,7 +245,7 @@ export default function DashboardV2 ({
                   critical={configuredRange(temperatureController?.chart?.ymin, temperatureController?.chart?.ymax)}
                   period={temperatureController?.period}
                   alert={tempAlert}
-                  refreshEquipment={refreshEquipment}
+                  watchEquipment={watchEquipment}
                 />
               </div>
             </div>
@@ -294,7 +294,7 @@ DashboardV2.propTypes = {
   phProbes: PropTypes.array,
   atos: PropTypes.array,
   onToggle: PropTypes.func,
-  refreshEquipment: PropTypes.func,
+  watchEquipment: PropTypes.func,
   onConfigure: PropTypes.func,
   sseEndpoint: PropTypes.string,
   globalRange: PropTypes.string,

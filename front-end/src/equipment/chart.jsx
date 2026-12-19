@@ -3,7 +3,7 @@ import { ResponsiveContainer, Tooltip, XAxis, BarChart, Bar } from 'recharts'
 import { fetchEquipment } from '../redux/actions/equipment'
 import { connect } from 'react-redux'
 import i18next from 'i18next'
-import { EQUIPMENT_POLL_INTERVAL_MS } from './utils'
+import { watchEquipment } from './polling'
 
 const chartContainerStyle = {
   display: 'grid',
@@ -39,11 +39,11 @@ class CustomToolTip extends React.Component {
 export class RawEquipmentChart extends React.Component {
   componentDidMount () {
     this.props.fetchEquipment()
-    this.timer = window.setInterval(this.props.fetchEquipment, EQUIPMENT_POLL_INTERVAL_MS)
+    this.stopPolling = watchEquipment(this.props.dispatch)
   }
 
   componentWillUnmount () {
-    window.clearInterval(this.timer)
+    this.stopPolling()
   }
 
   render () {
@@ -79,6 +79,7 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => {
   return {
+    dispatch,
     fetchEquipment: () => dispatch(fetchEquipment())
   }
 }

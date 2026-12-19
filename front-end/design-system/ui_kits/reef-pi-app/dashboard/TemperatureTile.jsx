@@ -25,20 +25,22 @@ function alertRelTime (ts) {
   return Math.floor(s / 3600) + 'h'
 }
 
-export default function TemperatureTile ({ metric = 'temperature.display', unit = '', label = '', safe, warn, critical, period = 60, alert, onAlertClick, refreshEquipment }) {
+export default function TemperatureTile ({ metric = 'temperature.display', unit = '', label = '', safe, warn, critical, period = 60, alert, onAlertClick, watchEquipment }) {
   const [range, setRange] = useState('1d')
   const [hoverValue, setHoverValue] = useState(null)
 
   const { points, loading, error, refetch } = useTimeSeries({ metric, range, maxPoints: 120 })
 
   useEffect(() => {
-    if (!refreshEquipment) return
-    const timer = setInterval(() => {
-      refetch()
-      refreshEquipment()
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [refetch, refreshEquipment])
+    if (!watchEquipment) return
+    const interval = 5000
+    const stopPolling = watchEquipment(interval)
+    const timer = setInterval(refetch, interval)
+    return () => {
+      clearInterval(timer)
+      stopPolling()
+    }
+  }, [refetch, watchEquipment])
 
   const latest = points.length ? points[points.length - 1].v : null
   const display = hoverValue !== null ? hoverValue : latest
@@ -283,6 +285,6 @@ TemperatureTile.propTypes = {
   critical: PropTypes.arrayOf(PropTypes.number),
   period: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   alert: PropTypes.shape({ severity: PropTypes.string, message: PropTypes.string, at: PropTypes.number }),
-  refreshEquipment: PropTypes.func,
+  watchEquipment: PropTypes.func,
   onAlertClick: PropTypes.func
 }

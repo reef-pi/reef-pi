@@ -1,5 +1,6 @@
 import React from 'react'
-import { fetchEquipment, updateEquipment } from 'redux/actions/equipment'
+import { watchEquipment } from 'equipment/polling'
+import { updateEquipment } from 'redux/actions/equipment'
 import { connect } from 'react-redux'
 import Config from './config'
 import SavedCharts from './saved_charts'
@@ -64,7 +65,7 @@ export class RawDashboardMain extends React.Component {
         phProbes={this.props.phProbes}
         atos={this.props.atos}
         onToggle={this.handleEquipmentToggle}
-        refreshEquipment={this.props.devMode ? this.props.fetchEquipment : undefined}
+        watchEquipment={this.props.devMode ? this.props.watchEquipment : undefined}
         onConfigure={this.handleToggle}
         sseEndpoint='/api/alerts'
       >
@@ -94,7 +95,7 @@ export const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
   return {
     fetchDashboard: () => dispatch(fetchDashboard()),
-    fetchEquipment: () => dispatch(fetchEquipment()),
+    watchEquipment: interval => watchEquipment(dispatch, interval),
     updateEquipment: (id, payload) => dispatch(updateEquipment(id, payload))
   }
 }
