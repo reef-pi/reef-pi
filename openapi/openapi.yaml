@@ -3081,6 +3081,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Driver shutdown failed and the driver was retained
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/outlets:
     get:
       operationId: listOutlets
