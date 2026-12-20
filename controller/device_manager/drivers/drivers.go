@@ -182,7 +182,9 @@ func (d *Drivers) Delete(id string) error {
 	defer d.Unlock()
 	driver, ok := d.drivers[id]
 	if ok {
-		driver.Close()
+		if err := driver.Close(); err != nil {
+			return fmt.Errorf("close driver %s before deletion: %w", id, err)
+		}
 		delete(d.drivers, id)
 	}
 	return d.store.delete(id)
