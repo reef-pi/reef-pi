@@ -2,6 +2,7 @@ package drivers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -174,6 +175,9 @@ func (d *Drivers) Update(id string, d1 Driver) error {
 	return d.store.update(id, d1)
 }
 
+// ErrDriverShutdown means deletion stopped because Close failed.
+var ErrDriverShutdown = errors.New("failed to close driver")
+
 func (d *Drivers) Delete(id string) error {
 	if id == _rpi {
 		return fmt.Errorf("rpi driver is readonly")
@@ -183,7 +187,7 @@ func (d *Drivers) Delete(id string) error {
 	driver, ok := d.drivers[id]
 	if ok {
 		if err := driver.Close(); err != nil {
-			return fmt.Errorf("close driver %s before deletion: %w", id, err)
+			return fmt.Errorf("%w %s: %w", ErrDriverShutdown, id, err)
 		}
 		delete(d.drivers, id)
 	}

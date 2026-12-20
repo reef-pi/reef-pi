@@ -1882,6 +1882,9 @@ func (s *ReefPiServer) DeleteDriver(_ context.Context, request gen.DeleteDriverR
 		return gen.DeleteDriver401JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	if err := s.drivers.Delete(request.Id); err != nil {
+		if errors.Is(err, drivers.ErrDriverShutdown) {
+			return gen.DeleteDriver500JSONResponse{Message: "Driver shutdown failed. The driver was not deleted."}, nil
+		}
 		if isNotFound(err) {
 			return gen.DeleteDriver404JSONResponse{Message: err.Error()}, nil
 		}
