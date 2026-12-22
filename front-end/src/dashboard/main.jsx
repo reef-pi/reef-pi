@@ -6,6 +6,7 @@ import Config from './config'
 import SavedCharts from './saved_charts'
 import { fetchDashboard } from 'redux/actions/dashboard'
 import i18n from 'utils/i18n'
+import controllerName from 'utils/controllerName'
 import DashboardV2 from '../../design-system/ui_kits/reef-pi-app/dashboard/DashboardV2'
 import { buildEquipmentPayload } from 'equipment/utils'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
@@ -59,6 +60,7 @@ export class RawDashboardMain extends React.Component {
 
     return (
       <DashboardV2
+        displayName={this.props.displayName}
         capabilities={this.props.capabilities}
         equipment={equipmentStripItems(this.props.equipment)}
         temperatureControllers={this.props.temperatureControllers}
@@ -77,6 +79,7 @@ export class RawDashboardMain extends React.Component {
 
 export const mapStateToProps = state => {
   return {
+    displayName: controllerName(state.info),
     config: state.dashboard,
     capabilities: {
       temperature: state.capabilities?.temperature,

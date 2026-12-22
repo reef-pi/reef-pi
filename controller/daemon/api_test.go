@@ -310,3 +310,33 @@ func TestAPI(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestInfoReflectsSavedControllerName(t *testing.T) {
+	r := newHTTPCompositionTestReefPi(t)
+	r.settings.Capabilities = settings.Capabilities{Configuration: true}
+	if err := r.loadSubsystems(); err != nil {
+		t.Fatal(err)
+	}
+	router := chi.NewRouter()
+	r.AuthenticatedAPI(router)
+	updated := r.settings
+	updated.Name = "Freshwater <A> & B"
+	body, err := json.Marshal(updated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save := httptest.NewRecorder()
+	router.ServeHTTP(save, httptest.NewRequest(http.MethodPost, "/api/settings", bytes.NewReader(body)))
+	if save.Code != http.StatusOK {
+		t.Fatalf("save returned %d: %s", save.Code, save.Body)
+	}
+	info := httptest.NewRecorder()
+	router.ServeHTTP(info, httptest.NewRequest(http.MethodGet, "/api/info", nil))
+	var summary struct{ Name string }
+	if err := json.Unmarshal(info.Body.Bytes(), &summary); err != nil {
+		t.Fatal(err)
+	}
+	if summary.Name != updated.Name {
+		t.Fatalf("info name = %q, want %q", summary.Name, updated.Name)
+	}
+}

@@ -32,6 +32,9 @@ func (c *Controller) ComputeSummary() Summary {
 		Version:     c.config.Version,
 		Model:       c.model,
 	}
+	if c.config.CurrentName != nil {
+		s.Name = c.config.CurrentName()
+	}
 	if c.isRaspberryPi {
 		temp, err := c.CPUTemperature()
 		if err != nil {

@@ -82,6 +82,9 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, ph_reading: updateByID(state.ph_reading, action.payload.id, action.payload.reading) }
     case 'CAPABILITIES_LOADED':
       return { ...state, capabilities: action.payload }
+    case 'SETTINGS_UPDATED':
+      if (!action.payload) return state
+      return { ...state, settings: action.payload, info: { ...state.info, name: action.payload.name } }
     case 'SETTINGS_LOADED':
       return { ...state, settings: action.payload }
     case 'DRIVERS_LOADED':
@@ -136,7 +139,6 @@ export const rootReducer = (state = createInitialState(), action) => {
     case 'REBOOTED':
     case 'POWER_OFFED':
     case 'DASHBOARD_UPDATED':
-    case 'SETTINGS_UPDATED':
     case 'DISPLAY_SWITCHED':
     case 'BRIGHTNESS_SET':
     case 'DOSING_PUMP_CREATED':

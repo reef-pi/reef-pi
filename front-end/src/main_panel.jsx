@@ -10,6 +10,7 @@ import FatalError from './fatal_error'
 import ErrorBoundary from './ui_components/error_boundary'
 import SignIn from 'sign_in'
 import i18n from 'utils/i18n'
+import controllerName from 'utils/controllerName'
 import {
   currentRouteForPath,
   mainPanelRouteElements,
@@ -55,7 +56,11 @@ export function toShellRoutes (caps) {
 }
 
 // Functional wrapper so we can use hooks inside the new shell
-function NewShellNav ({ capabilities, status }) {
+function NewShellNav ({ capabilities, status, name }) {
+  React.useEffect(() => {
+    document.title = name
+  }, [name])
+  const tagline = name === 'reef-pi' ? i18n.t('nav:tagline') : name
   const location = useLocation()
   const navigate = useNavigate()
   const routes = toShellRoutes(capabilities)
@@ -75,7 +80,7 @@ function NewShellNav ({ capabilities, status }) {
           expand: i18n.t('nav:expand'),
           collapse: i18n.t('nav:collapse'),
           signOut: i18n.t('nav:sign_out'),
-          tagline: i18n.t('nav:tagline')
+          tagline
         }}
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
@@ -86,7 +91,7 @@ function NewShellNav ({ capabilities, status }) {
         primaryRoutes={routes.slice(0, 4)}
         allRoutes={routes}
         groups={groups}
-        labels={{ nav: i18n.t('nav:main'), more: i18n.t('nav:more'), signOut: i18n.t('nav:sign_out') }}
+        labels={{ tagline, nav: i18n.t('nav:main'), more: i18n.t('nav:more'), signOut: i18n.t('nav:sign_out') }}
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         onSignOut={handleSignOut}
@@ -145,7 +150,7 @@ export class RawMainPanel extends React.Component {
       <BrowserRouter useTransitions={false}>
         <div id='content' data-testid='smoke-shell-root'>
           <a className='reefpi-skip-link' href='#main-content'>{i18n.t('nav:skip_to_content')}</a>
-          <NewShellNav capabilities={currentCaps} status={this.renderStatus} />
+          <NewShellNav name={controllerName(this.props.info)} capabilities={currentCaps} status={this.renderStatus} />
           <main id='main-content' tabIndex={-1} data-testid='smoke-content-panel' className='content-panel'>
             <FatalError />
             {window.FEATURE_FLAGS?.alert_center ? null : <NotificationAlert />}

@@ -11,7 +11,7 @@ const ROUTES = [
   { key: 'configuration', label: 'Configuration' }
 ];
 
-function Navbar({ currentRoute, onNav, tankName = 'Reef Tank 1' }) {
+function Navbar({ currentRoute, onNav, tankName = 'reef-pi' }) {
   const [open, setOpen] = React.useState(false);
   const current = ROUTES.find(r => r.key === currentRoute) || ROUTES[0];
   return (

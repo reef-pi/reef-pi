@@ -155,6 +155,7 @@ function setupItem (resource) {
 }
 
 export default function DashboardV2 ({
+  displayName,
   children,
   equipment,
   capabilities,
@@ -220,6 +221,7 @@ export default function DashboardV2 ({
     >
       {/* System strip — full width */}
       <SystemStrip
+        displayName={displayName}
         sseEndpoint={sseEndpoint}
         alerts={activeAlerts}
         onAlertClick={() => setAlertCenterOpen(true)}
@@ -282,6 +284,7 @@ export default function DashboardV2 ({
 }
 
 DashboardV2.propTypes = {
+  displayName: PropTypes.string,
   children: PropTypes.node,
   equipment: PropTypes.array,
   capabilities: PropTypes.shape({

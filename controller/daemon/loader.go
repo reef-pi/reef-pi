@@ -135,8 +135,15 @@ func (r *ReefPi) loadDoserSubsystem() error {
 func (r *ReefPi) loadSubsystems() error {
 	if r.settings.Capabilities.Configuration {
 		conf := system.Config{
-			Interface:   r.settings.Interface,
-			Name:        r.settings.Name,
+			Interface: r.settings.Interface,
+			Name:      r.settings.Name,
+			CurrentName: func() string {
+				saved, err := loadSettings(r.store)
+				if err != nil {
+					return r.settings.Name
+				}
+				return saved.Name
+			},
 			Display:     r.settings.Display,
 			DevMode:     r.settings.Capabilities.DevMode,
 			Pprof:       r.settings.Pprof,

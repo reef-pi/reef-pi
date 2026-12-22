@@ -64,3 +64,13 @@ describe('saved dashboard charts', () => {
     expect(charts[1].props).toMatchObject({ light_id: '1', width: 500 })
   })
 })
+
+it.each([
+  [undefined, 'reef-pi'],
+  [{}, 'reef-pi'],
+  [{ name: '  ' }, 'reef-pi'],
+  [{ name: '  Planted <A> & B  ' }, 'Planted <A> & B']
+])('passes the controller identity from %j to the dashboard', (info, name) => {
+  const dashboard = new RawDashboardMain(mapStateToProps({ info })).render()
+  expect(dashboard.props.displayName).toBe(name)
+})

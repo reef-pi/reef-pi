@@ -18,6 +18,9 @@ type Config struct {
 	Pprof           bool   `json:"pprof"`
 	RPI_PWMFreq     int    `json:"rpi_pwm_freq"`
 	PCA9685_PWMFreq int    `json:"pca9685_pwm_freq"`
+
+	// CurrentName lets the summary reflect settings saves without reloading other configuration.
+	CurrentName func() string `json:"-"`
 }
 
 type Controller struct {
