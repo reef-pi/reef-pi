@@ -7,9 +7,10 @@ export const settingsLoaded = (s) => {
   })
 }
 
-export const settingsUpdated = () => {
+export const settingsUpdated = settings => {
   return ({
-    type: 'SETTINGS_UPDATED'
+    type: 'SETTINGS_UPDATED',
+    payload: settings
   })
 }
 
@@ -17,6 +18,9 @@ export const fetchSettings = () => {
   return getAction('settings', settingsLoaded)
 }
 
-export const updateSettings = (s) => {
-  return postAction('settings', s, settingsUpdated)
+export const updateSettings = settings => async dispatch => {
+  // The shared request helper resolves handled failures without a success action.
+  const result = await dispatch(postAction('settings', settings, () => settingsUpdated(settings), { suppressError: true }))
+  if (result?.type !== 'SETTINGS_UPDATED') throw new Error()
+  return result
 }

@@ -276,3 +276,50 @@ test('UX regression: retain a dashboard draft until Update succeeds', async ({ p
   await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
   await expect(width).toHaveValue('513')
 })
+
+test('saved controller name follows the dashboard, browser title and navigation', async ({ page }) => {
+  const capabilities = { dashboard: true, configuration: true }
+  let settings = {
+    name: 'Planted',
+    address: 'localhost:8080',
+    interface: 'lo',
+    capabilities,
+    rpi_pwm_freq: 100,
+    health_check: { max_memory: 500, max_cpu: 2 }
+  }
+  await page.route('**/api/settings', route => {
+    if (route.request().method() === 'POST') settings = route.request().postDataJSON()
+    return route.fulfill({ json: settings })
+  })
+  await page.route('**/api/info', route => route.fulfill({ json: { name: settings.name } }))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/configuration')
+  const name = 'Freshwater <b> & Lotus — East Conservatory'
+  const field = page.locator('#to-row-name')
+  await expect(field).toHaveValue('Planted')
+  await field.fill('Unsaved')
+  await page.route('**/api/settings', route => route.fulfill({ status: 500, body: 'Rejected' }), { times: 1 })
+  await page.locator('#systemUpdateSettings').click()
+  await expect(page.locator('.reefpi-save-bar')).toContainText('Save failed')
+  await expect(page).toHaveTitle('Planted')
+  await field.fill(name)
+  await expect(page).toHaveTitle('Planted')
+  await page.locator('#systemUpdateSettings').click()
+  await expect(page).toHaveTitle(name)
+  const brand = page.getByTestId('smoke-brand')
+  await expect(brand).toContainText(name)
+  await expect(brand).toHaveAccessibleName('rp reef-pi ' + name)
+  await new NavBar(page).open('dashboard')
+  const strip = page.locator('.reefpi-system-strip')
+  await expect(strip).toContainText(name)
+  await page.reload()
+  await expect(strip).toContainText(name)
+  await expect(page).toHaveTitle(name)
+  for (const width of [390, 820]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.getByRole('button', { name: /More routes|Open navigation/ }).click()
+    await expect(page.locator('.reefpi-drawer-head')).toContainText(name)
+    await expect(page.locator('.reefpi-drawer-head button')).toBeInViewport()
+    await page.keyboard.press('Escape')
+  }
+})

@@ -134,7 +134,7 @@ function Doser() {
   );
 }
 
-function Configuration() {
+function Configuration({ name, onNameChange }) {
   const tabs = ['About','Connectors','Settings','Telemetry','Users'];
   const [active, setActive] = React.useState('About');
   return (
@@ -155,7 +155,7 @@ function Configuration() {
       )}
       {active === 'Settings' && (
         <ul className="list-group">
-          <li className="list-group-item d-flex align-items-center gap-3"><div className="flex-1"><b>Display name</b></div><input className="form-control" style={{width:220}} defaultValue="Reef Tank 1" /></li>
+          <li className="list-group-item d-flex align-items-center gap-3"><div className="flex-1"><b>Display name</b></div><input className="form-control" style={{width:220}} value={name} onChange={event => onNameChange(event.target.value)} /></li>
           <li className="list-group-item d-flex align-items-center gap-3"><div className="flex-1"><b>Temperature unit</b></div><select className="form-control" style={{width:140}}><option>Fahrenheit</option><option>Celsius</option></select></li>
           <li className="list-group-item d-flex align-items-center gap-3"><ToggleSwitch on={false} onChange={()=>{}} /><div className="flex-1"><b>Display time in 24h format</b></div></li>
         </ul>

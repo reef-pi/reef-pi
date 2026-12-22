@@ -13,6 +13,7 @@ const DEFAULT_EQUIPMENT = [
 ];
 
 function App({ initialRoute, signedInAtStart, devMode }) {
+  const [name, setName] = React.useState('reef-pi');
   const [route, setRoute] = React.useState(initialRoute || 'dashboard');
   const [signedIn, setSignedIn] = React.useState(!!signedInAtStart);
   const [user, setUser] = React.useState(signedInAtStart ? 'reefer' : '');
@@ -60,13 +61,13 @@ function App({ initialRoute, signedInAtStart, devMode }) {
     case 'ato':           page = <Ato />; break;
     case 'ph':            page = <Ph />; break;
     case 'doser':         page = <Doser />; break;
-    case 'configuration': page = <Configuration />; break;
+    case 'configuration': page = <Configuration name={name} onNameChange={setName} />; break;
     default: page = <Dashboard equipment={equipment} onToggleEq={toggleEq} onConfigure={() => setRoute('configuration')} />;
   }
 
   return (
     <>
-      <Navbar currentRoute={route} onNav={setRoute} tankName="reef-pi" />
+      <Navbar currentRoute={route} onNav={setRoute} tankName={name.trim() || 'reef-pi'} />
       <div className="container-fluid body-panel" data-screen-label={`reef-pi · ${route}`}>
         <div className="col-12">{page}</div>
       </div>

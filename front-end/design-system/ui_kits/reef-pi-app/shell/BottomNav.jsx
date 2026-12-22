@@ -155,7 +155,10 @@ export default function BottomNav ({
             <div className='reefpi-drawer-head'>
               <span data-testid='smoke-brand' className='reefpi-brand'>
                 <span className='reefpi-brand-mark' aria-hidden='true'>rp </span>
-                <span className='reefpi-brand-name'>reef-pi</span>
+                <span className='reefpi-brand-text'>
+                  <span className='reefpi-brand-name'>reef-pi</span>
+                  {l.tagline && <span className='reefpi-brand-tagline'>{l.tagline}</span>}
+                </span>
               </span>
               <button
                 type='button'

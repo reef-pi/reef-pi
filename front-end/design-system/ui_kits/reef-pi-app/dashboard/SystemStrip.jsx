@@ -16,7 +16,7 @@ const PILL_COLORS = {
 }
 
 export default function SystemStrip ({
-  displayName = 'Reef Tank',
+  displayName = 'reef-pi',
   uptimeLabel = '',
   version = '',
   alerts = [],
@@ -70,8 +70,8 @@ export default function SystemStrip ({
           }}
         />
 
-        {/* Tank name */}
-        <span
+        {/* Controller name */}
+        <span title={displayName}
           style={{
             fontSize: '0.9rem',
             fontWeight: 500,

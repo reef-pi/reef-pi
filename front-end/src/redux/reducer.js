@@ -37,6 +37,10 @@ export const rootReducer = (state = createInitialState(), action) => {
     case 'ERRORS_LOADED':
       return { ...state, errors: action.payload }
     case 'INFO_LOADED':
+      // A request started before a settings save can still refresh the other system details.
+      if ((action.settingsRevision ?? 0) < (state.settingsRevision ?? 0)) {
+        return { ...state, info: { ...action.payload, name: state.info.name } }
+      }
       return { ...state, info: action.payload }
     case 'TELEMETRY_LOADED':
       return { ...state, telemetry: action.payload }
@@ -82,6 +86,14 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, ph_reading: updateByID(state.ph_reading, action.payload.id, action.payload.reading) }
     case 'CAPABILITIES_LOADED':
       return { ...state, capabilities: action.payload }
+    case 'SETTINGS_UPDATED':
+      if (!action.payload) return state
+      return {
+        ...state,
+        settingsRevision: (state.settingsRevision ?? 0) + 1,
+        settings: action.payload,
+        info: { ...state.info, name: action.payload.name }
+      }
     case 'SETTINGS_LOADED':
       return { ...state, settings: action.payload }
     case 'DRIVERS_LOADED':
@@ -136,7 +148,6 @@ export const rootReducer = (state = createInitialState(), action) => {
     case 'REBOOTED':
     case 'POWER_OFFED':
     case 'DASHBOARD_UPDATED':
-    case 'SETTINGS_UPDATED':
     case 'DISPLAY_SWITCHED':
     case 'BRIGHTNESS_SET':
     case 'DOSING_PUMP_CREATED':

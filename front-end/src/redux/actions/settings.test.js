@@ -1,3 +1,4 @@
+import { rootReducer } from '../reducer'
 import { settingsLoaded, fetchSettings, settingsUpdated, updateSettings } from './settings'
 import { thunk } from 'redux-thunk'
 import fetchMock from 'fetch-mock'
@@ -32,10 +33,25 @@ describe('settings actions', () => {
     })
   })
 
+  it('publishes a saved name without losing system information', async () => {
+    fetchMock.postOnce('/api/settings', {})
+    const store = mockStore()
+    await store.dispatch(updateSettings({ name: 'Planted' }))
+    const state = store.getActions().reduce(rootReducer, { info: { name: 'Old', version: '7' } })
+    expect(state.info).toEqual({ name: 'Planted', version: '7' })
+  })
+
+  it('rejects a failed save without publishing the edited name', async () => {
+    fetchMock.postOnce('/api/settings', 500)
+    const store = mockStore()
+    await expect(store.dispatch(updateSettings({ name: 'Unsaved' }))).rejects.toThrow()
+    expect(store.getActions()).toEqual([])
+  })
+
   it('updateSettings', () => {
     fetchMock.postOnce('/api/settings', {})
     const store = mockStore()
-    return store.dispatch(updateSettings()).then(() => {
+    return store.dispatch(updateSettings({})).then(() => {
       expect(store.getActions()).toEqual([settingsUpdated({})])
     })
   })

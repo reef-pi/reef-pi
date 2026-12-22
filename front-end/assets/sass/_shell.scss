@@ -153,6 +153,8 @@
 }
 
 .reefpi-brand-tagline {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--reefpi-font-size-caption);
   color: var(--reefpi-color-text-muted);
   white-space: nowrap;

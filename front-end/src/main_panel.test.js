@@ -158,6 +158,7 @@ describe('MainPanel', () => {
     expect(container.querySelector('[data-testid="smoke-nav"]')).not.toBeNull()
     expect(container.querySelector('[data-testid="smoke-tab-dashboard"]')).not.toBeNull()
     expect(container.querySelector('nav.reefpi-bottom-nav')).not.toBeNull()
+    expect(document.title).toBe('reef-pi-new-shell')
     // The sidebar offset is a >= 992px media query (no inline style), so phones keep the plain gutter.
     const contentPanel = container.querySelector('[data-testid="smoke-content-panel"]')
     expect(contentPanel.classList.contains('content-panel')).toBe(true)
