@@ -14,13 +14,7 @@ class DashboardPage {
   async configureStandardDashboard () {
     await dismissAlertCenter(this.page)
 
-    const legacyConfigure = this.page.getByTestId('smoke-dashboard-configure')
-    if (await legacyConfigure.isVisible()) {
-      await legacyConfigure.click()
-    } else {
-      await this.page.getByRole('button', { name: 'System menu' }).click()
-      await this.page.getByRole('menuitem', { name: 'Configure' }).click()
-    }
+    await this.page.getByRole('button', { name: 'Configure', exact: true }).click()
 
     await expect(this.page.locator('#to-row-row')).toBeVisible({ timeout: 5000 })
     await this.page.locator('#to-row-row').fill('3')
@@ -37,11 +31,14 @@ class DashboardPage {
     await this.selectGridType(2, 1, 'Health')
     // Wait for the update to land before callers read /api/dashboard.
     const saved = this.page.waitForResponse(response => (
-      response.url().endsWith('/api/dashboard') && response.request().method() !== 'GET'
+      response.url().endsWith('/api/dashboard') && response.request().method() === 'POST'
     ))
     await this.page.getByTestId('smoke-dashboard-save').click()
     expect((await saved).ok()).toBeTruthy()
-    await expect(this.page.getByTestId('smoke-dashboard-configure')).toBeVisible()
+    await expect(this.page.getByTestId('smoke-dashboard-save')).toBeEnabled()
+    await this.page.getByRole('button', { name: 'Back to dashboard', exact: true }).click()
+    await expect(this.page).toHaveURL('/')
+    await expect(this.page.getByRole('button', { name: 'Configure', exact: true })).toBeVisible()
   }
 
   // Grid cells are laid out row-major with two columns; the first button in a cell is its type menu.

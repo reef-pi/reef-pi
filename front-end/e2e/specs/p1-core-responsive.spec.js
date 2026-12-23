@@ -98,46 +98,22 @@ test('equipment rows expose trustworthy command text and a keyboard-safe action 
   await expect(row.getByRole('status')).toHaveText('Commanded on')
 })
 
-test('fresh dashboard setup links respect supported capabilities', async ({ page, baseURL }) => {
-  const api = await createSmokeApi(baseURL)
-  try {
-    await resetSmokeState(api)
-  } finally {
-    await api.dispose()
-  }
-
-  await overrideCapabilities(page, { temperature: true, ph: true, ato: true, equipment: true })
-  await page.goto('/')
-  const setup = page.getByTestId('dashboard-setup')
-  await expect(setup).toBeVisible()
-  for (const [name, href] of [
-    ['Set up temperature', '/temperature'],
-    ['Set up pH', '/ph'],
-    ['Set up ATO', '/ato'],
-    ['Add equipment', '/equipment']
-  ]) {
-    const link = setup.getByRole('link', { name })
-    await expect(link).toHaveAttribute('href', href)
-    await expectMinTapTarget(link)
-  }
-  await expect(page.getByText('Not configured')).toHaveCount(0)
-})
-
-test('fresh dashboard hides setup actions for disabled capabilities', async ({ page, baseURL }) => {
-  const api = await createSmokeApi(baseURL)
-  try {
-    await resetSmokeState(api)
-  } finally {
-    await api.dispose()
-  }
-
-  await overrideCapabilities(page, { temperature: false, ph: false, ato: false, equipment: false })
-  await page.goto('/')
-  await expect(page.getByTestId('smoke-dashboard-v2')).toBeVisible()
-  await expect(page.getByTestId('dashboard-setup')).toHaveCount(0)
-  await expect(page.locator('[data-testid^="dashboard-tile-"]')).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Equipment' })).toHaveCount(0)
-})
+for (const enabled of [true, false]) {
+  test('fresh dashboard stays empty with module capabilities ' + enabled, async ({ page, baseURL }) => {
+    const api = await createSmokeApi(baseURL)
+    try {
+      await resetSmokeState(api)
+    } finally {
+      await api.dispose()
+    }
+    await overrideCapabilities(page, { temperature: enabled, ph: enabled, ato: enabled, equipment: enabled })
+    const loaded = page.waitForResponse('**/api/dashboard')
+    await page.goto('/')
+    await loaded
+    await expect(page.getByTestId('smoke-dashboard-v2')).toBeEmpty()
+    await expectMinTapTarget(page.getByTestId('smoke-dashboard-configure'))
+  })
+}
 
 test('P1 core screens fit every supported theme and target width', async ({ page, baseURL }) => {
   const api = await createSmokeApi(baseURL)
@@ -194,5 +170,5 @@ test('UX regression: equipment actions identify their targets across layouts', a
   }
   await page.goto('/')
   await expect(page.getByRole('group', { name: 'Saved equipment panel' }).getByRole('switch', { name: 'Return' })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Equipment', exact: true }).getByRole('switch', { name: 'Return' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Return' })).toHaveCount(1)
 })

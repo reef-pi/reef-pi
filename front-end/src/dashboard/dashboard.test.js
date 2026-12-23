@@ -1,8 +1,6 @@
-import React, { act } from 'react'
 import ComponentSelector from './component_selector'
 import { RawDashboardConfig } from './config'
 import Grid from './grid'
-import { RawDashboardMain } from './main'
 import * as Alert from 'utils/alert'
 import 'isomorphic-fetch'
 
@@ -12,30 +10,6 @@ jest.mock('utils/alert', () => ({
 }))
 
 describe('Dashboard', () => {
-  const click = (node, event = {}) => {
-    act(() => {
-      node.props.onClick(event)
-    })
-  }
-
-  it('<Main /> renders the permanent dashboard', () => {
-    const props = { updateEquipment: jest.fn() }
-    const component = new RawDashboardMain(props)
-    expect(component.render().props.sseEndpoint).toBe('/api/alerts')
-  })
-
-  it('<Main /> handleToggle switches to config view', () => {
-    const config = { row: 1, column: 1, width: 400, height: 200, grid_details: [[]] }
-    const component = new RawDashboardMain({ config, updateEquipment: jest.fn() })
-    component.setState = update => { component.state = { ...component.state, ...update } }
-
-    component.render().props.onConfigure()
-    expect(component.state.showConfig).toBe(true)
-
-    click(component.render().props.children[1])
-    expect(component.state.showConfig).toBe(false)
-  })
-
   it('<Grid />', () => {
     var cells = [
       [{ id: '1', type: 'light' }, { id: '2', type: 'light' }],

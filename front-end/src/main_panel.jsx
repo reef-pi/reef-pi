@@ -6,6 +6,7 @@ import { fetchUIData } from 'redux/actions/ui'
 import { fetchInfo } from 'redux/actions/info'
 import { connect } from 'react-redux'
 import Summary from 'summary'
+import { DashboardAction } from 'dashboard/main'
 import FatalError from './fatal_error'
 import ErrorBoundary from './ui_components/error_boundary'
 import SignIn from 'sign_in'
@@ -104,7 +105,8 @@ function NewShellNav ({ capabilities, status, name }) {
 function PageHeader () {
   const location = useLocation()
   const route = currentRouteForPath(location.pathname)
-  const description = route ? i18n.t('page:' + route.key, { defaultValue: '' }) : ''
+  const dashboard = route?.key === 'dashboard'
+  const description = route && !dashboard ? i18n.t('page:' + route.key, { defaultValue: '' }) : ''
   return (
     <header className='page-header' data-testid='smoke-page-header'>
       <div className='page-header-text'>
@@ -112,6 +114,7 @@ function PageHeader () {
         {description && <p className='page-description'>{description}</p>}
       </div>
       <div className='page-header-actions'>
+        {dashboard && <DashboardAction />}
         {window.FEATURE_FLAGS?.alert_center ? <AlertCenterBell sseEndpoint='/api/alerts' /> : null}
       </div>
     </header>

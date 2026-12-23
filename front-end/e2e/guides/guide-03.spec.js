@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-const { createSmokeApi, resetSmokeState } = require('../fixtures/apiSeed')
+const { createSmokeApi, resetSmokeState, updateDashboard } = require('../fixtures/apiSeed')
 const { NavBar } = require('../pages/navBar')
 const { shot } = require('./fixtures/guideCapture')
 const { openTab } = require('./fixtures/guideSteps')
@@ -92,13 +92,11 @@ test('Guide 3: Configuration & Testing', async ({ page, baseURL }, testInfo) => 
     }, { message: 'temperature readings should accumulate', timeout: 60000 }).toBeGreaterThanOrEqual(10)
     expect((await api.post(`/api/tcs/${controller.id}`, { data: { ...controller, period: Number(CONTROLLER.period) } })).ok()).toBeTruthy()
 
+    await updateDashboard(api, { row: 1, column: 1, width: 500, height: 300, grid_details: [[{ type: 'temp_current', id: controller.id }]] })
     await openTab(page, 'dashboard')
-    const tile = page.getByTestId('dashboard-tile-temperature')
-    await expect(tile).toBeVisible()
-    await expect(tile.getByRole('button', { name: /retry/i })).toHaveCount(0)
-    // The tile fetches its own series after navigation; its readout and chart render only once it has
-    // points, so wait for them instead of capturing a loading or empty tile.
-    await expect(tile.getByText(/vs 1h ago/)).toBeVisible()
+    const tile = page.getByTestId('smoke-dashboard-v2')
+    await expect(tile).toContainText(CONTROLLER.name)
+    await expect(tile.locator('.recharts-area')).toBeVisible()
     await shot(page, testInfo, { guide: GUIDE, pageSlug: PAGE, index: 5, what: 'dashboard-temperature-tile', locator: tile })
   } finally {
     await api.dispose()

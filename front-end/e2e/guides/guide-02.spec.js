@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-const { createSmokeApi, resetSmokeState } = require('../fixtures/apiSeed')
+const { createSmokeApi, resetSmokeState, updateDashboard } = require('../fixtures/apiSeed')
 const { NavBar } = require('../pages/navBar')
 const { selectByLabelOrValue } = require('../pages/connectorsPage')
 const { shot } = require('./fixtures/guideCapture')
@@ -67,8 +67,8 @@ test('Guide 2: Configure & Test', async ({ page, baseURL }, testInfo) => {
     await expect(page.getByText('Eq8', { exact: true })).toBeVisible()
     await shot(page, testInfo, { guide: GUIDE, pageSlug: PAGE, index: 4, what: 'equipment-list' })
 
-    // 05 is removed in 7.0: there is no chart grid to configure; the dashboard shows an equipment
-    // strip on its own. 06: the dashboard's equipment strip with a few items on.
+    // Save the switch panel before opening the dashboard.
+    await updateDashboard(api, { row: 1, column: 1, width: 500, height: 300, grid_details: [[{ type: 'equipment_ctrlpanel', id: 'current' }]] })
     const equipment = await listItems(api, '/api/equipment')
     for (const name of ['Eq1', 'Eq3', 'Eq4', 'Eq6']) {
       const item = equipment.find(entry => entry.name === name)
@@ -77,9 +77,9 @@ test('Guide 2: Configure & Test', async ({ page, baseURL }, testInfo) => {
     // Reload so the app's equipment state reflects what was just switched on.
     await page.reload()
     await openTab(page, 'dashboard')
-    const strip = page.getByRole('list', { name: 'Equipment' })
+    const strip = page.getByRole('group', { name: 'Saved equipment panel' })
     await expect(strip).toBeVisible()
-    await expect(strip.getByRole('listitem')).toHaveCount(8)
+    await expect(strip.getByRole('switch')).toHaveCount(8)
     await shot(page, testInfo, { guide: GUIDE, pageSlug: PAGE, index: 6, what: 'dashboard-equipment-strip', locator: strip })
 
     // 07: Timers: save TestTimer, expand its read-only summary, capture it, then delete the timer so it

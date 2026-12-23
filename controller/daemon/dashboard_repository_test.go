@@ -23,6 +23,9 @@ func TestDashboardRepositorySetupPersistsDefaultDashboard(t *testing.T) {
 	if err := store.Get(Bucket, dashboardKey, &stored); err != nil {
 		t.Fatal(err)
 	}
+	if len(stored.GridDetails) != 1 || len(stored.GridDetails[0]) != 1 || stored.GridDetails[0][0].Type != "blank_panel" {
+		t.Fatalf("fresh dashboard should have one blank cell, got %#v", stored.GridDetails)
+	}
 	if !reflect.DeepEqual(DefaultDashboard, stored) {
 		t.Fatalf("expected default dashboard, got %#v", stored)
 	}
