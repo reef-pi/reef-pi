@@ -24,7 +24,7 @@ type Chart struct {
 
 var DefaultDashboard = Dashboard{
 	GridDetails: [][]Chart{{{
-		Type: "health",
+		Type: "blank_panel", ID: "none",
 	}}},
 	Column: 1,
 	Row:    1,

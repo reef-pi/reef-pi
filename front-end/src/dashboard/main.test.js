@@ -1,63 +1,34 @@
-import React from 'react'
 import SavedCharts from './saved_charts'
 import HealthChart from 'health_chart'
 import LightChart from 'lighting/charts/generic'
-import { RawDashboardMain, equipmentStripItems, mapStateToProps } from './main'
-
-describe('equipmentStripItems', () => {
-  it('maps the API on flag to the strip switch state', () => {
-    const items = equipmentStripItems([
-      { id: '1', name: 'Eq1', on: true, outlet: '3' },
-      { id: '2', name: 'Eq2', on: false, outlet: '4' }
-    ])
-    expect(items.map(item => [item.id, item.name, item.state])).toEqual([
-      ['1', 'Eq1', 'on'],
-      ['2', 'Eq2', 'off']
-    ])
-  })
-
-  it('tolerates a missing equipment list', () => {
-    expect(equipmentStripItems(undefined)).toEqual([])
-  })
-})
-
-describe('<RawDashboardMain />', () => {
-  it('hands the dashboard strip items carrying their on/off state', () => {
-    const capabilities = { temperature: true, ph: false, ato: true, equipment: true }
-    const element = new RawDashboardMain({ capabilities, equipment: [{ id: '1', name: 'Eq1', on: true }], updateEquipment: jest.fn() }).render()
-    expect(element.props.equipment).toEqual([expect.objectContaining({ id: '1', state: 'on' })])
-    expect(element.props.capabilities).toBe(capabilities)
-  })
-
-  it('maps only dashboard setup capabilities from Redux state', () => {
-    expect(mapStateToProps({
-      capabilities: { temperature: true, ph: false, ato: true, equipment: false, dev_mode: true },
-      equipment: [],
-      tcs: [],
-      phprobes: [],
-      atos: []
-    }).capabilities).toEqual({
-      temperature: true,
-      ph: false,
-      ato: true,
-      equipment: false
-    })
-  })
-})
+import TemperatureChart from 'temperature/readings_chart'
+import PhChart from 'ph/chart'
+import AtoChart from 'ato/chart'
+import EquipmentPanel from 'equipment/ctrl_panel'
+import controllerName from 'utils/controllerName'
 
 describe('saved dashboard charts', () => {
-  it('loads and renders the saved health and lighting row alongside the overview', () => {
+  it('preserves configured probes, equipment and row order', () => {
+    const config = {
+      row: 2, column: 2,
+      grid_details: [
+        [{ type: 'temp_current', id: '4' }, { type: 'ph_current', id: '5' }],
+        [{ type: 'ato', id: '6' }, { type: 'equipment_ctrlpanel' }]
+      ]
+    }
+    const charts = SavedCharts({ config }).map(row => row.props.children.map(cell => cell.props.children.props.children))
+    expect(charts.map(row => row.map(chart => chart.type))).toEqual([[TemperatureChart, PhChart], [AtoChart, EquipmentPanel]])
+    expect(charts[0][0].props.sensor_id).toBe('4')
+    expect(charts[0][1].props.probe_id).toBe('5')
+    expect(charts[1][0].props.ato_id).toBe('6')
+  })
+
+  it('renders the saved health and lighting row at the configured size', () => {
     const dashboard = {
       row: 1, column: 2, width: 500, height: 300,
       grid_details: [[{ type: 'health', id: 'current' }, { type: 'lights', id: '1' }]]
     }
-    const fetchDashboard = jest.fn()
-    const main = new RawDashboardMain({ ...mapStateToProps({ dashboard }), fetchDashboard })
-    main.componentDidMount()
-    expect(fetchDashboard).toHaveBeenCalledTimes(1)
-    const grid = main.render().props.children
-    expect(grid.type).toBe(SavedCharts)
-    const [row] = SavedCharts(grid.props)
+    const [row] = SavedCharts({ config: dashboard })
     const charts = row.props.children.map(cell => cell.props.children.props.children)
     expect(charts.map(chart => chart.type)).toEqual([HealthChart, LightChart])
     expect(charts[0].props).toMatchObject({ trend: 'current', height: 300 })
@@ -70,7 +41,6 @@ it.each([
   [{}, 'reef-pi'],
   [{ name: '  ' }, 'reef-pi'],
   [{ name: '  Planted <A> & B  ' }, 'Planted <A> & B']
-])('passes the controller identity from %j to the dashboard', (info, name) => {
-  const dashboard = new RawDashboardMain(mapStateToProps({ info })).render()
-  expect(dashboard.props.displayName).toBe(name)
+])('resolves the shell controller identity from %j', (info, name) => {
+  expect(controllerName(info)).toBe(name)
 })

@@ -11,7 +11,7 @@ async function speedUp (api, path, name, overrides = {}) {
   expect(response.ok(), `updating ${name}`).toBeTruthy()
 }
 
-test.describe('dashboard tile series', () => {
+test.describe('dashboard series', () => {
   let api
 
   test.beforeEach(async ({ baseURL }) => {
@@ -23,7 +23,7 @@ test.describe('dashboard tile series', () => {
     await api.dispose()
   })
 
-  test('temperature and pH tiles get recorded readings; ATO stays empty', async ({ page }) => {
+  test('temperature and pH probes get recorded readings; ATO stays empty', async ({ page }) => {
     await speedUp(api, '/api/tcs', 'Biocube29 Temperature')
     // The seeded pH probe is disabled and drives macros; sample only, without control.
     await speedUp(api, '/api/phprobes', 'Biocube29 pH', { enable: true, control: false })
@@ -45,7 +45,7 @@ test.describe('dashboard tile series', () => {
     const navBar = new NavBar(page)
     await page.goto('/')
     await navBar.expectShell()
-    await expect(page.getByTestId('dashboard-tile-temperature')).toBeVisible()
+    await expect(page.getByTestId('smoke-dashboard-v2').getByText(/Biocube29 Temperature/)).toBeVisible()
     await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0)
   })
 })

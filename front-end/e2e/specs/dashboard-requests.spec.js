@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../fixtures/apiSeed')
 const { NavBar } = require('../pages/navBar')
 
-test('loading the dashboard makes no failing requests and no tile shows an error', async ({ page, baseURL }) => {
+test('saved dashboard charts load without automatic overview requests', async ({ page, baseURL }) => {
   const api = await createSmokeApi(baseURL)
   try {
     await seedFullSmokeConfiguration(api)
@@ -17,39 +17,46 @@ test('loading the dashboard makes no failing requests and no tile shows an error
 
   await page.goto('/')
   await new NavBar(page).expectShell()
-  for (const tile of ['temperature', 'ph', 'ato']) {
-    await expect(page.getByTestId(`dashboard-tile-${tile}`)).toBeVisible()
+  const dashboard = page.getByTestId('smoke-dashboard-v2')
+  for (const name of ['Biocube29 Temperature', 'Biocube29 pH', 'Biocube29 ATO']) {
+    await expect(dashboard.getByText(name, { exact: false })).toBeVisible()
   }
-  // Each tile requests its series on mount; wait until all three have been answered.
-  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter(entry => entry.name.includes('/api/telemetry/')).length)).toBeGreaterThanOrEqual(3)
-
+  await expect(dashboard.getByRole('group', { name: 'Saved equipment panel' })).toHaveCount(1)
+  const requests = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name))
+  expect(requests.filter(url => /\/api\/telemetry\/(temperature.display|ph.display|ato.reservoir)/.test(url))).toEqual([])
   expect(failed).toEqual([])
-  await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0)
 })
 
-test('configured tiles distinguish stale, failed, and empty telemetry responses', async ({ page, baseURL }) => {
-  const api = await createSmokeApi(baseURL)
-  try {
-    await seedFullSmokeConfiguration(api)
-  } finally {
-    await api.dispose()
+test('saved cells keep their own stale, failed and empty reading states', async ({ page }) => {
+  const grid = {
+    row: 2,
+    column: 2,
+    width: 430,
+    height: 220,
+    grid_details: [
+      [{ type: 'temp_current', id: '1' }, { type: 'ph_current', id: '2' }],
+      [{ type: 'ato', id: '3' }, { type: 'temp_current', id: '4' }]
+    ]
   }
-
-  await page.route('**/api/telemetry/temperature.display?range=*', route => route.fulfill({
-    json: [{ t: Date.now() - 5 * 60 * 1000, v: 78.2 }]
-  }))
-  await page.route('**/api/telemetry/ph.display?range=*', route => route.fulfill({
-    status: 500,
-    json: { error: 'test failure' }
-  }))
-  await page.route('**/api/telemetry/ato.reservoir?range=*', route => route.fulfill({ json: [] }))
-
+  const fixtures = {
+    capabilities: { dashboard: true, temperature: true, ph: true, ato: true },
+    dashboard: grid,
+    tcs: [{ id: '1', name: 'Planted tank', chart: {} }, { id: '4', name: 'Nursery', chart: {} }],
+    'tcs/1/usage': { current: [{ time: 'Jan-01-09:00, 2024', value: 24 }] },
+    'tcs/4/usage': { current: [] },
+    phprobes: [{ id: '2', name: 'Water pH', enable: true }],
+    atos: [{ id: '3', name: 'Reservoir' }],
+    'atos/3/usage': { historical: [] }
+  }
+  for (const [path, json] of Object.entries(fixtures)) {
+    await page.route('**/api/' + path, route => route.fulfill({ json }))
+  }
+  await page.route('**/api/phprobes/2/readings', route => route.fulfill({ status: 500, json: {} }))
   await page.goto('/')
-  await new NavBar(page).expectShell()
-
-  await expect(page.getByTestId('dashboard-tile-temperature').getByTestId('telemetry-status')).toHaveAttribute('data-state', 'stale')
-  await expect(page.getByTestId('dashboard-tile-temperature')).toContainText(/Last reading \d+m ago/)
-  await expect(page.getByTestId('dashboard-tile-ph')).toContainText('HTTP 500')
-  await expect(page.getByTestId('dashboard-tile-ph').getByRole('button', { name: 'Retry' })).toBeVisible()
-  await expect(page.getByTestId('dashboard-tile-ato')).toContainText('No ATO data yet')
+  const dashboard = page.getByTestId('smoke-dashboard-v2')
+  await expect(dashboard).toContainText('Planted tank — Last recorded')
+  await expect(dashboard).toContainText('Water pH — History unavailable')
+  await expect(dashboard).toContainText('Reservoir')
+  await expect(dashboard).toContainText('Nursery — No temperature readings yet')
+  await expect(dashboard.locator(':scope > div')).toHaveCount(2)
 })

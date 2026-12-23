@@ -14,13 +14,7 @@ class DashboardPage {
   async configureStandardDashboard () {
     await dismissAlertCenter(this.page)
 
-    const legacyConfigure = this.page.getByTestId('smoke-dashboard-configure')
-    if (await legacyConfigure.isVisible()) {
-      await legacyConfigure.click()
-    } else {
-      await this.page.getByRole('button', { name: 'System menu' }).click()
-      await this.page.getByRole('menuitem', { name: 'Configure' }).click()
-    }
+    await this.page.getByTestId('smoke-dashboard-configure').click()
 
     await expect(this.page.locator('#to-row-row')).toBeVisible({ timeout: 5000 })
     await this.page.locator('#to-row-row').fill('3')

@@ -48,7 +48,7 @@ test('stale dashboard config shows no error toasts', async ({ page, baseURL }) =
   await expect(page.locator('.alert-danger')).toHaveCount(0)
 })
 
-test('prunes orphaned dashboard chart subscriptions from local storage', async ({ page, baseURL }) => {
+test('ignores obsolete overview subscriptions without rewriting them', async ({ page, baseURL }) => {
   const api = await createSmokeApi(baseURL)
 
   try {
@@ -71,13 +71,9 @@ test('prunes orphaned dashboard chart subscriptions from local storage', async (
 
   const dashboard = page.getByTestId('smoke-dashboard-v2')
   await expect(dashboard).toBeVisible()
-  const setup = page.getByTestId('dashboard-setup')
-  await expect(setup).toBeVisible()
-  await expect(setup.getByRole('link', { name: 'Set up temperature' })).toHaveAttribute('href', '/temperature')
-  await expect(setup).not.toContainText('HTTP 404')
-  await expect(setup).not.toContainText('Retry')
-
-  await expect.poll(async () => page.evaluate(() => window.localStorage.getItem('dashboard_config'))).not.toContain('999')
+  await expect(dashboard.getByRole('group', { name: 'Saved equipment panel' })).toBeVisible()
+  await expect(page.getByTestId('dashboard-setup')).toHaveCount(0)
+  expect(await page.evaluate(() => window.localStorage.getItem('dashboard_config'))).toContain('999')
 })
 
 test.describe('mobile shell', () => {
@@ -201,7 +197,7 @@ test.describe('mobile shell', () => {
   })
 })
 
-test('dashboard equipment strip shows equipment that is on', async ({ page, baseURL }) => {
+test('saved equipment panel shows equipment that is on', async ({ page, baseURL }) => {
   const api = await createSmokeApi(baseURL)
   const navBar = new NavBar(page)
 
@@ -213,9 +209,9 @@ test('dashboard equipment strip shows equipment that is on', async ({ page, base
 
     await page.goto('/')
     await navBar.expectShell()
-    const strip = page.getByRole('list', { name: 'Equipment' })
+    const strip = page.getByRole('group', { name: 'Saved equipment panel' })
     await expect(strip).toBeVisible()
-    await expect(strip.getByRole('listitem').filter({ hasText: 'Skimmer' }).getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+    await expect(strip.getByRole('switch', { name: 'Skimmer' })).toHaveAttribute('aria-checked', 'true')
     await expect(strip.getByRole('switch', { checked: true })).toHaveCount(1)
   } finally {
     await api.dispose()
@@ -243,8 +239,7 @@ test('UX regression: retain a dashboard draft until Update succeeds', async ({ p
     await route.continue()
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'System menu' }).click()
-  await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
+  await page.getByRole('button', { name: 'Configure', exact: true }).click()
   const width = page.locator('#to-row-width')
   const save = page.getByTestId('smoke-dashboard-save')
   await expect(width).toHaveValue('500')
@@ -272,8 +267,6 @@ test('UX regression: retain a dashboard draft until Update succeeds', async ({ p
   }
   expect(await storedWidth()).toBe(513)
   await page.reload()
-  await page.getByRole('button', { name: 'System menu' }).click()
-  await page.getByRole('menuitem', { name: 'Configure', exact: true }).click()
   await expect(width).toHaveValue('513')
 })
 
@@ -314,10 +307,9 @@ test('saved controller name follows the dashboard, browser title and navigation'
   await expect(brand).toHaveAttribute('href', '/')
   await page.getByRole('button', { name: 'Expand navigation' }).click()
   await new NavBar(page).open('dashboard')
-  const strip = page.locator('.reefpi-system-strip')
-  await expect(strip).toContainText(name)
+  await expect(page.getByTestId('smoke-dashboard-v2')).toBeAttached()
+  await expect(brand).toHaveText(name)
   await page.reload()
-  await expect(strip).toContainText(name)
   await expect(page).toHaveTitle(name)
   await expect(brand).toHaveText(name)
   for (const width of [390, 820]) {
@@ -328,3 +320,40 @@ test('saved controller name follows the dashboard, browser title and navigation'
     await page.keyboard.press('Escape')
   }
 })
+
+for (const populated of [false, true]) {
+  test('saved grid only with ' + (populated ? 'equipment' : 'blank cells'), async ({ page }) => {
+    if (!populated) await page.setViewportSize({ width: 390, height: 844 })
+    const blank = { type: 'blank_panel', id: 'none' }
+    const panel = { type: 'equipment_ctrlpanel', id: 'current' }
+    let grid = { row: 1, column: 1, width: 400, height: 250, grid_details: [[populated ? panel : blank]] }
+    await page.route('**/api/capabilities', route => route.fulfill({ json: { dashboard: true, equipment: true, temperature: true, ph: true, ato: true } }))
+    await page.route('**/api/equipment', route => route.fulfill({ json: [{ id: '1', name: 'Planted filter', on: true }] }))
+    await page.route('**/api/dashboard', route => {
+      if (route.request().method() === 'POST') grid = route.request().postDataJSON()
+      return route.fulfill({ json: grid })
+    })
+    const loaded = page.waitForResponse('**/api/dashboard')
+    await page.goto('/')
+    await loaded
+    const dashboard = page.getByTestId('smoke-dashboard-v2')
+    await expect(dashboard).toBeAttached()
+    await expect(page.locator('.page-description')).toHaveCount(0)
+    await expect(dashboard.getByRole('switch')).toHaveCount(populated ? 1 : 0)
+    await expect(dashboard).toHaveText(populated ? 'Planted filter' : '')
+    await expect(dashboard.locator('.reefpi-system-strip, [data-testid^="dashboard-tile-"], [data-testid="dashboard-setup"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Configure', exact: true }).click()
+    const cell = page.locator('.grid-cell').getByRole('button').first()
+    await cell.click()
+    await page.getByRole('menuitem', { name: populated ? 'Unassigned (Blank)' : 'Equipment(Switch Panel)', exact: true }).click()
+    await page.getByTestId('smoke-dashboard-save').click()
+    await expect.poll(() => grid.grid_details[0][0].type).toBe(populated ? blank.type : panel.type)
+    await expect(page.getByTestId('smoke-dashboard-save')).toBeEnabled()
+    await page.getByRole('button', { name: 'Back to dashboard' }).click()
+    await expect(dashboard).toHaveText(populated ? '' : 'Planted filter')
+    const reloaded = page.waitForResponse('**/api/dashboard')
+    await page.reload()
+    await reloaded
+    await expect(dashboard).toHaveText(populated ? '' : 'Planted filter')
+  })
+}
