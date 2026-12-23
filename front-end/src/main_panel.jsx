@@ -60,7 +60,6 @@ function NewShellNav ({ capabilities, status, name }) {
   React.useEffect(() => {
     document.title = name
   }, [name])
-  const tagline = name === 'reef-pi' ? i18n.t('nav:tagline') : name
   const location = useLocation()
   const navigate = useNavigate()
   const routes = toShellRoutes(capabilities)
@@ -80,7 +79,7 @@ function NewShellNav ({ capabilities, status, name }) {
           expand: i18n.t('nav:expand'),
           collapse: i18n.t('nav:collapse'),
           signOut: i18n.t('nav:sign_out'),
-          tagline
+          brand: name
         }}
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
@@ -91,7 +90,7 @@ function NewShellNav ({ capabilities, status, name }) {
         primaryRoutes={routes.slice(0, 4)}
         allRoutes={routes}
         groups={groups}
-        labels={{ tagline, nav: i18n.t('nav:main'), more: i18n.t('nav:more'), signOut: i18n.t('nav:sign_out') }}
+        labels={{ brand: name, nav: i18n.t('nav:main'), more: i18n.t('nav:more'), signOut: i18n.t('nav:sign_out') }}
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         onSignOut={handleSignOut}

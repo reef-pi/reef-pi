@@ -37,7 +37,7 @@ const DEFAULT_LABELS = {
   expand: 'Expand sidebar',
   collapse: 'Collapse sidebar',
   signOut: 'Sign out',
-  tagline: 'Aquarium controller'
+  brand: 'reef-pi'
 }
 
 // Routes without a known group are listed last, under no heading.
@@ -93,14 +93,10 @@ export default function Sidebar ({
       className={'reefpi-sidebar ' + (expanded ? 'reefpi-sidebar--expanded' : 'reefpi-sidebar--rail')}
     >
       <div className='reefpi-sidebar-head'>
-        <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label={`rp reef-pi ${l.tagline}`}>
-          <span className='reefpi-brand-mark' aria-hidden='true'>rp </span>
-          {expanded && (
-            <span className='reefpi-brand-text' aria-hidden='true'>
-              <span className='reefpi-brand-name'>reef-pi </span>
-              <span className='reefpi-brand-tagline'>{l.tagline}</span>
-            </span>
-          )}
+        <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label={l.brand} title={l.brand}>
+          {expanded
+            ? <span className='reefpi-brand-name'>{l.brand}</span>
+            : <span className='reefpi-brand-mark' aria-hidden='true'>{NAV_ICONS.dashboard}</span>}
         </a>
         <button
           type='button'

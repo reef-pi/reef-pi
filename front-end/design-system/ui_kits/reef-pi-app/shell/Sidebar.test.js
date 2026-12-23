@@ -48,11 +48,13 @@ describe('design-system Sidebar', () => {
     const root = createRoot(container)
 
     act(() => {
-      root.render(<Sidebar routes={routes} activeRoute='equipment' onSignOut={onSignOut} onNavigate={onNavigate} footer={expanded => <p data-testid='footer'>{expanded ? 'full' : 'compact'}</p>} />)
+      root.render(<Sidebar labels={{ brand: 'Freshwater & Ferns' }} routes={routes} activeRoute='equipment' onSignOut={onSignOut} onNavigate={onNavigate} footer={expanded => <p data-testid='footer'>{expanded ? 'full' : 'compact'}</p>} />)
     })
 
     expect(container.querySelector('[aria-label="Main navigation"]')).not.toBeNull()
-    expect(container.querySelector('[data-testid="smoke-brand"]').getAttribute('aria-label')).toBe('rp reef-pi Aquarium controller')
+    const brand = container.querySelector('[data-testid="smoke-brand"]')
+    expect(brand.textContent).toBe('Freshwater & Ferns')
+    expect(brand.getAttribute('aria-label')).toBe('Freshwater & Ferns')
     // Expanded by default: group headings, then routes with visible labels; ungrouped routes go last.
     expect([...container.querySelectorAll('[role="group"]')].map(group => group.getAttribute('aria-label'))).toEqual(['Observe', 'Operate', null])
     expect(container.querySelector('[aria-current="page"]').textContent).toBe('EEquipment')
@@ -61,6 +63,9 @@ describe('design-system Sidebar', () => {
 
     act(() => container.querySelector('[aria-label="Collapse sidebar"]').click())
     expect(localStorage.getItem('reefpi.sidebar-expanded')).toBe('false')
+    expect(brand.getAttribute('aria-label')).toBe('Freshwater & Ferns')
+    expect(brand.getAttribute('href')).toBe('/')
+    expect(brand.textContent).toBe('')
     // The rail keeps each route's name for assistive technology.
     expect(container.querySelector('[aria-current="page"]').getAttribute('aria-label')).toBe('Equipment')
     expect(container.querySelector('[data-testid="footer"]').textContent).toBe('compact')

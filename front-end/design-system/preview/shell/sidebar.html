@@ -169,7 +169,7 @@
     <div class="preview-frame" id="frame1">
       <div class="sidebar" id="sb1" style="width:72px">
         <div class="sidebar-header" id="sb1-header" style="justify-content:center;padding:0">
-          <span class="logo-text" id="sb1-logo" style="text-align:center;font-size:1rem;">rp</span>
+          <span class="logo-text" id="sb1-logo" style="text-align:center;font-size:1rem;" title="Planted Aquarium"></span>
           <button class="expand-btn" onclick="toggleSidebar()" aria-label="Expand sidebar">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline id="chevron" points="6,4 10,8 6,12"/>
@@ -205,7 +205,7 @@
     <div class="preview-frame" id="frame2" style="height:420px">
       <div class="sidebar" style="width:240px;position:absolute;">
         <div class="sidebar-header" style="justify-content:space-between;padding:0 1rem 0 1.25rem;">
-          <div><span class="logo-text" style="font-size:1.1rem;">reef-pi</span><br><small>Planted Aquarium</small></div>
+          <span class="logo-text" style="font-size:1.1rem;">Planted Aquarium</span>
           <button class="expand-btn" title="Collapse">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="10,4 6,8 10,12"/>
@@ -277,7 +277,7 @@ function toggleSidebar() {
 
   sb.style.width = expanded ? '240px' : '72px'
   content.style.left = expanded ? '240px' : '72px'
-  logo.textContent = expanded ? 'reef-pi' : 'rp'
+  logo.innerHTML = expanded ? 'Planted Aquarium' : svgIcon(ROUTES[0].path)
   logo.style.textAlign = expanded ? 'left' : 'center'
   logo.style.fontSize = expanded ? '1.1rem' : '1rem'
   document.getElementById('sb1-header').style.justifyContent = expanded ? 'space-between' : 'center'
@@ -307,6 +307,7 @@ function hideTip() {
   document.getElementById('tooltip1').style.display = 'none'
 }
 
+document.getElementById('sb1-logo').innerHTML = svgIcon(ROUTES[0].path)
 renderBody('sb1-body', false, activeId)
 renderBody('sb2-body', true, activeId)
 </script>
