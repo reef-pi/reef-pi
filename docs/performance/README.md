@@ -1,4 +1,8 @@
-# Native Raspberry Pi frontend benchmark
+# Raspberry Pi performance
+
+The [22 December 2026 report](results/2026-12-22/README.md) covers Pi 4 and Pi 5 controller timings, both Pi 3 A+ browser studies and Zero W compatibility. The controller measurements use separate procedures from the browser harness below.
+
+## Native Raspberry Pi frontend benchmark
 
 This harness compares the `6.0` UI with one immutable candidate commit on a representative Raspberry Pi serving both builds over the LAN to Chromium on Linux or macOS. Use separate results directories for each browser host.
 
