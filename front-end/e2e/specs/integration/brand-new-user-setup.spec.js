@@ -146,9 +146,11 @@ test('brand-new user can configure reef-pi through the UI', async ({ page, baseU
 
     await dashboardPage.open()
     await dashboardPage.configureStandardDashboard()
-    await dashboardPage.expectSavedLayoutIncludes(['lights', 'health'])
+    await dashboardPage.expectSavedLayoutIncludes(['temp_current', 'ph_current', 'ato', 'equipment_ctrlpanel', 'lights', 'health'])
 
     await page.reload()
+    const panel = page.getByRole('group', { name: 'Saved equipment panel' })
+    await expect(panel.getByRole('switch', { name: 'Return', exact: true })).toBeVisible()
     await expectBodyText(page, [
       'Temperature',
       'pH',
