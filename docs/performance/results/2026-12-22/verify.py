@@ -58,6 +58,26 @@ def pi5():
     row("Warm GET", 100, *(f"{x:.6f}" for x in stats(data["read_ms"], 100)))
 
 
+def pi3b():
+    data = json.loads((ROOT / "pi3b/bench.json").read_text())
+    smoke = json.loads((ROOT / "pi3b/smoke.json").read_text())
+    for record in (data, smoke):
+        check(record["before"][0] == record["after"][0] == "throttled=0x0",
+              "Pi 3B power flags not clear")
+    check(len(smoke["runs"]) == 1 and len(smoke["assets"]) == 6
+          and "/assets/js/home.QQJhOeib.js" in smoke["assets"],
+          "Pi 3B asset smoke missing")
+    for label, key, precision in (
+        ("Pi 3B launch through GET /", "start_ms", 6),
+        ("Pi 3B daemon CPU", "cpu_ready_ms", 2),
+        ("Pi 3B ready RSS", "rss_ready_kib", 0),
+        ("Pi 3B authenticated RSS", "rss_auth_kib", 0),
+    ):
+        pair = stats([run[key] for run in data["runs"]], 8)
+        row(label, 8, *(f"{x:.{precision}f}" for x in pair))
+    row("Pi 3B warm GET", 100, *(f"{x:.6f}" for x in stats(data["read_ms"], 100)))
+
+
 def pi3():
     for label, folder in (("Buster,", "linux-pi3a"), ("Trixie,", "linux-pi3a-trixie")):
         directory = ROOT.parent / "3319" / folder / "rounds"
@@ -78,4 +98,5 @@ if __name__ == "__main__":
     pi3()
     pi4()
     pi5()
-    print("Verified 20 browser rounds, 56 launches and 700 dashboard reads.")
+    pi3b()
+    print("Verified 20 browser rounds, 64 launches and 800 dashboard reads.")

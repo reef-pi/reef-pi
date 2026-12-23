@@ -29,6 +29,24 @@ The 100 reads took 22.83 ms in total including response checks. Estimated daemon
 
 **Separate checks.** All six referenced assets returned HTTP 200. Eight native tests passed across storage, controller and daemon with Linux arm64 test binaries cross-compiled using Go 1.26.3 and CGO disabled. Mac Chromium over SSH verified login, dashboard, name save, reload, title, sidebar and phone drawer. The signed-out identity request returned 401. Both `/api/meta` and `/api/health_stats` returned 404 in the health-disabled fixture. These checks establish neither browser latency nor health telemetry, hardware control or performance under aquarium load.
 
+## Pi 3 B · controller on SD storage
+
+[Raw observations in run order](pi3b/bench.json) · [Asset smoke check](pi3b/smoke.json) · [CI workflow](https://github.com/reef-pi/reef-pi/actions/runs/51224529827) · [Source](https://github.com/reef-pi/reef-pi/commit/255585054d9a6343cd681d4a6592f47aab8acbaa)
+
+Pi 3 Model B Rev 1.2, Debian 13 Trixie, arm64 userspace, aarch64 kernel `6.18.65+rpt-rpi-v8`. Extracted unchanged arm64 package `7.0-rc1-6-g25558505`. Same synthetic loopback protocol as the Pi 5 above, with a separate settings-only development-mode seed (generated from the previous benchmark's source checkout), current UI bundle `home.QQJhOeib.js`, and bounded 30-second HTTP and readiness cutoffs. The first preliminary run hit a missing working-directory UI; the next hit a 5-second login timeout. Neither contributed measurements. Serving the extracted UI and increasing the cutoffs resolved these setup issues. All six referenced assets returned HTTP 200; the smoke run also verified authenticated name, version and dashboard.
+
+| Measure | Samples | Median | p95 |
+| --- | ---: | ---: | ---: |
+| Pi 3B launch through GET / (ms) | 8 | 6780.573179 | 6960.919223 |
+| Pi 3B daemon CPU at readiness (ms) | 8 | 6747.01 | 6764.73 |
+| Pi 3B ready RSS (KiB) | 8 | 18056 | 18336 |
+| Pi 3B authenticated RSS (KiB) | 8 | 18206 | 18504 |
+| Pi 3B warm GET /api/dashboard (ms) | 100 | 2.177862 | 2.372494 |
+
+100 reads took 231.86 ms inclusive of response checks, estimated daemon CPU 167.55 ms, final RSS 19,352 KiB. The prior undervoltage incident was excluded; after a fresh boot, firmware flags were clear before and after the accepted runs (0x0), with temperature 39.2 to 41.9 °C. Boot identity did not change. The installed reef-pi service remained active alongside the disposable daemon, unlike the Pi 5 run. These are different builds and background-load conditions, not a controlled hardware speedup, browser-rendering benchmark or physical I/O validation.
+
+Additional provenance: arm64 Debian package SHA-256 `48d0d326f2d5e8a5078505082326a33c50af7a50156746370141668f23b9b601`; binary SHA-256 `a3eff56a7e73df77594465955e678e73eb9719cab7af45469e55279625124471`; Python harness SHA-256 `2f95a19221865685ca4848ddfeb9d95ff1a8167dff7ed48a0ddc315dfa7116c1`; seed generator SHA-256 `32ab36d292800477bb6d97a2870953e311c1a79903ab5bf8a1f455be14d5a3d3`.
+
 ## Pi 4 · in-place OS upgrades
 
 The Pi 4 ran one static ARMhf executable throughout Buster → Bullseye → Bookworm → Trixie. Each row links to eight launches and 100 warm reads. Times are **median / p95 in ms**. RSS brackets the warm batch on the eighth process. CPU is daemon time for that batch.
