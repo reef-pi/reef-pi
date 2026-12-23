@@ -19,6 +19,7 @@ import { DEFAULT_GROUPS, groupRoutes } from './Sidebar'
 const DEFAULT_LABELS = {
   nav: 'Main navigation',
   drawer: 'Navigation drawer',
+  brand: 'reef-pi',
   open: 'Open navigation',
   close: 'Close navigation',
   more: 'More',
@@ -154,11 +155,7 @@ export default function BottomNav ({
           <aside role='dialog' aria-modal='true' aria-label={l.drawer} data-testid='smoke-nav' className='reefpi-drawer' ref={drawerRef} tabIndex={-1}>
             <div className='reefpi-drawer-head'>
               <span data-testid='smoke-brand' className='reefpi-brand'>
-                <span className='reefpi-brand-mark' aria-hidden='true'>rp </span>
-                <span className='reefpi-brand-text'>
-                  <span className='reefpi-brand-name'>reef-pi</span>
-                  {l.tagline && <span className='reefpi-brand-tagline'>{l.tagline}</span>}
-                </span>
+                <span className='reefpi-brand-name'>{l.brand}</span>
               </span>
               <button
                 type='button'

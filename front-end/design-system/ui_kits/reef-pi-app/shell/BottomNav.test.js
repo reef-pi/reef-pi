@@ -39,6 +39,7 @@ describe('design-system BottomNav', () => {
     act(() => {
       root.render(
         <BottomNav
+          labels={{ brand: 'Amazon Basin' }}
           primaryRoutes={routes}
           allRoutes={routes}
           activeRoute='equipment'
@@ -56,6 +57,8 @@ describe('design-system BottomNav', () => {
 
     act(() => container.querySelector('[aria-label="More routes"]').click())
     expect(container.querySelector('[aria-label="Navigation drawer"]')).not.toBeNull()
+
+    expect(container.querySelector('[data-testid="smoke-brand"]').textContent).toBe('Amazon Basin')
 
     act(() => Array.from(container.querySelectorAll('button')).find(button => button.textContent.includes('pH')).click())
     expect(onNavigate).toHaveBeenCalledWith(routes[5])

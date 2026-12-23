@@ -186,6 +186,20 @@
   min-height: 4rem;
   padding: var(--reefpi-space-xs) var(--reefpi-space-sm);
   border-bottom: 1px solid var(--reefpi-color-border);
+
+  .reefpi-brand {
+    min-width: var(--reefpi-tap-target-min);
+    justify-content: center;
+  }
+
+  .reefpi-brand-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
 }
 
 .reefpi-sidebar--rail .reefpi-sidebar-head {
