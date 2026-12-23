@@ -1,26 +1,26 @@
-# December 23 fleet ramp · #3452
+# Native Go fleet results · December 23
 
-Tested reef-pi `71715a40c7432cc8c043633f5df0c52eb4b67a53`, package `7.0-rc1-10-g71715a40`, Trixie. See [stage CSV](results.csv) and [run instructions](README.md). Each row below is the largest baseline stage. Latencies are nearest-rank milliseconds for a mix of authenticated configuration reads on loopback.
+Reef-pi `71715a40c7432cc8c043633f5df0c52eb4b67a53`, Debian build `7.0-rc1-10-g71715a40`, Raspberry Pi OS Trixie. [Machine-readable stages](go-results.csv). [Earlier Python results](PROTOTYPE.md) are historical and excluded from these totals.
 
-| Board | Mode | Equipment / timers / macros | Reads | Reads/s | p50 / p95 / p99 | CPU % of one core | Peak sampled RSS KiB |
-|---|---|---|---:|---:|---|---:|---:|
-| Pi 5 arm64 | Installed | 32 / 64 / 16 | 900 | 56.23 | 0.97 / 2.35 / 3.54 | 7.56 | 25584 |
-| Pi 4 armhf v7 | Temporary | 32 / 64 / 16 | 859 | 54.01 | 3.27 / 9.61 / 13.43 | 22.19 | 20624 |
-| Pi 3 B arm64 | Temporary | 32 / 64 / 16 | 860 | 51.60 | 5.93 / 14.69 / 20.26 | 38.05 | 22488 |
-| Pi 3 A+ arm64 | Temporary | 32 / 64 / 16 | 832 | 52.00 | 5.39 / 13.96 / 17.62 | 35.46 | 21904 |
-| Zero W armhf v6 | Temporary | 8 / 16 / 4 | 248 | 21.52 | 19.73 / 42.85 / 52.59 | 29.59 | 19636 |
+All five Go runs used native temporary instances extracted from the matching package, on loopback with disposable development stores. The installed processes remained active. No HTTP session from a browser was used. Production-style storage, physical sensor response, sustained saturation and electrical load remain untested.
 
-Four readers at 70 ms per client, stages 8/16/32, seed 17, one burst cycle per stage. Zero W used two readers and 4/8 after its owner-confirmed supply swap. No failure threshold was reached. The lower Zero profile is a chosen bound. Temporary instances used extracted matching packages with a separate development database on temporary storage. Installed credentials were available to the launcher only for Pi 5. Storage, existing activity and hardware differ, so this is not a controlled speed ranking.
+| CSV board | Model / target | Equipment / timers / macros | Offered per second | Completed / scheduled | Offered p50 / p95 / p99 ms |
+|---|---|---|---:|---:|---|
+| 0 | Pi 5 arm64 | 32 / 64 / 16 | 2400 | 12000 / 12000 | 1.26 / 2.66 / 3.50 |
+| 1 | Pi 4 armv7 | 8 / 16 / 4 | 20 | 80 / 80 | 3.27 / 5.22 / 5.80 |
+| 2 | Pi 3 B arm64 | 8 / 16 / 4 | 20 | 80 / 80 | 3.04 / 4.33 / 4.63 |
+| 3 | Pi 3 A+ arm64 | 8 / 16 / 4 | 20 | 80 / 80 | 2.91 / 4.17 / 6.69 |
+| 4 | Zero W armv6 first | 8 / 16 / 4 | 20 | 78 / 80 | 18.54 / 29.63 / 32.85 |
+| 5 | Zero W armv6 repeat | 8 / 16 / 4 | 20 | 79 / 80 | 18.79 / 31.64 / 40.25 |
 
-## Higher-rate installed run
+Pi 5 used fixed.json. Two five-second stages at the 2,400/s cap completed 11,996 and 12,000 reads respectively. The first saw four pre-dispatch drops and p99 3.639 ms. A second run replaced the first raw log, so the CSV includes only the complete second ramp. No stage exceeded the 2% loss or 50 ms p95 threshold. At the last stage the daemon consumed 187% of one core, peak sampled RSS was 23,008 KiB and peak sampled temperature was 71.6 °C. This is a tested lower bound for this short, keep-alive, same-host workload.
 
-On Pi 5, peak.json used eight clients with 5 ms pauses and staggered pulses. The final CSV row for that board includes 22,694 successful GETs at 1,251.07/s, p50/p95/p99 of 1.03/2.74/3.81 ms, 97.71% of one core, 26,784 KiB peak sampled RSS and 65.55 °C maximum sampled temperature. All 64 timer starts and 16 overlapping macro ON/OFF pairs were observed. Sampled timer onset drift p50/p95/p99 was 99.9/141.3/143.9 ms including observer latency.
+Other boards used modest.json with four in flight for four seconds. Zero W crossed the 2% drop threshold on the first attempt. With additional drop diagnostics it completed 40/40 at 10/s, then shed one late slot at 20/s and passed. All dispatched reads returned expected responses. Two drops versus one changes the outcome at this sample size. This is not a repeatable hardware limit.
 
-Chrome showed all 32 tagged switches in the saved equipment panel, 64 disabled timer entries and 16 macros. A fresh authenticated inventory independently confirmed these counts and OFF states. The temperature and ATO panels were preserved. No browser rendering speed or electrical current was measured.
+All controllers recovered at idle. Native workers verified the tagged files OFF at exit. Service identities were unchanged, restart counters zero and temporary listeners removed. Pi 5, Pi 4 and Pi 3 B reported clear throttle flags. The remaining two provided clear current voltage alarms only. No independent meter was attached.
 
-## Boundaries
+On Linux amd64 the packaged Go exercise check observed four timer starts, one concurrent-capable macro invocation and two independently verified OFF outputs. The Pi runs measured reads against populated inventories, not concurrent physical actions. Nine Go tests including a held HTTP endpoint passed under the race detector. The counters for late, busy and cancelled arrivals were added after the first Zero run.
 
-- 15 stages including the higher-rate run, 32,057 timed reads with zero HTTP errors, 536 expected timer starts with no missed or extra sampled starts and 134 successful macro calls. File polling can miss short transitions and cannot count identical repeated writes. Initial runs ended observation too early to certify every final macro edge. The higher-rate run used an extended observation window. Empty CSV cells indicate unavailable measurements.
-- Each completed stage verified disabled timers and OFF by API and independent files. Stop-only recovery was tested on the installed graph. Only Pi 5 retains the bulk configuration. The other four temporary daemons and stores were removed. All installed service PIDs stayed unchanged and restart counters were zero.
-- Clear power flags on Pi 5, Pi 4 and Pi 3 B. Only voltage alarms were available on the other two boards and stayed clear. No inline meter. Process write-byte counters were unavailable on Pi 5 and zero on temporary storage. Neither is a measurement of SD wear.
-- No physical actuators, sensor calibration, live pH verification, forced power failure, macro cancellation, browser saturation, sustained endurance or physical GPIO limit test. Track remaining work under #3452, including per-board session provisioning, fault injection and a metered sustained ramp.
+## Remaining work under #3452
+
+The earlier installed Pi 5 inventory remains visible with 32 tagged outputs verified OFF. Other installed controllers still require local sign-in and provision. Their temporary records were removed. Verify the interactive launcher with the owner, then run the same read profile across matched installed inventories. Longer trials, high-frequency edge capture, interrupted cleanup, cancellation and independent current measurements remain separate checks.
