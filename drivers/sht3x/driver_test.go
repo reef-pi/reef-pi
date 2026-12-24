@@ -65,3 +65,23 @@ func TestDriver(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestSHT31DReusesRecentMeasurement(t *testing.T) {
+	bus := i2c.MockBus()
+	s := &SHT31D{addr: 0x44, bus: bus}
+	bus.Bytes = []byte{0x60, 0xc4, 0x57, 0x7f, 0x15, 0x95}
+	temp, err := s.Temperature()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A bad CRC would fail a fresh read, so a cache hit is the only way
+	// Humidity can succeed here.
+	bus.Bytes = []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+	rh, err := s.Humidity()
+	if err != nil {
+		t.Fatalf("expected humidity from the cached measurement, got %v", err)
+	}
+	if temp != 21.149385824368665 || rh <= 0 {
+		t.Fatalf("unexpected cached values: temp %v, humidity %v", temp, rh)
+	}
+}
