@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/nfnt/resize"
+	"golang.org/x/image/draw"
 )
 
 type ImageItem struct {
@@ -30,7 +30,7 @@ func (c *Controller) Process(name string) error {
 	if err != nil {
 		return err
 	}
-	m := resize.Resize(50, 0, img, resize.Lanczos3)
+	m := thumbnail(img, 50)
 	dir, err := filepath.Abs(c.config.ImageDirectory)
 	if err != nil {
 		return err
@@ -41,7 +41,9 @@ func (c *Controller) Process(name string) error {
 		return err
 	}
 	defer out.Close()
-	jpeg.Encode(out, m, nil)
+	if err := jpeg.Encode(out, m, nil); err != nil {
+		return err
+	}
 	i := ImageItem{
 		Name: name,
 	}
@@ -50,4 +52,19 @@ func (c *Controller) Process(name string) error {
 
 func (c *Controller) List() ([]ImageItem, error) {
 	return c.repo.ListItems()
+}
+
+// thumbnail scales img to width pixels wide, keeping its aspect ratio.
+func thumbnail(img image.Image, width int) image.Image {
+	b := img.Bounds()
+	if b.Dx() == 0 {
+		return img
+	}
+	height := b.Dy() * width / b.Dx()
+	if height < 1 {
+		height = 1
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, width, height))
+	draw.CatmullRom.Scale(dst, dst.Bounds(), img, b, draw.Over, nil)
+	return dst
 }

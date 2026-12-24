@@ -3,31 +3,29 @@ module github.com/reef-pi/reef-pi
 go 1.26.0
 
 require (
-	github.com/Knetic/govaluate v3.0.0+incompatible
 	github.com/coreos/go-systemd/v22 v22.7.0
 	github.com/dustin/go-humanize v1.1.0
 	github.com/eclipse/paho.mqtt.golang v1.5.1
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/gorilla/sessions v1.4.0
-	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0 // indirect
 	github.com/prometheus/client_golang v1.25.0
 	github.com/reef-pi/adafruitio v0.0.0-20171007064130-a3cae37cdd64
 	github.com/robfig/cron/v3 v3.0.1
-	github.com/shirou/gopsutil v3.21.11+incompatible
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	go.etcd.io/bbolt v1.5.0
 	golang.org/x/crypto v0.59.0
-	gopkg.in/yaml.v2 v2.4.0
 )
 
 require (
+	github.com/casbin/govaluate v1.11.0
 	github.com/getkin/kin-openapi v0.149.0
 	github.com/go-chi/chi/v5 v5.4.0
 	github.com/oapi-codegen/runtime v1.9.1
+	go.yaml.in/yaml/v3 v3.0.6
 )
 
 require (
@@ -56,7 +54,7 @@ require (
 	github.com/warthog618/go-gpiocdev v0.10.0
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	golang.org/x/exp v0.0.0-20190306152737-a1d7652674e8 // indirect
-	golang.org/x/image v0.41.0 // indirect
+	golang.org/x/image v0.41.0
 	golang.org/x/mobile v0.0.0-20190415191353-3e0bab5405d6 // indirect
 	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
