@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
@@ -188,33 +189,76 @@ func (c *Controller) upgrade(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *Controller) dbImport(w http.ResponseWriter, r *http.Request) {
-	r.ParseMultipartForm(10 << 20)
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		utils.ErrorResponse(http.StatusBadRequest, "Failed to read upload: "+err.Error(), w)
+		return
+	}
 	fi, _, err := r.FormFile("dbImport")
 	if err != nil {
-		log.Println("ERROR: Failed to import database file:", err)
+		utils.ErrorResponse(http.StatusBadRequest, "Missing dbImport file: "+err.Error(), w)
 		return
 	}
 	defer fi.Close()
-	fo, fErr := os.Create(c.c.Store().Path() + ".new")
-	if fErr != nil {
-		log.Println("ERROR: Failed to create new database file:", fErr)
-		return
-	}
-	if _, err := io.Copy(fo, fi); err != nil {
-		log.Println("ERROR: Failed to copy new database file:", err)
-		return
-	}
 
-	if _, err := io.Copy(fo, fi); err != nil {
-		log.Println("ERROR: Failed to copy new database file:", err)
+	newPath := c.c.Store().Path() + ".new"
+	if err := writeFileSynced(newPath, fi); err != nil {
+		log.Println("ERROR: Failed to save uploaded database file:", err)
+		os.Remove(newPath)
+		utils.ErrorResponse(http.StatusInternalServerError, "Failed to save uploaded database", w)
 		return
 	}
-	if err := utils.SystemdExecute("reef-pi-restore-db.service", "/usr/bin/reef-pi restore-db", true); err != nil {
+	// Check the upload before the restore stops reef-pi, so a wrong file
+	// cannot leave the controller without a database.
+	if err := storage.ValidateDatabaseFile(newPath); err != nil {
+		os.Remove(newPath)
+		utils.ErrorResponse(http.StatusBadRequest, err.Error(), w)
+		return
+	}
+	restore := c.restoreDB
+	if restore == nil {
+		restore = func() error {
+			return utils.SystemdExecute("reef-pi-restore-db.service", "/usr/bin/reef-pi restore-db", true)
+		}
+	}
+	if err := restore(); err != nil {
 		log.Println("ERROR: Failed to invoke `reef-pi restore-db`. Details:", err)
+		utils.ErrorResponse(http.StatusInternalServerError, "Failed to start the database restore", w)
 		return
 	}
-
 }
+
+// writeFileSynced copies r to path and syncs it to disk before closing.
+func writeFileSynced(path string, r io.Reader) error {
+	fo, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(fo, r); err != nil {
+		fo.Close()
+		return err
+	}
+	if err := fo.Sync(); err != nil {
+		fo.Close()
+		return err
+	}
+	return fo.Close()
+}
+
+type backupStore interface {
+	Backup(io.Writer) (int64, error)
+}
+
+// dbExport streams a consistent copy of the database. Copying the live file
+// while writers run can produce a torn backup that fails on restore.
 func (c *Controller) dbExport(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, c.c.Store().Path())
+	b, ok := c.c.Store().(backupStore)
+	if !ok {
+		http.ServeFile(w, r, c.c.Store().Path())
+		return
+	}
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("Content-Disposition", `attachment; filename="reef-pi.db"`)
+	if _, err := b.Backup(w); err != nil {
+		log.Println("ERROR: Failed to export database:", err)
+	}
 }

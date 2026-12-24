@@ -3,6 +3,7 @@ package storage
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"strconv"
 	"time"
@@ -33,6 +34,34 @@ func (s *store) Close() error {
 
 func (s *store) Path() string {
 	return s.db.Path()
+}
+
+// Backup writes a consistent copy of the database to w from inside a read
+// transaction, so writers that run during the copy cannot tear it.
+func (s *store) Backup(w io.Writer) (int64, error) {
+	var n int64
+	err := s.db.View(func(tx *bolt.Tx) error {
+		var err error
+		n, err = tx.WriteTo(w)
+		return err
+	})
+	return n, err
+}
+
+// ValidateDatabaseFile reports whether path is a readable bbolt database that
+// contains the reef-pi bucket.
+func ValidateDatabaseFile(path string) error {
+	db, err := bolt.Open(path, 0600, &bolt.Options{ReadOnly: true, Timeout: time.Second})
+	if err != nil {
+		return fmt.Errorf("not a reef-pi database: %w", err)
+	}
+	defer db.Close()
+	return db.View(func(tx *bolt.Tx) error {
+		if tx.Bucket([]byte(ReefPiBucket)) == nil {
+			return fmt.Errorf("not a reef-pi database: bucket %q is missing", ReefPiBucket)
+		}
+		return nil
+	})
 }
 
 func (s *store) bucket(tx *bolt.Tx, name string) (*bolt.Bucket, error) {
