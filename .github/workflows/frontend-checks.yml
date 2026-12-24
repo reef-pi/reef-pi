@@ -23,6 +23,9 @@ on:
       - 'Makefile'
       - '.github/workflows/*.yml'
 
+permissions:
+  contents: read
+
 jobs:
   jest-standard:
     name: Jest and Standard

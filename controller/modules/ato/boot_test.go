@@ -1,8 +1,9 @@
 package ato
 
 import (
-	"github.com/reef-pi/reef-pi/controller/modules/equipment"
 	"testing"
+
+	"github.com/reef-pi/reef-pi/controller/modules/equipment"
 )
 
 func TestBootAfterInterruptedFill(t *testing.T) {
