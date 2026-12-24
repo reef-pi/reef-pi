@@ -791,6 +791,35 @@ func TestRestoreDbReturnsAfterStopError(t *testing.T) {
 	}
 }
 
+func TestRestoreDbPutsOldDatabaseBackAndRestartsWhenNewOneIsMissing(t *testing.T) {
+	withCommandStubs(t)
+	var calls []string
+	commandFn = func(bin string, args ...string) outputCommand {
+		calls = append(calls, bin+" "+strings.Join(args, " "))
+		return fakeOutputCommand{}
+	}
+	dir := t.TempDir()
+	current := filepath.Join(dir, "reef-pi.db")
+	backup := filepath.Join(dir, "reef-pi.db.old")
+	next := filepath.Join(dir, "reef-pi.db.new") // never written
+	if err := os.WriteFile(current, []byte("current"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	restoreDb(current, backup, next)
+
+	currentData, err := os.ReadFile(current)
+	if err != nil {
+		t.Fatalf("expected the previous database back in place: %v", err)
+	}
+	if string(currentData) != "current" {
+		t.Fatalf("expected the previous database, got %q", string(currentData))
+	}
+	if len(calls) == 0 || calls[len(calls)-1] != "/bin/systemctl start reef-pi.service" {
+		t.Fatalf("expected reef-pi to be started again, calls: %v", calls)
+	}
+}
+
 func TestInstallOn64BitKernel(t *testing.T) {
 	for _, test := range []struct{ arch, pi string }{{"arm64", "arm64"}, {"armhf", "3"}} {
 		t.Run(test.arch, func(t *testing.T) {
