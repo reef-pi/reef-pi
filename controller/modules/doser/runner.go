@@ -25,6 +25,7 @@ func (r *Runner) Run() {
 		log.Println("doser sub system: running doser(stepper)", r.pump.Name, "for", r.pump.Regiment.Volume, "(ml)")
 		if err := r.pump.Stepper.Dose(r.dm.Outlets(), r.pump.Regiment.Volume); err != nil {
 			log.Println("ERROR: dosing subsystem. Failed to run stepper. Error:", err)
+			r.logError("Failed to run stepper doser " + r.pump.Name + ". Error: " + err.Error())
 			return
 		}
 		usage.Pump = int(r.pump.Regiment.Duration)
@@ -36,6 +37,7 @@ func (r *Runner) Run() {
 		log.Println("doser sub system: running doser(dcmotor)", r.pump.Name, "at", r.pump.Regiment.Speed, "%speed for", duration, "(s)")
 		if err := r.PWMDose(r.pump.Regiment.Speed, duration); err != nil {
 			log.Println("ERROR: dosing subsystem. Failed to control jack. Error:", err)
+			r.logError("Failed to run doser " + r.pump.Name + ". Error: " + err.Error())
 			return
 		}
 		usage.Pump = int(duration)
@@ -47,6 +49,17 @@ func (r *Runner) Run() {
 }
 
 const _softStartSteps = 10
+
+// logError records a failed scheduled run where the UI shows errors, not only
+// in the system log.
+func (r *Runner) logError(msg string) {
+	if r.t == nil {
+		return
+	}
+	if err := r.t.LogError("doser-"+r.pump.ID, msg); err != nil {
+		log.Println("ERROR: dosing subsystem. Failed to record error:", err)
+	}
+}
 
 func (r *Runner) controlJack(jack string, values map[int]float64) error {
 	if r.control != nil {
@@ -77,7 +90,22 @@ func (r *Runner) rampPWM(speed float64, start int, end int, step int, stepDur ti
 	return nil
 }
 
-func (r *Runner) PWMDose(speed float64, duration float64) error {
+// PWMDose runs the pump at speed for duration seconds. If any step fails it
+// still tries to set the output to 0, so a failed write never leaves a dosing
+// pump running.
+func (r *Runner) PWMDose(speed float64, duration float64) (err error) {
+	defer func() {
+		if err == nil {
+			return
+		}
+		for attempt := 0; attempt < 2; attempt++ {
+			if offErr := r.setPWM(0); offErr == nil {
+				return
+			} else if attempt == 1 {
+				log.Println("ERROR: dosing subsystem. Failed to stop pump after an error; check pump", r.pump.Name, "Error:", offErr)
+			}
+		}
+	}()
 	softStart := r.pump.Regiment.SoftStart
 	if softStart > 0 {
 		stepDur := time.Duration(softStart / _softStartSteps * float64(time.Second))

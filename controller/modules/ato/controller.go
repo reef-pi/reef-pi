@@ -31,6 +31,7 @@ type Controller struct {
 	c            controller.Controller
 	repo         repository
 	lowSince     map[string]*time.Time
+	readFailed   map[string]bool // ATOs whose pump was turned off after a failed read
 	stopped      bool
 	reverts      map[string]chan struct{}
 	workerRunner func(ATO, <-chan struct{}) error
@@ -38,14 +39,15 @@ type Controller struct {
 
 func New(devMode bool, c controller.Controller) (*Controller, error) {
 	con := &Controller{
-		devMode:   devMode,
-		shutdowns: make(map[string]*workerShutdown),
-		mu:        &sync.Mutex{},
-		inlets:    c.DM().Inlets(),
-		statsMgr:  c.Telemetry().NewStatsManager(UsageBucket),
-		c:         c,
-		repo:      newRepository(c.Store()),
-		lowSince:  make(map[string]*time.Time),
+		devMode:    devMode,
+		shutdowns:  make(map[string]*workerShutdown),
+		mu:         &sync.Mutex{},
+		inlets:     c.DM().Inlets(),
+		statsMgr:   c.Telemetry().NewStatsManager(UsageBucket),
+		c:          c,
+		repo:       newRepository(c.Store()),
+		lowSince:   make(map[string]*time.Time),
+		readFailed: make(map[string]bool),
 	}
 	return con, nil
 }

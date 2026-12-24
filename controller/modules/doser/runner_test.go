@@ -231,3 +231,35 @@ func TestRunnerRunSkipsStatsWhenPWMControlFails(t *testing.T) {
 		t.Fatalf("expected no metrics, got %d", len(tel.metrics))
 	}
 }
+
+func TestRunnerPWMDoseTurnsPumpOffWhenRampDownFails(t *testing.T) {
+	r := &Runner{
+		pump: &Pump{
+			Jack: "jack-1",
+			Pin:  3,
+			Regiment: DosingRegiment{
+				SoftStart: 2,
+			},
+		},
+		sleep: func(time.Duration) {},
+	}
+
+	var got []float64
+	writes := 0
+	r.control = func(_ string, values map[int]float64) error {
+		writes++
+		got = append(got, values[r.pump.Pin])
+		// Fail the first ramp-down step, right after full speed.
+		if writes == 11 {
+			return fmt.Errorf("i2c write failed")
+		}
+		return nil
+	}
+
+	if err := r.PWMDose(80, 10); err == nil {
+		t.Fatal("expected the failed ramp-down write to be returned")
+	}
+	if last := got[len(got)-1]; last != 0 {
+		t.Fatalf("expected the pump to be set to 0 after the failure, got sequence %v", got)
+	}
+}
