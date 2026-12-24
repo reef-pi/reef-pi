@@ -16,6 +16,7 @@ for the drivers available in reef-pi.
 - Blue acro pico-board: ATSAMD10 pH adapter for the blueAcro Pico board
 - ESP32, Shelly and SHT3x devices
 - File-backed I/O and HT16K33 displays
+- Pulse output (hall effect) water flow meters on Raspberry Pi GPIO: see [flowmeter](flowmeter/README.md)
 
 ## Optional MP3 driver
 

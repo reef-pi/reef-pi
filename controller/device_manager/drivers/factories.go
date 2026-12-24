@@ -11,6 +11,7 @@ import (
 	"github.com/reef-pi/reef-pi/drivers/esp32"
 	"github.com/reef-pi/reef-pi/drivers/ezo"
 	"github.com/reef-pi/reef-pi/drivers/file"
+	"github.com/reef-pi/reef-pi/drivers/flowmeter"
 	"github.com/reef-pi/reef-pi/drivers/pca9685"
 	"github.com/reef-pi/reef-pi/drivers/ph_board"
 	"github.com/reef-pi/reef-pi/drivers/pico_board"
@@ -33,6 +34,7 @@ var driversMap = map[string]hal.DriverFactory{
 	"esp32":        esp32.Factory(),
 	"file-analog":  file.AnalogFactory(),
 	"file-digital": file.DigitalFactory(),
+	"flow-meter":   flowmeter.Factory(),
 	"hs103":        tplink.HS103Factory(),
 	"hs110":        tplink.HS110Factory(),
 	"hs300":        tplink.HS300Factory(),
