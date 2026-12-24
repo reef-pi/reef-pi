@@ -165,3 +165,16 @@ func TestConvertToInt(t *testing.T) {
 		t.Error("string decimal should not convert to int")
 	}
 }
+
+func TestConvertToIntAllIntegerTypes(t *testing.T) {
+	cases := []interface{}{
+		int(7), int8(7), int16(7), int32(7), int64(7),
+		uint(7), uint8(7), uint16(7), uint32(7), uint64(7),
+	}
+	for _, c := range cases {
+		x, ok := ConvertToInt(c)
+		if !ok || x != 7 {
+			t.Errorf("ConvertToInt(%T(7)) = %d, %t; want 7, true", c, x, ok)
+		}
+	}
+}

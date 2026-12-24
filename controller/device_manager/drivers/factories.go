@@ -117,16 +117,17 @@ func (d *Drivers) register(d1 Driver, f hal.DriverFactory) error {
 		d1.Parameters = parseParams(d1.Config)
 	}
 
-	r, err := f.NewDriver(d1.Parameters, d.bus)
-	if err != nil {
-		return err
-	}
-	meta := r.Metadata()
+	// Check the id before building the driver: a driver that is built and
+	// then dropped would keep its GPIO lines or bus handles claimed.
 	if d1.ID == "" {
-		return fmt.Errorf("Empty id, Name:%s", meta.Name)
+		return fmt.Errorf("Empty id, Name:%s", d1.Name)
 	}
 	if alt, ok := d.drivers[d1.ID]; ok {
 		return fmt.Errorf("driver id already taken by %s", alt.Metadata().Name)
+	}
+	r, err := f.NewDriver(d1.Parameters, d.bus)
+	if err != nil {
+		return err
 	}
 	log.Println("driver-subsystem: registering driver id:", d1.ID, "Name:", d1.Name)
 	d.drivers[d1.ID] = r

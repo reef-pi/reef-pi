@@ -295,3 +295,111 @@ func TestAuth(t *testing.T) {
 	}
 	store.Close()
 }
+
+func TestNewAuthUsesRandomPersistedSessionKeys(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.CreateBucket("reef-pi"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewAuthWithHTTPS("reef-pi", store, true); err != nil {
+		t.Fatal(err)
+	}
+	var first sessionKeys
+	if err := store.Get("reef-pi", sessionKeysKey, &first); err != nil {
+		t.Fatal(err)
+	}
+	if len(first.Hash) != 32 || len(first.Block) != 32 {
+		t.Fatalf("expected 32 byte session keys, got %d and %d", len(first.Hash), len(first.Block))
+	}
+	if bytes.Equal(first.Hash, []byte("reef-pi-key")) || bytes.Equal(first.Hash, first.Block) {
+		t.Fatal("expected independent random session keys")
+	}
+
+	a, err := NewAuthWithHTTPS("reef-pi", store, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var second sessionKeys
+	if err := store.Get("reef-pi", sessionKeysKey, &second); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(first.Hash, second.Hash) || !bytes.Equal(first.Block, second.Block) {
+		t.Fatal("expected session keys to survive a restart")
+	}
+
+	opts := a.(*auth).cookiejar.Options
+	if !opts.HttpOnly || !opts.Secure || opts.SameSite != http.SameSiteLaxMode {
+		t.Fatalf("expected HttpOnly, Secure and SameSite=Lax cookies, got %+v", opts)
+	}
+}
+
+func TestCookieSignedWithOldFixedKeyIsRejected(t *testing.T) {
+	store, a := testAuthStore(t, "auth-forged-cookie-test.db", Credentials{User: "reef-pi", Password: "reef-pi"})
+	defer func() { store.Close(); os.Remove("auth-forged-cookie-test.db") }()
+
+	forger := sessions.NewCookieStore([]byte("reef-pi-key"))
+	forgedReq := httptest.NewRequest("GET", "/", nil)
+	forgedRec := httptest.NewRecorder()
+	session, err := forger.Get(forgedReq, "auth")
+	if err != nil {
+		t.Fatal(err)
+	}
+	session.Values["user"] = "attacker"
+	if err := session.Save(forgedReq, forgedRec); err != nil {
+		t.Fatal(err)
+	}
+
+	req := httptest.NewRequest("GET", "/api/me", nil)
+	req.Header.Set("Cookie", forgedRec.Header().Get("Set-Cookie"))
+	rr := httptest.NewRecorder()
+	called := false
+	a.Authenticate(func(http.ResponseWriter, *http.Request) { called = true })(rr, req)
+	if called || rr.Code != http.StatusUnauthorized {
+		t.Fatalf("expected a cookie signed with the old fixed key to be rejected, got %d", rr.Code)
+	}
+}
+
+func TestPlaintextPasswordIsHashedAndHashIsNotAPassword(t *testing.T) {
+	store, a := testAuthStore(t, "auth-plaintext-upgrade-test.db", Credentials{User: "reef-pi", Password: "reef-pi"})
+	defer func() { store.Close(); os.Remove("auth-plaintext-upgrade-test.db") }()
+
+	var stored Credentials
+	if err := store.Get("reef-pi", "credentials", &stored); err != nil {
+		t.Fatal(err)
+	}
+	if !isBcryptHash(stored.Password) {
+		t.Fatalf("expected the stored plaintext password to be hashed, got %q", stored.Password)
+	}
+
+	cm := a.(*auth).credentialsManager
+	if ok, err := cm.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
+		t.Fatalf("expected the original password to still work, got %v %v", ok, err)
+	}
+	if ok, _ := cm.Validate(Credentials{User: "reef-pi", Password: stored.Password}); ok {
+		t.Fatal("expected the stored hash to be rejected as a password")
+	}
+	if ok, _ := cm.Validate(Credentials{User: "someone-else", Password: "reef-pi"}); ok {
+		t.Fatal("expected a wrong user name to be rejected")
+	}
+}
+
+func TestUpdateCredentialsRejectsEmptyValues(t *testing.T) {
+	store, a := testAuthStore(t, "auth-empty-update-test.db", Credentials{User: "reef-pi", Password: "reef-pi"})
+	defer func() { store.Close(); os.Remove("auth-empty-update-test.db") }()
+
+	for _, body := range []string{`{"user":"","password":"x"}`, `{"user":"x","password":""}`, `{"user":"   ","password":"x"}`} {
+		req := httptest.NewRequest("POST", "/api/credentials", bytes.NewBufferString(body))
+		rr := httptest.NewRecorder()
+		a.UpdateCredentials(rr, req)
+		if rr.Code == http.StatusOK {
+			t.Fatalf("expected %s to be rejected", body)
+		}
+	}
+	if ok, err := a.(*auth).credentialsManager.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
+		t.Fatal("expected the old credentials to remain after rejected updates")
+	}
+}

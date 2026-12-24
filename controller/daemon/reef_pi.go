@@ -57,7 +57,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 	fn := errLog.Log
 	tele := telemetry.Initialize(s.Name, Bucket, store, fn, s.Prometheus)
 
-	auth, err := utils.NewAuth(Bucket, store)
+	auth, err := utils.NewAuthWithHTTPS(Bucket, store, s.HTTPS)
 	if err != nil {
 		return nil, fmt.Errorf("initialize auth: %w", err)
 	}

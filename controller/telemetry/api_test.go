@@ -62,6 +62,7 @@ func TestConfigAPIRedactsAndPreservesSecrets(t *testing.T) {
 	original := DefaultTelemetryConfig
 	original.AdafruitIO.Token = "aio-token"
 	original.Mailer.Password = "mail-password"
+	original.MQTT.Password = "mqtt-password"
 	if err := store.Update("telemetry", DBKey, original); err != nil {
 		t.Fatal(err)
 	}
@@ -83,6 +84,9 @@ func TestConfigAPIRedactsAndPreservesSecrets(t *testing.T) {
 	}
 	if redacted.Mailer.Password != PasswordStoredPlaceholder {
 		t.Fatalf("expected redacted mail password, got %q", redacted.Mailer.Password)
+	}
+	if redacted.MQTT.Password != PasswordStoredPlaceholder {
+		t.Fatalf("expected redacted MQTT password, got %q", redacted.MQTT.Password)
 	}
 
 	body := new(bytes.Buffer)
@@ -107,5 +111,8 @@ func TestConfigAPIRedactsAndPreservesSecrets(t *testing.T) {
 	}
 	if saved.Mailer.Password != original.Mailer.Password {
 		t.Fatalf("expected stored mail password to be preserved, got %q", saved.Mailer.Password)
+	}
+	if saved.MQTT.Password != original.MQTT.Password {
+		t.Fatalf("expected stored MQTT password to be preserved, got %q", saved.MQTT.Password)
 	}
 }
