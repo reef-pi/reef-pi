@@ -1,6 +1,7 @@
 package connectors
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
@@ -60,6 +61,8 @@ func TestJacksAPI(t *testing.T) {
 	j.Pins = []int{3}
 	if err := jacks.Create(j); err == nil {
 		t.Error("Jack creation expected to fail when rpi pin is invalid (not 0 or 1)")
+	} else if !strings.Contains(err.Error(), "driver rpi has PWM channels 0, 1") {
+		t.Errorf("expected the error to list the driver's PWM channels, got: %v", err)
 	}
 	// Update with invalid driver should fail
 	j.Driver = ""
