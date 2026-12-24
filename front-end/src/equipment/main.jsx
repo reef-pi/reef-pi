@@ -45,7 +45,9 @@ export class RawEquipmentMain extends React.Component {
   handleAddEquipment (values) {
     const payload = {
       name: values.name,
-      outlet: values.outlet
+      outlet: values.outlet,
+      stay_off_on_boot: values.stay_off_on_boot,
+      boot_delay: parseInt(values.boot_delay, 10) || 0
     }
     this.props.create(payload)
     this.handleToggleAddEquipmentDiv()

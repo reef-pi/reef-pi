@@ -19,6 +19,7 @@ import (
 )
 
 type host struct {
+	UnwiredBCM int
 	identity
 	Address, Alias, Key, Pins, User, Target string
 	Disposable                              bool
@@ -67,6 +68,12 @@ func launch(ctx context.Context, inventory, profile, bins, action string, count 
 	}
 	j := job{Action: action, Count: count}
 	switch action {
+	case "native-check", "native-install":
+		for _, h := range hosts {
+			if !candidate(h.UnwiredBCM) {
+				return errors.New("missing approved unwired BCM")
+			}
+		}
 	case "measure":
 		if err := load(profile, &j.Profile); err != nil || !j.Profile.valid() {
 			return errors.New("invalid profile")
@@ -87,6 +94,7 @@ func launch(ctx context.Context, inventory, profile, bins, action string, count 
 	}
 	var failures []error
 	for i, h := range hosts {
+		j.UnwiredBCM = h.UnwiredBCM
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
