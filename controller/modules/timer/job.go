@@ -152,8 +152,16 @@ func (c *Controller) addToCron(job Job) error {
 	if err != nil {
 		return err
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	// A Stop and Start (for example from a macro step) loads every job again.
+	// Drop the old entry so the job does not fire twice.
+	if old, ok := c.cronIDs[job.ID]; ok && c.runner != nil {
+		c.runner.Remove(old)
+	}
 	cronID, err := c.runner.AddJob(job.CronSpec(), runner)
 	if err != nil {
+		delete(c.cronIDs, job.ID)
 		return err
 	}
 	log.Println("Successfully added cron entry. ID:", cronID)
@@ -162,6 +170,8 @@ func (c *Controller) addToCron(job Job) error {
 }
 
 func (c *Controller) deleteFromCron(jobID string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	id, ok := c.cronIDs[jobID]
 	if !ok {
 		return fmt.Errorf("Cron ID not found for job ID:%s", jobID)

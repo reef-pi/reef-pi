@@ -192,7 +192,6 @@ func (r *ReefPi) serverHandler() http.Handler {
 		http.ServeFile(w, req, "ui/favicon.ico")
 	})
 	root.Handle("/assets/*", http.StripPrefix("/assets/", cacheHashedAssets(http.FileServer(http.Dir("ui/assets")))))
-	root.Handle("/images/*", http.StripPrefix("/images/", http.FileServer(http.Dir("images"))))
 
 	// The UI uses client-side routing (e.g. /configuration, /equipment), so a reload or a
 	// bookmarked link must get the app shell back instead of a 404. Paths that belong to
@@ -214,6 +213,9 @@ func (r *ReefPi) serverHandler() http.Handler {
 		if r.settings.CORS {
 			router.Use(corsMiddleware)
 		}
+		// Camera images can show the inside of a home, so they need a session
+		// like the rest of the API.
+		router.Handle("/images/*", http.StripPrefix("/images/", noDirListing(http.FileServer(http.Dir("images")))))
 		r.AuthenticatedAPI(router)
 	})
 
@@ -221,7 +223,25 @@ func (r *ReefPi) serverHandler() http.Handler {
 		r.prometheus(root)
 	}
 
-	return root
+	if r.settings.CORS {
+		// Cross-origin use was turned on deliberately, so leave it alone.
+		return root
+	}
+	// Reject state-changing requests sent by other sites (CSRF). Browsers send
+	// Sec-Fetch-Site or Origin; requests from scripts and curl carry neither
+	// and are let through.
+	return http.NewCrossOriginProtection().Handler(root)
+}
+
+// noDirListing answers 404 for directory paths instead of listing their files.
+func noDirListing(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path == "" || strings.HasSuffix(req.URL.Path, "/") {
+			http.NotFound(w, req)
+			return
+		}
+		next.ServeHTTP(w, req)
+	})
 }
 
 // isUIRoute reports whether an otherwise unmatched request is a browser navigation to a
