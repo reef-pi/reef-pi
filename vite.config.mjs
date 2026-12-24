@@ -139,7 +139,9 @@ export default defineConfig(({ mode }) => ({
     cssTarget: BROWSER_TARGETS,
     sourcemap: mode === 'development' ? 'inline' : false,
     minify: mode !== 'development',
-    chunkSizeWarningLimit: 2048,
+    // A size budget for the main bundle (KB, minified). Raise it on purpose,
+    // not by habit: on a Pi Zero over Wi-Fi every 100 KB shows.
+    chunkSizeWarningLimit: 1024,
     rolldownOptions: {
       input: path.join(ASSETS_DIR, 'home.html'),
       output: {
@@ -150,9 +152,6 @@ export default defineConfig(({ mode }) => ({
           if (name.endsWith('.css')) return 'assets/css/[name].[hash][extname]'
           if (/\.(woff2?|ttf|otf|eot)$/.test(name)) return 'assets/fonts/[name].[hash][extname]'
           return 'assets/[name].[hash][extname]'
-        },
-        manualChunks (id) {
-          if (id.includes('/node_modules/')) return 'vendor'
         }
       }
     }

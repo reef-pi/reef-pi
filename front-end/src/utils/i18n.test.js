@@ -1,4 +1,5 @@
-import i18n, { languageDirection, syncDocumentLanguage } from './i18n'
+import i18n, { languageDirection, syncDocumentLanguage, lazyLanguages } from './i18n'
+import { loaders } from './translations'
 
 describe('i18n', () => {
   afterEach(async () => {
@@ -44,5 +45,35 @@ describe('i18n', () => {
     await i18n.changeLanguage('de')
     expect(document.documentElement.getAttribute('lang')).toBe('de')
     expect(document.documentElement.getAttribute('dir')).toBe('ltr')
+  })
+})
+
+describe('lazy languages', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en')
+  })
+
+  it('reads a namespace from the language chunk', done => {
+    const original = loaders.de
+    loaders.de = () => Promise.resolve({ default: { common: { save: 'Speichern' } } })
+    lazyLanguages.read('de', 'common', (err, data) => {
+      loaders.de = original
+      expect(err).toBeNull()
+      expect(data).toEqual({ save: 'Speichern' })
+      done()
+    })
+  })
+
+  it('bundles English only', () => {
+    expect(Object.keys(loaders)).not.toContain('en')
+    expect(Object.keys(loaders)).toContain('pt-BR')
+  })
+
+  it('answers an unknown language with an empty bundle so English is used', done => {
+    lazyLanguages.read('xx', 'common', (err, data) => {
+      expect(err).toBeNull()
+      expect(data).toEqual({})
+      done()
+    })
   })
 })
