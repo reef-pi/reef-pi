@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"net/http"
@@ -39,7 +42,26 @@ func (j Jack) pwmChannel(channel int, drvrs *drivers.Drivers) (hal.PWMChannel, e
 	if err != nil {
 		return nil, fmt.Errorf("driver %s for jack %s not found: %v", j.Driver, j.Name, err)
 	}
-	return d.PWMChannel(channel)
+	ch, err := d.PWMChannel(channel)
+	if err != nil {
+		return nil, fmt.Errorf("%v (driver %s has PWM channels %s; pick another driver for other channels)", err, j.Driver, pwmChannelList(d.PWMChannels()))
+	}
+	return ch, nil
+}
+
+// pwmChannelList returns the driver's PWM channel numbers in numeric order,
+// for error messages.
+func pwmChannelList(chs []hal.PWMChannel) string {
+	nums := make([]int, 0, len(chs))
+	for _, ch := range chs {
+		nums = append(nums, ch.Number())
+	}
+	sort.Ints(nums)
+	parts := make([]string, len(nums))
+	for i, n := range nums {
+		parts[i] = strconv.Itoa(n)
+	}
+	return strings.Join(parts, ", ")
 }
 
 func (j Jack) IsValid(drvrs *drivers.Drivers) error {

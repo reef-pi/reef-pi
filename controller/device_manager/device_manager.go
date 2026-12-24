@@ -206,9 +206,77 @@ func (dm *DeviceManager) Drivers() *drivers.Drivers {
 	return dm.drivers
 }
 
-// Provision auto-creates connectors for all pins exposed by the driver with the given ID.
+// provisionOrder fixes the order in which capabilities are provisioned, so the
+// result does not depend on Go's random map iteration.
+var provisionOrder = []hal.Capability{hal.DigitalOutput, hal.DigitalInput, hal.PWM, hal.AnalogInput}
+
+// provisionPlan returns, per capability, the pins that Provision should
+// auto-create connectors for. A pin is skipped when the driver offers it for
+// more than one capability (for example a PCA9685 channel is both a digital
+// output and a PWM channel), because creating an outlet and a jack on the same
+// physical channel makes every channel show as a conflict. Pins that already
+// have a connector on this driver are skipped too, so provisioning again does
+// not create duplicates. Skipped pins stay available for the user to assign.
+func provisionPlan(pinmap map[string][]int, used map[int]bool) map[hal.Capability][]int {
+	roles := make(map[int]int)
+	for _, c := range provisionOrder {
+		for _, pin := range pinmap[c.String()] {
+			roles[pin]++
+		}
+	}
+	plan := make(map[hal.Capability][]int)
+	for _, c := range provisionOrder {
+		for _, pin := range pinmap[c.String()] {
+			if roles[pin] > 1 || used[pin] {
+				continue
+			}
+			plan[c] = append(plan[c], pin)
+		}
+	}
+	return plan
+}
+
+// usedPins returns the pins of the given driver that already have a connector.
+func (dm *DeviceManager) usedPins(driverID string) map[int]bool {
+	used := make(map[int]bool)
+	if outlets, err := dm.outlets.List(); err == nil {
+		for _, o := range outlets {
+			if o.Driver == driverID {
+				used[o.Pin] = true
+			}
+		}
+	}
+	if inlets, err := dm.inlets.List(); err == nil {
+		for _, i := range inlets {
+			if i.Driver == driverID {
+				used[i.Pin] = true
+			}
+		}
+	}
+	if jacks, err := dm.jacks.List(); err == nil {
+		for _, j := range jacks {
+			if j.Driver == driverID {
+				for _, pin := range j.Pins {
+					used[pin] = true
+				}
+			}
+		}
+	}
+	if ais, err := dm.ais.List(); err == nil {
+		for _, ai := range ais {
+			if ai.Driver == driverID {
+				used[ai.Pin] = true
+			}
+		}
+	}
+	return used
+}
+
+// Provision auto-creates connectors for the pins exposed by the driver with the given ID.
 // Outlets are created for DigitalOutput pins, Inlets for DigitalInput pins,
-// Jacks for PWM pins, and AnalogInputs for AnalogInput pins.
+// Jacks for PWM pins, and AnalogInputs for AnalogInput pins. Pins offered for
+// more than one capability, and pins already in use, are left for the user
+// (see provisionPlan).
 // Errors for individual connectors are logged but do not abort provisioning.
 func (dm *DeviceManager) Provision(driverID string) error {
 	dr, err := dm.drivers.Get(driverID)
@@ -216,53 +284,46 @@ func (dm *DeviceManager) Provision(driverID string) error {
 		return fmt.Errorf("provision: driver %s not found: %w", driverID, err)
 	}
 	driverName := dr.Name
+	plan := provisionPlan(dr.PinMap, dm.usedPins(driverID))
 
-	for capStr, pins := range dr.PinMap {
-		switch capStr {
-		case hal.DigitalOutput.String():
-			for _, pin := range pins {
-				o := connectors.Outlet{
-					Name:   fmt.Sprintf("%s-%d", driverName, pin),
-					Driver: driverID,
-					Pin:    pin,
-				}
-				if err := dm.outlets.Create(o); err != nil {
-					log.Printf("device-manager: provision outlet pin %d for driver %s: %v", pin, driverName, err)
-				}
-			}
-		case hal.DigitalInput.String():
-			for _, pin := range pins {
-				i := connectors.Inlet{
-					Name:   fmt.Sprintf("%s-%d", driverName, pin),
-					Driver: driverID,
-					Pin:    pin,
-				}
-				if err := dm.inlets.Create(i); err != nil {
-					log.Printf("device-manager: provision inlet pin %d for driver %s: %v", pin, driverName, err)
-				}
-			}
-		case hal.PWM.String():
-			for _, pin := range pins {
-				j := connectors.Jack{
-					Name:   fmt.Sprintf("%s-%d", driverName, pin),
-					Driver: driverID,
-					Pins:   []int{pin},
-				}
-				if err := dm.jacks.Create(j); err != nil {
-					log.Printf("device-manager: provision jack pin %d for driver %s: %v", pin, driverName, err)
-				}
-			}
-		case hal.AnalogInput.String():
-			for _, pin := range pins {
-				ai := connectors.AnalogInput{
-					Name:   fmt.Sprintf("%s-%d", driverName, pin),
-					Driver: driverID,
-					Pin:    pin,
-				}
-				if err := dm.ais.Create(ai); err != nil {
-					log.Printf("device-manager: provision analog input pin %d for driver %s: %v", pin, driverName, err)
-				}
-			}
+	for _, pin := range plan[hal.DigitalOutput] {
+		o := connectors.Outlet{
+			Name:   fmt.Sprintf("%s-%d", driverName, pin),
+			Driver: driverID,
+			Pin:    pin,
+		}
+		if err := dm.outlets.Create(o); err != nil {
+			log.Printf("device-manager: provision outlet pin %d for driver %s: %v", pin, driverName, err)
+		}
+	}
+	for _, pin := range plan[hal.DigitalInput] {
+		i := connectors.Inlet{
+			Name:   fmt.Sprintf("%s-%d", driverName, pin),
+			Driver: driverID,
+			Pin:    pin,
+		}
+		if err := dm.inlets.Create(i); err != nil {
+			log.Printf("device-manager: provision inlet pin %d for driver %s: %v", pin, driverName, err)
+		}
+	}
+	for _, pin := range plan[hal.PWM] {
+		j := connectors.Jack{
+			Name:   fmt.Sprintf("%s-%d", driverName, pin),
+			Driver: driverID,
+			Pins:   []int{pin},
+		}
+		if err := dm.jacks.Create(j); err != nil {
+			log.Printf("device-manager: provision jack pin %d for driver %s: %v", pin, driverName, err)
+		}
+	}
+	for _, pin := range plan[hal.AnalogInput] {
+		ai := connectors.AnalogInput{
+			Name:   fmt.Sprintf("%s-%d", driverName, pin),
+			Driver: driverID,
+			Pin:    pin,
+		}
+		if err := dm.ais.Create(ai); err != nil {
+			log.Printf("device-manager: provision analog input pin %d for driver %s: %v", pin, driverName, err)
 		}
 	}
 	return nil
