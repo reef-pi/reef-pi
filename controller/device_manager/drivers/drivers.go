@@ -19,7 +19,9 @@ import (
 )
 
 type Drivers struct {
-	sync.Mutex
+	// RWMutex guards drivers. Readers (the inlet monitor, every API read)
+	// take RLock; register and Delete take Lock.
+	sync.RWMutex
 	drivers       map[string]hal.Driver
 	store         *driverRepository
 	pwmFrequency  int
@@ -63,12 +65,20 @@ func isPiArch(a string) bool {
 	return false
 }
 
+// lookup returns the running driver for id while holding the read lock.
+func (d *Drivers) lookup(id string) (hal.Driver, bool) {
+	d.RLock()
+	defer d.RUnlock()
+	driver, ok := d.drivers[id]
+	return driver, ok
+}
+
 func (d *Drivers) Get(id string) (Driver, error) {
 	dr, err := d.store.get(id)
 	if err != nil {
 		return dr, err
 	}
-	driver, ok := d.drivers[id]
+	driver, ok := d.lookup(id)
 	if !ok {
 		return dr, fmt.Errorf("driver by id %s not available", id)
 	}
@@ -77,7 +87,7 @@ func (d *Drivers) Get(id string) (Driver, error) {
 }
 
 func (d *Drivers) DigitalInputDriver(id string) (hal.DigitalInputDriver, error) {
-	driver, ok := d.drivers[id]
+	driver, ok := d.lookup(id)
 	if !ok {
 		return nil, fmt.Errorf("driver by id %s not available", id)
 	}
@@ -89,7 +99,7 @@ func (d *Drivers) DigitalInputDriver(id string) (hal.DigitalInputDriver, error) 
 }
 
 func (d *Drivers) DigitalOutputDriver(id string) (hal.DigitalOutputDriver, error) {
-	driver, ok := d.drivers[id]
+	driver, ok := d.lookup(id)
 	if !ok {
 		return nil, fmt.Errorf("driver by id %s not available", id)
 	}
@@ -101,7 +111,7 @@ func (d *Drivers) DigitalOutputDriver(id string) (hal.DigitalOutputDriver, error
 }
 
 func (d *Drivers) PWMDriver(id string) (hal.PWMDriver, error) {
-	driver, ok := d.drivers[id]
+	driver, ok := d.lookup(id)
 	if !ok {
 		return nil, fmt.Errorf("driver by id %s not available", id)
 	}
@@ -113,7 +123,7 @@ func (d *Drivers) PWMDriver(id string) (hal.PWMDriver, error) {
 }
 
 func (d *Drivers) AnalogInputDriver(id string) (hal.AnalogInputDriver, error) {
-	driver, ok := d.drivers[id]
+	driver, ok := d.lookup(id)
 	if !ok {
 		return nil, fmt.Errorf("driver by id %s not available", id)
 	}
@@ -195,6 +205,8 @@ func (d *Drivers) Delete(id string) error {
 }
 
 func (d *Drivers) Size() int {
+	d.RLock()
+	defer d.RUnlock()
 	return len(d.drivers)
 }
 func (d *Drivers) List() ([]Driver, error) {
@@ -204,7 +216,7 @@ func (d *Drivers) List() ([]Driver, error) {
 	}
 	for i := range ds {
 		d1 := &ds[i]
-		dr, ok := d.drivers[d1.ID]
+		dr, ok := d.lookup(d1.ID)
 		if ok {
 			d1.loadPinMap(dr)
 		}
@@ -218,7 +230,7 @@ func (d *Drivers) ListAll() ([]Driver, error) {
 	if err != nil {
 		return nil, err
 	}
-	if dr, ok := d.drivers[_rpi]; ok {
+	if dr, ok := d.lookup(_rpi); ok {
 		piDriver := d.builtInDriver()
 		piDriver.loadPinMap(dr)
 		ds = append(ds, piDriver)
@@ -251,7 +263,13 @@ func (d *Drivers) ValidateParameters(d1 Driver) (map[string][]string, error) {
 }
 
 func (d *Drivers) Close() error {
+	d.RLock()
+	running := make([]hal.Driver, 0, len(d.drivers))
 	for _, d1 := range d.drivers {
+		running = append(running, d1)
+	}
+	d.RUnlock()
+	for _, d1 := range running {
 		if err := d1.Close(); err != nil {
 			log.Println("device-manager: Failed to close driver. Error:", err)
 		}

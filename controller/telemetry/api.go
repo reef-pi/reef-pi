@@ -27,6 +27,9 @@ func (t *telemetry) GetConfig(w http.ResponseWriter, req *http.Request) {
 		if c.Mailer.Password != "" {
 			c.Mailer.Password = PasswordStoredPlaceholder
 		}
+		if c.MQTT.Password != "" {
+			c.MQTT.Password = PasswordStoredPlaceholder
+		}
 		return &c, nil
 	}
 	utils.JSONGetResponse(fn, w, req)
@@ -50,6 +53,9 @@ func (t *telemetry) UpdateConfig(w http.ResponseWriter, req *http.Request) {
 			}
 			if c.Mailer.Password == PasswordStoredPlaceholder {
 				c.Mailer.Password = existingConfig.Mailer.Password
+			}
+			if c.MQTT.Password == PasswordStoredPlaceholder {
+				c.MQTT.Password = existingConfig.MQTT.Password
 			}
 		}
 		if err := t.configRepository().update(c); err != nil {

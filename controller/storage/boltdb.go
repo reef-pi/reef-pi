@@ -71,12 +71,12 @@ func (s *store) bucket(tx *bolt.Tx, name string) (*bolt.Bucket, error) {
 	} else {
 		p := tx.Bucket([]byte(s.parent))
 		if p == nil {
-			return nil, fmt.Errorf(fmt.Sprintf("Parent bucket: '%s' does not exist.", s.parent), ErrDoesNotExist)
+			return nil, fmt.Errorf("Parent bucket: %q does not exist: %w", s.parent, ErrDoesNotExist)
 		}
 		b = p.Bucket([]byte(name))
 	}
 	if b == nil {
-		return nil, fmt.Errorf(fmt.Sprintf("Bucket: '%s' does not exist.", name), ErrDoesNotExist)
+		return nil, fmt.Errorf("Bucket: %q does not exist: %w", name, ErrDoesNotExist)
 	}
 	return b, nil
 }
@@ -106,9 +106,13 @@ func (s *store) RawGet(bucket, id string) ([]byte, error) {
 	err := s.db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(bucket))
 		if b == nil {
-			return fmt.Errorf(fmt.Sprintf("Bucket: '%s' does not exist.", bucket), ErrDoesNotExist)
+			return fmt.Errorf("Bucket: %q does not exist: %w", bucket, ErrDoesNotExist)
 		}
-		data = b.Get([]byte(id))
+		// bbolt only keeps this slice valid until the transaction ends, so
+		// copy it before returning.
+		if v := b.Get([]byte(id)); v != nil {
+			data = append([]byte(nil), v...)
+		}
 		return nil
 	})
 	return data, err
@@ -214,7 +218,7 @@ func (s *store) CreateSubBucket(parent, child string) error {
 	return s.db.Update(func(tx *bolt.Tx) error {
 		p := tx.Bucket([]byte(parent))
 		if p == nil {
-			return fmt.Errorf(fmt.Sprintf("Bucket: '%s' does not exist.", parent), ErrDoesNotExist)
+			return fmt.Errorf("Bucket: %q does not exist: %w", parent, ErrDoesNotExist)
 		}
 		_, err := p.CreateBucketIfNotExists([]byte(child))
 		return err
