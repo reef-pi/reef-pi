@@ -1159,9 +1159,21 @@ func (s *ReefPiServer) CalibrateDoserPump(_ context.Context, request gen.Calibra
 	if s.doser == nil {
 		return gen.CalibrateDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
+	if request.Body == nil {
+		return gen.CalibrateDoserPump400JSONResponse{Message: "missing request body"}, nil
+	}
 	cal := doserModule.CalibrationDetails{}
+	if request.Body.Speed != nil {
+		cal.Speed = *request.Body.Speed
+	}
+	if request.Body.Duration != nil {
+		cal.Duration = *request.Body.Duration
+	}
+	if request.Body.Volume != nil {
+		cal.Volume = *request.Body.Volume
+	}
 	if err := s.doser.Calibrate(request.Id, cal); err != nil {
-		return gen.CalibrateDoserPump401JSONResponse{Message: err.Error()}, nil
+		return gen.CalibrateDoserPump400JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.CalibrateDoserPump200JSONResponse{Message: "calibrating"}, nil
 }
@@ -1172,12 +1184,14 @@ func (s *ReefPiServer) SaveDoserPumpCalibration(_ context.Context, request gen.S
 	}
 	cal := doserModule.CalibrationDetails{}
 	if request.Body != nil && request.Body.Duration != nil {
-		cal.Duration = float64(*request.Body.Duration)
+		cal.Duration = *request.Body.Duration
 	}
 	if request.Body != nil && request.Body.Volume != nil {
 		cal.Volume = *request.Body.Volume
 	}
-	s.doser.SaveCalibrationResult(request.Id, cal)
+	if err := s.doser.SaveCalibrationResult(request.Id, cal); err != nil {
+		return gen.SaveDoserPumpCalibration400JSONResponse{Message: err.Error()}, nil
+	}
 	return gen.SaveDoserPumpCalibration200JSONResponse{Message: "saved"}, nil
 }
 
@@ -1188,7 +1202,13 @@ func (s *ReefPiServer) ScheduleDoserPump(_ context.Context, request gen.Schedule
 	if request.Body == nil {
 		return gen.ScheduleDoserPump400JSONResponse{Message: "missing request body"}, nil
 	}
-	reg := doserModule.DosingRegiment{}
+	// Change only the duration: building a fresh regiment here used to wipe
+	// the pump's speed, cron schedule and enable flag.
+	pump, err := s.doser.Get(request.Id)
+	if err != nil {
+		return gen.ScheduleDoserPump400JSONResponse{Message: err.Error()}, nil
+	}
+	reg := pump.Regiment
 	if request.Body.Duration != nil {
 		reg.Duration = float64(*request.Body.Duration)
 	}

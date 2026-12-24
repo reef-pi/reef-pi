@@ -2029,6 +2029,9 @@ paths:
     post:
       operationId: calibrateDoserPump
       summary: Start calibration for a doser pump
+      description: >-
+        Runs a DC pump at speed for duration seconds, or a stepper pump for
+        volume ml, so the dispensed volume can be measured.
       tags: [Doser]
       parameters:
         - name: id
@@ -2036,9 +2039,38 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                speed:
+                  type: number
+                  format: double
+                  minimum: 0
+                  maximum: 100
+                  description: Pump speed in percent (DC pumps)
+                duration:
+                  type: number
+                  format: double
+                  minimum: 0
+                  description: Run time in seconds (DC pumps)
+                volume:
+                  type: number
+                  format: double
+                  minimum: 0
+                  description: Volume in ml (stepper pumps)
       responses:
         '200':
           description: Calibration started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad request
           content:
             application/json:
               schema:
@@ -2068,10 +2100,13 @@ paths:
               type: object
               properties:
                 duration:
-                  type: integer
+                  type: number
+                  format: double
+                  description: Run time in seconds of the calibration run
                 volume:
                   type: number
                   format: double
+                  description: Measured volume in ml
       responses:
         '200':
           description: Calibration saved
