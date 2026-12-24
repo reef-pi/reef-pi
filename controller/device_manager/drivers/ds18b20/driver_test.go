@@ -28,7 +28,7 @@ func TestFactory(t *testing.T) {
 func TestValidateParameters(t *testing.T) {
 	f := Factory()
 
-	ok, _ := f.ValidateParameters(map[string]interface{}{deviceParam: "28-abc123"})
+	ok, _ := f.ValidateParameters(map[string]interface{}{deviceParam: "28-000000abc123"})
 	if !ok {
 		t.Error("expected valid parameters")
 	}
@@ -115,7 +115,7 @@ func TestReadTempErrors(t *testing.T) {
 
 func TestNewDriver(t *testing.T) {
 	f := Factory()
-	d, err := f.NewDriver(map[string]interface{}{deviceParam: "28-abc123"}, nil)
+	d, err := f.NewDriver(map[string]interface{}{deviceParam: "28-000000abc123"}, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -168,7 +168,7 @@ func TestNewDriverInvalidParams(t *testing.T) {
 }
 
 func TestChannel(t *testing.T) {
-	pin := newChannel("28-missing")
+	pin := newChannel("28-0000000000ee")
 	ch, ok := pin.(*channel)
 	if !ok {
 		t.Fatal("expected *channel")
@@ -200,5 +200,14 @@ func TestReadTempRejectsPowerOnValue(t *testing.T) {
 	input := "72 01 4b 46 7f ff 0e 10 57 : crc=57 YES\n72 01 4b 46 7f ff 0e 10 57 t=85000"
 	if _, err := readTemp(strings.NewReader(input)); err == nil {
 		t.Fatal("expected the 85°C power-on value to be rejected")
+	}
+}
+
+func TestValidateParametersRejectsPaths(t *testing.T) {
+	f := Factory()
+	for _, id := range []string{"28-", "../../etc", "28-000000abc123/../x", "w1_bus_master1"} {
+		if ok, _ := f.ValidateParameters(map[string]interface{}{deviceParam: id}); ok {
+			t.Errorf("expected %q to be rejected", id)
+		}
 	}
 }

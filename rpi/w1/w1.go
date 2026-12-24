@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,7 +39,20 @@ const (
 	pollTimeout = 1500 * time.Millisecond
 )
 
+// validID matches the kernel's 1-Wire slave names: a two-digit family code,
+// a dash and a 12-digit serial, all hex ("28-0316a2b8c1ff").
+var validID = regexp.MustCompile(`^[0-9a-fA-F]{2}-[0-9a-fA-F]{12}$`)
+
+// ValidDevice reports whether id is a well-formed 1-Wire device name. Device
+// names come from user configuration and are joined into sysfs paths, so
+// anything else, such as a path with separators or "..", is rejected.
+func ValidDevice(id string) bool {
+	return validID.MatchString(id)
+}
+
 var (
+	// ErrInvalidDevice means the device name is not a 1-Wire slave name.
+	ErrInvalidDevice = errors.New("w1: invalid 1-Wire device ID")
 	// ErrNoTemperatureFile means the kernel predates the temperature
 	// attribute; callers should fall back to parsing w1_slave.
 	ErrNoTemperatureFile = errors.New("w1: device has no temperature attribute")
@@ -75,6 +89,9 @@ func New(root string) *Reader {
 
 // HasTemperatureFile reports whether device exposes the temperature attribute.
 func (r *Reader) HasTemperatureFile(device string) bool {
+	if !ValidDevice(device) {
+		return false
+	}
 	_, err := os.Stat(filepath.Join(r.root, device, "temperature"))
 	return err == nil
 }
@@ -82,6 +99,9 @@ func (r *Reader) HasTemperatureFile(device string) bool {
 // Temperature returns the reading of device in degrees Celsius. CRC errors
 // and the 85 °C power-on value are retried, then reported as errors.
 func (r *Reader) Temperature(device string) (float64, error) {
+	if !ValidDevice(device) {
+		return 0, ErrInvalidDevice
+	}
 	if !r.HasTemperatureFile(device) {
 		return 0, ErrNoTemperatureFile
 	}

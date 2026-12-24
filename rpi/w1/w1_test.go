@@ -62,48 +62,48 @@ func (b *fakeBus) bulkContent() string {
 }
 
 func TestTemperatureReadsMillidegrees(t *testing.T) {
-	b := newFakeBus(t, false, map[string]string{"28-a": "23375\n", "28-neg": "-1000\n"})
+	b := newFakeBus(t, false, map[string]string{"28-00000000000a": "23375\n", "28-0000000000ff": "-1000\n"})
 	r := New(b.root)
-	v, err := r.Temperature("28-a")
+	v, err := r.Temperature("28-00000000000a")
 	if err != nil || v != 23.375 {
 		t.Fatalf("got %v, %v", v, err)
 	}
-	if v, err := r.Temperature("28-neg"); err != nil || v != -1 {
+	if v, err := r.Temperature("28-0000000000ff"); err != nil || v != -1 {
 		t.Fatalf("negative reading: %v, %v", v, err)
 	}
 }
 
 func TestTemperatureRejectsBadReadings(t *testing.T) {
 	for _, value := range []string{"85000\n", "126000\n", "-56000\n", "warm\n", "\n"} {
-		b := newFakeBus(t, false, map[string]string{"28-a": value})
-		if v, err := New(b.root).Temperature("28-a"); err == nil {
+		b := newFakeBus(t, false, map[string]string{"28-00000000000a": value})
+		if v, err := New(b.root).Temperature("28-00000000000a"); err == nil {
 			t.Errorf("%q returned %v without an error", value, v)
 		}
 	}
-	b := newFakeBus(t, false, map[string]string{"28-a": "85000\n"})
-	if _, err := New(b.root).Temperature("28-a"); !errors.Is(err, ErrPowerOnReset) {
+	b := newFakeBus(t, false, map[string]string{"28-00000000000a": "85000\n"})
+	if _, err := New(b.root).Temperature("28-00000000000a"); !errors.Is(err, ErrPowerOnReset) {
 		t.Errorf("expected ErrPowerOnReset, got %v", err)
 	}
 }
 
 func TestTemperatureWithoutAttributeAsksForFallback(t *testing.T) {
-	b := newFakeBus(t, false, map[string]string{"28-old": ""})
+	b := newFakeBus(t, false, map[string]string{"28-000000000001": ""})
 	r := New(b.root)
-	if r.HasTemperatureFile("28-old") {
+	if r.HasTemperatureFile("28-000000000001") {
 		t.Fatal("expected no temperature attribute")
 	}
-	if _, err := r.Temperature("28-old"); !errors.Is(err, ErrNoTemperatureFile) {
+	if _, err := r.Temperature("28-000000000001"); !errors.Is(err, ErrNoTemperatureFile) {
 		t.Fatalf("expected ErrNoTemperatureFile, got %v", err)
 	}
 }
 
 func TestBulkConversionIsSharedAcrossSensors(t *testing.T) {
-	b := newFakeBus(t, true, map[string]string{"28-a": "21000", "28-b": "22000"})
+	b := newFakeBus(t, true, map[string]string{"28-00000000000a": "21000", "28-00000000000b": "22000"})
 	r := New(b.root)
 	now := time.Unix(1000, 0)
 	r.now = func() time.Time { return now }
 
-	if _, err := r.Temperature("28-a"); err != nil {
+	if _, err := r.Temperature("28-00000000000a"); err != nil {
 		t.Fatal(err)
 	}
 	if got := b.bulkContent(); got != "trigger" {
@@ -112,7 +112,7 @@ func TestBulkConversionIsSharedAcrossSensors(t *testing.T) {
 	b.write(filepath.Join(b.master, "therm_bulk_read"), "1\n")
 
 	now = now.Add(500 * time.Millisecond)
-	if _, err := r.Temperature("28-b"); err != nil {
+	if _, err := r.Temperature("28-00000000000b"); err != nil {
 		t.Fatal(err)
 	}
 	if got := b.bulkContent(); got != "1" {
@@ -120,7 +120,7 @@ func TestBulkConversionIsSharedAcrossSensors(t *testing.T) {
 	}
 
 	// Reading a sensor again starts a fresh conversion.
-	if _, err := r.Temperature("28-a"); err != nil {
+	if _, err := r.Temperature("28-00000000000a"); err != nil {
 		t.Fatal(err)
 	}
 	if got := b.bulkContent(); got != "trigger" {
@@ -129,16 +129,16 @@ func TestBulkConversionIsSharedAcrossSensors(t *testing.T) {
 }
 
 func TestBulkConversionExpires(t *testing.T) {
-	b := newFakeBus(t, true, map[string]string{"28-a": "21000", "28-b": "22000"})
+	b := newFakeBus(t, true, map[string]string{"28-00000000000a": "21000", "28-00000000000b": "22000"})
 	r := New(b.root)
 	now := time.Unix(1000, 0)
 	r.now = func() time.Time { return now }
-	if _, err := r.Temperature("28-a"); err != nil {
+	if _, err := r.Temperature("28-00000000000a"); err != nil {
 		t.Fatal(err)
 	}
 	b.write(filepath.Join(b.master, "therm_bulk_read"), "0\n")
 	now = now.Add(bulkWindow + time.Second)
-	if _, err := r.Temperature("28-b"); err != nil {
+	if _, err := r.Temperature("28-00000000000b"); err != nil {
 		t.Fatal(err)
 	}
 	if got := b.bulkContent(); got != "trigger" {
@@ -147,7 +147,7 @@ func TestBulkConversionExpires(t *testing.T) {
 }
 
 func TestBulkWaitsForConversion(t *testing.T) {
-	b := newFakeBus(t, true, map[string]string{"28-a": "21000", "28-b": "22000"})
+	b := newFakeBus(t, true, map[string]string{"28-00000000000a": "21000", "28-00000000000b": "22000"})
 	r := New(b.root)
 	sleeps := 0
 	r.sleep = func(time.Duration) {
@@ -160,8 +160,8 @@ func TestBulkWaitsForConversion(t *testing.T) {
 	r.now = time.Now
 	orig := filepath.Join(b.master, "therm_bulk_read")
 	b.write(orig, "-1\n")
-	r.bulk[b.master] = &bulkState{at: time.Now(), read: map[string]bool{"28-a": true}}
-	if _, err := r.Temperature("28-b"); err != nil {
+	r.bulk[b.master] = &bulkState{at: time.Now(), read: map[string]bool{"28-00000000000a": true}}
+	if _, err := r.Temperature("28-00000000000b"); err != nil {
 		t.Fatal(err)
 	}
 	if sleeps != 3 {
@@ -170,11 +170,27 @@ func TestBulkWaitsForConversion(t *testing.T) {
 }
 
 func TestSingleSensorSkipsBulk(t *testing.T) {
-	b := newFakeBus(t, true, map[string]string{"28-a": "21000"})
-	if _, err := New(b.root).Temperature("28-a"); err != nil {
+	b := newFakeBus(t, true, map[string]string{"28-00000000000a": "21000"})
+	if _, err := New(b.root).Temperature("28-00000000000a"); err != nil {
 		t.Fatal(err)
 	}
 	if got := b.bulkContent(); got != "0" {
 		t.Fatalf("one sensor should not trigger a bulk conversion, got %q", got)
+	}
+}
+
+func TestRejectsInvalidDeviceIDs(t *testing.T) {
+	b := newFakeBus(t, false, map[string]string{"28-00000000000a": "21000"})
+	r := New(b.root)
+	for _, id := range []string{"", ".", "..", "../28-00000000000a", "28-00000000000a/../x", "28-a", "w1_bus_master1"} {
+		if _, err := r.Temperature(id); !errors.Is(err, ErrInvalidDevice) {
+			t.Errorf("%q: expected ErrInvalidDevice, got %v", id, err)
+		}
+		if r.HasTemperatureFile(id) {
+			t.Errorf("%q: should not report a temperature file", id)
+		}
+	}
+	if !ValidDevice("28-0316A2B8C1FF") || !ValidDevice("10-000802b3c4d5") {
+		t.Error("real device IDs should be valid")
 	}
 }

@@ -68,6 +68,10 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 		failures[deviceParam] = append(failures[deviceParam], deviceParam+" must be a non-empty string")
 		return false, failures
 	}
+	if !w1.ValidDevice(s) {
+		failures[deviceParam] = append(failures[deviceParam], deviceParam+" must be a 1-Wire device ID such as 28-0316a2b8c1ff")
+		return false, failures
+	}
 	return true, failures
 }
 
@@ -146,6 +150,9 @@ func (c *channel) Calibrate(points []hal.Measurement) error {
 func (c *channel) Value() (float64, error) {
 	// Kernels since 5.9 expose a temperature attribute that reports CRC
 	// errors directly and supports bulk conversion across sensors.
+	if !w1.ValidDevice(c.device) {
+		return 0, w1.ErrInvalidDevice
+	}
 	if v, err := w1.Default.Temperature(c.device); !errors.Is(err, w1.ErrNoTemperatureFile) {
 		return v, err
 	}
