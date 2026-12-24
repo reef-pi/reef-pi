@@ -13,6 +13,7 @@ type errorRepository interface {
 	Get(string) (Error, error)
 	Delete(string) error
 	Log(string, string) error
+	LogN(string, string, int) error
 }
 
 type storeErrorRepository struct {
@@ -50,12 +51,17 @@ func (r storeErrorRepository) Delete(id string) error {
 }
 
 func (r storeErrorRepository) Log(id, msg string) error {
+	return r.LogN(id, msg, 1)
+}
+
+// LogN records n occurrences of an error with its latest message.
+func (r storeErrorRepository) LogN(id, msg string, n int) error {
 	e, err := r.Get(id)
 	if err != nil {
 		e = Error{ID: id}
 	}
 	e.Message = msg
 	e.Time = time.Now().Format("Jan 2 15:04:05")
-	e.Count++
+	e.Count += n
 	return r.store.Update(storage.ErrorBucket, id, e)
 }

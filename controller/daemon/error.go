@@ -67,6 +67,9 @@ func (r *ReefPi) DeleteError(id string) error {
 }
 
 func (r *ReefPi) LogError(id, msg string) error {
+	if r.errLog != nil {
+		return r.errLog.Log(id, msg)
+	}
 	return logError(r.store, id, msg)
 }
 
