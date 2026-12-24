@@ -110,7 +110,7 @@ function PageHeader () {
   return (
     <header className='page-header' data-testid='smoke-page-header'>
       <div className='page-header-text'>
-        <h1 className={dashboard ? 'page-title page-title--visually-hidden' : 'page-title'}>{route?.label}</h1>
+        {!dashboard && <h1 className='page-title'>{route?.label}</h1>}
         {description && <p className='page-description'>{description}</p>}
       </div>
       <div className='page-header-actions'>
