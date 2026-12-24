@@ -24,3 +24,25 @@ On Linux amd64 the packaged Go exercise check observed four timer starts, one co
 ## Remaining work under #3452
 
 The earlier installed Pi 5 inventory remains visible with 32 tagged outputs verified OFF. Other installed controllers still require local sign-in and provision. Their temporary records were removed. Verify the interactive launcher with the owner, then run the same read profile across matched installed inventories. Longer trials, high-frequency edge capture, interrupted cleanup, cancellation and independent current measurements remain separate checks.
+
+## Composite follow-up · December 23
+
+The installed controllers still ran the same package. Pinned SSH checks verified board identity, package, active service and zero restarts. Signed-in Chrome rendered these tagged inventories. File counts came independently from ordinary virtual state files.
+
+| Installed controller | Equipment | Timers | Macros | Files OFF |
+|---|---:|---:|---:|---:|
+| Pi 5 | 32 | 64 | 16 | 32 |
+| Pi 4 | 16 | 32 | 8 | 16 |
+| Pi 3 B | 16 | 32 | 8 | 16 |
+| Pi 3 A+ | 16 | 32 | 8 | 16 |
+| Zero W | 8 | 16 | 4 | 8 |
+
+Two Pi 5 virtual switches started ON. Both were turned OFF through Equipment and all 32 files checked again. Their initial state has no established cause. These counts supersede the pending provisioning item above. Chrome sessions were used only through the UI. Installed composite measurements require a fresh interactive application login per board.
+
+### Isolated comparison
+
+[Native receipts](composite-results.csv) use board 0 for Linux amd64 and 1 for Zero W. Both ran the extracted package on loopback with eight disposable outputs, 16 timers and four macros. Each phase offered 400 slots at 20/s. The first phase on each machine is a scheduler control without HTTP. The other three phases exercise authenticated local reads. This excludes LAN latency, browser rendering, physical outputs and electrical current. The control includes the resource sampler and normal background activity.
+
+On amd64 all 1,200 HTTP requests completed. The mixed trial sampled 16 timer starts, ran four macros and verified all eight outputs OFF.
+
+On Zero W the generator control dropped eight late slots. Read-only trials passed with 393 and 398 completions (p95 30.084 and 32.221 ms). The mixed trial completed 382, with 18 late drops (4.5%) exceeding the 2% threshold. There were no busy drops, cancellations, wrong responses, HTTP errors or timeouts. The file observer saw 16 timer starts and the expected four macro pulses, then verified eight outputs OFF. The voltage alarm stayed clear at sample points. The same-host generator missed deadlines even without HTTP, so this single mixed failure cannot establish a controller capacity limit. Repeat mixed trials with an independent generator before attributing the difference to reef-pi.

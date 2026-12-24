@@ -88,7 +88,7 @@ func agent(ctx context.Context, fixture int) error {
 			return e
 		}
 	}
-	if j.Action == "provision" || fixture > 0 && (j.Action == "measure" || j.Action == "exercise") {
+	if j.Action == "provision" || fixture > 0 && (j.Action == "composite" || j.Action == "measure" || j.Action == "exercise") {
 		if j.Count < 1 || j.Count > 32 {
 			return errors.New("count outside 1-32")
 		}
@@ -101,6 +101,9 @@ func agent(ctx context.Context, fixture int) error {
 		return e
 	}
 	emit(map[string]any{"action": j.Action, "off": off})
+	if j.Action == "composite" {
+		return a.composite(ctx, pid, dir, owner, j.Count)
+	}
 	if j.Action == "exercise" {
 		return a.exercise(ctx, pid, dir, owner, j.Count)
 	}
@@ -112,13 +115,13 @@ func agent(ctx context.Context, fixture int) error {
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
 	defer cancel()
-	ctx, expire := context.WithTimeout(ctx, 6*time.Minute)
+	ctx, expire := context.WithTimeout(ctx, 30*time.Minute)
 	defer expire()
 	remote := flag.Bool("agent", false, "run native worker")
 	pid := flag.Int("fixture-pid", 0, "loopback fixture PID")
 	inventory := flag.String("inventory", "", "private JSON inventory")
 	profile := flag.String("profile", "fixed.json", "rate profile")
-	action := flag.String("action", "plan", "plan, provision, exercise, measure, stop")
+	action := flag.String("action", "plan", "plan, composite, provision, exercise, measure, stop")
 	count := flag.Int("count", 16, "virtual equipment count")
 	bins := flag.String("bins", ".", "directory containing cross-built agents")
 	csvOut := flag.Bool("csv", false, "convert stdin JSONL to CSV")
@@ -128,6 +131,8 @@ func main() {
 	if *csvOut {
 		e = report(os.Stdin, os.Stdout, *meter)
 	} else if *remote {
+		ctx, stop := context.WithTimeout(ctx, 6*time.Minute)
+		defer stop()
 		e = agent(ctx, *pid)
 	} else {
 		e = launch(ctx, *inventory, *profile, *bins, *action, *count)

@@ -124,5 +124,5 @@ func stage(ctx context.Context, rate, limit int, window time.Duration, request f
 	return r
 }
 func (r Result) pass(p Profile) bool {
-	return r.Completed > 0 && r.Sent == r.Completed && 100*r.Dropped <= p.LossPct*r.Scheduled && r.OfferedMS[1] <= float64(p.LimitMS)
+	return r.Cancelled == 0 && r.Completed > 0 && r.Sent == r.Completed && 100*r.Dropped <= p.LossPct*r.Scheduled && r.OfferedMS[1] <= float64(p.LimitMS)
 }

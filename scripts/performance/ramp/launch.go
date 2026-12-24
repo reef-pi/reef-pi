@@ -71,7 +71,7 @@ func launch(ctx context.Context, inventory, profile, bins, action string, count 
 		if err := load(profile, &j.Profile); err != nil || !j.Profile.valid() {
 			return errors.New("invalid profile")
 		}
-	case "plan", "provision", "stop", "exercise":
+	case "composite", "plan", "provision", "stop", "exercise":
 	default:
 		return errors.New("unsupported action")
 	}

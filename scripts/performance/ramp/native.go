@@ -97,6 +97,7 @@ func inspect(pid int, dir string) (sample, error) {
 func emit(v any) { _ = json.NewEncoder(os.Stdout).Encode(v) }
 
 type receipt struct {
+	Trial string
 	Result
 	Passed     bool
 	CPUPercent float64
@@ -121,40 +122,11 @@ func measure(ctx context.Context, a *api, p Profile, pid int, dir string, owner 
 	}
 	passed := false
 	for _, rate := range p.Rates {
-		c, cancel := context.WithCancel(ctx)
-		var row receipt
-		done := make(chan error, 1)
-		go func() {
-			ticker := time.NewTicker(time.Second)
-			defer ticker.Stop()
-			for {
-				s, e := inspect(pid, dir)
-				if e != nil || s.Start != first.Start {
-					cancel()
-					done <- errors.New("process or resource guard")
-					return
-				}
-				row.Samples = append(row.Samples, s)
-				select {
-				case <-c.Done():
-					done <- nil
-					return
-				case <-ticker.C:
-				}
-			}
-		}()
-		row.Result = stage(c, rate, p.Inflight, time.Duration(p.Seconds)*time.Second, req, nil)
-		cancel()
-		if e := <-done; e != nil {
-			return e
+		row, err := trial(ctx, "read", pid, dir, first, hz, p, rate, req, nil)
+		if err != nil {
+			return err
 		}
-		start, last := row.Samples[0], row.Samples[len(row.Samples)-1]
-		if last.UnixMS > start.UnixMS {
-			row.CPUPercent = 100000 * float64(last.Ticks-start.Ticks) / float64(hz*(last.UnixMS-start.UnixMS))
-		}
-		passed = row.pass(p) && ctx.Err() == nil
-		row.Passed = passed
-		emit(row)
+		passed = row.Passed
 		if !passed {
 			break
 		}
@@ -182,4 +154,56 @@ func measure(ctx context.Context, a *api, p Profile, pid int, dir string, owner 
 		return errors.New("stage threshold")
 	}
 	return nil
+}
+
+func trial(ctx context.Context, label string, pid int, dir string, first sample, hz int64, p Profile, rate int, req func(int) error, exercise func(context.Context) error) (receipt, error) {
+	c, cancel := context.WithCancel(ctx)
+	var row receipt
+	row.Trial = fmt.Sprintf("%d-%s", time.Now().UnixNano(), label)
+	done := make(chan error, 1)
+	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			s, e := inspect(pid, dir)
+			if e != nil || s.Start != first.Start {
+				cancel()
+				done <- errors.New("process or resource guard")
+				return
+			}
+			row.Samples = append(row.Samples, s)
+			select {
+			case <-c.Done():
+				done <- nil
+				return
+			case <-ticker.C:
+			}
+		}
+	}()
+	activity := make(chan error, 1)
+	if exercise != nil {
+		go func() {
+			err := exercise(c)
+			if err != nil {
+				cancel()
+			}
+			activity <- err
+		}()
+	} else {
+		activity <- nil
+	}
+	row.Result = stage(c, rate, p.Inflight, time.Duration(p.Seconds)*time.Second, req, nil)
+	activityErr := <-activity
+	cancel()
+	guardErr := <-done
+	if len(row.Samples) > 0 {
+		start, last := row.Samples[0], row.Samples[len(row.Samples)-1]
+		if last.UnixMS > start.UnixMS {
+			row.CPUPercent = 100000 * float64(last.Ticks-start.Ticks) / float64(hz*(last.UnixMS-start.UnixMS))
+		}
+	}
+	err := errors.Join(activityErr, guardErr, ctx.Err())
+	row.Passed = err == nil && row.pass(p)
+	emit(row)
+	return row, err
 }

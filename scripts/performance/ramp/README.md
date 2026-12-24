@@ -24,7 +24,7 @@ Use a JSON array of board objects. The following non-routable example is intenti
 [{"disposable":true,"address":"192.0.2.1","user":"SSH_USER","key":"KEY_FILE","pins":"KNOWN_HOSTS_FILE","model":"EXACT_BOARD_MODEL","arch":"arm64","target":"arm64","version":"EXACT_INSTALLED_VERSION","count":16}]
 ```
 
-Use a private IPv4 address and absolute file names. Optional alias is a previously verified SSH host-key alias. Arch is dpkg architecture. Use target arm64 for arm64 or armv6/armv7 for armhf. Count from 1 to 32 overrides -count, default 16. There is no fleet discovery. Plan validates local target options only. The launcher checks pinned identity, model, architecture and package version, stages a checksum-verified temporary binary, then prompts on the terminal for each board's existing app login. Credentials travel in memory over SSH to the named board for loopback sign-in, never as command arguments or in inventory. Use only trusted lab hosts. No browser cookie access. The agent assumes one privileged HTTP listener on port 80, systemd reef-pi and a root-controlled data directory. It takes an advisory directory lock. Avoid concurrent edits. Targets run sequentially. Split long runs into small inventories within the six-minute launcher budget.
+Use a private IPv4 address and absolute file names. Optional alias is a previously verified SSH host-key alias. Arch is dpkg architecture. Use target arm64 for arm64 or armv6/armv7 for armhf. Count from 1 to 32 overrides -count, default 16. There is no fleet discovery. Plan validates local target options only. The launcher checks pinned identity, model, architecture and package version, stages a checksum-verified temporary binary, then prompts on the terminal for each board's existing app login. Credentials travel in memory over SSH to the named board for loopback sign-in, never as command arguments or in inventory. Use only trusted lab hosts. No browser cookie access. The agent assumes one privileged HTTP listener on port 80, systemd reef-pi and a root-controlled data directory. It takes an advisory directory lock. Avoid concurrent edits. Targets run sequentially. Split long runs into small inventories within the 30-minute launcher budget (six minutes per native agent).
 
 ## Actions and safety
 
@@ -41,3 +41,20 @@ Fixed monotonic deadlines rotate through equipment, timers, macros and dashboard
 For optional electrical measurements add -meter to -csv with a synchronized single-board JSONL file containing UnixMS and Amps numeric fields from an external meter. Peak is the largest measured value between the first and last process samples. Missing measurements stay blank. Never infer current from voltage flags, CPU or adapter rating.
 
 For an isolated run, initialize a fresh development database with the adjacent fleet-seed tool. Start the extracted package in the same private working directory with its own configuration, UI and IPv4 loopback port 19346. The native -agent -fixture-pid PID mode reads a single JSON job on stdin with Action, Count, Profile, User and Password, using only disposable fixture credentials. It verifies the listener owner and development marker before provisioning. Stop the disposable daemon and remove its private directory after verification. See [Go results](RESULTS.md) and [historical prototype](PROTOTYPE.md).
+
+## Matched composite check
+
+Start with idle fixtures and avoid concurrent edits. One interactive login per board covers inventory checks, generator control, two read trials, a mixed trial and cleanup. Keep every run in a fresh private directory, including failed runs.
+
+```sh
+umask 077
+run=$(mktemp -d)
+status=0
+"$bins/ramp-amd64" -inventory "$inventory" -bins "$bins" -action composite > "$run/raw.jsonl" || status=$?
+"$bins/ramp-amd64" -csv < "$run/raw.jsonl" > "$run/stages.csv"
+echo "$run (launcher exit $status)"
+```
+
+The agent checks all tagged counts, associations, disabled timers and OFF files before starting. Each 20-second trial offers 20 slots/s with four in flight. Control slots call a no-op. The mixed trial exercises the first eight outputs (or fewer for smaller inventories), two timer waves and one flush macro per pair. The HTTP read mix covers the full inventory. Sampling includes setup and cleanup that overlap the read window. OFF checks and endpoint recovery follow each trial.
+
+Each CSV trial ID combines native Unix nanoseconds and phase. Keep the board index and run directory with it. Late, busy and cancelled sum to dropped. Generator control completions are local calls. Exclude them from HTTP totals. Loss over 2% or p95 over 150 ms fails the run but allows the remaining same-rate comparisons. Failed reads, guard failures and incomplete activity stop the board. No automatic retries or load escalation. A failed connection may interrupt cleanup, so check the final OFF receipt before leaving the board unattended.
