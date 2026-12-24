@@ -92,3 +92,58 @@ Following wiring confirmation for BCM17 and BCM22–25, rechecked the five pinne
 | Pi 3 A+ and Zero W | Restricted account cannot inspect mux and ownership | No change. |
 
 The installed UI on 71715a40 dropped the checked boot flag on creation. Edit persisted the correction and the API readback confirmed it. The create payload now includes both boot settings and continues to omit the ON state. The Linux verifier also now accepts the observed output format `17: op -- pd | lo // GPIO17 = output` while rejecting HIGH, disabled and mismatched lines. Regression tests cover these changes locally. The new code was not deployed. The installed check used the UI, not an authenticated native-install CLI run. A pad observation is neither external electrical measurement nor proof of switching.
+
+## Installed pulse results following explicit approval
+
+All five boards ran Trixie and reef-pi 7.0-rc1-10-g71715a40
+(`71715a40c7432cc8c043633f5df0c52eb4b67a53`). Signed-in driver lists showed
+zero file drivers. The two eligible boards used an unwired, non-reversed
+BCM17 RPi outlet and one equipment entry each. Pi 4 reused its mapping.
+Pi 3 B gained a mapping and required the same boot flag edit described above.
+
+In the installed Macros UI we ran a saved manual sequence (ON, wait one
+second, OFF) on each board. No recurring trigger was added. Fresh equipment
+reads returned OFF with stay-off-on-boot true. A separate local Go sampler
+checked the kernel consumer against the service PID and sampled the output
+with pinctrl for 100 seconds. Both PIDs stayed unchanged with zero reported
+restarts and throttle flags clear.
+
+| Board | Samples | Longest gap (ms) | Sampled HIGH intervals (ms) | Final pad |
+|---|---:|---:|---|---|
+| Pi 4 armhf | 2251 | 92 | 1028, 991 | LOW |
+| Pi 3 B arm64 | 2148 | 111 | 1037, 1060, 1025 | LOW |
+
+Intervals measure the time between first observed levels. Sampling can miss
+short transitions. These five observations establish functional switching
+only. They cannot establish timing accuracy, capacity, external voltage,
+current, fault recovery or operation under load. The macro relies on the
+controller reaching its OFF step. Never use this sequence as a safety cutoff.
+
+### Passive observer
+
+Build `./scripts/performance/gpio/observe` for the target as above. On a
+verified board with the installed daemon already holding BCM17 LOW, run
+`./observe -duration 30s -expect 1` and wait for the initial lo message
+before a single separately authorized UI pulse. The tool never drives or
+restores outputs. It checks ownership and power every 100 samples and at
+exit. Confirm final pad and equipment state separately even on error.
+The pulse results above used the original temporary sampler. The packaged
+observer was then checked with `-duration 3s -expect 0` on Pi 4 (68 samples)
+and Pi 3 B (65 samples), both LOW throughout.
+
+### Five-board interface inventory
+
+| Board | GPIO17 qualification | Kernel PWM | I²C device nodes | Family 28 temperature |
+|---|---|---|---|---|
+| Pi 5 arm64 | RP1 disabled pad, no initial LOW | none exposed | 1, 13, 14 | 11.812 °C |
+| Pi 4 armhf | BCM2711 verified | channels 0 and 1 enabled on BCM18/19 | 1 | absent |
+| Pi 3 B arm64 | BCM2835 verified | none exposed | none | absent |
+| Pi 3 A+ arm64 | restricted mux and owner access | two channels, unexported | 1, 2 | absent |
+| Zero W armhf | restricted mux and owner access | none exposed | 1 | 10.562 °C |
+
+Temperatures are individual physical sysfs reads. No 1-Wire configuration
+or EEPROM writes. I²C nodes indicate available interfaces only. Pi 5 had
+a configured pH driver. No scan, register transaction or calibration test
+was performed. Preserve active PWM channels until exclusive ownership and
+a safe test circuit are verified. Other boards need observable mux and
+ownership and a known safe initial pad state before digital trials.
