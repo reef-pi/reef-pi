@@ -1,0 +1,7 @@
+# Native GPIO and controller profiling · #3452
+
+Separate the native digital pin cost from the authenticated controller workload. File state remains useful for simulated edge assertions but bypasses the Linux character device. The first hardware lane uses the production RPi factory, one explicitly unwired BCM17 on a verified Pi 4, low at entry and exit, no external current, at most five short pulses. Verify chip label, line ownership and pinmux, sample pad levels and close on errors. No automatic spare selection. A released line must return to its original input state. Never attach pumps. Treat other boards as audit-only pending independent wiring maps.
+
+Profile a separate disposable development controller, authenticated on loopback. Capture CPU, sampled heap and goroutine stacks privately around repeated macro work. Exercise lighting and dosing through no-op PWM jacks. Do not enable installed profiling. Treat retention as a hypothesis until repeated recovery windows demonstrate growth.
+
+Next matrix varies equipment count within the verified pin map, timers per output, simultaneous macros, sensor check periods, external arrival rate, duty cycle and soak independently. Compare empty and populated graphs with idle recovery, error/loss thresholds and a separate LAN generator. Stop on power, CPU temperature, ownership, memory or cleanup failures. Require an external meter for current. No physical PWM or sensor-to-pump mappings.

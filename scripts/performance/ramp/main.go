@@ -83,6 +83,15 @@ func agent(ctx context.Context, fixture int) error {
 			return unsafeGraph
 		}
 	}
+	if j.Action == "profile" {
+		if fixture <= 0 || j.Count < 1 || j.Count > 32 {
+			return unsafeGraph
+		}
+		if err := a.setup(dir, owner, j.Count, true); err != nil {
+			return err
+		}
+		return a.profileFixture(ctx, pid, dir, owner, j.Profile)
+	}
 	if j.Action == "stop" {
 		if e = a.stop(dir, owner); e != nil {
 			return e

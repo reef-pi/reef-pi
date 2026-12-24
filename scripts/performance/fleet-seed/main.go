@@ -21,6 +21,7 @@ func main() {
 	defer db.Close()
 	s := settings.DefaultSettings
 	s.Name = "Fleet 3452"
+ s.Pprof = os.Getenv("REEF_BENCH_PPROF") == "1"
 	s.Address = "127.0.0.1:19346"
 	s.Interface = "lo"
 	s.Capabilities = settings.Capabilities{

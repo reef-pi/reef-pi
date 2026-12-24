@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/pprof"
 	"os"
@@ -80,6 +81,19 @@ func (c *Controller) enablePprof(r chi.Router) {
 	r.HandleFunc("/debug/pprof/profile", pprof.Profile)
 	r.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
 	r.HandleFunc("/debug/pprof/trace", pprof.Trace)
+	if c.config.DevMode {
+		for _, name := range []string{"heap", "allocs", "goroutine", "mutex", "block"} {
+			r.Get("/debug/pprof/"+name, func(w http.ResponseWriter, req *http.Request) {
+				local, ok := req.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
+				peer, _, err := net.SplitHostPort(req.RemoteAddr)
+				if !ok || local == nil || !local.IP.IsLoopback() || err != nil || !net.ParseIP(peer).IsLoopback() {
+					http.NotFound(w, req)
+					return
+				}
+				pprof.Handler(name).ServeHTTP(w, req)
+			})
+		}
+	}
 }
 
 func (c *Controller) EnableDisplay(w http.ResponseWriter, r *http.Request) {
