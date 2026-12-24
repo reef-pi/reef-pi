@@ -1,0 +1,12 @@
+# Validate standalone. Merge only reviewed jobs into the existing config.
+scrape_configs:
+  - job_name: reef_power
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['127.0.0.1:9817']
+        labels: {run: qualification}
+  - job_name: reef_nodes
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['lab-node.invalid:9100']
+        labels: {board: pi4, run: qualification}
