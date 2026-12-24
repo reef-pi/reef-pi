@@ -1,0 +1,137 @@
+package api
+
+import (
+	"context"
+	"testing"
+
+	"github.com/reef-pi/reef-pi/controller"
+	"github.com/reef-pi/reef-pi/controller/api/gen"
+	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
+	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
+	doserModule "github.com/reef-pi/reef-pi/controller/modules/doser"
+)
+
+func newDoserTestServer(t *testing.T) (*ReefPiServer, *doserModule.Controller, string) {
+	t.Helper()
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { con.Store().Close() })
+	if err := con.DM().Drivers().Create(drivers.Driver{
+		Name:   "pwm",
+		Type:   "pca9685",
+		Config: []byte(`{"address":64, "frequency":1000}`),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	jacks := con.DM().Jacks()
+	if err := jacks.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := jacks.Create(connectors.Jack{Name: "j", Pins: []int{1}, Driver: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	d, err := doserModule.New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	pump := doserModule.Pump{
+		Name: "alk",
+		Jack: "1",
+		Regiment: doserModule.DosingRegiment{
+			Schedule: doserModule.Schedule{Hour: "8", Minute: "0", Second: "0", Day: "*", Month: "*", Week: "?"},
+			Speed:    60,
+			Duration: 5,
+			Enable:   true,
+		},
+	}
+	if err := d.Create(pump); err != nil {
+		t.Fatal(err)
+	}
+	pumps, err := d.List()
+	if err != nil || len(pumps) != 1 {
+		t.Fatalf("expected one pump, got %v, %v", pumps, err)
+	}
+	return NewReefPiServer(ServerConfig{Doser: d}), d, pumps[0].ID
+}
+
+func TestScheduleDoserPumpKeepsTheRestOfTheRegiment(t *testing.T) {
+	s, d, id := newDoserTestServer(t)
+	duration := 12
+	resp, err := s.ScheduleDoserPump(context.Background(), gen.ScheduleDoserPumpRequestObject{
+		Id:   id,
+		Body: &gen.ScheduleDoserPumpJSONRequestBody{Duration: &duration},
+	})
+	if _, ok := resp.(gen.ScheduleDoserPump200JSONResponse); !ok || err != nil {
+		t.Fatalf("schedule: %#v %v", resp, err)
+	}
+	p, err := d.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Regiment.Duration != 12 || p.Regiment.Speed != 60 || !p.Regiment.Enable || p.Regiment.Schedule.Hour != "8" {
+		t.Fatalf("expected only the duration to change, got %+v", p.Regiment)
+	}
+}
+
+func TestCalibrateDoserPumpUsesRequestAndValidates(t *testing.T) {
+	s, _, id := newDoserTestServer(t)
+	ctx := context.Background()
+
+	resp, _ := s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{Id: id})
+	if _, ok := resp.(gen.CalibrateDoserPump400JSONResponse); !ok {
+		t.Fatalf("expected 400 without a body, got %#v", resp)
+	}
+
+	speed, duration := 150.0, 1.0
+	resp, _ = s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{
+		Id:   id,
+		Body: &gen.CalibrateDoserPumpJSONRequestBody{Speed: &speed, Duration: &duration},
+	})
+	if _, ok := resp.(gen.CalibrateDoserPump400JSONResponse); !ok {
+		t.Fatalf("expected 400 for speed above 100, got %#v", resp)
+	}
+
+	speed, duration = 50, 0.01
+	resp, _ = s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{
+		Id:   id,
+		Body: &gen.CalibrateDoserPumpJSONRequestBody{Speed: &speed, Duration: &duration},
+	})
+	if _, ok := resp.(gen.CalibrateDoserPump200JSONResponse); !ok {
+		t.Fatalf("expected a valid calibration to start, got %#v", resp)
+	}
+}
+
+func TestSaveDoserPumpCalibrationReportsErrors(t *testing.T) {
+	s, d, id := newDoserTestServer(t)
+	ctx := context.Background()
+
+	zero := 0.0
+	resp, _ := s.SaveDoserPumpCalibration(ctx, gen.SaveDoserPumpCalibrationRequestObject{
+		Id:   id,
+		Body: &gen.SaveDoserPumpCalibrationJSONRequestBody{Duration: &zero, Volume: &zero},
+	})
+	if _, ok := resp.(gen.SaveDoserPumpCalibration400JSONResponse); !ok {
+		t.Fatalf("expected 400 for a zero duration, got %#v", resp)
+	}
+
+	duration, volume := 2.5, 10.0
+	resp, _ = s.SaveDoserPumpCalibration(ctx, gen.SaveDoserPumpCalibrationRequestObject{
+		Id:   id,
+		Body: &gen.SaveDoserPumpCalibrationJSONRequestBody{Duration: &duration, Volume: &volume},
+	})
+	if _, ok := resp.(gen.SaveDoserPumpCalibration200JSONResponse); !ok {
+		t.Fatalf("expected the calibration to save, got %#v", resp)
+	}
+	p, err := d.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Regiment.VolumePerSecond != 4 {
+		t.Fatalf("expected 4 ml/s from a fractional duration, got %v", p.Regiment.VolumePerSecond)
+	}
+}

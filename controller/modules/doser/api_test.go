@@ -97,7 +97,13 @@ func TestDoserAPI(t *testing.T) {
 		t.Fatal("Schedule failed:", err)
 	}
 
-	if err := c.Calibrate(id, CalibrationDetails{}); err != nil {
+	if err := c.Calibrate(id, CalibrationDetails{}); err == nil {
+		t.Error("expected calibration with no speed or duration to be rejected")
+	}
+	if err := c.Calibrate(id, CalibrationDetails{Speed: 50, Duration: maxCalibrationSeconds + 1}); err == nil {
+		t.Error("expected a calibration run longer than the limit to be rejected")
+	}
+	if err := c.Calibrate(id, CalibrationDetails{Speed: 50, Duration: 0.01}); err != nil {
 		t.Error("Calibrate:", err)
 	}
 

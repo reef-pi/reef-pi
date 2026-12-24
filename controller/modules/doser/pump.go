@@ -121,10 +121,26 @@ func (c *Controller) SaveCalibrationResult(id string, cal CalibrationDetails) er
 	return c.repo.Update(id, p)
 }
 
+// maxCalibrationSeconds bounds one calibration run, so a typo cannot run a
+// dosing pump for hours.
+const maxCalibrationSeconds = 600
+
 func (c *Controller) Calibrate(id string, cal CalibrationDetails) error {
 	p, err := c.Get(id)
 	if err != nil {
 		return err
+	}
+	if p.Type == "stepper" && p.Stepper != nil {
+		if cal.Volume <= 0 {
+			return fmt.Errorf("calibration volume must be positive")
+		}
+	} else {
+		if cal.Speed <= 0 || cal.Speed > 100 {
+			return fmt.Errorf("calibration speed must be between 0 and 100, got %v", cal.Speed)
+		}
+		if cal.Duration <= 0 || cal.Duration > maxCalibrationSeconds {
+			return fmt.Errorf("calibration duration must be between 0 and %d seconds, got %v", maxCalibrationSeconds, cal.Duration)
+		}
 	}
 	r := &Runner{
 		pump: &p,
