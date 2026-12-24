@@ -91,8 +91,8 @@ describe('Equipment ui', () => {
     component.handleToggleAddEquipmentDiv()
     expect(component.state.addEquipment).toBe(true)
 
-    component.handleAddEquipment({ name: 'Return Pump', outlet: '1', on: true })
-    expect(props.create).toHaveBeenCalledWith({ name: 'Return Pump', outlet: '1' })
+    component.handleAddEquipment({ name: 'Return Pump', outlet: '1', on: true, stay_off_on_boot: true, boot_delay: '12' })
+    expect(props.create).toHaveBeenCalledWith({ name: 'Return Pump', outlet: '1', stay_off_on_boot: true, boot_delay: 12 })
     expect(component.state.addEquipment).toBe(false)
   })
 
