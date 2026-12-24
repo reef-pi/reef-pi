@@ -26,6 +26,7 @@ func TestFactory(t *testing.T) {
 		"hs110",
 		"hs300",
 		"tasmota-http",
+		"flow-meter",
 	}
 	for _, p := range providers {
 		_, err := AbstractFactory(p)
@@ -100,5 +101,41 @@ func TestBuiltInDriverUsesControllerMode(t *testing.T) {
 				t.Errorf("expected dev=%v frequency=%d, got %v", test.dev, test.hz, params)
 			}
 		}
+	}
+}
+
+// The UI sends driver config as JSON with string values, and parseParams
+// title-cases the keys, so the flow meter's parameter names must survive that.
+func TestFlowMeterFromUIConfig(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	mgr := TestDrivers(store)
+	d := Driver{
+		Name:   "return flow",
+		Type:   "flow-meter",
+		Config: []byte(`{"GPIO Pins":"17,27","Calibration Factor":"7.5,4.5","Window Seconds":"5","Pull Up":false,"Dev Mode":true}`),
+	}
+	if err := mgr.Create(d); err != nil {
+		t.Fatal(err)
+	}
+	all, err := mgr.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var id string
+	for _, drv := range all {
+		if drv.Type == "flow-meter" {
+			id = drv.ID
+		}
+	}
+	ad, err := mgr.AnalogInputDriver(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(ad.AnalogInputPins()); n != 2 {
+		t.Fatalf("expected 2 flow meters, got %d", n)
 	}
 }
