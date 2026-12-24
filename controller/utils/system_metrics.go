@@ -4,7 +4,7 @@
 package utils
 
 import (
-	"github.com/shirou/gopsutil/load"
+	"github.com/shirou/gopsutil/v4/load"
 )
 
 func AvgCpuLoad() (*load.AvgStat, error) {

@@ -13,7 +13,7 @@ import (
 	"time"
 
 	cron "github.com/robfig/cron/v3"
-	"github.com/shirou/gopsutil/load"
+	"github.com/shirou/gopsutil/v4/load"
 	"github.com/shirou/gopsutil/v4/mem"
 
 	"github.com/reef-pi/reef-pi/controller/settings"
