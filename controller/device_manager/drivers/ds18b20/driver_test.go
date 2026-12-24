@@ -195,3 +195,10 @@ func TestChannel(t *testing.T) {
 		t.Fatal("expected Measure() to fail for missing sysfs device")
 	}
 }
+
+func TestReadTempRejectsPowerOnValue(t *testing.T) {
+	input := "72 01 4b 46 7f ff 0e 10 57 : crc=57 YES\n72 01 4b 46 7f ff 0e 10 57 t=85000"
+	if _, err := readTemp(strings.NewReader(input)); err == nil {
+		t.Fatal("expected the 85°C power-on value to be rejected")
+	}
+}

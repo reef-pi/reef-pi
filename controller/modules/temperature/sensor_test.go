@@ -195,3 +195,11 @@ func TestProbeRequiresDeviceID(t *testing.T) {
 		}
 	}
 }
+
+func TestReadTemperatureRejectsPowerOnValue(t *testing.T) {
+	data := "76 01 4b 46 7f ff 0a 10 79 : crc=79 YES\n76 01 4b 46 7f ff 0a 10 79 t=85000"
+	tc := TC{}
+	if _, err := tc.readTemperature(strings.NewReader(data)); err == nil {
+		t.Fatal("expected the 85°C power-on value to be rejected")
+	}
+}
