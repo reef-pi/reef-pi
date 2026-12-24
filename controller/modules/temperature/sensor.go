@@ -2,6 +2,7 @@ package temperature
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/reef-pi/reef-pi/controller/utils"
+	"github.com/reef-pi/reef-pi/rpi/w1"
 )
 
 func (c *Controller) Read(tc *TC) (float64, error) {
@@ -36,7 +38,23 @@ func (c *Controller) Read(tc *TC) (float64, error) {
 		return -1, fmt.Errorf("invalid 1-Wire sensor ID")
 	}
 	log.Println("Reading temperature from device:", sensor)
-	return tc.readProbeFile(filepath.Join("/sys/bus/w1/devices", sensor, "w1_slave"))
+	// Prefer the temperature attribute (kernel 5.9+): it reports CRC errors
+	// directly and shares bulk conversions across sensors on the same bus.
+	if v, err := w1.Default.Temperature(sensor); !errors.Is(err, w1.ErrNoTemperatureFile) {
+		if err != nil {
+			return -1, err
+		}
+		return tc.convert(v), nil
+	}
+	return tc.readProbeFile(filepath.Join(w1.DevicesDir, sensor, "w1_slave"))
+}
+
+// convert applies the controller's unit and rounding to a Celsius reading.
+func (tc *TC) convert(celsius float64) float64 {
+	if tc.Fahrenheit {
+		celsius = ((celsius * 9.0) / 5.0) + 32.0
+	}
+	return utils.RoundToTwoDecimal(celsius)
 }
 
 func (tc *TC) readProbeFile(path string) (float64, error) {
@@ -77,14 +95,13 @@ func (t *TC) readTemperature(fi io.Reader) (float64, error) {
 	if err != nil {
 		return -1, err
 	}
+	if v == 85000 {
+		return -1, fmt.Errorf("sensor returned the 85°C power-on value, conversion did not run")
+	}
 	temp := float64(v) / 1000.0
 
 	if temp < -55 || temp > 125 {
 		return -1, fmt.Errorf("temperature reading out of range: -55 < %v < 125", temp)
 	}
-
-	if t.Fahrenheit {
-		temp = ((temp * 9.0) / 5.0) + 32.0
-	}
-	return utils.RoundToTwoDecimal(temp), nil
+	return t.convert(temp), nil
 }

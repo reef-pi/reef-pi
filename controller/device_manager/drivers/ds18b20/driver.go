@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/reef-pi/reef-pi/hal"
+	"github.com/reef-pi/reef-pi/rpi/w1"
 )
 
 const w1Base = "/sys/bus/w1/devices"
@@ -65,6 +66,10 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 	s, ok := v.(string)
 	if !ok || s == "" {
 		failures[deviceParam] = append(failures[deviceParam], deviceParam+" must be a non-empty string")
+		return false, failures
+	}
+	if !w1.ValidDevice(s) {
+		failures[deviceParam] = append(failures[deviceParam], deviceParam+" must be a 1-Wire device ID such as 28-0316a2b8c1ff")
 		return false, failures
 	}
 	return true, failures
@@ -143,6 +148,14 @@ func (c *channel) Calibrate(points []hal.Measurement) error {
 }
 
 func (c *channel) Value() (float64, error) {
+	// Kernels since 5.9 expose a temperature attribute that reports CRC
+	// errors directly and supports bulk conversion across sensors.
+	if !w1.ValidDevice(c.device) {
+		return 0, w1.ErrInvalidDevice
+	}
+	if v, err := w1.Default.Temperature(c.device); !errors.Is(err, w1.ErrNoTemperatureFile) {
+		return v, err
+	}
 	path := filepath.Join(w1Base, c.device, "w1_slave")
 	f, err := os.Open(path)
 	if err != nil {
@@ -183,6 +196,9 @@ func readTemp(r io.Reader) (float64, error) {
 	raw, err := strconv.Atoi(strings.TrimSpace(parts[len(parts)-1]))
 	if err != nil {
 		return 0, fmt.Errorf("ds18b20: failed to parse temperature value: %w", err)
+	}
+	if raw == 85000 {
+		return 0, fmt.Errorf("ds18b20: sensor returned the 85°C power-on value, conversion did not run")
 	}
 	temp := float64(raw) / 1000.0
 	if temp < -55 || temp > 125 {
