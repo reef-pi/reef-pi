@@ -78,7 +78,7 @@ func launch(ctx context.Context, inventory, profile, bins, action string, count 
 		if err := load(profile, &j.Profile); err != nil || !j.Profile.valid() {
 			return errors.New("invalid profile")
 		}
-	case "plan", "provision", "stop", "exercise":
+	case "composite", "plan", "provision", "stop", "exercise":
 	default:
 		return errors.New("unsupported action")
 	}
@@ -177,8 +177,11 @@ func visit(ctx context.Context, h host, bins string, j job) error {
 		return errors.New("interactive terminal required")
 	}
 	defer tty.Close()
-	fmt.Fprintf(os.Stderr, "%s reef-pi username: ", h.Model)
-	name, e := bufio.NewReader(tty).ReadString('\n')
+	prompt := exec.CommandContext(ctx, "systemd-ask-password", "--echo=yes", "--timeout=600", h.Model+" reef-pi username")
+	prompt.Stdin = tty
+	prompt.Stderr = os.Stderr
+	answer, e := prompt.Output()
+	name := string(answer)
 	if e != nil || strings.TrimSpace(name) == "" {
 		return errors.New("missing app user")
 	}

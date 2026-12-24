@@ -12,6 +12,8 @@ The only drive profile accepts a Pi 4 Model B Rev 1.2 with gpiochip0 pinctrl-bcm
 ./probe -confirmed-unwired -confirmed-unused -pulses 1
 ```
 
+Do not use the Linux HAL digital pin Read method to observe an output. It closes the output handle and requests the line as an input. Use a passive pad observation or external instrument. Native PWM channels use a separate backend. Clearing a digital output does not disable PWM.
+
 The production RPi HAL requests a single LOW output. Each pulse requests HIGH, samples pad state, waits 100 ms, writes LOW and waits at least one second. One to five pulses are accepted. Sampling and scheduling extend HIGH time, so there is no hard timing guarantee. Cancellation requests LOW before close. Release, initial pinmux and power are checked on return. On any failure stop testing and inspect the line. A crash cannot guarantee restoration. This exercises the Linux character device directly through the same HAL as outlets. It excludes HTTP, equipment locks and timer scheduling. Pad samples cannot measure independent voltage, current or waveform quality.
 
 ## Controller profile
