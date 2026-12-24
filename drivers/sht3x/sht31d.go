@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/reef-pi/reef-pi/rpi/i2c"
@@ -26,7 +27,14 @@ type payload struct {
 	CRC  byte
 }
 
+// cacheTTL is how long one measurement serves both the temperature and the
+// humidity channel before the sensor is measured again.
+const cacheTTL = time.Second
+
 type SHT31D struct {
+	// mu serializes the write, wait, read sequence and the cached values,
+	// because the temperature and humidity channels share one sensor.
+	mu               sync.Mutex
 	addr             byte
 	bus              i2c.Bus
 	pTemp, pHumidity float64
@@ -66,6 +74,12 @@ func (d *SHT31D) initiateMeasure(cmd []byte) error {
 }
 
 func (d *SHT31D) ReadSensor() (float64, float64, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.readSensor()
+}
+
+func (d *SHT31D) readSensor() (float64, float64, error) {
 	if err := d.initiateMeasure(CMD_SINGLE_MEASURE_HIGH); err != nil {
 		return 0, 0, err
 	}
@@ -97,19 +111,22 @@ func crc(seed byte, buf []byte) byte {
 }
 
 func (s *SHT31D) Temperature() (float64, error) {
-	if s.pTime.Before(time.Now().Add(time.Second)) {
-		if _, _, err := s.ReadSensor(); err != nil {
-			return 0, err
-		}
-	}
-	return s.pTemp, nil
+	temp, _, err := s.cached()
+	return temp, err
 }
 
 func (s *SHT31D) Humidity() (float64, error) {
-	if s.pTime.Before(time.Now().Add(time.Second)) {
-		if _, _, err := s.ReadSensor(); err != nil {
-			return 0, err
-		}
+	_, rh, err := s.cached()
+	return rh, err
+}
+
+// cached returns the last measurement if it is newer than cacheTTL, and
+// measures again otherwise.
+func (s *SHT31D) cached() (float64, float64, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.pTime.IsZero() && time.Since(s.pTime) < cacheTTL {
+		return s.pTemp, s.pHumidity, nil
 	}
-	return s.pHumidity, nil
+	return s.readSensor()
 }

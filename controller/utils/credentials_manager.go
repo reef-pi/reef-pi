@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"crypto/subtle"
+
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/reef-pi/reef-pi/controller/storage"
@@ -42,8 +44,9 @@ func (cs *CredentialsManager) Validate(credentials Credentials) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return credentials.User == bucketCredentials.User &&
-		(credentials.Password == bucketCredentials.Password ||
-			bcrypt.CompareHashAndPassword([]byte(bucketCredentials.Password), []byte(credentials.Password)) == nil), nil
-
+	// Always run bcrypt, even for a wrong user name, so the response time
+	// does not tell whether the user name was right.
+	passwordOK := bcrypt.CompareHashAndPassword([]byte(bucketCredentials.Password), []byte(credentials.Password)) == nil
+	userOK := subtle.ConstantTimeCompare([]byte(credentials.User), []byte(bucketCredentials.User)) == 1
+	return userOK && passwordOK, nil
 }

@@ -51,6 +51,8 @@ type mgr struct {
 }
 
 func (m *mgr) IsLoaded(id string) bool {
+	m.Lock()
+	defer m.Unlock()
 	_, ok := m.inMemory[id]
 	return ok
 }
@@ -144,7 +146,9 @@ func (m *mgr) Update(id string, metric Metric) {
 		m1, moved := stats.Historical.Value.(Metric).Rollup(metric)
 		move = moved
 		if moved {
-			m.repo.Save(id, stats)
+			// The full stats are saved by m.Save below, after the lock is
+			// released. Saving the raw rings here wrote a different shape
+			// and a second fsync while every reader waited on the lock.
 			stats.Historical = stats.Historical.Next()
 		}
 		stats.Historical.Value = m1

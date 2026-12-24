@@ -117,7 +117,7 @@ func TestServerHandlerComposesStaticAuthCORSAndPrometheus(t *testing.T) {
 	handler := r.serverHandler()
 	assertHTTPStatus(t, handler, "GET", "/", nil, http.StatusOK)
 	assertHTTPStatus(t, handler, "GET", "/assets/app.js", nil, http.StatusOK)
-	assertHTTPStatus(t, handler, "GET", "/images/test.txt", nil, http.StatusOK)
+	assertHTTPStatus(t, handler, "GET", "/images/test.txt", nil, http.StatusUnauthorized)
 	assertHTTPStatus(t, handler, "GET", "/api/me", nil, http.StatusUnauthorized)
 	assertHTTPStatus(t, handler, "GET", "/x/metrics", nil, http.StatusOK)
 
@@ -139,6 +139,39 @@ func TestServerHandlerComposesStaticAuthCORSAndPrometheus(t *testing.T) {
 	}
 	if got := me.Header().Get("Access-Control-Allow-Origin"); got != "*" {
 		t.Fatalf("expected CORS origin header '*', got %q", got)
+	}
+
+	for path, expected := range map[string]int{"/images/test.txt": http.StatusOK, "/images/": http.StatusNotFound} {
+		imageRequest := httptest.NewRequest("GET", path, nil)
+		for _, cookie := range signIn.Result().Cookies() {
+			imageRequest.AddCookie(cookie)
+		}
+		image := httptest.NewRecorder()
+		handler.ServeHTTP(image, imageRequest)
+		if image.Code != expected {
+			t.Fatalf("expected GET %s with a session to return %d, got %d", path, expected, image.Code)
+		}
+	}
+}
+
+func TestServerHandlerRejectsCrossSitePosts(t *testing.T) {
+	r := newHTTPCompositionTestReefPi(t)
+	handler := r.serverHandler()
+
+	req := httptest.NewRequest("POST", "/api/admin/reboot", nil)
+	req.Header.Set("Sec-Fetch-Site", "cross-site")
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+	if rr.Code != http.StatusForbidden {
+		t.Fatalf("expected a cross-site POST to be rejected with %d, got %d", http.StatusForbidden, rr.Code)
+	}
+
+	signIn := httptest.NewRecorder()
+	signInReq := httptest.NewRequest("POST", "/auth/signin", bytes.NewBufferString(`{"user":"reef-pi","password":"reef-pi"}`))
+	signInReq.Header.Set("Sec-Fetch-Site", "same-origin")
+	handler.ServeHTTP(signIn, signInReq)
+	if signIn.Code != http.StatusOK {
+		t.Fatalf("expected a same-origin sign in to succeed, got %d", signIn.Code)
 	}
 }
 
@@ -188,7 +221,8 @@ func TestServerHandlerServesAppShellForClientSideRoutes(t *testing.T) {
 	// Server-owned paths and non-navigation methods still 404.
 	assertHTTPStatus(t, handler, "GET", "/api/does-not-exist", nil, http.StatusNotFound)
 	assertHTTPStatus(t, handler, "GET", "/assets/missing.js", nil, http.StatusNotFound)
-	assertHTTPStatus(t, handler, "GET", "/images/missing.png", nil, http.StatusNotFound)
+	// Images need a session, so an anonymous request is refused before the file lookup.
+	assertHTTPStatus(t, handler, "GET", "/images/missing.png", nil, http.StatusUnauthorized)
 	assertHTTPStatus(t, handler, "GET", "/auth/unknown", nil, http.StatusNotFound)
 	assertHTTPStatus(t, handler, "POST", "/configuration", nil, http.StatusNotFound)
 }

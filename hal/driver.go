@@ -112,24 +112,31 @@ func ConvertToInt(val interface{}) (int, bool) {
 		}
 		return 0, false
 	case int8:
-	case uint8:
-	case int16:
-	case uint16:
-	case int32:
-	case uint32:
-	case int64:
-	case uint64:
-	case uint:
-	case int:
 		return int(t), true
+	case uint8:
+		return int(t), true
+	case int16:
+		return int(t), true
+	case uint16:
+		return int(t), true
+	case int32:
+		return int(t), true
+	case uint32:
+		return int(t), true
+	case int64:
+		return int(t), true
+	case uint64:
+		return int(t), true
+	case uint:
+		return int(t), true
+	case int:
+		return t, true
 	case string:
 		v, err := strconv.Atoi(val.(string))
 		return v, err == nil
 	default:
 		return 0, false
 	}
-
-	return 0, false
 }
 
 // ToErrorString converts a map of failures to a single string

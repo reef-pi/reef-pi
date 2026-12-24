@@ -60,8 +60,15 @@ lint:
 	goimports -w -local github.com/reef-pi/reef-pi -d ./controller ./drivers ./hal ./rpi
 	go vet ./...
 
+# lint-check fails instead of rewriting files, for CI.
+.PHONY: lint-check
+lint-check:
+	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt needed for:"; echo "$$out"; exit 1; fi
+	@out="$$(goimports -l -local github.com/reef-pi/reef-pi ./controller ./drivers ./hal ./rpi)"; if [ -n "$$out" ]; then echo "goimports needed for:"; echo "$$out"; exit 1; fi
+	go vet ./...
+
 .PHONY: build
-build: clean go-get test bin
+build: clean test bin
 
 .PHONY: ui
 ui:
