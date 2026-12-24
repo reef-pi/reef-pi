@@ -1,4 +1,5 @@
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RawTelemetry as Main } from './main'
 import AdafruitIO from './adafruit_io'
@@ -102,7 +103,7 @@ describe('Telemetry UI', () => {
       throttle: '15'
     }))
 
-    const markup = renderToStaticMarkup(m.render())
+    const markup = renderToStaticMarkup(<MemoryRouter>{m.render()}</MemoryRouter>)
     expect(markup).toContain('updateTelemetry')
   })
 

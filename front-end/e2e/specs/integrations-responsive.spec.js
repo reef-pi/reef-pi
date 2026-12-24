@@ -73,3 +73,16 @@ test('integration pages stay usable across themes and target widths', async ({ p
     }
   }
 })
+
+for (const viewport of VIEWPORTS) {
+  test(`Telemetry leads to the Prometheus switch at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/configuration/telemetry')
+    await page.getByRole('link', { name: 'Prometheus settings' }).click()
+    const toggle = page.getByRole('checkbox', { name: 'Enable Prometheus' })
+    await expect(toggle).toBeFocused()
+    await expect(toggle).toBeInViewport()
+    await expect(page.locator('#systemUpdateSettings')).toBeDisabled()
+    await expectNoHorizontalOverflow(page, viewport.width)
+  })
+}
