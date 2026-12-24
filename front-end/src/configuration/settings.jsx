@@ -21,6 +21,14 @@ function AddressInput ({ children, ...input }) {
   )
 }
 
+// The settings form can mount after the router has handled the fragment.
+function focusPrometheus (input) {
+  if (input && window.location.hash === '#prometheus') {
+    input.focus()
+    input.scrollIntoView({ block: 'center' })
+  }
+}
+
 export class RawSettings extends React.Component {
   constructor (props) {
     super(props)
@@ -77,6 +85,7 @@ export class RawSettings extends React.Component {
         <input
           type='checkbox'
           id={attr}
+          ref={attr === 'prometheus' ? focusPrometheus : undefined}
           onChange={this.updateCheckbox(attr)}
           checked={!!this.state.settings[attr]}
         />
