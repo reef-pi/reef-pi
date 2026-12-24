@@ -27,6 +27,7 @@ type ReefPi struct {
 	dm         *device_manager.DeviceManager
 	subsystems *controller.SubsystemComposite
 	equipment  *equipmentModule.Controller
+	errLog     *errorLogLimiter
 }
 
 func New(version, database string) (*ReefPi, error) {
@@ -50,7 +51,10 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 	if err != nil {
 		return nil, err
 	}
-	fn := func(t, m string) error { return logError(store, t, m) }
+	errLog := newErrorLogLimiter(errorLogInterval, func(id, msg string, n int) error {
+		return newErrorRepository(store).LogN(id, msg, n)
+	})
+	fn := errLog.Log
 	tele := telemetry.Initialize(s.Name, Bucket, store, fn, s.Prometheus)
 
 	auth, err := utils.NewAuth(Bucket, store)
@@ -65,6 +69,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 		subsystems: controller.NewSubsystemComposite(),
 		version:    version,
 		a:          auth,
+		errLog:     errLog,
 		dm:         device_manager.New(s, store, tele),
 	}
 	if s.Capabilities.HealthCheck {
