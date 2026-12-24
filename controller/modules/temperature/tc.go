@@ -205,6 +205,9 @@ func (c *Controller) Run(t *TC, quit chan struct{}) error {
 	defer func() {
 		if r := recover(); r != nil {
 			log.Printf("ERROR: temperature subsystem. Panic in Run goroutine for sensor:%s: %v\n", t.Name, r)
+			// Control has stopped, so leave the outputs off rather than in
+			// whatever state the last check left them.
+			c.failSafe(t)
 			c.c.LogError("tc-"+t.ID, fmt.Sprintf("temperature controller goroutine panicked: %v", r))
 		}
 	}()

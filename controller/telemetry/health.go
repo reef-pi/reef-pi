@@ -238,7 +238,7 @@ func (h *hc) Start() {
 		log.Println("ERROR: health checker. Failed to load usage. Error:", err)
 	}
 	if h.Notify.ReportEnable && h.Notify.ReportSchedule != "" {
-		h.reporter = cron.New()
+		h.reporter = cron.New(cron.WithChain(cron.Recover(cron.DefaultLogger)))
 		if _, err := h.reporter.AddFunc(h.Notify.ReportSchedule, h.sendReport); err != nil {
 			log.Println("ERROR: health checker: invalid report schedule:", h.Notify.ReportSchedule, err)
 		} else {

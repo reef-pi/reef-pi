@@ -251,8 +251,12 @@ func (c *Controller) check(a ATO, deadline time.Time) (int, bool, error) {
 	if err != nil {
 		log.Println("ERROR: ato-subsystem. Failed to read ato sensor. Error:", err)
 		c.c.LogError("ato-"+a.ID, "Failed to read ato sensor. Name:"+a.Name+". Error:"+err.Error())
+		c.failSafeOnReadError(a)
 		return 0, false, err
 	}
+	c.mu.Lock()
+	delete(c.readFailed, a.ID)
+	c.mu.Unlock()
 	c.c.Telemetry().EmitMetric("ato", a.Name+"-state", float64(reading))
 	log.Println("ato-subsystem: sensor:", a.Name, "state:", reading)
 	if a.Control {
@@ -292,6 +296,31 @@ func (c *Controller) check(a ATO, deadline time.Time) (int, bool, error) {
 	c.statsMgr.Update(a.ID, usage)
 	disable := c.NotifyIfNeeded(a, reading)
 	return reading, disable, nil
+}
+
+// failSafeOnReadError turns the pump off when the level sensor cannot be read,
+// because the water level is unknown and a pump left on can flood the tank.
+// It acts once per run of failures; the next good reading resumes normal
+// control, starting any debounce again. Macro pumps are left alone so a
+// failing sensor does not run a macro on every check.
+func (c *Controller) failSafeOnReadError(a ATO) {
+	if !a.Control || a.Pump == "" || a.IsMacro {
+		return
+	}
+	c.mu.Lock()
+	already := c.readFailed[a.ID]
+	delete(c.lowSince, a.ID)
+	c.mu.Unlock()
+	if already {
+		return
+	}
+	if err := c.stopPump(a); err != nil {
+		c.reportWorkerError(a.ID, err)
+		return
+	}
+	c.mu.Lock()
+	c.readFailed[a.ID] = true
+	c.mu.Unlock()
 }
 
 func (c *Controller) Run(a ATO, quit chan struct{}) error {

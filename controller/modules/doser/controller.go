@@ -44,7 +44,12 @@ func New(devMode bool, c controller.Controller) (*Controller, error) {
 		cronIDs:  make(map[string]cron.EntryID),
 		quitters: make(map[string]*continuousRun),
 		mu:       &sync.Mutex{},
-		runner:   cron.New(cron.WithParser(cron.NewParser(_cronParserSpec))),
+		runner: cron.New(
+			cron.WithParser(cron.NewParser(_cronParserSpec)),
+			// Recover keeps a panicking dose from crashing reef-pi;
+			// SkipIfStillRunning stops two runs driving one pump at once.
+			cron.WithChain(cron.Recover(cron.DefaultLogger), cron.SkipIfStillRunning(cron.DefaultLogger)),
+		),
 		statsMgr: c.Telemetry().NewStatsManager(UsageBucket),
 		c:        c,
 		repo:     newRepository(c.Store()),

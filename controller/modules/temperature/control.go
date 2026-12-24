@@ -27,18 +27,12 @@ func (c *Controller) Check(tc *TC) (float64, error) {
 	reading, err := c.Read(tc)
 	if err != nil {
 		log.Println("ERROR: temperature subsystem. Failed to read  sensor. Error:", err)
+		// Act before logging or alerting: an alert can wait on a slow mail
+		// server, and the heater must not stay on while it does.
+		c.failSafe(tc)
 		c.c.LogError("tc-"+tc.ID, "temperature subsystem. Failed to read  sensor "+tc.Name+". Error:"+err.Error())
 		subject := fmt.Sprintf("Temperature sensor '%s' failed", tc.Name)
 		c.c.Telemetry().Alert(subject, "Error:"+err.Error())
-		if tc.FailSafe && tc.Control && tc.Heater != "" {
-			if sub, sErr := c.c.Subsystem("equipment"); sErr == nil {
-				if oErr := sub.On(tc.Heater, false); oErr != nil {
-					log.Println("ERROR: temperature subsystem: failsafe: failed to turn off heater:", oErr)
-				} else {
-					log.Println("temperature subsystem: failsafe: turned off heater due to sensor read failure:", tc.Name)
-				}
-			}
-		}
 		return reading, err
 	}
 
@@ -79,6 +73,29 @@ func (c *Controller) Check(tc *TC) (float64, error) {
 		c.c.Telemetry().EmitMetric(tc.Name, "cooler", float64(u.Downer))
 	}
 	return reading, nil
+}
+
+// failSafe turns off the heater and the cooler when FailSafe is set and the
+// controller drives them, because without a reading neither can be run safely.
+func (c *Controller) failSafe(tc *TC) {
+	if !tc.FailSafe || !tc.Control {
+		return
+	}
+	sub, err := c.c.Subsystem("equipment")
+	if err != nil {
+		log.Println("ERROR: temperature subsystem: failsafe: equipment subsystem unavailable:", err)
+		return
+	}
+	for kind, id := range map[string]string{"heater": tc.Heater, "cooler": tc.Cooler} {
+		if id == "" {
+			continue
+		}
+		if oErr := sub.On(id, false); oErr != nil {
+			log.Println("ERROR: temperature subsystem: failsafe: failed to turn off", kind+":", oErr)
+		} else {
+			log.Println("temperature subsystem: failsafe: turned off", kind, "due to sensor failure:", tc.Name)
+		}
+	}
 }
 
 func (c *Controller) NotifyIfNeeded(tc *TC, reading float64) {
