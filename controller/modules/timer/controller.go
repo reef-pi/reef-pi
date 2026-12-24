@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"sync"
 
 	cron "github.com/robfig/cron/v3"
 
@@ -14,7 +15,9 @@ import (
 const _cronParserSpec = cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor
 
 type Controller struct {
-	runner  *cron.Cron
+	runner *cron.Cron
+	// mu guards cronIDs, which HTTP handlers, macros and cron jobs all change.
+	mu      sync.Mutex
 	cronIDs map[string]cron.EntryID
 	c       controller.Controller
 	repo    repository
