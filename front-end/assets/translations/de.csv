@@ -262,6 +262,7 @@ configuration:settings:brightness,Brightness
 configuration:settings:capabilities,Funktionen
 configuration:settings:cors,cors
 configuration:settings:display,Display
+configuration:settings:i2c_bus,
 configuration:settings:interface,Netzwerkinterface
 configuration:settings:max_cpu,CPU Nutzung % größer
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)

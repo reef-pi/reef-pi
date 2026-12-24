@@ -7,7 +7,11 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"reflect"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -15,9 +19,12 @@ import (
 
 const (
 	delay    = 20
-	slaveCmd = 0x0703 // Cmd to set slave address
-	rdrwCmd  = 0x0707 // Cmd to read/write data together
-	rd       = 0x0001
+	slaveCmd = 0x0703 // I2C_SLAVE: set the address used by read(2) and write(2)
+	rdrwCmd  = 0x0707 // I2C_RDWR: combined transfer of one or more messages
+	rd       = 0x0001 // I2C_M_RD
+
+	// DefaultBus is the I2C bus on the Raspberry Pi 40-pin header (GPIO2/3).
+	DefaultBus = 1
 )
 
 type Fd interface {
@@ -25,15 +32,20 @@ type Fd interface {
 	Fd() uintptr
 }
 
+// message mirrors the kernel's struct i2c_msg. buf is a real Go pointer, not
+// a uintptr, so the garbage collector always knows the buffer is in use. The
+// layout (three u16 fields, then a pointer) matches C alignment on 32 and 64
+// bit platforms.
 type message struct {
 	addr  uint16
 	flags uint16
 	len   uint16
-	buf   uintptr
+	buf   *byte
 }
 
+// ioctlData mirrors struct i2c_rdwr_ioctl_data.
 type ioctlData struct {
-	msgs uintptr
+	msgs *message
 	nmsg uint32
 }
 
@@ -49,19 +61,63 @@ type Bus interface {
 type bus struct {
 	f         Fd
 	syscallFn func(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err syscall.Errno)
-	mu        *sync.Mutex
+	// rdwrFn issues I2C_RDWR. Tests replace it to inspect the request.
+	rdwrFn func(fd uintptr, data *ioctlData) syscall.Errno
+	mu     *sync.Mutex
 }
 
+// New opens the default header bus, /dev/i2c-1.
 func New() (*bus, error) {
-	f, err := os.OpenFile("/dev/i2c-1", os.O_RDWR, os.ModeExclusive)
+	return Open(DefaultBus)
+}
+
+// Open opens /dev/i2c-<n>. A value of 0 or below selects DefaultBus, so
+// settings saved before the bus was configurable keep using bus 1. On the
+// Raspberry Pi, bus 0 is reserved for HAT identification EEPROMs.
+func Open(n int) (*bus, error) {
+	if n <= 0 {
+		n = DefaultBus
+	}
+	return openPath(DevicePath(n))
+}
+
+// DevicePath returns the character device path for bus n.
+func DevicePath(n int) string {
+	return fmt.Sprintf("/dev/i2c-%d", n)
+}
+
+func openPath(path string) (*bus, error) {
+	f, err := os.OpenFile(path, os.O_RDWR, 0)
 	if err != nil {
 		return nil, err
 	}
-	return &bus{f: f, mu: new(sync.Mutex), syscallFn: syscall.Syscall}, nil
+	return &bus{f: f, mu: new(sync.Mutex), syscallFn: syscall.Syscall, rdwrFn: rdwr}, nil
 }
 
-func (b *bus) send(cmd, addr uintptr) error {
-	if _, _, errno := b.syscallFn(syscall.SYS_IOCTL, b.f.Fd(), cmd, addr); errno != 0 {
+// Buses lists the bus numbers that have a /dev/i2c-* device, in order.
+func Buses() ([]int, error) {
+	return busesIn("/dev")
+}
+
+func busesIn(dir string) ([]int, error) {
+	matches, err := filepath.Glob(filepath.Join(dir, "i2c-*"))
+	if err != nil {
+		return nil, err
+	}
+	var buses []int
+	for _, m := range matches {
+		n, err := strconv.Atoi(strings.TrimPrefix(filepath.Base(m), "i2c-"))
+		if err != nil {
+			continue
+		}
+		buses = append(buses, n)
+	}
+	sort.Ints(buses)
+	return buses, nil
+}
+
+func (b *bus) send(cmd, arg uintptr) error {
+	if _, _, errno := b.syscallFn(syscall.SYS_IOCTL, b.f.Fd(), cmd, arg); errno != 0 {
 		return syscall.Errno(errno)
 	}
 	return nil
@@ -102,53 +158,65 @@ func (b *bus) WriteBytes(addr byte, value []byte) error {
 	return err
 }
 
+// ReadFromReg writes the register address and reads len(value) bytes back in
+// one combined transfer with a repeated start. I2C_RDWR carries the address
+// in each message, so no I2C_SLAVE call is needed first.
 func (b *bus) ReadFromReg(addr, reg byte, value []byte) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-
-	hdrp := (*reflect.SliceHeader)(unsafe.Pointer(&value))
-
-	var msgs [2]message
-	msgs[0].addr = uint16(addr)
-	msgs[0].flags = 0
-	msgs[0].len = 1
-	msgs[0].buf = uintptr(unsafe.Pointer(&reg))
-
-	msgs[1].addr = uint16(addr)
-	msgs[1].flags = rd
-	msgs[1].len = uint16(len(value))
-	msgs[1].buf = uintptr(unsafe.Pointer(hdrp.Data))
-
-	var d ioctlData
-
-	d.msgs = uintptr(unsafe.Pointer(&msgs))
-	d.nmsg = 2
-	if err := b.SetAddress(addr); err != nil {
-		return err
-	}
-	return b.send(rdrwCmd, uintptr(unsafe.Pointer(&d)))
+	return b.transfer(
+		newMessage(addr, 0, []byte{reg}),
+		newMessage(addr, rd, value),
+	)
 }
 
+// WriteToReg writes the register address followed by value in one message.
 func (b *bus) WriteToReg(addr, reg byte, value []byte) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-
 	outbuf := append([]byte{reg}, value...)
+	return b.transfer(newMessage(addr, 0, outbuf))
+}
 
-	hdrp := (*reflect.SliceHeader)(unsafe.Pointer(&outbuf))
-
-	var msg message
-	msg.addr = uint16(addr)
-	msg.flags = 0
-	msg.len = uint16(len(outbuf))
-	msg.buf = uintptr(unsafe.Pointer(hdrp.Data))
-
-	var d ioctlData
-	d.msgs = uintptr(unsafe.Pointer(&msg))
-	d.nmsg = 1
-
-	if err := b.SetAddress(addr); err != nil {
-		return err
+func newMessage(addr byte, flags uint16, buf []byte) message {
+	m := message{addr: uint16(addr), flags: flags, len: uint16(len(buf))}
+	if len(buf) > 0 {
+		m.buf = unsafe.SliceData(buf)
 	}
-	return b.send(rdrwCmd, uintptr(unsafe.Pointer(&d)))
+	return m
+}
+
+// transfer issues one I2C_RDWR ioctl. The kernel reaches the message array
+// and the data buffers through an address passed as a plain integer, so each
+// of those objects is pinned until the call returns: the runtime can then
+// neither move nor free them while the kernel uses them.
+func (b *bus) transfer(msgs ...message) error {
+	if len(msgs) == 0 {
+		return nil
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	for i := range msgs {
+		if msgs[i].buf != nil {
+			pinner.Pin(msgs[i].buf)
+		}
+	}
+	data := &ioctlData{msgs: &msgs[0], nmsg: uint32(len(msgs))}
+	pinner.Pin(data.msgs)
+	pinner.Pin(data)
+	fn := b.rdwrFn
+	if fn == nil {
+		fn = rdwr
+	}
+	if errno := fn(b.f.Fd(), data); errno != 0 {
+		return errno
+	}
+	return nil
+}
+
+// rdwr converts the request pointer inside the Syscall argument list, the one
+// place the unsafe rules guarantee it stays valid for the whole call.
+func rdwr(fd uintptr, data *ioctlData) syscall.Errno {
+	_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, fd, rdrwCmd, uintptr(unsafe.Pointer(data)))
+	return errno
 }

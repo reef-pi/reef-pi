@@ -111,7 +111,7 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 	mbus.Bytes = make([]byte, 2) // ph sensor expects two bytes
 	bus := i2c.Bus(mbus)
 	if !s.Capabilities.DevMode && utils.RaspberryPiModel() != "" {
-		b, err := i2c.New()
+		b, err := i2c.Open(s.I2CBus)
 		if err != nil {
 			if !s.Capabilities.DevMode {
 				bus = unavailableBus{err: err}
