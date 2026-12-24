@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/go-chi/chi/v5"
+
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
 

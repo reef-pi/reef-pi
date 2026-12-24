@@ -2,9 +2,10 @@ package temperature
 
 import (
 	"encoding/json"
-	"github.com/reef-pi/reef-pi/controller"
 	"testing"
 	"time"
+
+	"github.com/reef-pi/reef-pi/controller"
 )
 
 func TestRestoreControllerWallTime(t *testing.T) {
