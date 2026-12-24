@@ -64,17 +64,23 @@ func agent(ctx context.Context, fixture int) error {
 		return e
 	}
 	var j job
-	if e = json.NewDecoder(os.Stdin).Decode(&j); e != nil {
-		return errors.New("invalid job")
-	}
-	if _, e = inspect(pid, dir); e != nil {
-		return e
-	}
 	a := client("http://127.0.0.1:"+strconv.Itoa(port), "")
-	if e = a.login(j.User, j.Password); e != nil {
-		return e
-	}
-	if fixture > 0 {
+	return runAgent(ctx, func() error {
+		if e = json.NewDecoder(os.Stdin).Decode(&j); e != nil {
+			return errors.New("invalid job")
+		}
+		if _, e = inspect(pid, dir); e != nil {
+			return e
+		}
+		return a.login(j.User, j.Password)
+	}, func(ctx context.Context) error {
+		return a.runJob(ctx, j, pid, dir, owner, fixture > 0)
+	})
+}
+
+func (a *api) runJob(ctx context.Context, j job, pid int, dir string, owner uint32, fixture bool) error {
+	var e error
+	if fixture {
 		var s struct {
 			Name         string
 			Capabilities map[string]bool
@@ -88,7 +94,7 @@ func agent(ctx context.Context, fixture int) error {
 			return e
 		}
 	}
-	if j.Action == "provision" || fixture > 0 && (j.Action == "composite" || j.Action == "measure" || j.Action == "exercise") {
+	if j.Action == "provision" || fixture && (j.Action == "composite" || j.Action == "measure" || j.Action == "exercise") {
 		if j.Count < 1 || j.Count > 32 {
 			return errors.New("count outside 1-32")
 		}
@@ -112,6 +118,7 @@ func agent(ctx context.Context, fixture int) error {
 	}
 	return nil
 }
+
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
 	defer cancel()
@@ -131,8 +138,6 @@ func main() {
 	if *csvOut {
 		e = report(os.Stdin, os.Stdout, *meter)
 	} else if *remote {
-		ctx, stop := context.WithTimeout(ctx, 6*time.Minute)
-		defer stop()
 		e = agent(ctx, *pid)
 	} else {
 		e = launch(ctx, *inventory, *profile, *bins, *action, *count)
@@ -141,4 +146,16 @@ func main() {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}
+}
+
+func runAgent(ctx context.Context, prepare func() error, run func(context.Context) error) error {
+	if err := prepare(); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	ctx, stop := context.WithTimeout(ctx, 6*time.Minute)
+	defer stop()
+	return run(ctx)
 }

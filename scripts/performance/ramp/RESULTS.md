@@ -46,3 +46,25 @@ Two Pi 5 virtual switches started ON. Both were turned OFF through Equipment and
 On amd64 all 1,200 HTTP requests completed. The mixed trial sampled 16 timer starts, ran four macros and verified all eight outputs OFF.
 
 On Zero W the generator control dropped eight late slots. Read-only trials passed with 393 and 398 completions (p95 30.084 and 32.221 ms). The mixed trial completed 382, with 18 late drops (4.5%) exceeding the 2% threshold. There were no busy drops, cancellations, wrong responses, HTTP errors or timeouts. The file observer saw 16 timer starts and the expected four macro pulses, then verified eight outputs OFF. The voltage alarm stayed clear at sample points. The same-host generator missed deadlines even without HTTP, so this single mixed failure cannot establish a controller capacity limit. Repeat mixed trials with an independent generator before attributing the difference to reef-pi.
+
+## Installed baseline · December 23
+
+[Sanitized installed stages](installed-results.csv) from runner e92c62c1 and the same installed Trixie package at 71715a40. The owner completed interactive sign-in. Replaying the original Go CSV converter against the private JSONL reproduced the saved CSV byte for byte. The published trial column omits the timestamp prefix. Board and phase identify rows in this single run. This historical schema predates separate window expiry accounting.
+
+All trials used native loopback, 20 slots/s for 20 seconds and four in flight. Control excludes HTTP. The mixed phase targets eight virtual equipment entries per board, with two timer waves and four macros. Inventory reads cover all tagged and pre-existing records. Each completed mixed exercise sampled 16 starts and four macro pulses. An incomplete trial has no comparable throughput. Dashes indicate phases never started.
+
+| CSV board | Control | Read 1 | Read 2 | Mixed | Mixed p95 / p99 ms |
+|---|---:|---:|---:|---:|---:|
+| 0 · Pi 5 | 400 | 400 | 400 | 400 | 2.88 / 3.62 |
+| 1 · Pi 4 | 400 | 400 | 400 | 400 | 7.59 / 8.90 |
+| 2 · Pi 3 B | 400 | 400 | 400 | 400 | 9.97 / 11.75 |
+| 3 · Pi 3 A+ | 6 (interrupted) | — | — | — | — |
+| 4 · Zero W | 380 | 393 | 388 | 386 | 49.57 / 99.57 |
+
+All 4,767 dispatched HTTP reads succeeded out of 4,800 scheduled. All 33 missed HTTP slots were late on Zero W, with zero busy drops. Its control alone missed 20 slots. Read 1 passed, read 2 and mixed exceeded 2% loss. The three larger boards completing all phases sustained this short baseline. Capacity and a repeatable breaking point remain unknown.
+
+Pi 3 A+ stopped 0.2602 s into its no-HTTP control. The old worker started its six-minute deadline before reading the interactive job. A virtual-clock regression simulated 359.74 s of input and authentication delay and reproduced six completed slots and 394 cancellations. The same delay now leaves all 400 slots available. The old receipt lacks prompt timing and cancellation cause, so the historical trigger remains unconfirmed. Exclude this board from HTTP comparisons.
+
+Final API and file receipts accounted for 88 OFF outputs. An independent pinned check found all 88 files OFF, all five services active with unchanged PIDs and zero restarts. Full throttle flags were clear on Pi 5, Pi 4 and Pi 3 B. Only voltage alarms were available on Pi 3 A+ and Zero W, both clear. No installed rerun followed the deadline change.
+
+Next checks under #3452 are a Pi 3 A+ repeat, independent Zero W load generation, configurable rates and durations, and exercising the full virtual graph. Browser rendering, LAN latency and electrical current require separate measurements.

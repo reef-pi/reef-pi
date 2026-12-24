@@ -32,7 +32,7 @@ func (p Profile) valid() bool {
 }
 
 type Result struct {
-	Late, Busy, Cancelled                                              int
+	Late, Busy, Cancelled, Expired                                     int
 	Rate, Scheduled, Sent, Completed, Dropped, Timeouts, Errors, Wrong int
 	DelayMS, OfferedMS                                                 []float64
 	Elapsed, RPS                                                       float64
@@ -84,7 +84,13 @@ func stage(ctx context.Context, rate, limit int, window time.Duration, request f
 		wg.Go(func() {
 			defer func() { <-slots }()
 			sent := time.Now()
-			if !sent.Before(end) || ctx.Err() != nil {
+			if ctx.Err() != nil {
+				return
+			}
+			if !sent.Before(end) {
+				mu.Lock()
+				r.Expired++
+				mu.Unlock()
 				return
 			}
 			err := request(i)
@@ -117,7 +123,7 @@ func stage(ctx context.Context, rate, limit int, window time.Duration, request f
 	wg.Wait()
 	r.Elapsed = time.Since(start).Seconds()
 	r.Dropped = r.Scheduled - r.Sent
-	r.Cancelled = r.Dropped - r.Late - r.Busy
+	r.Cancelled = r.Dropped - r.Late - r.Busy - r.Expired
 	r.RPS = float64(r.Completed) / r.Elapsed
 	r.DelayMS = percentiles(delays)
 	r.OfferedMS = percentiles(latencies)

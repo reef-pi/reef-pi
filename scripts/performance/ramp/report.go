@@ -54,7 +54,7 @@ func report(in io.Reader, out io.Writer, meter string) error {
 		}
 	}
 	writer := csv.NewWriter(out)
-	if e := writer.Write([]string{"board", "rate", "scheduled", "sent", "completed", "dropped", "timeouts", "errors", "wrong", "rps", "delay_p95_ms", "offered_p50_ms", "offered_p95_ms", "offered_p99_ms", "cpu_pct", "peak_rss_kib", "peak_c", "peak_amps", "passed", "late", "busy", "cancelled", "trial"}); e != nil {
+	if e := writer.Write([]string{"board", "rate", "scheduled", "sent", "completed", "dropped", "timeouts", "errors", "wrong", "rps", "delay_p95_ms", "offered_p50_ms", "offered_p95_ms", "offered_p99_ms", "cpu_pct", "peak_rss_kib", "peak_c", "peak_amps", "passed", "late", "busy", "cancelled", "expired", "trial"}); e != nil {
 		return e
 	}
 	board := 0
@@ -100,7 +100,7 @@ func report(in io.Reader, out io.Writer, meter string) error {
 			}
 			return fmt.Sprint(data[i])
 		}
-		fields = append(fields, fmt.Sprintf("%.2f", row.RPS), q(row.DelayMS, 1), q(row.OfferedMS, 0), q(row.OfferedMS, 1), q(row.OfferedMS, 2), fmt.Sprintf("%.2f", row.CPUPercent), fmt.Sprint(rss), fmt.Sprint(temp), amps, fmt.Sprint(row.Passed), strconv.Itoa(row.Late), strconv.Itoa(row.Busy), strconv.Itoa(row.Cancelled), row.Trial)
+		fields = append(fields, fmt.Sprintf("%.2f", row.RPS), q(row.DelayMS, 1), q(row.OfferedMS, 0), q(row.OfferedMS, 1), q(row.OfferedMS, 2), fmt.Sprintf("%.2f", row.CPUPercent), fmt.Sprint(rss), fmt.Sprint(temp), amps, fmt.Sprint(row.Passed), strconv.Itoa(row.Late), strconv.Itoa(row.Busy), strconv.Itoa(row.Cancelled), strconv.Itoa(row.Expired), row.Trial)
 		if e := writer.Write(fields); e != nil {
 			return e
 		}

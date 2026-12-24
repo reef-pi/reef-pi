@@ -97,7 +97,8 @@ func inspect(pid int, dir string) (sample, error) {
 func emit(v any) { _ = json.NewEncoder(os.Stdout).Encode(v) }
 
 type receipt struct {
-	Trial string
+	Trial       string
+	CancelCause string `json:",omitempty"`
 	Result
 	Passed     bool
 	CPUPercent float64
@@ -203,6 +204,13 @@ func trial(ctx context.Context, label string, pid int, dir string, first sample,
 		}
 	}
 	err := errors.Join(activityErr, guardErr, ctx.Err())
+	if ctx.Err() != nil {
+		row.CancelCause = ctx.Err().Error()
+	} else if guardErr != nil {
+		row.CancelCause = "resource guard"
+	} else if activityErr != nil {
+		row.CancelCause = "exercise failed"
+	}
 	row.Passed = err == nil && row.pass(p)
 	emit(row)
 	return row, err
