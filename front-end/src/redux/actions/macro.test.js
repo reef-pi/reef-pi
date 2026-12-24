@@ -98,6 +98,27 @@ describe('macro actions', () => {
     })
   })
 
+  it.each([runMacro, revertMacro])('aborts a stalled command without replaying it', async command => {
+    jest.useFakeTimers()
+    const send = jest.spyOn(global, 'fetch').mockImplementation((url, { signal }) =>
+      new Promise((resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(new Error('aborted')))
+      })
+    )
+    try {
+      const store = mockStore()
+      const request = store.dispatch(command('1'))
+      jest.advanceTimersByTime(5000)
+      expect(send.mock.calls[0][1].signal?.aborted).toBe(true)
+      await expect(request).resolves.toBeUndefined()
+      expect(send).toHaveBeenCalledTimes(1)
+      expect(store.getActions().map(action => action.type)).toEqual(['API_FAILURE'])
+    } finally {
+      send.mockRestore()
+      jest.useRealTimers()
+    }
+  })
+
   it('runMacro calls POST to run endpoint', () => {
     fetchMock.postOnce('/api/macros/1/run', {})
     const store = mockStore()

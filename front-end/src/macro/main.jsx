@@ -27,6 +27,7 @@ export class RawMacroMain extends React.Component {
     super(props)
     this.state = {
       pending: {},
+      unconfirmed: {},
       addMacro: false
     }
     this.macroList = this.macroList.bind(this)
@@ -64,7 +65,9 @@ export class RawMacroMain extends React.Component {
         .map(macro => {
           const pending = this.state.pending[macro.id]
           const active = Boolean(pending) || isTrue(macro.enable)
-          const status = pending === 'revert' ? 'reverting' : active ? 'running' : 'idle'
+          let status = active ? i18n.t('macro:running') : i18n.t('macro:idle', { defaultValue: 'Idle' })
+          if (this.state.unconfirmed[macro.id]) status = i18n.t('equipment:command_state_unknown', { defaultValue: 'Command state unknown' })
+          if (pending) status = i18n.t('equipment:command_pending', { defaultValue: 'Command pending' })
           const buttons = []
           buttons.push(
             <Button
@@ -77,7 +80,7 @@ export class RawMacroMain extends React.Component {
               onClick={(e) => this.runMacro(e, macro)}
               key='run'
             >
-              {active && pending !== 'revert' ? i18n.t('macro:running') : i18n.t('macro:run')}
+              {active && !pending ? i18n.t('macro:running') : i18n.t('macro:run')}
             </Button>
           )
           if (macro.reversible) {
@@ -91,7 +94,7 @@ export class RawMacroMain extends React.Component {
                 onClick={(e) => this.revertMacro(e, macro)}
                 key='revert'
               >
-                {pending === 'revert' ? i18n.t('macro:reverting') : i18n.t('macro:revert')}
+                {i18n.t('macro:revert')}
               </Button>
             )
           }
@@ -105,7 +108,7 @@ export class RawMacroMain extends React.Component {
               title={(
                 <span className='reefpi-controller-title'>
                   <span>{macro.name}</span>
-                  <span className='reefpi-controller-title__state' role='status'>{i18n.t('macro:' + status, { defaultValue: status === 'idle' ? 'Idle' : status })}</span>
+                  <span className='reefpi-controller-title__state' role='status'>{status}</span>
                 </span>
               )}
               onDelete={this.handleDeleteMacro}
@@ -187,10 +190,14 @@ export class RawMacroMain extends React.Component {
     const { id } = macro
     if (this.state.pending[id] || isTrue(macro.enable)) return
     this.setState(({ pending }) => ({ pending: { ...pending, [id]: action } }))
+    let result
     try {
-      await this.props[action](id)
+      result = await this.props[action](id)
     } finally {
-      this.setState(({ pending }) => ({ pending: { ...pending, [id]: undefined } }))
+      this.setState(({ pending, unconfirmed }) => ({
+        pending: { ...pending, [id]: undefined },
+        unconfirmed: { ...unconfirmed, [id]: !result }
+      }))
       this.props.fetch()
     }
   }

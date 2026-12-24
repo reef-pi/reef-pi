@@ -108,6 +108,21 @@ describe('Macro UI', () => {
     expect(fetch).toHaveBeenCalled()
   })
 
+  it('shows unknown delivery until a subsequent manual command is acknowledged', async () => {
+    const run = jest.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce({ type: 'MACRO_RUN' })
+    const main = makeMain({ macros: [macro], run })
+    applySetState(main)
+    const status = () => renderToStaticMarkup(main.macroList()[0].props.title)
+    const event = { stopPropagation: jest.fn() }
+    const request = main.runMacro(event, macro)
+    expect(status()).toContain('Command pending')
+    await request
+    expect(status()).toContain('Command state unknown')
+    expect(run).toHaveBeenCalledTimes(1)
+    await main.runMacro(event, macro)
+    expect(status()).toContain('Idle')
+  })
+
   it('<Main /> delete macro triggers confirm', async () => {
     const del = jest.fn()
     const main = makeMain({ macros: [macro], delete: del })
