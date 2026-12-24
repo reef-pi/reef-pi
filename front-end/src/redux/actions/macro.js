@@ -53,9 +53,16 @@ export const deleteMacro = (id) => {
   return deleteAction(['macros', id], fetchMacros)
 }
 
-export const runMacro = (id) => {
-  return postAction(['macros', id, 'run'], undefined, macroRun)
+// The API acknowledges dispatch immediately. This bounds delivery, not macro execution.
+const sendCommand = (id, action, success) => async dispatch => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 5000)
+  try {
+    return await dispatch(postAction(['macros', id, action], undefined, success, { signal: controller.signal }))
+  } finally {
+    clearTimeout(timer)
+  }
 }
-export const revertMacro = (id) => {
-  return postAction(['macros', id, 'revert'], undefined, macroRevert)
-}
+
+export const runMacro = id => sendCommand(id, 'run', macroRun)
+export const revertMacro = id => sendCommand(id, 'revert', macroRevert)

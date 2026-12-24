@@ -14,6 +14,8 @@ function buildRequestOptions (params) {
     credentials: 'same-origin'
   }
 
+  if (params.signal) options.signal = params.signal
+
   if (params.raw) {
     options.body = params.raw
     return options

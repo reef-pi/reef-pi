@@ -126,11 +126,28 @@ test('UX regression: macro actions report progress until the request settles', a
   try {
     expect(await state.textContent()).toBe('Idle')
     await run.click()
-    await expect(state).toHaveText('Running')
+    await expect(state).toHaveText('Command pending')
     await expect(run).toBeDisabled()
   } finally {
     finish()
   }
   await expect(state).toHaveText('Idle')
   await expect(run).toBeEnabled()
+})
+
+test('an interrupted macro request reports uncertainty without retrying', async ({ page }) => {
+  let attempts = 0
+  await page.route('**/api/macros/*/run', route => {
+    attempts++
+    return attempts === 1 ? route.abort() : route.fulfill({ json: {} })
+  })
+  const row = await openSummary(page, '/macro', MACRO_NAME, 'Macro')
+  const run = row.getByTestId(/smoke-macro-run-/)
+  const state = row.locator('.reefpi-controller-title__state')
+  await run.click()
+  await expect(state).toHaveText('Command state unknown')
+  expect(attempts).toBe(1)
+  await run.click()
+  await expect(state).toHaveText('Idle')
+  expect(attempts).toBe(2)
 })
