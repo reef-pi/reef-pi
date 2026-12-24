@@ -1,6 +1,10 @@
 package controller
 
-import "testing"
+import (
+	"errors"
+	"strings"
+	"testing"
+)
 
 func TestSubsystemComposite(t *testing.T) {
 	s := NewSubsystemComposite()
@@ -50,5 +54,38 @@ func TestEquipmentAvailableDuringShutdown(t *testing.T) {
 	s.UnloadAll()
 	if !stopped {
 		t.Error("equipment not stopped")
+	}
+}
+
+type setupRecorder struct {
+	Subsystem
+	name    string
+	fail    bool
+	started *[]string
+}
+
+func (r setupRecorder) Setup() error {
+	if r.fail {
+		return errors.New("setup failed")
+	}
+	return nil
+}
+
+func (r setupRecorder) Start() { *r.started = append(*r.started, r.name) }
+
+func TestSetupStartsInOrderAndSkipsFailures(t *testing.T) {
+	s := NewSubsystemComposite()
+	var started []string
+	for _, name := range []string{"camera", "temperature", "journal", "equipment", "ato"} {
+		s.Load(name, setupRecorder{Subsystem: NoopSubsystem(), name: name, fail: name == "camera", started: &started})
+	}
+
+	err := s.Setup()
+	if err == nil || !strings.Contains(err.Error(), "camera") {
+		t.Fatalf("expected the camera setup error to be reported, got %v", err)
+	}
+	want := []string{"equipment", "ato", "temperature", "journal"}
+	if strings.Join(started, ",") != strings.Join(want, ",") {
+		t.Fatalf("expected start order %v, got %v", want, started)
 	}
 }
