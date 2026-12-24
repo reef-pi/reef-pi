@@ -1,9 +1,15 @@
 package daemon
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"regexp"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -23,8 +29,50 @@ import (
 )
 
 func (r *ReefPi) API() error {
-	handler := r.serverHandler()
-	return startAPIServer(r.settings.Address, r.settings.HTTPS, handler)
+	handler := limitRequestBodies(r.serverHandler())
+	srv, err := startAPIServer(r.settings.Address, r.settings.HTTPS, handler)
+	if err != nil {
+		return err
+	}
+	r.server = srv
+	return nil
+}
+
+const (
+	// maxRequestBody bounds JSON request bodies, which are a few KB in practice.
+	maxRequestBody = 4 << 20
+	// maxDBImportBody bounds a database restore upload.
+	maxDBImportBody = 512 << 20
+	dbImportPath    = "/api/admin/reef-pi.db"
+)
+
+// limitRequestBodies caps request bodies so one large or endless upload cannot
+// use up the memory of a small Pi.
+func limitRequestBodies(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Body != nil {
+			limit := int64(maxRequestBody)
+			if req.Method == http.MethodPost && req.URL.Path == dbImportPath {
+				limit = maxDBImportBody
+			}
+			req.Body = http.MaxBytesReader(w, req.Body, limit)
+		}
+		next.ServeHTTP(w, req)
+	})
+}
+
+// shutdownAPIServer stops accepting requests and waits briefly for running
+// ones. The alert stream never goes idle, so the wait is bounded.
+func (r *ReefPi) shutdownAPIServer() error {
+	if r.server == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := r.server.Shutdown(ctx); err != nil {
+		return r.server.Close()
+	}
+	return nil
 }
 
 func (r *ReefPi) UnAuthenticatedAPI(router chi.Router) {
@@ -143,7 +191,7 @@ func (r *ReefPi) serverHandler() http.Handler {
 	root.Get("/favicon.ico", func(w http.ResponseWriter, req *http.Request) {
 		http.ServeFile(w, req, "ui/favicon.ico")
 	})
-	root.Handle("/assets/*", http.StripPrefix("/assets/", http.FileServer(http.Dir("ui/assets"))))
+	root.Handle("/assets/*", http.StripPrefix("/assets/", cacheHashedAssets(http.FileServer(http.Dir("ui/assets")))))
 	root.Handle("/images/*", http.StripPrefix("/images/", http.FileServer(http.Dir("images"))))
 
 	// The UI uses client-side routing (e.g. /configuration, /equipment), so a reload or a
@@ -190,6 +238,21 @@ func isUIRoute(req *http.Request) bool {
 	return true
 }
 
+// hashedAsset matches build output such as js/vendor.Bx3k9QaZ.js, whose name
+// changes whenever its content does.
+var hashedAsset = regexp.MustCompile(`\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$`)
+
+// cacheHashedAssets lets browsers keep content-hashed build files for a year,
+// so a page load on a slow link does not revalidate every asset.
+func cacheHashedAssets(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if hashedAsset.MatchString(req.URL.Path) {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		next.ServeHTTP(w, req)
+	})
+}
+
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -199,25 +262,42 @@ func corsMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func startAPIServer(address string, https bool, handler http.Handler) error {
+func newHTTPServer(handler http.Handler) *http.Server {
+	return &http.Server{
+		Handler: handler,
+		// Slow or idle clients must not hold connections open forever on a
+		// Pi. There is no write timeout because /api/alerts streams events.
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+}
+
+// startAPIServer binds the address before returning, so a port that is in use
+// is reported to the caller instead of only logged.
+func startAPIServer(address string, https bool, handler http.Handler) (*http.Server, error) {
 	if https {
 		if err := utils.GenerateCerts(); err != nil {
-			return err
+			return nil, err
 		}
-		go func() {
-			log.Printf("Starting https server at: %s\n", address)
-			if err := http.ListenAndServeTLS(address, "server.crt", "server.key", handler); err != nil {
-				log.Println("ERROR: Failed to run https server. Error:", err)
-			}
-		}()
-		return nil
 	}
-
+	ln, err := net.Listen("tcp", address)
+	if err != nil {
+		return nil, fmt.Errorf("listen on %s: %w", address, err)
+	}
+	srv := newHTTPServer(handler)
 	go func() {
-		log.Printf("Starting http server at: %s\n", address)
-		if err := http.ListenAndServe(address, handler); err != nil {
-			log.Println("ERROR: Failed to run http server. Error:", err)
+		var err error
+		if https {
+			log.Printf("Starting https server at: %s\n", ln.Addr())
+			err = srv.ServeTLS(ln, "server.crt", "server.key")
+		} else {
+			log.Printf("Starting http server at: %s\n", ln.Addr())
+			err = srv.Serve(ln)
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Println("ERROR: API server stopped. Error:", err)
 		}
 	}()
-	return nil
+	return srv, nil
 }
