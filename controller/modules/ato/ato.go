@@ -302,9 +302,10 @@ func (c *Controller) check(a ATO, deadline time.Time) (int, bool, error) {
 // because the water level is unknown and a pump left on can flood the tank.
 // It acts once per run of failures; the next good reading resumes normal
 // control, starting any debounce again. Macro pumps are left alone so a
-// failing sensor does not run a macro on every check.
+// failing sensor does not run a macro on every check. One-shot runs already
+// stop the pump through their shutdown path when a read fails.
 func (c *Controller) failSafeOnReadError(a ATO) {
-	if !a.Control || a.Pump == "" || a.IsMacro {
+	if !a.Control || a.Pump == "" || a.IsMacro || a.OneShot {
 		return
 	}
 	c.mu.Lock()
