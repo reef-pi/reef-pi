@@ -16,6 +16,7 @@ import (
 )
 
 type job struct {
+	UnwiredBCM     int
 	Action         string
 	Count          int
 	Profile        Profile
@@ -83,6 +84,12 @@ func agent(ctx context.Context, fixture int) error {
 			return unsafeGraph
 		}
 	}
+	if j.Action == "native-check" || j.Action == "native-install" {
+		if fixture != 0 {
+			return unsafeGraph
+		}
+		return a.nativeJob(ctx, pid, j)
+	}
 	if j.Action == "profile" {
 		if fixture <= 0 || j.Count < 1 || j.Count > 32 {
 			return unsafeGraph
@@ -127,7 +134,7 @@ func main() {
 	pid := flag.Int("fixture-pid", 0, "loopback fixture PID")
 	inventory := flag.String("inventory", "", "private JSON inventory")
 	profile := flag.String("profile", "fixed.json", "rate profile")
-	action := flag.String("action", "plan", "plan, provision, exercise, measure, stop")
+	action := flag.String("action", "plan", "plan, provision, exercise, measure, stop, native-check, native-install")
 	count := flag.Int("count", 16, "virtual equipment count")
 	bins := flag.String("bins", ".", "directory containing cross-built agents")
 	csvOut := flag.Bool("csv", false, "convert stdin JSONL to CSV")

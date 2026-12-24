@@ -45,3 +45,35 @@ Two four-second phases per target with 20 reads/s, four in flight, eight file-ba
 All four cycles returned eight independently checked files OFF and disabled lighting and circulation through the API. On Pi 4 the unauthenticated heap request returned 401. The installed service retained its PID, restart count zero and clear throttle flags. Temporary daemon and listener were removed. CPU samples over two seconds totaled 70 and 130 ms on Pi 4 and 30 and 0 ms on amd64. These are too sparse to rank hotspots. The two Pi recovery windows differ by 8,272 bytes with identical goroutine counts. Neither a leak nor long-term stability can be inferred.
 
 Open work under #3452 includes a verified physical fixture and equipment-level path, matched graph and rate sweeps, timer contention, longer retention and cancellation runs, optional mutex/block sampling and measured supply current.
+
+## Installed migration · December 23 follow-up
+
+Five pinned hosts on 7.0-rc1-10-g71715a40. Used signed-in Chrome for the actual changes. Checked tagged file paths, targets, dependencies, disabled schedules and OFF states first. Removed test macros and timers, equipment, generated connectors, then drivers. Fresh authenticated reads compared all 13 resource lists per board (including unavailable modules) with the untagged inventory. Compared IDs, names and available mapping fields, without exporting databases. All file-digital driver counts reached zero. Existing sensor mappings, native assignments and unrelated automations were preserved.
+
+| Board | Removed macros / timers / equipment | Removed connectors / drivers | Remaining native outlets / equipment |
+|---|---|---|---|
+| Pi 5 | 17 / 65 / 33 | 99 / 33 | 1 / 1, BCM14 OFF |
+| Pi 4 | 9 / 33 / 17 | 54 / 17 | 6 / 1, BCM7 OFF |
+| Pi 3 B | 9 / 33 / 17 | 51 / 17 | 0 / 0 |
+| Pi 3 A+ | 8 / 32 / 16 | 48 / 16 | 0 / 0 |
+| Zero W | 4 / 16 / 8 | 24 / 8 | 0 / 0 |
+
+Pi 4 had one extra triplet of duplicate connector labels. Zero W retained two ESP32 equipment entries. Native OFF here means the application state only. Services retained their PIDs with zero restarts. No new native equipment was created or driven and no physical throughput was measured. This supersedes the earlier installed file fixture inventory. Do not run file provisioning on the installed fleet.
+
+### Native admission and installation
+
+Equipment creation writes the initial level immediately. A LOW write can energize an active-low relay. Only choose a physically inspected, electrically unwired line on a disposable controller. The private inventory must explicitly set **UnwiredBCM** per host to one of 17, 22, 23, 24 or 25 after inspection. These numbers are candidates, never an inference from pinmux. Leave the field absent otherwise. No current board has an approved entry.
+
+- Pi 5 reports disabled pads on these candidates. Require an unused input reading LOW and preserve sensor, console and shared mappings.
+- Pi 4 and Pi 3 B report input LOW on these candidates. Verify current wiring first. Exclude Pi 4 BCM21 (unexpected HIGH).
+- Pi 3 A+ and Zero W need independent line ownership and mux evidence. Current restricted accounts cannot verify it. Preserve Zero W external outputs and sensor wiring.
+
+Use the pinned launcher in [ramp](../ramp/README.md) with a private inventory of approved devices only. The added actions are separate from the file workload.
+
+```sh
+"$bins/ramp-amd64" -inventory "$inventory" -bins "$bins" -action native-check
+# Only after verification and with exclusive control of configuration
+"$bins/ramp-amd64" -inventory "$inventory" -bins "$bins" -action native-install
+```
+
+Check performs no writes. Install repeats checks, creates one non-reversed RPi outlet, re-reads its ID and creates matching equipment OFF with stay-off-on-boot. It verifies controller ownership and pad LOW, and never issues an ON command. If a write fails, inspect the application for partial persistence. No blind retry or delete. Do not edit concurrently. This first installer does not attach automation. Only HTTP simulations exercised the write path.
