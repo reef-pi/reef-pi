@@ -287,6 +287,7 @@ test('saved controller name follows the dashboard, browser title and navigation'
   await page.route('**/api/info', route => route.fulfill({ json: { name: settings.name } }))
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/configuration')
+  await expect(page.getByRole('heading', { name: 'Configuration', level: 1 })).toBeVisible()
   const name = 'Freshwater <b> & Lotus — East Conservatory'
   const field = page.locator('#to-row-name')
   await expect(field).toHaveValue('Planted')
@@ -338,6 +339,9 @@ for (const populated of [false, true]) {
     await loaded
     const dashboard = page.getByTestId('smoke-dashboard-v2')
     await expect(dashboard).toBeAttached()
+    await expect(page.locator('main h1')).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Dashboard', exact: true })).toBeAttached()
+    await expect(page.getByTestId('smoke-tab-dashboard')).toHaveAccessibleName('Dashboard')
     await expect(page.locator('.page-description')).toHaveCount(0)
     await expect(dashboard.getByRole('switch')).toHaveCount(populated ? 1 : 0)
     await expect(dashboard).toHaveText(populated ? 'Planted filter' : '')

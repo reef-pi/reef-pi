@@ -39,9 +39,9 @@ function DashboardGrid () {
   useEffect(() => { dispatch(fetchDashboard()) }, [dispatch])
 
   return (
-    <div data-testid='smoke-dashboard-v2' style={{ display: 'grid', gap: 'var(--reefpi-space-md)', gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <section aria-label={i18n.t('capabilities:dashboard')} data-testid='smoke-dashboard-v2' style={{ display: 'grid', gap: 'var(--reefpi-space-md)', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <SavedCharts config={config} />
-    </div>
+    </section>
   )
 }
 
