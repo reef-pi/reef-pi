@@ -102,6 +102,8 @@ func TestReefPi(t *testing.T) {
 	initializeSettings(store)
 	s := settings.DefaultSettings
 	s.Capabilities.DevMode = true
+	// API now reports a failed listen, so use a free local port.
+	s.Address = "127.0.0.1:0"
 	if err := store.Update(Bucket, "settings", s); err != nil {
 		t.Fatal(err)
 	}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
@@ -28,6 +29,7 @@ type ReefPi struct {
 	subsystems *controller.SubsystemComposite
 	equipment  *equipmentModule.Controller
 	errLog     *errorLogLimiter
+	server     *http.Server
 }
 
 func New(version, database string) (*ReefPi, error) {
@@ -99,6 +101,9 @@ func (r *ReefPi) Start() error {
 }
 
 func (r *ReefPi) Stop() error {
+	// Stop taking requests before subsystems and the store go away, so no
+	// handler runs against a closed database.
+	serverErr := r.shutdownAPIServer()
 	shutdownErr := r.subsystems.UnloadAll()
 	if r.settings.Capabilities.HealthCheck {
 		r.h.Stop()
@@ -106,7 +111,7 @@ func (r *ReefPi) Stop() error {
 	dmError := r.dm.Close()
 	log.Println("reef-pi is shutting down")
 	storeError := r.store.Close()
-	return errors.Join(shutdownErr, dmError, storeError)
+	return errors.Join(serverErr, shutdownErr, dmError, storeError)
 }
 
 func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {

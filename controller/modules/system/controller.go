@@ -30,6 +30,8 @@ type Controller struct {
 	PowerFile, BrightnessFile string
 	isRaspberryPi             bool
 	model, ip                 string
+	// restoreDB starts the database restore; tests replace it.
+	restoreDB func() error
 }
 
 func New(conf Config, c controller.Controller) *Controller {
