@@ -27,7 +27,10 @@ const SettingsSchema = Yup.object().shape({
   rpi_pwm_freq: Yup.number()
     .required(i18n.t('validation:number_required'))
     .integer(i18n.t('validation:number_required'))
-    .min(1, i18n.t('validation:integer_min_required'))
+    .min(1, i18n.t('validation:integer_min_required')),
+  i2c_bus: Yup.number()
+    .integer(i18n.t('validation:number_required'))
+    .min(0, i18n.t('validation:integer_min_required'))
 })
 
 export default SettingsSchema

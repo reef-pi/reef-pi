@@ -327,6 +327,7 @@ export class RawSettings extends React.Component {
               </AddressInput>
             </FormField>
             {this.toRow('rpi_pwm_freq')}
+            {this.toRow('i2c_bus')}
             <FormField label={i18n.t('language:language')}>
               <Select
                 value={this.state.currentLanguage}

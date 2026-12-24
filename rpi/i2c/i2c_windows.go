@@ -4,6 +4,7 @@
 package i2c
 
 import (
+	"fmt"
 	"io"
 	"sync"
 	"syscall"
@@ -14,6 +15,9 @@ const (
 	slaveCmd = 0x0703 // Cmd to set slave address
 	rdrwCmd  = 0x0707 // Cmd to read/write data together
 	rd       = 0x0001
+
+	// DefaultBus is the I2C bus on the Raspberry Pi 40-pin header (GPIO2/3).
+	DefaultBus = 1
 )
 
 type Fd interface {
@@ -38,6 +42,21 @@ type bus struct {
 
 func New() (*bus, error) {
 	return &bus{}, nil
+}
+
+// Open returns a no-op bus on Windows.
+func Open(n int) (*bus, error) {
+	return &bus{}, nil
+}
+
+// DevicePath returns the Linux character device path for bus n.
+func DevicePath(n int) string {
+	return fmt.Sprintf("/dev/i2c-%d", n)
+}
+
+// Buses reports no buses on Windows.
+func Buses() ([]int, error) {
+	return nil, nil
 }
 
 func (b *bus) Close() error {

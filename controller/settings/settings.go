@@ -17,8 +17,11 @@ type Settings struct {
 	HTTPS        bool              `json:"https"`
 	Pprof        bool              `json:"pprof"`
 	RPI_PWMFreq  int               `json:"rpi_pwm_freq"`
-	Prometheus   bool              `json:"prometheus"`
-	CORS         bool              `json:"cors"`
+	// I2CBus selects /dev/i2c-N. 0 (unset in older saved settings) means bus 1,
+	// the 40-pin header bus.
+	I2CBus     int  `json:"i2c_bus"`
+	Prometheus bool `json:"prometheus"`
+	CORS       bool `json:"cors"`
 }
 
 func (s Settings) Validate() error {
@@ -34,6 +37,7 @@ var DefaultSettings = Settings{
 	Address:      "0.0.0.0:80",
 	Capabilities: DefaultCapabilities,
 	RPI_PWMFreq:  100,
+	I2CBus:       1,
 	HealthCheck: HealthCheckNotify{
 		MaxMemory: 500,
 		MaxCPU:    2,
