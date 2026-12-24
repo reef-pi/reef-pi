@@ -34,14 +34,13 @@ func (a *api) nativeJob(ctx context.Context, pid int, j job) error {
 		if err != nil || line.Name != fmt.Sprintf("GPIO%d", pin) {
 			return false
 		}
-		fields := strings.Fields(cmd("pinctrl", "get", strconv.Itoa(pin)))
-		if len(fields) < 5 || fields[0] != fmt.Sprintf("%d:", pin) || fields[3] != "|" || fields[4] != "lo" {
+		if !padLow(cmd("pinctrl", "get", strconv.Itoa(pin)), pin, driven) {
 			return false
 		}
 		if driven {
-			return fields[1] == "op" && line.Used && line.Consumer == fmt.Sprintf("gpiocdev-%d", pid)
+			return line.Used && line.Consumer == fmt.Sprintf("gpiocdev-%d", pid)
 		}
-		return fields[1] == "ip" && !line.Used && line.Consumer == ""
+		return !line.Used && line.Consumer == ""
 	}
 	apply := j.Action == "native-install"
 	if err := a.installNative(ctx, pin, candidate(pin), apply, verify); err != nil {
@@ -49,4 +48,19 @@ func (a *api) nativeJob(ctx context.Context, pid int, j job) error {
 	}
 	emit(map[string]any{"bcm": pin, "installed": apply, "low": true})
 	return nil
+}
+
+// Output status may include a drive field before the pull setting.
+// Parse the pad level after the separator and ignore the human-readable comment.
+func padLow(line string, pin int, driven bool) bool {
+	status, _, _ := strings.Cut(line, "//")
+	config, level, ok := strings.Cut(status, "|")
+	f := strings.Fields(config)
+	if !ok || strings.TrimSpace(level) != "lo" || len(f) < 3 || f[0] != fmt.Sprintf("%d:", pin) {
+		return false
+	}
+	if driven {
+		return f[1] == "op"
+	}
+	return f[1] == "ip"
 }

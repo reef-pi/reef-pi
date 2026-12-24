@@ -64,7 +64,7 @@ Pi 4 had one extra triplet of duplicate connector labels. Zero W retained two ES
 
 ### Native admission and installation
 
-Equipment creation writes the initial level immediately. A LOW write can energize an active-low relay. Only choose a physically inspected, electrically unwired line on a disposable controller. The private inventory must explicitly set **UnwiredBCM** per host to one of 17, 22, 23, 24 or 25 after inspection. These numbers are candidates, never an inference from pinmux. Leave the field absent otherwise. No current board has an approved entry.
+Equipment creation writes the initial level immediately. A LOW write can energize an active-low relay. Only choose a physically inspected, electrically unwired line on a disposable controller. The private inventory must explicitly set **UnwiredBCM** per host to one of 17, 22, 23, 24 or 25 after inspection. These numbers are candidates, never an inference from pinmux. Leave the field absent otherwise. The subsequent BCM17 check below supersedes this initial inventory.
 
 - Pi 5 reports disabled pads on these candidates. Require an unused input reading LOW and preserve sensor, console and shared mappings.
 - Pi 4 and Pi 3 B report input LOW on these candidates. Verify current wiring first. Exclude Pi 4 BCM21 (unexpected HIGH).
@@ -79,3 +79,16 @@ Use the pinned launcher in [ramp](../ramp/README.md) with a private inventory of
 ```
 
 Check performs no writes. Install repeats checks, creates one non-reversed RPi outlet, re-reads its ID and creates matching equipment OFF with stay-off-on-boot. It verifies controller ownership and pad LOW, and never issues an ON command. If a write fails, inspect the application for partial persistence. No blind retry or delete. Do not edit concurrently. This first installer does not attach automation. Only HTTP simulations exercised the write path.
+
+## Installed BCM17 follow-up
+
+Following wiring confirmation for BCM17 and BCM22–25, rechecked the five pinned identities, connector lists and passive pin states. All five driver lists still contained zero file drivers. Only BCM17 on Pi 4 progressed to installed configuration. No ON pulse, timer, macro or capacity trial ran during this check.
+
+| Board | Observed state | Outcome |
+|---|---|---|
+| Pi 4 | BCM2711, GPIO17 unused input LOW before creation | Created a non-reversed RPi outlet and Return pump equipment in the signed-in UI. Confirmed API OFF, stay off on boot and passive output LOW. Throttle flags clear, no service restarts. |
+| Pi 3 B | BCM2835, GPIO17 unused input LOW | Creation blocked by approval review. Re-read confirmed no partial BCM17 entry. |
+| Pi 5 | RP1, candidate pads disabled with no sampled level | No change. Disabled fails the input LOW requirement. |
+| Pi 3 A+ and Zero W | Restricted account cannot inspect mux and ownership | No change. |
+
+The installed UI on 71715a40 dropped the checked boot flag on creation. Edit persisted the correction and the API readback confirmed it. The create payload now includes both boot settings and continues to omit the ON state. The Linux verifier also now accepts the observed output format `17: op -- pd | lo // GPIO17 = output` while rejecting HIGH, disabled and mismatched lines. Regression tests cover these changes locally. The new code was not deployed. The installed check used the UI, not an authenticated native-install CLI run. A pad observation is neither external electrical measurement nor proof of switching.
