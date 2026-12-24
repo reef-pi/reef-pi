@@ -338,6 +338,9 @@ for (const populated of [false, true]) {
     await loaded
     const dashboard = page.getByTestId('smoke-dashboard-v2')
     await expect(dashboard).toBeAttached()
+    const heading = page.getByRole('heading', { name: 'Dashboard', level: 1, exact: true })
+    await expect(heading).toHaveCSS('clip-path', 'inset(50%)')
+    await expect(page.getByTestId('smoke-tab-dashboard')).toHaveAccessibleName('Dashboard')
     await expect(page.locator('.page-description')).toHaveCount(0)
     await expect(dashboard.getByRole('switch')).toHaveCount(populated ? 1 : 0)
     await expect(dashboard).toHaveText(populated ? 'Planted filter' : '')
