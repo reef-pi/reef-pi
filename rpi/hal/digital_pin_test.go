@@ -65,3 +65,83 @@ func TestBusyOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+type fakeInput struct {
+	values []int
+	reads  int
+	closed int
+	fail   error
+}
+
+func (i *fakeInput) Value() (int, error) {
+	if i.fail != nil {
+		return 0, i.fail
+	}
+	v := i.values[i.reads%len(i.values)]
+	i.reads++
+	return v, nil
+}
+func (i *fakeInput) Close() error { i.closed++; return nil }
+
+func TestInputLineIsHeldAcrossReads(t *testing.T) {
+	in := &fakeInput{values: []int{1, 0, 1}}
+	var requests int
+	d := &digitalPin{requestInput: func() (inputLine, error) {
+		requests++
+		return in, nil
+	}}
+	p := &pin{digitalPin: d}
+	for _, want := range []bool{true, false, true} {
+		got, err := p.Read()
+		if err != nil || got != want {
+			t.Fatal(got, err)
+		}
+	}
+	if requests != 1 || in.closed != 0 {
+		t.Fatalf("input should be requested once and held, requests=%d closed=%d", requests, in.closed)
+	}
+	if err := p.Close(); err != nil || in.closed != 1 {
+		t.Fatal("close must release the held input", err, in.closed)
+	}
+}
+
+func TestDirectionSwitchReleasesTheOtherLine(t *testing.T) {
+	in := &fakeInput{values: []int{1}}
+	out := &fakeOutput{}
+	d := &digitalPin{
+		request:      func(v int) (outputLine, error) { out.writes = append(out.writes, v); return out, nil },
+		requestInput: func() (inputLine, error) { return in, nil },
+	}
+	if _, err := d.Read(); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Write(1); err != nil {
+		t.Fatal(err)
+	}
+	if in.closed != 1 {
+		t.Fatalf("writing must release the input line first, closed=%d", in.closed)
+	}
+	if _, err := d.Read(); err != nil {
+		t.Fatal(err)
+	}
+	if out.closed != 1 {
+		t.Fatalf("reading must release the output line first, closed=%d", out.closed)
+	}
+}
+
+func TestFailedReadDropsInputLine(t *testing.T) {
+	in := &fakeInput{fail: errors.New("read failed")}
+	var requests int
+	d := &digitalPin{requestInput: func() (inputLine, error) { requests++; return in, nil }}
+	if _, err := d.Read(); err == nil {
+		t.Fatal("expected read error")
+	}
+	if in.closed != 1 {
+		t.Fatal("a failed line should be released")
+	}
+	in.fail = nil
+	in.values = []int{0}
+	if _, err := d.Read(); err != nil || requests != 2 {
+		t.Fatal("next read should request the line again", err, requests)
+	}
+}

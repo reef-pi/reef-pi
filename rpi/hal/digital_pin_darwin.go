@@ -2,10 +2,6 @@
 
 package hal
 
-const (
-	rpiGpioChip = "gpiochip0"
-)
-
 func newDigitalPin(i int) (DigitalPin, error) {
 	return &digitalPin{pin: i}, nil
 }
