@@ -68,3 +68,23 @@ Pi 3 A+ stopped 0.2602 s into its no-HTTP control. The old worker started its si
 Final API and file receipts accounted for 88 OFF outputs. An independent pinned check found all 88 files OFF, all five services active with unchanged PIDs and zero restarts. Full throttle flags were clear on Pi 5, Pi 4 and Pi 3 B. Only voltage alarms were available on Pi 3 A+ and Zero W, both clear. No installed rerun followed the deadline change.
 
 Next checks under #3452 are a Pi 3 A+ repeat, independent Zero W load generation, configurable rates and durations, and exercising the full virtual graph. Browser rendering, LAN latency and electrical current require separate measurements.
+
+## Five-board short readiness · December 24
+
+All five test boards ran package `7.0-rc1-19-gd85e7c9e` from main `d85e7c9ede0c5e7687c9d536921b6efedcff5497`. These are **isolated software-only** measurements: an extracted, checksum-verified Debian package ran on loopback with a disposable database and virtual file-backed equipment; no installed controller output was switched. The installed controllers remained active with their original PIDs and zero restarts. The isolated listeners were removed at exit. Private receipts are retained by the operator; the [sanitized summary](readiness-2026-12-24.csv) omits addresses, process IDs, and timestamps.
+
+The read phase offered 10 requests/s for four seconds, at most two in flight, with a 2% maximum loss and 150 ms p95 offered latency threshold. The separate exercise used four virtual equipment entries. CPU is sampled percent of one core and RSS is peak sampled KiB from the read phase; offered latency includes generator delay. The table is not a capacity test.
+
+| Board | Completed / scheduled | Offered p95 (ms) | CPU (%) | Peak RSS (MiB) | Interrupted exercise cleanup |
+|---|---:|---:|---:|---:|---|
+| Pi 5 | 40/40 | 1.40 | 0.25 | 18.9 | OFF verified |
+| Pi 4 | 40/40 | 4.59 | 1.75 | 17.3 | OFF verified |
+| Pi 3 B | 40/40 | 3.59 | 2.50 | 19.2 | Interruption not observed |
+| Pi 3 A+ | 40/40 | 3.34 | 1.75 | 19.6 | OFF verified |
+| Zero W | 39/40 | 34.48 | 9.00 | 17.6 | OFF verified |
+
+Across the six completed full exercise runs, the observer sampled 48 timer starts and 12 macro calls. All 20 distinct per-board virtual outputs were verified OFF after cleanup. On Pi 5, Pi 4, Pi 3 A+ and Zero W the generator received SIGTERM after observing HIGH; the cleanup path verified OFF after the five-second observation interval and explicit stop. Pi 3 B completed a second full exercise without triggering the intended interruption window. This checks a bounded fixture cleanup path, not server-side cancellation of an accepted macro or hardware fail-safe timing. A command may complete after its caller stops; a missing response is not proof that it never reached the daemon.
+
+199 of 200 scheduled reads completed. Zero W missed one generator dispatch deadline (2.5%, failing the loss gate); every dispatched request succeeded. No busy drops, HTTP errors, timeouts or wrong responses occurred. The short sample is insufficient to estimate a server ceiling, and the generator itself has a known low-end scheduling limitation. Pi 3 B also reported an unavailable `/dev/i2c-1` during isolated startup; no I²C exercise was performed. The installed reef-pi and Node Exporter targets were all UP at completion. Two actual 1-Wire sources previously showed advancing source timestamps, but scrape reachability alone does not establish producer freshness.
+
+Separate native GPIO readiness checks on the same build observed one unwired BCM17 pulse each on Pi 4 and Pi 3 B (sampled HIGH intervals 993 ms and 976 ms; final LOW, no restart or throttling). They do not qualify the isolated virtual workload as physical stress. Pi 5 pad state and Pi 3 A+/Zero W inspection permissions prevented equivalent physical evidence. Native PWM, I²C write/readback, cancellation with independent physical observation, matched workload ramp and power-meter qualification remain open under #3452. Do not begin the two-hour endurance workload until the short readiness gates pass; no sustained electrical or load limit is established here.
