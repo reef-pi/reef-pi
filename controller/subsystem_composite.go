@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sort"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -85,15 +86,61 @@ func (s *SubsystemComposite) LoadAPI(router chi.Router) {
 	}
 }
 
+// startOrder lists subsystems that must start before the rest. Equipment
+// comes first because ATO, temperature, pH, doser and macros switch it, and
+// the control loops come before scheduled and optional modules. Subsystems
+// not named here start afterwards in name order.
+var startOrder = []string{
+	storage.EquipmentBucket,
+	storage.ATOBucket,
+	storage.TemperatureBucket,
+	storage.PhBucket,
+	storage.DoserBucket,
+	storage.LightingBucket,
+	storage.TimerBucket,
+	storage.MacroBucket,
+}
+
+// orderedNames returns the loaded subsystems in start order.
+func (s *SubsystemComposite) orderedNames() []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	names := make([]string, 0, len(s.components))
+	seen := make(map[string]bool, len(startOrder))
+	for _, name := range startOrder {
+		if _, ok := s.components[name]; ok {
+			names = append(names, name)
+			seen[name] = true
+		}
+	}
+	var rest []string
+	for name := range s.components {
+		if !seen[name] {
+			rest = append(rest, name)
+		}
+	}
+	sort.Strings(rest)
+	return append(names, rest...)
+}
+
+// Setup sets up and starts every subsystem in a fixed order. A subsystem that
+// fails to set up is skipped and reported, and the others still start, so a
+// broken camera or journal never keeps temperature or ATO control off.
 func (s *SubsystemComposite) Setup() error {
-	for sName, sController := range s.components {
+	var result error
+	for _, sName := range s.orderedNames() {
+		sController, err := s.Sub(sName)
+		if err != nil {
+			continue
+		}
 		log.Println("Starting subsystem:", sName)
 		if err := sController.Setup(); err != nil {
-			log.Println("ERROR: Failed to setup subsystem:", sName)
-			return fmt.Errorf("%s:%w", sName, err)
+			log.Println("ERROR: Failed to setup subsystem:", sName, "Error:", err)
+			result = errors.Join(result, fmt.Errorf("%s:%w", sName, err))
+			continue
 		}
 		sController.Start()
 		log.Println("Successfully started subsystem:", sName)
 	}
-	return nil
+	return result
 }
