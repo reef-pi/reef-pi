@@ -104,10 +104,11 @@ func (r *ReefPi) Stop() error {
 	// Stop taking requests before subsystems and the store go away, so no
 	// handler runs against a closed database.
 	serverErr := r.shutdownAPIServer()
-	shutdownErr := r.subsystems.UnloadAll()
+	// Unloading waits for running macros, so save the health history first.
 	if r.settings.Capabilities.HealthCheck {
 		r.h.Stop()
 	}
+	shutdownErr := r.subsystems.UnloadAll()
 	dmError := r.dm.Close()
 	log.Println("reef-pi is shutting down")
 	storeError := r.store.Close()

@@ -57,6 +57,21 @@ func TestEquipmentAvailableDuringShutdown(t *testing.T) {
 	}
 }
 
+func TestUnloadAllStopsMacrosAfterControlLoops(t *testing.T) {
+	s := NewSubsystemComposite()
+	var stopped []string
+	for _, name := range []string{"macro", "equipment", "journal", "temperature", "timers", "ato"} {
+		s.Load(name, stopHook{stop: func() { stopped = append(stopped, name) }})
+	}
+	if err := s.UnloadAll(); err != nil {
+		t.Fatal(err)
+	}
+	want := "ato,temperature,timers,journal,macro,equipment"
+	if got := strings.Join(stopped, ","); got != want {
+		t.Fatalf("expected stop order %s, got %s", want, got)
+	}
+}
+
 type setupRecorder struct {
 	Subsystem
 	name    string

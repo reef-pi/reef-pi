@@ -30,21 +30,25 @@ func (s *SubsystemComposite) Unload(name string) {
 	delete(s.components, name)
 }
 
+// UnloadAll stops every subsystem in start order, except macros and equipment.
+// ATO and other consumers can request equipment-off from Stop, so equipment
+// goes last. Stopping macros waits for running ones to finish, which can take
+// longer than systemd allows, so by then the control loops must have turned
+// their outputs off and saved their usage.
 func (s *SubsystemComposite) UnloadAll() error {
 	var result error
-	// ATO and other consumers can request equipment-off from Stop.
-	// Snapshot the order without holding a lock during those callbacks.
-	s.mu.RLock()
-	names := make([]string, 0, len(s.components))
-	for name := range s.components {
-		if name != storage.EquipmentBucket {
+	var names, last []string
+	for _, name := range s.orderedNames() {
+		switch name {
+		case storage.EquipmentBucket:
+			last = append(last, name)
+		case storage.MacroBucket:
+			last = append([]string{name}, last...)
+		default:
 			names = append(names, name)
 		}
 	}
-	if _, ok := s.components[storage.EquipmentBucket]; ok {
-		names = append(names, storage.EquipmentBucket)
-	}
-	s.mu.RUnlock()
+	names = append(names, last...)
 
 	for _, sName := range names {
 		sController, err := s.Sub(sName)
