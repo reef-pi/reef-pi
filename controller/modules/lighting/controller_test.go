@@ -1,7 +1,6 @@
 package lighting
 
 import (
-	"encoding/json"
 	"testing"
 	"time"
 
@@ -180,15 +179,19 @@ func TestLightingUsageAndDisable(t *testing.T) {
 	if _, err := c.Usage("1"); err != nil {
 		t.Fatal(err)
 	}
-	saved := con.Telemetry().NewStatsManager(UsageBucket)
-	if err := saved.Load("1", func(d json.RawMessage) interface{} {
-		var u Usage
-		if err := json.Unmarshal(d, &u); err != nil {
-			t.Error(err)
-		}
-		return u
-	}); err != nil {
-		t.Fatal("Expected usage to be saved on stop. Error:", err)
+
+	restarted, err := New(Config{Interval: time.Hour}, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restarted.Start()
+	restarted.Stop()
+	usage, err := restarted.Usage("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(usage.Current) != 2 {
+		t.Error("Expected the samples from before and after the restart. Found:", len(usage.Current))
 	}
 	if err := c.On("1", false); err != nil {
 		t.Fatal(err)
