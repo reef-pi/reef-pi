@@ -194,8 +194,8 @@ func (m *httpDriver) doRequest(url string) (*http.Response, error) {
 	return c.Do(req)
 }
 
-func (m *httpDriver) readBody(body io.ReadCloser) ([]byte, error) {
-	defer body.Close()
+// readBody reads a response body. The caller owns the body and closes it.
+func (m *httpDriver) readBody(body io.Reader) ([]byte, error) {
 	msg, err := io.ReadAll(body)
 	if err != nil {
 		return nil, err
@@ -235,6 +235,7 @@ func (p *pinDriver) Write(b bool) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -252,6 +253,7 @@ func (p *pinDriver) LastState() bool {
 	if err != nil {
 		return false
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return false
 	}
@@ -308,6 +310,7 @@ func (c *channelDriver) Set(value float64) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -325,6 +328,7 @@ func (c *channelDriver) Write(b bool) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -342,6 +346,7 @@ func (c *channelDriver) LastState() bool {
 	if err != nil {
 		return false
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return false
 	}
