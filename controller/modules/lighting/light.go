@@ -13,8 +13,10 @@ type Usage struct {
 	Time     telemetry.TeleTime `json:"time"`
 }
 
+// Rollup keeps the latest sample of each hour.
 func (u1 Usage) Rollup(ux telemetry.Metric) (telemetry.Metric, bool) {
-	return u1, true // Keep the latest lighting usage sample as the rollup value.
+	u2 := ux.(Usage)
+	return u2, u1.Time.Hour() != u2.Time.Hour()
 }
 
 func (u1 Usage) Before(ux telemetry.Metric) bool {

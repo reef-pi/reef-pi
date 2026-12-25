@@ -81,6 +81,9 @@ func (c *Controller) Stop() {
 	defer c.Unlock()
 	for id := range c.workers {
 		c.stopLight(id)
+		if err := c.statsMgr.Save(id); err != nil {
+			log.Println("ERROR: lighting subsystem: Failed to save usage of light:", id, "Error:", err)
+		}
 	}
 	log.Println("Stopped lighting subsystem")
 }

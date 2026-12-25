@@ -1,6 +1,7 @@
 package lighting
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -91,12 +92,46 @@ func TestLightingUsageRollupBefore(t *testing.T) {
 		Time:     telemetry.TeleTime(time.Now()),
 	}
 
-	_, _ = u1.Rollup(u2)
 	if !u1.Before(u2) {
 		t.Error("Expected u1 to be Before u2 (older timestamp)")
 	}
 	if u2.Before(u1) {
 		t.Error("Expected u2.Before(u1) to be false")
+	}
+}
+
+func TestLightingUsageHistoryIsHourly(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	if err := con.Store().CreateBucket(UsageBucket); err != nil {
+		t.Fatal(err)
+	}
+	stats := con.Telemetry().NewStatsManager(UsageBucket)
+
+	start := time.Date(2026, time.January, 1, 10, 0, 0, 0, time.UTC)
+	for i := 0; i < 3*120; i++ { // three hours of samples, one every 30 seconds
+		stats.Update("1", Usage{
+			Channels: map[string]float64{"ch1": float64(i)},
+			Time:     telemetry.TeleTime(start.Add(time.Duration(i) * 30 * time.Second)),
+		})
+	}
+	resp, err := stats.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.Current) != 360 {
+		t.Error("Expected 360 current samples. Found:", len(resp.Current))
+	}
+	if len(resp.Historical) != 3 {
+		t.Fatal("Expected one historical entry per hour. Found:", len(resp.Historical))
+	}
+	for i, want := range []float64{119, 239, 359} {
+		if got := resp.Historical[i].(Usage).Channels["ch1"]; got != want {
+			t.Errorf("Hour %d: expected the latest sample %v. Found: %v", i, want, got)
+		}
 	}
 }
 
@@ -144,6 +179,16 @@ func TestLightingUsageAndDisable(t *testing.T) {
 
 	if _, err := c.Usage("1"); err != nil {
 		t.Fatal(err)
+	}
+	saved := con.Telemetry().NewStatsManager(UsageBucket)
+	if err := saved.Load("1", func(d json.RawMessage) interface{} {
+		var u Usage
+		if err := json.Unmarshal(d, &u); err != nil {
+			t.Error(err)
+		}
+		return u
+	}); err != nil {
+		t.Fatal("Expected usage to be saved on stop. Error:", err)
 	}
 	if err := c.On("1", false); err != nil {
 		t.Fatal(err)
