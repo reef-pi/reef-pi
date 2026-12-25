@@ -112,6 +112,30 @@ func (g *graph) resolve(name, path string) (string, string, error) {
 	return out, eq, nil
 }
 
+// addOutlet gives a driver created just now its outlet, unless the controller
+// already did. Controllers since reef-pi#3466 leave that to the caller.
+func (a *api) addOutlet(name string) error {
+	g, err := a.inventory()
+	if err != nil {
+		return err
+	}
+	driver := ""
+	for _, d := range g.drivers {
+		if d.Name == name {
+			driver = id(d.Id)
+		}
+	}
+	if driver == "" {
+		return unsafeGraph
+	}
+	for _, o := range g.outlets {
+		if o.Driver == driver || o.Name == name+"-0" {
+			return nil // the next pass checks it
+		}
+	}
+	return a.call("PUT", "outlets", gen.Outlet{Name: name + "-0", Driver: driver, Pin: new(0), Reverse: new(false)}, nil)
+}
+
 func (a *api) setup(dir string, owner uint32, n int, create bool) error {
 	// Work in layers. Each pass re-reads server assigned IDs.
 	for layer := 0; layer < 4; layer++ {
@@ -143,6 +167,9 @@ func (a *api) setup(dir string, owner uint32, n int, create bool) error {
 					}
 					err = a.call("PUT", "drivers", gen.Driver{Name: name, Type: "file-digital", Config: map[string]string{"Path": path}}, nil)
 					if err != nil {
+						return err
+					}
+					if err = a.addOutlet(name); err != nil {
 						return err
 					}
 				}
