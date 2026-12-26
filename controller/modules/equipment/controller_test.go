@@ -279,3 +279,37 @@ func TestReleasedOutletIsSwitchedOff(t *testing.T) {
 		t.Error("outlet 2 stayed on after the heater was deleted")
 	}
 }
+
+type countingRepo struct {
+	repository
+	updates int
+}
+
+func (r *countingRepo) Update(id string, eq Equipment) error {
+	r.updates++
+	return r.repository.Update(id, eq)
+}
+
+func TestRepeatedOnDoesNotRewriteTheDatabase(t *testing.T) {
+	c := newTestEquipmentController(t)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"})
+	if err := c.Create(Equipment{Name: "Heater", Outlet: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	repo := &countingRepo{repository: c.repo}
+	c.repo = repo
+	for i := 0; i < 5; i++ {
+		if err := c.On("1", false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if repo.updates != 0 {
+		t.Errorf("5 repeated off commands wrote the database %d times", repo.updates)
+	}
+	if err := c.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	if repo.updates != 1 {
+		t.Errorf("a real change should be saved once, found %d writes", repo.updates)
+	}
+}
