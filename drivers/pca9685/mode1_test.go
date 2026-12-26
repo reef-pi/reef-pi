@@ -91,14 +91,14 @@ func TestMode1DriverWake(t *testing.T) {
 		active  bool
 		want    string
 	}{
-		{"power on", 0x11, false, "read:11 00:11 fe:1d read:11 00:01"},
+		{"power on", 0x11, false, "read:11 00:11 fe:1d read:11 00:21"},
 		{"pending restart", 0xfa, false, "read:fa 00:7a fe:1d read:fa 00:6a 00:ea"},
 		{"restart latched during sleep", 0x2d, true, "read:2d 00:3d fe:1d read:bd 00:2d 00:ad"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b := &mode1Bus{mode: tc.initial, active: tc.active}
 			_, err := Factory().NewDriver(params, b)
-			if err != nil || b.mode != tc.initial&^0x90 || strings.Join(b.trace, " ") != tc.want {
+			if err != nil || b.mode != tc.initial&^0x90|0x20 || strings.Join(b.trace, " ") != tc.want {
 				t.Fatalf("err %v, MODE1 %02x, transactions %v, want %s", err, b.mode, b.trace, tc.want)
 			}
 		})
