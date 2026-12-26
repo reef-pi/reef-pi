@@ -15,13 +15,19 @@ import (
 	"github.com/reef-pi/reef-pi/hal"
 )
 
+// maxOutput is the highest output number accepted. Tasmota documents relay
+// indexes as 1..32 (PulseTime<x>, MAX_RELAYS_SET).
+const maxOutput = 32
+
 // parseOutputs parses an output configuration string and returns a sorted slice of output numbers.
 // Supported formats:
 // - "1" -> [1]
 // - "1,2,3" -> [1, 2, 3]
 // - "1-3" -> [1, 2, 3]
 // - "1-3,5,7-9" -> [1, 2, 3, 5, 7, 8, 9]
-// Returns error for invalid formats, negative numbers, duplicates, or reversed ranges.
+// - "0" -> [0], which addresses every output of the device (Power0)
+// Returns error for invalid formats, negative numbers, numbers above maxOutput,
+// duplicates, reversed ranges, or output 0 combined with other outputs.
 func parseOutputs(config string) ([]int, error) {
 	if config == "" {
 		return nil, errors.New("output configuration cannot be empty")
@@ -61,6 +67,12 @@ func parseOutputs(config string) ([]int, error) {
 				return nil, fmt.Errorf("invalid range '%s': start (%d) is greater than end (%d)", part, start, end)
 			}
 
+			// Checked before expanding the range, so a mistyped range such as
+			// "1-1000000" is rejected without allocating a pin per number.
+			if end > maxOutput {
+				return nil, fmt.Errorf("output numbers must be at most %d, got range '%s'", maxOutput, part)
+			}
+
 			for i := start; i <= end; i++ {
 				if outputMap[i] {
 					return nil, fmt.Errorf("duplicate output number: %d", i)
@@ -79,6 +91,10 @@ func parseOutputs(config string) ([]int, error) {
 				return nil, fmt.Errorf("output numbers must be non-negative, got %d", num)
 			}
 
+			if num > maxOutput {
+				return nil, fmt.Errorf("output numbers must be at most %d, got %d", maxOutput, num)
+			}
+
 			if outputMap[num] {
 				return nil, fmt.Errorf("duplicate output number: %d", num)
 			}
@@ -90,6 +106,12 @@ func parseOutputs(config string) ([]int, error) {
 
 	if len(outputs) == 0 {
 		return nil, errors.New("no valid output numbers found")
+	}
+
+	// Output 0 sends Power0 and Dimmer, which act on every output of the
+	// device, so it cannot be one pin among others.
+	if outputMap[0] && len(outputs) > 1 {
+		return nil, errors.New("output 0 addresses every output and cannot be combined with other outputs")
 	}
 
 	// Sort outputs for consistent ordering
@@ -194,8 +216,8 @@ func (m *httpDriver) doRequest(url string) (*http.Response, error) {
 	return c.Do(req)
 }
 
-func (m *httpDriver) readBody(body io.ReadCloser) ([]byte, error) {
-	defer body.Close()
+// readBody reads a response body. The caller owns the body and closes it.
+func (m *httpDriver) readBody(body io.Reader) ([]byte, error) {
 	msg, err := io.ReadAll(body)
 	if err != nil {
 		return nil, err
@@ -235,6 +257,7 @@ func (p *pinDriver) Write(b bool) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -252,6 +275,7 @@ func (p *pinDriver) LastState() bool {
 	if err != nil {
 		return false
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return false
 	}
@@ -308,6 +332,7 @@ func (c *channelDriver) Set(value float64) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -325,6 +350,7 @@ func (c *channelDriver) Write(b bool) error {
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode == 200 {
 		return nil
 	}
@@ -342,6 +368,7 @@ func (c *channelDriver) LastState() bool {
 	if err != nil {
 		return false
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return false
 	}
@@ -436,15 +463,10 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 		if !ok {
 			failure := fmt.Sprint(output, " must be string or integer. ", v, " was received.")
 			failures[output] = append(failures[output], failure)
-		}
-
-		if len(outputConfig) > 0 {
-			// Validate the output configuration
-			_, err := parseOutputs(outputConfig)
-			if err != nil {
-				failure := fmt.Sprint(output, " configuration is invalid: ", err.Error())
-				failures[output] = append(failures[output], failure)
-			}
+		} else if _, err := parseOutputs(outputConfig); err != nil {
+			// An empty configuration is rejected here too, as NewDriver does.
+			failure := fmt.Sprint(output, " configuration is invalid: ", err.Error())
+			failures[output] = append(failures[output], failure)
 		}
 	} else {
 		failure := fmt.Sprint(output, " is a required parameter, but was not received.")
