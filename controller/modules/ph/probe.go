@@ -131,6 +131,7 @@ func (c *Controller) Update(id string, p Probe) error {
 	}
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	old, oldErr := c.Get(id)
 	if err := c.repo.Update(id, p); err != nil {
 		return err
 	}
@@ -138,6 +139,9 @@ func (c *Controller) Update(id string, p Probe) error {
 		p.CreateFeed(c.c.Telemetry())
 	}
 	c.replacePollerLocked(p)
+	if oldErr == nil {
+		c.releaseOutputs(old, &p)
+	}
 	// Save the last sample after the poller exits. Stop only flushes active workers.
 	if !p.Enable && c.statsMgr.IsLoaded(id) {
 		return c.statsMgr.Save(id)
@@ -148,10 +152,14 @@ func (c *Controller) Update(id string, p Probe) error {
 func (c *Controller) Delete(id string) error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+	old, oldErr := c.Get(id)
 	if err := c.repo.Delete(id); err != nil {
 		return err
 	}
 	c.replacePollerLocked(Probe{ID: id})
+	if oldErr == nil {
+		c.releaseOutputs(old, nil)
+	}
 	if err := c.statsMgr.Delete(id); err != nil {
 		log.Println("ERROR: ph subsystem: Failed to delete readings for probe:", id)
 	}
@@ -160,6 +168,28 @@ func (c *Controller) Delete(id string) error {
 	delete(c.calibrators, id)
 	c.Unlock()
 	return nil
+}
+
+// releaseOutputs turns off the equipment (or macros) that old controlled and
+// next no longer does, so a CO2 solenoid or doser does not stay on after its
+// probe is deleted, disabled or moved to other equipment.
+func (c *Controller) releaseOutputs(old Probe, next *Probe) {
+	if !old.Control {
+		return
+	}
+	keep := map[string]bool{}
+	if next != nil && next.Enable && next.Control && next.IsMacro == old.IsMacro {
+		keep[next.UpperEq], keep[next.DownerEq] = true, true
+	}
+	old.loadHomeostasis(c.c)
+	for _, id := range []string{old.UpperEq, old.DownerEq} {
+		if id == "" || keep[id] {
+			continue
+		}
+		if err := old.h.Sub().On(id, false); err != nil {
+			log.Println("ERROR: ph subsystem: failed to switch off", id, "released by", old.Name, "Error:", err)
+		}
+	}
 }
 
 func (c *Controller) Read(p Probe) (float64, error) {
@@ -242,15 +272,12 @@ func (c *Controller) checkAndControl(p Probe) (float64, error) {
 		return 0, err
 	}
 	c.Lock()
-	defer c.Unlock()
-
 	calibrator, exists := c.calibrators[p.ID]
 	if exists {
 		reading = calibrator.Calibrate(reading)
 	}
 
 	log.Println("ph subsystem: Probe:", p.Name, "Reading:", reading)
-	notifyIfNeeded(c.c.Telemetry(), p, reading)
 	u := controller.NewObservation(reading)
 	if p.Control {
 		if err := p.h.Sync(&u); err != nil {
@@ -258,6 +285,10 @@ func (c *Controller) checkAndControl(p Probe) (float64, error) {
 		}
 	}
 	c.statsMgr.Update(p.ID, u)
+	c.Unlock()
+	// Control first, and mail without the lock: a slow mail server must not
+	// delay switching, or block the other probes.
+	notifyIfNeeded(c.c.Telemetry(), p, reading)
 	c.c.Telemetry().EmitMetric("ph", p.Name, reading)
 	return reading, nil
 }
