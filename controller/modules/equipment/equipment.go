@@ -82,15 +82,33 @@ func (c *Controller) applyUpdate(previous, eq Equipment) error {
 		}
 		return err
 	}
+	if previous.Outlet != eq.Outlet {
+		// Nothing owns the old outlet any more, so it must not stay powered.
+		c.switchOff(previous.Outlet)
+	}
 	return nil
 }
 
 func (c *Controller) Delete(id string) error {
-	_, err := c.Get(id)
+	c.commandMu.Lock()
+	defer c.commandMu.Unlock()
+	eq, err := c.Get(id)
 	if err != nil {
 		return err
 	}
-	return c.repo.Delete(id)
+	if err := c.repo.Delete(id); err != nil {
+		return err
+	}
+	c.switchOff(eq.Outlet)
+	return nil
+}
+
+// switchOff turns off an outlet that no equipment controls any more. A failure
+// is only logged: the equipment change is already saved.
+func (c *Controller) switchOff(outlet string) {
+	if err := c.outlets.Configure(outlet, false); err != nil {
+		log.Println("ERROR: equipment: failed to switch off released outlet", outlet, "Error:", err)
+	}
 }
 
 func (c *Controller) synEquipment() {

@@ -244,3 +244,38 @@ func TestFailedCommandPreservesState(t *testing.T) {
 		t.Fatal("expected missing equipment error")
 	}
 }
+
+func TestReleasedOutletIsSwitchedOff(t *testing.T) {
+	c := newTestEquipmentController(t)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"})
+	createTestOutlet(t, c, connectors.Outlet{Name: "O2", Pin: 24, Driver: "rpi"})
+	isOn := func(outlet string) bool {
+		t.Helper()
+		pin, err := c.outlets.HalPin(outlet)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return pin.LastState()
+	}
+	if err := c.Create(Equipment{Name: "Heater", Outlet: "1", On: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !isOn("1") {
+		t.Fatal("expected outlet 1 on")
+	}
+	if err := c.Update("1", Equipment{Name: "Heater", Outlet: "2", On: true}); err != nil {
+		t.Fatal(err)
+	}
+	if isOn("1") {
+		t.Error("outlet 1 stayed on after the heater moved to outlet 2")
+	}
+	if !isOn("2") {
+		t.Error("expected outlet 2 on")
+	}
+	if err := c.Delete("1"); err != nil {
+		t.Fatal(err)
+	}
+	if isOn("2") {
+		t.Error("outlet 2 stayed on after the heater was deleted")
+	}
+}
