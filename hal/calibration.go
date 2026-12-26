@@ -30,6 +30,10 @@ func CalibratorFactory(points []Measurement) (Calibrator, error) {
 			min = points[1]
 			max = points[0]
 		}
+		if min.Observed == max.Observed {
+			// Every reading would divide by zero and come out as Inf or NaN.
+			return nil, fmt.Errorf("two-point calibration needs two different observed values, both are %v", min.Observed)
+		}
 		return &twoPointCalibration{
 			refLow:  min.Expected,
 			refHigh: max.Expected,

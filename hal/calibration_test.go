@@ -48,3 +48,11 @@ func TestCalibration(t *testing.T) {
 		t.Error("Three point calibration is not implemented")
 	}
 }
+
+func TestTwoPointCalibrationRejectsEqualObservedValues(t *testing.T) {
+	// A stuck sensor reads the same at both reference points.
+	_, err := CalibratorFactory([]Measurement{{Expected: 25, Observed: 24.6}, {Expected: 28, Observed: 24.6}})
+	if err == nil {
+		t.Fatal("expected an error, the calibration would divide by zero")
+	}
+}
