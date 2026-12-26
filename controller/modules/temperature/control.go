@@ -27,18 +27,18 @@ func (c *Controller) Check(tc *TC) (float64, error) {
 	reading, err := c.Read(tc)
 	if err != nil {
 		log.Println("ERROR: temperature subsystem. Failed to read  sensor. Error:", err)
+		// Fail-safe first: the alert below can block on a slow mail server.
+		// Off covers the heater and the cooler, as equipment or as macros.
+		if tc.FailSafe && tc.Control && tc.h != nil {
+			if oErr := tc.h.Off(); oErr != nil {
+				log.Println("ERROR: temperature subsystem: failsafe: failed to turn off heater and cooler:", oErr)
+			} else {
+				log.Println("temperature subsystem: failsafe: turned off heater and cooler due to sensor read failure:", tc.Name)
+			}
+		}
 		c.c.LogError("tc-"+tc.ID, "temperature subsystem. Failed to read  sensor "+tc.Name+". Error:"+err.Error())
 		subject := fmt.Sprintf("Temperature sensor '%s' failed", tc.Name)
 		c.c.Telemetry().Alert(subject, "Error:"+err.Error())
-		if tc.FailSafe && tc.Control && tc.Heater != "" {
-			if sub, sErr := c.c.Subsystem("equipment"); sErr == nil {
-				if oErr := sub.On(tc.Heater, false); oErr != nil {
-					log.Println("ERROR: temperature subsystem: failsafe: failed to turn off heater:", oErr)
-				} else {
-					log.Println("temperature subsystem: failsafe: turned off heater due to sensor read failure:", tc.Name)
-				}
-			}
-		}
 		return reading, err
 	}
 

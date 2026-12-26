@@ -192,6 +192,12 @@ func (h *Homeostasis) down() error {
 	return result
 }
 
+// Off turns off both the upper and the downer equipment (or macros). Callers
+// use it as a fail-safe when they can no longer read the value they control.
+func (h *Homeostasis) Off() error {
+	return h.switchOffAll()
+}
+
 func (h *Homeostasis) switchOffAll() error {
 	var result error
 

@@ -192,3 +192,25 @@ func TestObservationEpochMatchesSample(t *testing.T) {
 		t.Fatal("observation missing absolute sample time")
 	}
 }
+
+func TestHomeostasisOffTurnsOffBothSides(t *testing.T) {
+	h, store, err := testH()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	eqs := NoopSubsystem()
+	h.eqs = eqs
+	h.config.Upper, h.config.Downer = "heater", "cooler"
+	for _, id := range []string{"heater", "cooler"} {
+		eqs.state[id] = &mockEntity{State: true}
+	}
+	if err := h.Off(); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"heater", "cooler"} {
+		if e := eqs.state[id]; e == nil || e.State {
+			t.Errorf("%s still on after Off", id)
+		}
+	}
+}
