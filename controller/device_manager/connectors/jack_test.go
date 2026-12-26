@@ -86,3 +86,33 @@ func TestJacksAPI(t *testing.T) {
 		t.Error("Failed to delete jack:", err)
 	}
 }
+
+func TestJackControlWritesNothingWhenAValueIsInvalid(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	drvrs := drivers.TestDrivers(store)
+	jacks := NewJacks(drvrs, store)
+	if err := jacks.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := jacks.Create(Jack{Name: "Light", Pins: []int{0, 1}, Driver: "rpi"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := jacks.Control("1", PinValues{0: 100, 1: 150}); err == nil {
+		t.Fatal("expected an error for 150%")
+	}
+	d, err := drvrs.PWMDriver("rpi")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch, err := d.PWMChannel(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.LastState() {
+		t.Error("pin 0 was set to 100% although the call failed on pin 1")
+	}
+}
