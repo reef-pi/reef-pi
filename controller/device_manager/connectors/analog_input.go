@@ -3,15 +3,12 @@ package connectors
 import (
 	"fmt"
 
-	"net/http"
-
 	"github.com/go-chi/chi/v5"
 
 	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
-	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const AnalogInputBucket = storage.AnalogInputBucket
@@ -113,55 +110,4 @@ func (ais *AnalogInputs) Calibrate(id string, ms []hal.Measurement) error {
 		return fmt.Errorf("pin %d on analog input %s has no driver: %v", j.Pin, id, err)
 	}
 	return ch.Calibrate(ms)
-}
-
-type AnalogReading struct {
-	Value float64 `json:"value"`
-}
-
-func (c *AnalogInputs) read(w http.ResponseWriter, r *http.Request) {
-	var a AnalogReading
-	fn := func(id string) error {
-		v, err := c.Read(id)
-		a.Value = v
-		return err
-	}
-	utils.JSONUpdateResponse(&a, fn, w, r)
-}
-
-func (c *AnalogInputs) get(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		return c.Get(id)
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *AnalogInputs) list(w http.ResponseWriter, r *http.Request) {
-	fn := func() (interface{}, error) {
-		return c.List()
-	}
-	utils.JSONListResponse(fn, w, r)
-}
-
-func (c *AnalogInputs) create(w http.ResponseWriter, r *http.Request) {
-	var j AnalogInput
-	fn := func() error {
-		return c.Create(j)
-	}
-	utils.JSONCreateResponse(&j, fn, w, r)
-}
-
-func (c *AnalogInputs) update(w http.ResponseWriter, r *http.Request) {
-	var j AnalogInput
-	fn := func(id string) error {
-		return c.Update(id, j)
-	}
-	utils.JSONUpdateResponse(&j, fn, w, r)
-}
-
-func (c *AnalogInputs) delete(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) error {
-		return c.Delete(id)
-	}
-	utils.JSONDeleteResponse(fn, w, r)
 }

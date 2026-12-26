@@ -10,15 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"net/http"
-
 	"github.com/go-chi/chi/v5"
 
 	"github.com/reef-pi/reef-pi/hal"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
-	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const JackBucket = storage.JackBucket
@@ -180,49 +177,4 @@ func (jacks *Jacks) Control(id string, values PinValues) error {
 	}
 	log.Println("connectors: jack", j.Name, "updated pwm values:", values)
 	return nil
-}
-
-func (c *Jacks) control(w http.ResponseWriter, r *http.Request) {
-	var v PinValues
-	fn := func(id string) error {
-		return c.Control(id, v)
-	}
-	utils.JSONUpdateResponse(&v, fn, w, r)
-}
-
-func (c *Jacks) get(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		return c.Get(id)
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Jacks) list(w http.ResponseWriter, r *http.Request) {
-	fn := func() (interface{}, error) {
-		return c.List()
-	}
-	utils.JSONListResponse(fn, w, r)
-}
-
-func (c *Jacks) create(w http.ResponseWriter, r *http.Request) {
-	var j Jack
-	fn := func() error {
-		return c.Create(j)
-	}
-	utils.JSONCreateResponse(&j, fn, w, r)
-}
-
-func (c *Jacks) update(w http.ResponseWriter, r *http.Request) {
-	var j Jack
-	fn := func(id string) error {
-		return c.Update(id, j)
-	}
-	utils.JSONUpdateResponse(&j, fn, w, r)
-}
-
-func (c *Jacks) delete(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) error {
-		return c.Delete(id)
-	}
-	utils.JSONDeleteResponse(fn, w, r)
 }
