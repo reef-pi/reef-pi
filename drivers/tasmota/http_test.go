@@ -677,6 +677,9 @@ func TestValidation_InvalidOutputConfigs(t *testing.T) {
 		{"reversed range", "5-1"},
 		{"invalid format", "abc"},
 		{"invalid range", "1-a"},
+		{"above maximum", "33"},
+		{"range above maximum", "30-40"},
+		{"output zero within multiple outputs", "0-1"},
 	}
 
 	for _, tc := range testCases {
@@ -1149,7 +1152,6 @@ func TestHttpDriver_PWM_SetCommands(t *testing.T) {
 		{"single integer output keeps device dimmer", 3, []string{"Dimmer 42"}},
 		{"output zero addresses every output", "0", []string{"Dimmer 42"}},
 		{"multiple outputs use their own channel", "2,4-5", []string{"Channel2 42", "Channel4 42", "Channel5 42"}},
-		{"output zero within multiple outputs", "0-1", []string{"Dimmer 42", "Channel1 42"}},
 	}
 
 	for _, tc := range cases {
@@ -1326,6 +1328,63 @@ func TestHttpDriver_ClosesResponseBodies(t *testing.T) {
 					t.Error("Response body was not closed")
 				}
 			})
+		}
+	}
+}
+
+func TestParseOutputs_Maximum(t *testing.T) {
+	for _, config := range []string{"32", "1-32", "30-32,5"} {
+		if _, err := parseOutputs(config); err != nil {
+			t.Errorf("parseOutputs(%q): unexpected error: %v", config, err)
+		}
+	}
+	for _, config := range []string{"33", "1-33", "30-40", "1,2,100"} {
+		if _, err := parseOutputs(config); err == nil {
+			t.Errorf("parseOutputs(%q): expected an error above output %d", config, maxOutput)
+		}
+	}
+}
+
+func TestParseOutputs_HugeRangeIsRejectedWithoutExpanding(t *testing.T) {
+	outputs, err := parseOutputs("1-2000000000")
+	if err == nil {
+		t.Fatalf("Expected error for a huge range, got %d outputs", len(outputs))
+	}
+}
+
+func TestParseOutputs_ZeroOnlyAlone(t *testing.T) {
+	outputs, err := parseOutputs("0")
+	if err != nil {
+		t.Fatal("Output 0 on its own should be valid:", err)
+	}
+	if len(outputs) != 1 || outputs[0] != 0 {
+		t.Errorf("Expected [0], got %v", outputs)
+	}
+	for _, config := range []string{"0-2", "0,1", "3,0", "1-2,0"} {
+		if _, err := parseOutputs(config); err == nil {
+			t.Errorf("parseOutputs(%q): expected an error for output 0 combined with others", config)
+		}
+	}
+}
+
+func TestValidation_ValidateParametersMatchesNewDriver(t *testing.T) {
+	f := HttpDriverFactory()
+	for _, out := range []interface{}{"", "0-1", "33", "1-2000000", "abc"} {
+		params := map[string]interface{}{"Address": "192.168.1.4", "Output": out}
+		valid, failures := f.ValidateParameters(params)
+		if valid {
+			t.Errorf("ValidateParameters(Output=%q) = valid, want invalid", out)
+		} else if len(failures[output]) == 0 {
+			t.Errorf("ValidateParameters(Output=%q): expected a failure on %s, got %v", out, output, failures)
+		}
+		if _, err := f.NewDriver(params, nil); err == nil {
+			t.Errorf("NewDriver(Output=%q): expected an error", out)
+		}
+	}
+	for _, out := range []interface{}{"1", 1, "0", "1-3,5", "32"} {
+		params := map[string]interface{}{"Address": "192.168.1.4", "Output": out}
+		if valid, failures := f.ValidateParameters(params); !valid {
+			t.Errorf("ValidateParameters(Output=%v): unexpected failures %v", out, failures)
 		}
 	}
 }
