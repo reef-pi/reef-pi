@@ -3,6 +3,9 @@ package daemon
 import (
 	"errors"
 	"strings"
+	"time"
+
+	sd "github.com/coreos/go-systemd/v22/daemon"
 
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
@@ -125,6 +128,11 @@ func TestReefPi(t *testing.T) {
 	if err := r.API(); err != nil {
 		t.Error(err)
 	}
+	rec := &notifyRecorder{}
+	r.notify = rec.notify
+	r.watchdogTimeout = func() (time.Duration, error) { return 20 * time.Millisecond, nil }
+	r.NotifyReady()
+	waitFor(t, func() bool { return rec.count(sd.SdNotifyWatchdog) >= 2 })
 	if _, err := r.Subsystem("timers"); err != nil {
 		t.Error(err)
 	}
@@ -134,5 +142,7 @@ func TestReefPi(t *testing.T) {
 	if err := r.Stop(); err != nil {
 		t.Fatal(err)
 	}
-
+	if states := rec.snapshot(); states[len(states)-1] != sd.SdNotifyStopping {
+		t.Fatalf("expected Stop to notify STOPPING=1 last, got %v", states)
+	}
 }

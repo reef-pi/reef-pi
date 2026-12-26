@@ -4,8 +4,17 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
+# reef-pi sends READY=1 once its subsystems and API are up.
+Type=notify
+NotifyAccess=main
 ExecStart=/usr/bin/reef-pi daemon -config /etc/reef-pi/config.yaml
 WorkingDirectory=/var/lib/reef-pi
+# Loading subsystems can be slow on a Pi Zero. Wait for READY=1 as long as
+# it takes, as before Type=notify. The watchdog only starts after READY=1.
+TimeoutStartSec=infinity
+# reef-pi pings the watchdog every 30s while it runs. Without a ping for
+# this long, systemd aborts reef-pi and restarts it.
+WatchdogSec=60
 Restart=always
 RestartSec=90
 StartLimitInterval=400

@@ -194,25 +194,8 @@ func (m *httpDriver) doRequest(url string) (*http.Response, error) {
 	return c.Do(req)
 }
 
-// command sends a command and closes the response, so each call does not
-// leave a connection and its goroutines open.
-func (m *httpDriver) command(uri string) error {
-	resp, err := m.doRequest(uri)
-	if err != nil {
-		return err
-	}
-	body, err := m.readBody(resp.Body)
-	if err != nil {
-		return err
-	}
-	if resp.StatusCode == http.StatusOK {
-		return nil
-	}
-	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
-}
-
-func (m *httpDriver) readBody(body io.ReadCloser) ([]byte, error) {
-	defer body.Close()
+// readBody reads a response body. The caller owns the body and closes it.
+func (m *httpDriver) readBody(body io.Reader) ([]byte, error) {
 	msg, err := io.ReadAll(body)
 	if err != nil {
 		return nil, err
@@ -248,7 +231,19 @@ func (p *pinDriver) Number() int {
 func (p *pinDriver) Write(b bool) error {
 	const baseUri = "http://%s/cm?cmnd=Power%d%%20%t"
 	uri := fmt.Sprintf(baseUri, p.driver.address, p.number, b)
-	return p.driver.command(uri)
+	resp, err := p.driver.doRequest(uri)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 {
+		return nil
+	}
+	body, err := p.driver.readBody(resp.Body)
+	if err != nil {
+		return err
+	}
+	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
 func (p *pinDriver) LastState() bool {
@@ -311,13 +306,37 @@ func (c *channelDriver) dimmerCommand(value float64) string {
 
 func (c *channelDriver) Set(value float64) error {
 	uri := fmt.Sprintf("http://%s/cm?cmnd=%s", c.driver.address, c.dimmerCommand(value))
-	return c.driver.command(uri)
+	resp, err := c.driver.doRequest(uri)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 {
+		return nil
+	}
+	body, err := c.driver.readBody(resp.Body)
+	if err != nil {
+		return err
+	}
+	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
 func (c *channelDriver) Write(b bool) error {
 	const baseUri = "http://%s/cm?cmnd=Power%d%%20%t"
 	uri := fmt.Sprintf(baseUri, c.driver.address, c.number, b)
-	return c.driver.command(uri)
+	resp, err := c.driver.doRequest(uri)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 {
+		return nil
+	}
+	body, err := c.driver.readBody(resp.Body)
+	if err != nil {
+		return err
+	}
+	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
 func (c *channelDriver) LastState() bool {

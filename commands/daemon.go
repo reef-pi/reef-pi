@@ -23,6 +23,7 @@ func daemonize(db string) {
 	if err := c.API(); err != nil {
 		log.Println("ERROR: Failed to start API server. Error:", err)
 	}
+	c.NotifyReady()
 
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, os.Interrupt, syscall.SIGUSR2, syscall.SIGTERM)

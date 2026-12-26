@@ -9,7 +9,7 @@ import (
 )
 
 type Usage struct {
-	Channels map[string]float64 `json:"channels"`
+	Channels levels             `json:"channels"`
 	Time     telemetry.TeleTime `json:"time"`
 }
 
@@ -214,7 +214,7 @@ func (c *Controller) syncLight(light Light) {
 	}
 	c.statsMgr.Update(light.ID, Usage{
 		Time:     telemetry.TeleTime(time.Now()),
-		Channels: vals,
+		Channels: newLevels(vals),
 	})
 }
 func (c *Controller) Run(l Light, quit chan struct{}) {

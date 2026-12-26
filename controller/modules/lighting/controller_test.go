@@ -83,11 +83,11 @@ func TestLightingInUseAndGetEntity(t *testing.T) {
 
 func TestLightingUsageRollupBefore(t *testing.T) {
 	u1 := Usage{
-		Channels: map[string]float64{"ch1": 50.0},
+		Channels: newLevels(map[string]float64{"ch1": 50.0}),
 		Time:     telemetry.TeleTime(time.Now().Add(-2 * time.Hour)),
 	}
 	u2 := Usage{
-		Channels: map[string]float64{"ch1": 75.0},
+		Channels: newLevels(map[string]float64{"ch1": 75.0}),
 		Time:     telemetry.TeleTime(time.Now()),
 	}
 
@@ -113,7 +113,7 @@ func TestLightingUsageHistoryIsHourly(t *testing.T) {
 	start := time.Date(2026, time.January, 1, 10, 0, 0, 0, time.UTC)
 	for i := 0; i < 3*120; i++ { // three hours of samples, one every 30 seconds
 		stats.Update("1", Usage{
-			Channels: map[string]float64{"ch1": float64(i)},
+			Channels: newLevels(map[string]float64{"ch1": float64(i)}),
 			Time:     telemetry.TeleTime(start.Add(time.Duration(i) * 30 * time.Second)),
 		})
 	}
@@ -128,7 +128,7 @@ func TestLightingUsageHistoryIsHourly(t *testing.T) {
 		t.Fatal("Expected one historical entry per hour. Found:", len(resp.Historical))
 	}
 	for i, want := range []float64{119, 239, 359} {
-		if got := resp.Historical[i].(Usage).Channels["ch1"]; got != want {
+		if got := resp.Historical[i].(Usage).Channels.toMap()["ch1"]; got != want {
 			t.Errorf("Hour %d: expected the latest sample %v. Found: %v", i, want, got)
 		}
 	}
