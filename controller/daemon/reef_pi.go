@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"runtime"
 	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
@@ -52,6 +53,12 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 	s, err := loadOrInitializeSettings(store)
 	if err != nil {
 		return nil, err
+	}
+	if !s.Pprof {
+		// Go samples allocations for heap profiles from process start, and the
+		// records take memory. Without pprof nothing can read them. With pprof
+		// on, the rate stays at its default, so profiles cover the whole run.
+		runtime.MemProfileRate = 0
 	}
 	errLog := newErrorLogLimiter(errorLogInterval, func(id, msg string, n int) error {
 		return newErrorRepository(store).LogN(id, msg, n)
