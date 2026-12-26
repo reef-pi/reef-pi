@@ -158,6 +158,7 @@ type fakeResponder struct {
 	groups    []*fakeGroup
 	taken     map[string]bool
 	commitErr error
+	groupErr  error
 	events    chan mdnsEvent
 	closed    bool
 }
@@ -169,6 +170,9 @@ func newFakeResponder() *fakeResponder {
 func (r *fakeResponder) NewGroup() (mdnsGroup, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.groupErr != nil {
+		return nil, r.groupErr
+	}
 	g := &fakeGroup{id: fmt.Sprintf("/group/%d", len(r.groups)), r: r}
 	r.groups = append(r.groups, g)
 	return g, nil
@@ -375,5 +379,40 @@ func TestAvahiEvent(t *testing.T) {
 		if ok != c.ok || got != c.want {
 			t.Errorf("case %d: got %+v %v, want %+v %v", i, got, ok, c.want, c.ok)
 		}
+	}
+}
+
+func TestMDNSPublisherWaitsForAvahiToStart(t *testing.T) {
+	r := newFakeResponder()
+	r.groupErr = errMDNSUnavailable
+	p := newMDNSPublisher(r, testAdvert())
+	p.start()
+	defer p.stop()
+	if got := r.live(); len(got) != 0 {
+		t.Fatalf("nothing can be published without avahi, got %v", got)
+	}
+
+	r.mu.Lock()
+	r.groupErr = nil
+	r.mu.Unlock()
+	r.events <- mdnsEvent{kind: mdnsResponderUp}
+	waitFor(t, func() bool { return len(r.live()) == 2 })
+}
+
+func TestAvahiUnavailable(t *testing.T) {
+	for name, want := range map[string]bool{
+		"org.freedesktop.DBus.Error.ServiceUnknown":    true,
+		"org.freedesktop.DBus.Error.NameHasNoOwner":    true,
+		"org.freedesktop.DBus.Error.Spawn.FileInvalid": true,
+		"org.freedesktop.systemd1.UnitMasked":          true,
+		"org.freedesktop.DBus.Error.AccessDenied":      false,
+		"org.freedesktop.Avahi.CollisionError":         false,
+	} {
+		if got := avahiUnavailable(dbus.Error{Name: name}); got != want {
+			t.Errorf("%s: got %v, want %v", name, got, want)
+		}
+	}
+	if avahiUnavailable(errors.New("plain")) {
+		t.Error("a non D-Bus error is not unavailability")
 	}
 }

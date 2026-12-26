@@ -3,6 +3,7 @@ package daemon
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/godbus/dbus/v5"
 )
@@ -108,9 +109,30 @@ func avahiEvent(sig *dbus.Signal) (mdnsEvent, bool) {
 func (a *avahiResponder) NewGroup() (mdnsGroup, error) {
 	var path dbus.ObjectPath
 	if err := a.server.Call(avahiServerIface+".EntryGroupNew", 0).Store(&path); err != nil {
+		if avahiUnavailable(err) {
+			return nil, errMDNSUnavailable
+		}
 		return nil, fmt.Errorf("create avahi entry group: %w", err)
 	}
 	return &avahiGroup{obj: a.conn.Object(avahiBusName, path)}, nil
+}
+
+// avahiUnavailable tells whether err means that avahi-daemon is not running
+// and the bus could not start it: not installed (ServiceUnknown), installed
+// but stopped outside systemd (Spawn.*), or its unit disabled (systemd1.*).
+func avahiUnavailable(err error) bool {
+	var dbusErr dbus.Error
+	if !errors.As(err, &dbusErr) {
+		return false
+	}
+	switch {
+	case dbusErr.Name == "org.freedesktop.DBus.Error.ServiceUnknown",
+		dbusErr.Name == "org.freedesktop.DBus.Error.NameHasNoOwner",
+		strings.HasPrefix(dbusErr.Name, "org.freedesktop.DBus.Error.Spawn."),
+		strings.HasPrefix(dbusErr.Name, "org.freedesktop.systemd1."):
+		return true
+	}
+	return false
 }
 
 func (a *avahiResponder) AlternativeName(name string) (string, error) {

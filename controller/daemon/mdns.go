@@ -125,6 +125,10 @@ func mdnsInstanceID(files []string) string {
 // the instance name.
 var errMDNSCollision = errors.New("mdns: service name already in use")
 
+// errMDNSUnavailable reports that no mDNS responder runs, as on hosts
+// without avahi-daemon. reef-pi works without one, so this is only a warning.
+var errMDNSUnavailable = errors.New("mdns: avahi-daemon is not running")
+
 // maxMDNSRenames bounds how many alternative names are tried after
 // collisions, so two misbehaving hosts cannot keep reef-pi renaming forever.
 const maxMDNSRenames = 32
@@ -250,6 +254,10 @@ func (p *mdnsPublisher) publish() {
 			log.Println("mdns: announcing", p.name, "on port", p.advert.port)
 			return
 		}
+		if errors.Is(err, errMDNSUnavailable) {
+			log.Println("WARN: mdns: avahi-daemon is not running, reef-pi will be announced once it starts")
+			return
+		}
 		if !errors.Is(err, errMDNSCollision) {
 			log.Println("ERROR: mdns: failed to publish", p.name+":", err)
 			return
@@ -333,7 +341,7 @@ func (r *ReefPi) startMDNS() {
 	}
 	responder, err := connect()
 	if err != nil {
-		log.Println("ERROR: mdns: cannot reach avahi, reef-pi will not be announced on the network:", err)
+		log.Println("WARN: mdns: no system bus, reef-pi will not be announced on the network:", err)
 		return
 	}
 	r.mdns = newMDNSPublisher(responder, ad)

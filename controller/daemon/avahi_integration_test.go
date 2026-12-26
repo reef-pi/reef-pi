@@ -154,3 +154,29 @@ func TestAvahiRepublishesAfterRestart(t *testing.T) {
 	}
 	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi restart") })
 }
+
+// TestAvahiPublishesOnceAvahiStarts starts reef-pi's publisher while
+// avahi-daemon is stopped, then starts avahi-daemon. Like the restart test,
+// it needs REEF_PI_AVAHI_RESTART=1.
+func TestAvahiPublishesOnceAvahiStarts(t *testing.T) {
+	if os.Getenv("REEF_PI_AVAHI_RESTART") != "1" {
+		t.Skip("set REEF_PI_AVAHI_RESTART=1 to let this test restart avahi-daemon")
+	}
+	if out, err := exec.Command("avahi-daemon", "--kill").CombinedOutput(); err != nil {
+		t.Fatalf("stop avahi: %v %s", err, out)
+	}
+	time.Sleep(time.Second)
+
+	r, err := connectAvahi()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newMDNSPublisher(r, mdnsAdvert{name: "reef-pi late", types: []string{mdnsServiceType}, port: 8080})
+	p.start()
+	defer p.stop()
+
+	if out, err := exec.Command("avahi-daemon", "--no-drop-root", "--no-rlimits", "-D").CombinedOutput(); err != nil {
+		t.Fatalf("start avahi: %v %s", err, out)
+	}
+	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi late") })
+}
