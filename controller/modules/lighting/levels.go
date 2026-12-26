@@ -77,8 +77,7 @@ func (l levels) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 	numbers := bytes.Trim(list, "[]")
-	b := make([]byte, 0, len(numbers)+len(l.names.keys)*16+2)
-	b = append(b, '{')
+	b := []byte{'{'}
 	for i, key := range l.names.keys {
 		if i > 0 {
 			b = append(b, ',')
