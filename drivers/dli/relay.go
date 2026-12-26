@@ -1,11 +1,11 @@
 package dli
 
 import (
-	"bytes"
 	"fmt"
 	"io/ioutil"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -23,7 +23,10 @@ func (r *Relay) Name() string    { return fmt.Sprintf("DLI-webpowerswitch-pro-%d
 
 func (r *Relay) Write(state bool) error {
 	uri := fmt.Sprintf("http://%s/restapi/relay/outlets/%d/state/", r.config.addr, r.channel)
-	req, err := http.NewRequest("PUT", uri, bytes.NewBuffer([]byte("value=true")))
+	// Both requests carry the wanted state: the first one is meant to fetch
+	// the digest challenge, but a switch that accepts it applies its value.
+	body := url.Values{"value": {strconv.FormatBool(state)}}.Encode()
+	req, err := http.NewRequest("PUT", uri, strings.NewReader(body))
 	if err != nil {
 		return err
 	}
@@ -37,13 +40,10 @@ func (r *Relay) Write(state bool) error {
 		return err
 	}
 	resp.Body.Close()
-	v := url.Values{}
-	if state {
-		v.Add("value", "true")
-	} else {
-		v.Add("value", "false")
+	req, err = http.NewRequest("PUT", uri, strings.NewReader(body))
+	if err != nil {
+		return err
 	}
-	req, err = http.NewRequest("PUT", uri, strings.NewReader(v.Encode()))
 	r.config.setDigestAuth(req, resp)
 	req.Header.Set("X-Requested-With", "XMLHttpRequest")
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
