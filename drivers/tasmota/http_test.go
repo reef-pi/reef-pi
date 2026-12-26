@@ -3,8 +3,10 @@ package tasmota
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/hal"
@@ -1212,5 +1214,43 @@ func TestHttpDriver_PWM_ChannelsAreIndependent(t *testing.T) {
 	}
 	if !ch2.LastState() {
 		t.Error("Expected channel 2 to be on")
+	}
+}
+
+// Each command must close its response, or every call leaves a connection open.
+func TestHttpDriver_CommandsReuseConnection(t *testing.T) {
+	mock := mockTasmotaServer(t)
+	mock.Close()
+	var newConns atomic.Int32
+	server := httptest.NewUnstartedServer(mock.Config.Handler)
+	server.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		if s == http.StateNew {
+			newConns.Add(1)
+		}
+	}
+	server.Start()
+	defer server.Close()
+	d, err := HttpDriverFactory().NewDriver(map[string]interface{}{"Address": server.URL[7:], "Output": "1"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin, err := d.(hal.DigitalOutputDriver).DigitalOutputPin(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch, err := d.(hal.PWMDriver).PWMChannel(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 10; i++ {
+		if err := pin.Write(i%2 == 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := ch.Set(float64(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := newConns.Load(); n > 2 {
+		t.Errorf("20 commands opened %d connections, expected the first to be reused", n)
 	}
 }
