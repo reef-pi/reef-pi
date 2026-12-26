@@ -174,9 +174,9 @@ var httpClient = &http.Client{Timeout: 5 * time.Second}
 
 // entityState matches the ESPHome native REST API entity response.
 type entityState struct {
-	ID    string  `json:"id"`
-	State string  `json:"state"` // "ON" or "OFF" for switches
-	Value float64 `json:"value"` // numeric value for sensors
+	ID    string   `json:"id"`
+	State string   `json:"state"` // "ON" or "OFF" for switches
+	Value *float64 `json:"value"` // numeric value for sensors; nil when unknown
 }
 
 // fetchEntityState queries GET http://<address>/ and finds the entity by ID.
@@ -262,7 +262,10 @@ func (s *sensorPin) Value() (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return e.Value, nil
+	if e.Value == nil {
+		return 0, fmt.Errorf("esphome: sensor %q has no value", s.entityID)
+	}
+	return *e.Value, nil
 }
 
 // Calibrate stores calibration measurements for future use in Measure().
