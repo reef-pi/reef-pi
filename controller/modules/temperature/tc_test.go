@@ -300,7 +300,7 @@ func TestDisabledTemperatureHistorySurvivesRestart(t *testing.T) {
 	restarted := newController()
 	restarted.Start()
 	defer restarted.Stop()
-	if len(restarted.quitters) != 0 {
+	if restarted.workers.Count() != 0 {
 		t.Fatal("disabled probes started sampling")
 	}
 	stats, err := restarted.Usage(saved.ID)

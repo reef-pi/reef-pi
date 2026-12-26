@@ -1,6 +1,7 @@
 package temperature
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"sync"
@@ -82,56 +83,64 @@ func (c *Controller) List() ([]*TC, error) {
 }
 
 func (c *Controller) Create(tc *TC) error {
-	c.Lock()
-	defer c.Unlock()
 	if tc.Period <= 0 {
 		return fmt.Errorf("Check period for temperature controller must be greater than zero")
 	}
+	c.Lock()
 	if err := c.repo.Create(tc); err != nil {
+		c.Unlock()
 		return err
 	}
 
 	c.tcs[tc.ID] = tc
 	c.statsMgr.Initialize(tc.ID)
-	if tc.Enable {
-		quit := make(chan struct{})
-		c.quitters[tc.ID] = quit
-		c.wg.Add(1)
-		go func(t *TC, q chan struct{}) {
-			defer c.wg.Done()
-			c.Run(t, q)
-		}(tc, quit)
-	}
+	c.Unlock()
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	c.replaceWorkerLocked(tc)
 	return nil
 }
 
 func (c *Controller) Update(id string, tc *TC) error {
-	c.Lock()
-	defer c.Unlock()
 	tc.ID = id
 	if tc.Period <= 0 {
 		return fmt.Errorf("Period should be positive. Supplied:%d", tc.Period)
 	}
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	c.Lock()
 	if err := c.repo.Update(id, tc); err != nil {
+		c.Unlock()
 		return err
 	}
-	quit, ok := c.quitters[tc.ID]
-	if ok {
-		close(quit)
-		delete(c.quitters, tc.ID)
-	}
-
+	old := c.tcs[tc.ID]
 	c.tcs[tc.ID] = tc
-	if tc.Enable {
-		quit := make(chan struct{})
-		c.quitters[tc.ID] = quit
-		c.wg.Add(1)
-		go func(t *TC, q chan struct{}) {
-			defer c.wg.Done()
-			c.Run(t, q)
-		}(tc, quit)
-	}
+	c.Unlock()
+	c.replaceWorkerLocked(tc)
+	c.releaseOutputs(old, tc)
 	return nil
+}
+
+// releaseOutputs turns off the heater and cooler that old controlled and next
+// no longer does (it is deleted, disabled, not controlling, or moved to other
+// equipment), so they don't stay on with nothing watching them. A restart
+// leaves them alone: a heater keeps its own thermostat while reef-pi is down.
+func (c *Controller) releaseOutputs(old, next *TC) {
+	if old == nil || !old.Control || old.h == nil {
+		return
+	}
+	keep := map[string]bool{}
+	if next != nil && next.Enable && next.Control && next.IsMacro == old.IsMacro {
+		keep[next.Heater], keep[next.Cooler] = true, true
+	}
+	for _, id := range []string{old.Heater, old.Cooler} {
+		if id == "" || keep[id] {
+			continue
+		}
+		if err := old.h.Sub().On(id, false); err != nil {
+			log.Println("ERROR: temperature subsystem: failed to switch off", id, "released by", old.Name, "Error:", err)
+		}
+	}
 }
 
 func (c *Controller) Delete(id string) error {
@@ -151,6 +160,10 @@ func (c *Controller) Delete(id string) error {
 			deleteCalibration = false
 		}
 	}
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	c.workers.Stop(id)
+	c.releaseOutputs(tc, nil)
 	c.Lock()
 	defer c.Unlock()
 
@@ -165,12 +178,6 @@ func (c *Controller) Delete(id string) error {
 	}
 	if err := c.repo.DeleteUsage(id); err != nil {
 		log.Println("ERROR:  temperature subsystem: Failed to delete usage details for sensor:", id)
-	}
-
-	quit, ok := c.quitters[id]
-	if ok {
-		close(quit)
-		delete(c.quitters, id)
 	}
 	delete(c.tcs, id)
 	return nil
@@ -195,6 +202,12 @@ func (c *Controller) IsEquipmentInUse(id string) (bool, error) {
 }
 
 func (c *Controller) Run(t *TC, quit chan struct{}) error {
+	return c.run(t, quit, false)
+}
+
+// run is one controller's loop. A managed loop belongs to c.workers and must
+// not call Update, which would wait for this same loop to exit.
+func (c *Controller) run(t *TC, quit <-chan struct{}, managed bool) error {
 	t.CreateFeed(c.c.Telemetry())
 	if t.Period <= 0 {
 		log.Printf("ERROR: temperature subsystem. Invalid period set for sensor:%s. Expected positive, found:%d\n", t.Name, t.Period)
@@ -219,6 +232,9 @@ func (c *Controller) Run(t *TC, quit chan struct{}) error {
 				}
 				if t.WithinRange(reading) {
 					t.SetEnable(false)
+					if managed {
+						return c.saveOneShotDone(t)
+					}
 					return c.Update(t.ID, t)
 				}
 			}
@@ -226,6 +242,26 @@ func (c *Controller) Run(t *TC, quit chan struct{}) error {
 			return nil
 		}
 	}
+}
+
+// saveOneShotDone records that a managed one-shot loop finished. The loop
+// then returns on its own, so it does not go through Update.
+func (c *Controller) saveOneShotDone(t *TC) error {
+	c.Lock()
+	defer c.Unlock()
+	return c.repo.Update(t.ID, t)
+}
+
+// clone copies the saved settings of a controller, without its runtime state.
+func (t *TC) clone() (*TC, error) {
+	t.Lock()
+	b, err := json.Marshal(t)
+	t.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	n := new(TC)
+	return n, json.Unmarshal(b, n)
 }
 
 func (tc *TC) SetEnable(b bool) {
