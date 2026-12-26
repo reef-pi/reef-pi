@@ -149,22 +149,32 @@ func (jacks *Jacks) Control(id string, values PinValues) error {
 	if err != nil {
 		return err
 	}
+	// Check every pin before writing any, so a bad value leaves all outputs as they were.
+	type write struct {
+		channel hal.PWMChannel
+		value   float64
+	}
+	var writes []write
 	for _, pin := range j.Pins {
 		v, ok := values[pin]
 		if !ok {
 			continue
 		}
+		if !(v >= 0 && v <= 100) { // also rejects NaN
+			return fmt.Errorf("invalid value:%f for pin: %d", v, pin)
+		}
 		channel, err := j.pwmChannel(pin, jacks.drivers)
 		if err != nil {
 			return fmt.Errorf("pin %d on jack %s has no driver: %v", pin, id, err)
 		}
-		if v > 100 || v < 0 {
-			return fmt.Errorf("invalid value:%f for pin: %d", v, pin)
-		}
+		writes = append(writes, write{channel, v})
+	}
+	for _, w := range writes {
+		v := w.value
 		if j.Reverse {
 			v = 100 - v
 		}
-		if err := setPWM(j.Driver, channel.Set, v); err != nil {
+		if err := setPWM(j.Driver, w.channel.Set, v); err != nil {
 			return err
 		}
 	}

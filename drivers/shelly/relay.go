@@ -44,6 +44,7 @@ func (r *Relay) Write(b bool) error {
 	if err != nil {
 		return err
 	}
+	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("http failure. Code:%d", resp.StatusCode)
 	}

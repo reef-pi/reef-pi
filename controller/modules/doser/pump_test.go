@@ -581,3 +581,38 @@ func TestContinuousDeleteAndStopWaitForOutputOff(t *testing.T) {
 		})
 	}
 }
+
+func TestControllerRestartKeepsOneCronEntryPerPump(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	ctrl, err := New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctrl.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	p := Pump{
+		Name: "scheduled",
+		Jack: "missing-jack",
+		Pin:  1,
+		Regiment: DosingRegiment{
+			Enable:   true,
+			Schedule: Schedule{Second: "0", Minute: "0", Hour: "0", Day: "1", Month: "1", Week: "*"},
+		},
+	}
+	if err := ctrl.Create(p); err != nil {
+		t.Fatal(err)
+	}
+	ctrl.Stop()
+	ctrl.Start()
+	ctrl.Stop()
+	ctrl.Start()
+	defer ctrl.Stop()
+	if n := len(ctrl.runner.Entries()); n != 1 {
+		t.Fatalf("pump has %d cron entries after Stop/Start, it would dose %d times per schedule", n, n)
+	}
+}

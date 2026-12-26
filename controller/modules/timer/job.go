@@ -174,7 +174,9 @@ func (c *Controller) deleteFromCron(jobID string) error {
 	defer c.mu.Unlock()
 	id, ok := c.cronIDs[jobID]
 	if !ok {
-		return fmt.Errorf("Cron ID not found for job ID:%s", jobID)
+		// Not scheduled (adding it failed, or the subsystem is stopped):
+		// nothing to remove, and the job must stay editable.
+		return nil
 	}
 	if c.runner != nil {
 		c.runner.Remove(id)

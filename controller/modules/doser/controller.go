@@ -166,6 +166,11 @@ func (c *Controller) stopContinuous(id string) {
 func (c *Controller) addToCron(p Pump) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	// Start runs again after Stop (macro subsystem steps do this), so drop the
+	// old entry first or the pump doses once per Start.
+	if old, ok := c.cronIDs[p.ID]; ok {
+		c.runner.Remove(old)
+	}
 	cronID, err := c.runner.AddJob(
 		p.Regiment.Schedule.CronSpec(),
 		p.Runner(c.c.DM(), c.c.Telemetry(), c.statsMgr),

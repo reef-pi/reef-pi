@@ -18,9 +18,7 @@ func NewShelly1(a string, devMode bool) (hal.DigitalOutputDriver, error) {
 	var getter HTTPGetter
 	if devMode {
 		getter = func(_ string) (*http.Response, error) {
-			resp := new(http.Response)
-			resp.StatusCode = http.StatusOK
-			return resp, nil
+			return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
 		}
 	}
 

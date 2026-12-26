@@ -282,9 +282,6 @@ func probeCalibrator(ms []hal.Measurement) (hal.Calibrator, error) {
 	if len(ms) == 3 {
 		return newThreePointCalibrator(ms)
 	}
-	if len(ms) == 2 && ms[0].Observed == ms[1].Observed {
-		return nil, fmt.Errorf("two-point calibration requires distinct observed values")
-	}
 	return hal.CalibratorFactory(ms)
 }
 
