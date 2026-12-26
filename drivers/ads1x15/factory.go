@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/reef-pi/reef-pi/hal"
@@ -135,9 +136,10 @@ func (f *ads1X15Factory) newDriver(parameters map[string]interface{}, hardwareRe
 	}
 
 	// Create the 4 channels the hardware has
+	mu := &sync.Mutex{}
 	for i, channelAddress := range channelAddresses {
 		gain, _ := parseGain(parameters[channelGains[i]])
-		ch, err := newChannel(bus, address, i, channelAddress, gainOptions[gain], shift, delay)
+		ch, err := newChannel(bus, mu, address, i, channelAddress, gainOptions[gain], shift, delay)
 		if err != nil {
 			return nil, err
 		}
