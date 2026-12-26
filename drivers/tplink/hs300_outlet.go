@@ -53,7 +53,7 @@ func (o *Outlet) On() error {
 	cmd := new(CmdRelayState)
 	cmd.System.RelayState.State = 1
 	cmd.Context.Children = []string{o.id}
-	if _, err := o.command.Execute(cmd, false); err != nil {
+	if err := o.command.setRelay(cmd); err != nil {
 		return err
 	}
 	o.state = true
@@ -63,10 +63,10 @@ func (o *Outlet) Off() error {
 	cmd := new(CmdRelayState)
 	cmd.System.RelayState.State = 0
 	cmd.Context.Children = []string{o.id}
-	if _, err := o.command.Execute(cmd, false); err != nil {
+	if err := o.command.setRelay(cmd); err != nil {
 		return err
 	}
-	o.state = true
+	o.state = false
 	return nil
 }
 func (o *Outlet) Value() (float64, error) {

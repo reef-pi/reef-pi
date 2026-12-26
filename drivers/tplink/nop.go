@@ -1,23 +1,30 @@
 package tplink
 
 import (
+	"encoding/binary"
 	"io"
 	"time"
 )
 
 type nopConn struct {
-	read   bool
+	reply  []byte
 	Buffer []byte
 }
 
 func (c *nopConn) Close() error { return nil }
+
+// Read serves Buffer as one framed, encrypted plug reply, then EOF.
 func (c *nopConn) Read(buf []byte) (int, error) {
-	if c.read {
+	if c.reply == nil {
+		c.reply = binary.BigEndian.AppendUint32(nil, uint32(len(c.Buffer)))
+		c.reply = append(c.reply, autokeyEncrypt(c.Buffer)...)
+	}
+	if len(c.reply) == 0 {
 		return 0, io.EOF
 	}
-	copy(buf, c.Buffer)
-	c.read = true
-	return len(buf), nil
+	n := copy(buf, c.reply)
+	c.reply = c.reply[n:]
+	return n, nil
 }
 func (c *nopConn) SetDeadline(_ time.Time) error { return nil }
 func (c *nopConn) Write(_ []byte) (int, error)   { return 0, nil }

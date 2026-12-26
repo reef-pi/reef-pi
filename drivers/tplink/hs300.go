@@ -63,7 +63,7 @@ func (s *HS300Strip) DigitalOutputPins() []hal.DigitalOutputPin {
 }
 
 func (s *HS300Strip) DigitalOutputPin(i int) (hal.DigitalOutputPin, error) {
-	if i < 0 || i > 5 {
+	if i < 0 || i >= len(s.children) {
 		return nil, fmt.Errorf("invalid pin: %d", i)
 	}
 	return s.children[i], nil
@@ -109,7 +109,7 @@ func (p *HS300Strip) AnalogInputPins() []hal.AnalogInputPin {
 }
 
 func (p *HS300Strip) AnalogInputPin(i int) (hal.AnalogInputPin, error) {
-	if i < 0 || i > 5 {
+	if i < 0 || i >= len(p.children) {
 		return nil, fmt.Errorf("invalid channel number: %d", i)
 	}
 	return p.children[i], nil
