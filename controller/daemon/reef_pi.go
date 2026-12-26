@@ -77,6 +77,10 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 		return nil, fmt.Errorf("initialize auth: %w", err)
 	}
 
+	dm, err := device_manager.New(s, store, tele)
+	if err != nil {
+		return nil, fmt.Errorf("initialize device manager: %w", err)
+	}
 	r = &ReefPi{
 		store:      store,
 		settings:   s,
@@ -85,7 +89,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 		version:    version,
 		a:          auth,
 		errLog:     errLog,
-		dm:         device_manager.New(s, store, tele),
+		dm:         dm,
 		notify:     sdNotify,
 		watchdogTimeout: func() (time.Duration, error) {
 			return sd.SdWatchdogEnabled(false)

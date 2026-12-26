@@ -45,9 +45,9 @@ func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemet
 		bus:          bus,
 		t:            t,
 	}
-	stats, sErr := host.Info()
-	log.Println("Debug: host arch:", stats.KernelArch)
-	if sErr == nil && isPiArch(stats.KernelArch) {
+	arch, err := kernelArch()
+	log.Println("Debug: host arch:", arch, err)
+	if err == nil && isPiArch(arch) {
 		d.isRaspberryPi = true
 	}
 	if s.Capabilities.DevMode {
@@ -55,6 +55,9 @@ func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemet
 	}
 	return d, d.loadAll()
 }
+
+var kernelArch = host.KernelArch
+
 func isPiArch(a string) bool {
 	if strings.HasPrefix(a, "arm") {
 		return true
