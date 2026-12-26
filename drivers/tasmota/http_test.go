@@ -3,8 +3,10 @@ package tasmota
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/hal"
@@ -1212,5 +1214,118 @@ func TestHttpDriver_PWM_ChannelsAreIndependent(t *testing.T) {
 	}
 	if !ch2.LastState() {
 		t.Error("Expected channel 2 to be on")
+	}
+}
+
+// trackedBody records whether the driver closed a response body.
+type trackedBody struct {
+	io.ReadCloser
+	mu     *sync.Mutex
+	closed bool
+}
+
+func (b *trackedBody) Close() error {
+	b.mu.Lock()
+	b.closed = true
+	b.mu.Unlock()
+	return b.ReadCloser.Close()
+}
+
+// bodyTracker wraps every response body so a test can check that each one
+// was closed.
+type bodyTracker struct {
+	next   http.RoundTripper
+	mu     sync.Mutex
+	bodies []*trackedBody
+}
+
+func (bt *bodyTracker) RoundTrip(r *http.Request) (*http.Response, error) {
+	resp, err := bt.next.RoundTrip(r)
+	if err != nil {
+		return nil, err
+	}
+	body := &trackedBody{ReadCloser: resp.Body, mu: &bt.mu}
+	bt.mu.Lock()
+	bt.bodies = append(bt.bodies, body)
+	bt.mu.Unlock()
+	resp.Body = body
+	return resp, nil
+}
+
+func (bt *bodyTracker) counts() (total, open int) {
+	bt.mu.Lock()
+	defer bt.mu.Unlock()
+	for _, b := range bt.bodies {
+		if !b.closed {
+			open++
+		}
+	}
+	return len(bt.bodies), open
+}
+
+// trackBodies installs a bodyTracker as http.DefaultTransport, which the
+// driver's http.Client uses, for the rest of the test.
+func trackBodies(t *testing.T) *bodyTracker {
+	t.Helper()
+	orig := http.DefaultTransport
+	bt := &bodyTracker{next: orig}
+	http.DefaultTransport = bt
+	t.Cleanup(func() { http.DefaultTransport = orig })
+	return bt
+}
+
+func TestHttpDriver_ClosesResponseBodies(t *testing.T) {
+	pin := func(d hal.Driver) hal.DigitalOutputPin { return d.(hal.DigitalOutputDriver).DigitalOutputPins()[0] }
+	channel := func(d hal.Driver) hal.PWMChannel { return d.(hal.PWMDriver).PWMChannels()[0] }
+
+	calls := []struct {
+		name string
+		call func(d hal.Driver)
+	}{
+		{"pin Write", func(d hal.Driver) { _ = pin(d).Write(true) }},
+		{"pin LastState", func(d hal.Driver) { pin(d).LastState() }},
+		{"channel Set", func(d hal.Driver) { _ = channel(d).Set(50) }},
+		{"channel Write", func(d hal.Driver) { _ = channel(d).Write(true) }},
+		{"channel LastState", func(d hal.Driver) { channel(d).LastState() }},
+	}
+	responses := []struct {
+		name   string
+		status int
+		body   string
+	}{
+		{"ok", http.StatusOK, `{"POWER1":"ON"}`},
+		{"http error", http.StatusInternalServerError, "Error"},
+		{"invalid json", http.StatusOK, "{invalid json"},
+	}
+
+	for _, c := range calls {
+		for _, r := range responses {
+			t.Run(c.name+"/"+r.name, func(t *testing.T) {
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					w.WriteHeader(r.status)
+					w.Write([]byte(r.body))
+				}))
+				defer server.Close()
+
+				d, err := HttpDriverFactory().NewDriver(map[string]interface{}{
+					"Address": server.URL[7:],
+					"Output":  "1",
+				}, nil)
+				if err != nil {
+					t.Fatal("Failed to create driver:", err)
+				}
+				bt := trackBodies(t)
+
+				c.call(d)
+
+				total, open := bt.counts()
+				if total != 1 {
+					t.Fatalf("Expected 1 response, got %d", total)
+				}
+				if open != 0 {
+					t.Error("Response body was not closed")
+				}
+			})
+		}
 	}
 }
