@@ -1,4 +1,4 @@
-import EntryForm, { mapEntryPropsToValues, submitEntryForm } from './entry_form'
+import EntryForm, { entryPayload, mapEntryPropsToValues, submitEntryForm } from './entry_form'
 
 describe('<EntryForm />', () => {
   afterEach(() => {
@@ -37,11 +37,19 @@ describe('<EntryForm />', () => {
     })
   })
 
-  it('submits mapped values to the caller', () => {
+  it('submits a number and an RFC 3339 time to the caller', () => {
     const onSubmit = jest.fn()
     const data = { value: '7.4', comment: 'after water change', timestamp: 'Jan-01-10:00, 2024' }
 
     submitEntryForm(data, { onSubmit })
-    expect(onSubmit).toHaveBeenCalledWith(data)
+    expect(onSubmit).toHaveBeenCalledWith({
+      value: 7.4,
+      comment: 'after water change',
+      timestamp: new Date(2024, 0, 1, 10, 0).toISOString()
+    })
+  })
+
+  it('leaves the time out when the form time cannot be read', () => {
+    expect(entryPayload({ value: '8', timestamp: 'later' })).toEqual({ value: 8, comment: '' })
   })
 })

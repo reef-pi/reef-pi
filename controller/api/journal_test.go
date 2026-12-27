@@ -64,8 +64,12 @@ func TestRecordJournalEntryKeepsRequestTimestamp(t *testing.T) {
 	if len(entries) != 1 {
 		t.Fatalf("expected one entry, got %#v", entries)
 	}
-	if got := time.Time(entries[0].Timestamp); !got.Equal(measured) {
+	got := time.Time(entries[0].Timestamp)
+	if !got.Equal(measured) {
 		t.Fatalf("expected entry at %v, got %v", measured, got)
+	}
+	if got.Location() != time.Local {
+		t.Fatalf("expected entry in the controller's time zone, got %v", got.Location())
 	}
 	if entries[0].Value != 8.4 || entries[0].Comment != comment {
 		t.Fatalf("unexpected entry: %#v", entries[0])

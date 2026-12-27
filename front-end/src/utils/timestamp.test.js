@@ -1,4 +1,4 @@
-import { ParseTimestamp, filterToday, formatChartTime, timestampToEpoch } from './timestamp'
+import { ParseTimestamp, filterToday, formatChartTime, teleTimeToISO, timestampToEpoch } from './timestamp'
 
 describe('ParseTimestamp', () => {
   it('parses timestamp string into a Date', () => {
@@ -76,5 +76,19 @@ describe('filterToday', () => {
 
     const readings = [{ time: ts1 }, { time: ts2 }]
     expect(filterToday(readings)).toHaveLength(2)
+  })
+})
+
+describe('teleTimeToISO', () => {
+  it('turns a form time in the browser time zone into RFC 3339', () => {
+    expect(teleTimeToISO('Dec-26-10:05, 2026')).toBe(new Date(2026, 11, 26, 10, 5).toISOString())
+  })
+
+  it('returns null for text that is not a form time', () => {
+    expect(teleTimeToISO('not a date')).toBeNull()
+    expect(teleTimeToISO('Foo-26-10:05, 2026')).toBeNull()
+    expect(teleTimeToISO('Feb-31-10:00, 2024')).toBeNull()
+    expect(teleTimeToISO('Dec-26-25:00, 2026')).toBeNull()
+    expect(teleTimeToISO(undefined)).toBeNull()
   })
 })
