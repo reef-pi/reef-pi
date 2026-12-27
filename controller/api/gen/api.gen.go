@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	BearerAuthScopes  bearerAuthContextKey  = "bearerAuth.Scopes"
 	SessionAuthScopes sessionAuthContextKey = "sessionAuth.Scopes"
 )
 
@@ -337,6 +338,9 @@ type UsageStats struct {
 	Current    *[]interface{} `json:"current,omitempty"`
 	Historical *[]interface{} `json:"historical,omitempty"`
 }
+
+// bearerAuthContextKey is the context key for bearerAuth security scheme
+type bearerAuthContextKey string
 
 // sessionAuthContextKey is the context key for sessionAuth security scheme
 type sessionAuthContextKey string
@@ -1523,6 +1527,8 @@ func (siw *ServerInterfaceWrapper) SystemPoweroff(w http.ResponseWriter, r *http
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1542,6 +1548,8 @@ func (siw *ServerInterfaceWrapper) SystemReboot(w http.ResponseWriter, r *http.R
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1563,6 +1571,8 @@ func (siw *ServerInterfaceWrapper) SystemReload(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1582,6 +1592,8 @@ func (siw *ServerInterfaceWrapper) SystemUpgrade(w http.ResponseWriter, r *http.
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1603,6 +1615,8 @@ func (siw *ServerInterfaceWrapper) ListAnalogInputs(w http.ResponseWriter, r *ht
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1622,6 +1636,8 @@ func (siw *ServerInterfaceWrapper) CreateAnalogInput(w http.ResponseWriter, r *h
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1655,6 +1671,8 @@ func (siw *ServerInterfaceWrapper) DeleteAnalogInput(w http.ResponseWriter, r *h
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1686,6 +1704,8 @@ func (siw *ServerInterfaceWrapper) GetAnalogInput(w http.ResponseWriter, r *http
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1719,6 +1739,8 @@ func (siw *ServerInterfaceWrapper) UpdateAnalogInput(w http.ResponseWriter, r *h
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1751,6 +1773,8 @@ func (siw *ServerInterfaceWrapper) ReadAnalogInput(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1771,6 +1795,8 @@ func (siw *ServerInterfaceWrapper) ListATOs(w http.ResponseWriter, r *http.Reque
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1790,6 +1816,8 @@ func (siw *ServerInterfaceWrapper) CreateATO(w http.ResponseWriter, r *http.Requ
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1823,6 +1851,8 @@ func (siw *ServerInterfaceWrapper) DeleteATO(w http.ResponseWriter, r *http.Requ
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1854,6 +1884,8 @@ func (siw *ServerInterfaceWrapper) GetATO(w http.ResponseWriter, r *http.Request
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1887,6 +1919,8 @@ func (siw *ServerInterfaceWrapper) UpdateATO(w http.ResponseWriter, r *http.Requ
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1918,6 +1952,8 @@ func (siw *ServerInterfaceWrapper) ResetATO(w http.ResponseWriter, r *http.Reque
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1951,6 +1987,8 @@ func (siw *ServerInterfaceWrapper) GetATOUsage(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1970,6 +2008,8 @@ func (siw *ServerInterfaceWrapper) GetCameraConfig(w http.ResponseWriter, r *htt
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -1991,6 +2031,8 @@ func (siw *ServerInterfaceWrapper) UpdateCameraConfig(w http.ResponseWriter, r *
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2010,6 +2052,8 @@ func (siw *ServerInterfaceWrapper) GetCameraLatest(w http.ResponseWriter, r *htt
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2031,6 +2075,8 @@ func (siw *ServerInterfaceWrapper) ListCameraImages(w http.ResponseWriter, r *ht
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2050,6 +2096,8 @@ func (siw *ServerInterfaceWrapper) CameraShoot(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2071,6 +2119,8 @@ func (siw *ServerInterfaceWrapper) GetDisplayState(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2090,6 +2140,8 @@ func (siw *ServerInterfaceWrapper) SetDisplayBrightness(w http.ResponseWriter, r
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2111,6 +2163,8 @@ func (siw *ServerInterfaceWrapper) DisableDisplay(w http.ResponseWriter, r *http
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2130,6 +2184,8 @@ func (siw *ServerInterfaceWrapper) EnableDisplay(w http.ResponseWriter, r *http.
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2151,6 +2207,8 @@ func (siw *ServerInterfaceWrapper) ListDoserPumps(w http.ResponseWriter, r *http
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2170,6 +2228,8 @@ func (siw *ServerInterfaceWrapper) CreateDoserPump(w http.ResponseWriter, r *htt
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2203,6 +2263,8 @@ func (siw *ServerInterfaceWrapper) DeleteDoserPump(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2234,6 +2296,8 @@ func (siw *ServerInterfaceWrapper) GetDoserPump(w http.ResponseWriter, r *http.R
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2267,6 +2331,8 @@ func (siw *ServerInterfaceWrapper) UpdateDoserPump(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2298,6 +2364,8 @@ func (siw *ServerInterfaceWrapper) CalibrateDoserPump(w http.ResponseWriter, r *
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2331,6 +2399,8 @@ func (siw *ServerInterfaceWrapper) SaveDoserPumpCalibration(w http.ResponseWrite
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2362,6 +2432,8 @@ func (siw *ServerInterfaceWrapper) ScheduleDoserPump(w http.ResponseWriter, r *h
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2395,6 +2467,8 @@ func (siw *ServerInterfaceWrapper) GetDoserPumpUsage(w http.ResponseWriter, r *h
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2414,6 +2488,8 @@ func (siw *ServerInterfaceWrapper) ListDrivers(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2435,6 +2511,8 @@ func (siw *ServerInterfaceWrapper) CreateDriver(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2455,6 +2533,8 @@ func (siw *ServerInterfaceWrapper) ListDriverOptions(w http.ResponseWriter, r *h
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2474,6 +2554,8 @@ func (siw *ServerInterfaceWrapper) ValidateDriver(w http.ResponseWriter, r *http
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2507,6 +2589,8 @@ func (siw *ServerInterfaceWrapper) DeleteDriver(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2538,6 +2622,8 @@ func (siw *ServerInterfaceWrapper) GetDriver(w http.ResponseWriter, r *http.Requ
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2571,6 +2657,8 @@ func (siw *ServerInterfaceWrapper) UpdateDriver(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2591,6 +2679,8 @@ func (siw *ServerInterfaceWrapper) ListEquipment(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2610,6 +2700,8 @@ func (siw *ServerInterfaceWrapper) CreateEquipment(w http.ResponseWriter, r *htt
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2643,6 +2735,8 @@ func (siw *ServerInterfaceWrapper) DeleteEquipment(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2674,6 +2768,8 @@ func (siw *ServerInterfaceWrapper) GetEquipment(w http.ResponseWriter, r *http.R
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2707,6 +2803,8 @@ func (siw *ServerInterfaceWrapper) UpdateEquipment(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2739,6 +2837,8 @@ func (siw *ServerInterfaceWrapper) ControlEquipment(w http.ResponseWriter, r *ht
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2759,6 +2859,8 @@ func (siw *ServerInterfaceWrapper) ListInlets(w http.ResponseWriter, r *http.Req
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2778,6 +2880,8 @@ func (siw *ServerInterfaceWrapper) CreateInlet(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2811,6 +2915,8 @@ func (siw *ServerInterfaceWrapper) DeleteInlet(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2842,6 +2948,8 @@ func (siw *ServerInterfaceWrapper) GetInlet(w http.ResponseWriter, r *http.Reque
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2875,6 +2983,8 @@ func (siw *ServerInterfaceWrapper) UpdateInlet(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2907,6 +3017,8 @@ func (siw *ServerInterfaceWrapper) ReadInlet(w http.ResponseWriter, r *http.Requ
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2927,6 +3039,8 @@ func (siw *ServerInterfaceWrapper) ListJacks(w http.ResponseWriter, r *http.Requ
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2946,6 +3060,8 @@ func (siw *ServerInterfaceWrapper) CreateJack(w http.ResponseWriter, r *http.Req
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -2979,6 +3095,8 @@ func (siw *ServerInterfaceWrapper) DeleteJack(w http.ResponseWriter, r *http.Req
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3010,6 +3128,8 @@ func (siw *ServerInterfaceWrapper) GetJack(w http.ResponseWriter, r *http.Reques
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3043,6 +3163,8 @@ func (siw *ServerInterfaceWrapper) UpdateJack(w http.ResponseWriter, r *http.Req
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3075,6 +3197,8 @@ func (siw *ServerInterfaceWrapper) ControlJack(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3095,6 +3219,8 @@ func (siw *ServerInterfaceWrapper) ListJournalParameters(w http.ResponseWriter, 
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3114,6 +3240,8 @@ func (siw *ServerInterfaceWrapper) CreateJournalParameter(w http.ResponseWriter,
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3147,6 +3275,8 @@ func (siw *ServerInterfaceWrapper) DeleteJournalParameter(w http.ResponseWriter,
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3178,6 +3308,8 @@ func (siw *ServerInterfaceWrapper) GetJournalParameter(w http.ResponseWriter, r 
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3211,6 +3343,8 @@ func (siw *ServerInterfaceWrapper) UpdateJournalParameter(w http.ResponseWriter,
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3242,6 +3376,8 @@ func (siw *ServerInterfaceWrapper) RecordJournalEntry(w http.ResponseWriter, r *
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3275,6 +3411,8 @@ func (siw *ServerInterfaceWrapper) GetJournalUsage(w http.ResponseWriter, r *htt
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3295,6 +3433,8 @@ func (siw *ServerInterfaceWrapper) ListLights(w http.ResponseWriter, r *http.Req
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3314,6 +3454,8 @@ func (siw *ServerInterfaceWrapper) CreateLight(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3347,6 +3489,8 @@ func (siw *ServerInterfaceWrapper) DeleteLight(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3378,6 +3522,8 @@ func (siw *ServerInterfaceWrapper) GetLight(w http.ResponseWriter, r *http.Reque
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3411,6 +3557,8 @@ func (siw *ServerInterfaceWrapper) UpdateLight(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3443,6 +3591,8 @@ func (siw *ServerInterfaceWrapper) GetLightUsage(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3463,6 +3613,8 @@ func (siw *ServerInterfaceWrapper) ListMacros(w http.ResponseWriter, r *http.Req
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3482,6 +3634,8 @@ func (siw *ServerInterfaceWrapper) CreateMacro(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3515,6 +3669,8 @@ func (siw *ServerInterfaceWrapper) DeleteMacro(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3546,6 +3702,8 @@ func (siw *ServerInterfaceWrapper) GetMacro(w http.ResponseWriter, r *http.Reque
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3579,6 +3737,8 @@ func (siw *ServerInterfaceWrapper) UpdateMacro(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3610,6 +3770,8 @@ func (siw *ServerInterfaceWrapper) RevertMacro(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3643,6 +3805,8 @@ func (siw *ServerInterfaceWrapper) RunMacro(w http.ResponseWriter, r *http.Reque
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3663,6 +3827,8 @@ func (siw *ServerInterfaceWrapper) ListOutlets(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3682,6 +3848,8 @@ func (siw *ServerInterfaceWrapper) CreateOutlet(w http.ResponseWriter, r *http.R
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3715,6 +3883,8 @@ func (siw *ServerInterfaceWrapper) DeleteOutlet(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3746,6 +3916,8 @@ func (siw *ServerInterfaceWrapper) GetOutlet(w http.ResponseWriter, r *http.Requ
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3779,6 +3951,8 @@ func (siw *ServerInterfaceWrapper) UpdateOutlet(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3799,6 +3973,8 @@ func (siw *ServerInterfaceWrapper) ListPhProbes(w http.ResponseWriter, r *http.R
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3818,6 +3994,8 @@ func (siw *ServerInterfaceWrapper) CreatePhProbe(w http.ResponseWriter, r *http.
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3851,6 +4029,8 @@ func (siw *ServerInterfaceWrapper) DeletePhProbe(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3882,6 +4062,8 @@ func (siw *ServerInterfaceWrapper) GetPhProbe(w http.ResponseWriter, r *http.Req
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3915,6 +4097,8 @@ func (siw *ServerInterfaceWrapper) UpdatePhProbe(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3946,6 +4130,8 @@ func (siw *ServerInterfaceWrapper) CalibratePhProbe(w http.ResponseWriter, r *ht
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -3979,6 +4165,8 @@ func (siw *ServerInterfaceWrapper) CalibratePhProbePoint(w http.ResponseWriter, 
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4010,6 +4198,8 @@ func (siw *ServerInterfaceWrapper) ReadPhProbe(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4043,6 +4233,8 @@ func (siw *ServerInterfaceWrapper) GetPhReadings(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4062,6 +4254,8 @@ func (siw *ServerInterfaceWrapper) ListTemperatureControllers(w http.ResponseWri
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4083,6 +4277,8 @@ func (siw *ServerInterfaceWrapper) CreateTemperatureController(w http.ResponseWr
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4102,6 +4298,8 @@ func (siw *ServerInterfaceWrapper) ListTemperatureSensors(w http.ResponseWriter,
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4135,6 +4333,8 @@ func (siw *ServerInterfaceWrapper) DeleteTemperatureController(w http.ResponseWr
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4166,6 +4366,8 @@ func (siw *ServerInterfaceWrapper) GetTemperatureController(w http.ResponseWrite
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4199,6 +4401,8 @@ func (siw *ServerInterfaceWrapper) UpdateTemperatureController(w http.ResponseWr
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4230,6 +4434,8 @@ func (siw *ServerInterfaceWrapper) CalibrateTemperatureSensor(w http.ResponseWri
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4263,6 +4469,8 @@ func (siw *ServerInterfaceWrapper) GetCurrentTemperature(w http.ResponseWriter, 
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4294,6 +4502,8 @@ func (siw *ServerInterfaceWrapper) ReadTemperatureSensor(w http.ResponseWriter, 
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4327,6 +4537,8 @@ func (siw *ServerInterfaceWrapper) GetTemperatureUsage(w http.ResponseWriter, r 
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4347,6 +4559,8 @@ func (siw *ServerInterfaceWrapper) ListTimerJobs(w http.ResponseWriter, r *http.
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4366,6 +4580,8 @@ func (siw *ServerInterfaceWrapper) CreateTimerJob(w http.ResponseWriter, r *http
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -4399,6 +4615,8 @@ func (siw *ServerInterfaceWrapper) DeleteTimerJob(w http.ResponseWriter, r *http
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4431,6 +4649,8 @@ func (siw *ServerInterfaceWrapper) GetTimerJob(w http.ResponseWriter, r *http.Re
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
 
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
 	r = r.WithContext(ctx)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4462,6 +4682,8 @@ func (siw *ServerInterfaceWrapper) UpdateTimerJob(w http.ResponseWriter, r *http
 	ctx := r.Context()
 
 	ctx = context.WithValue(ctx, SessionAuthScopes, []string{})
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
 
 	r = r.WithContext(ctx)
 
@@ -13623,102 +13845,104 @@ func (sh *strictHandler) UpdateTimerJob(w http.ResponseWriter, r *http.Request, 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"qJCYhioVzXgcHAfz4OH64f8DAAD//w==",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -165,6 +165,7 @@ configuration:admin:db_import_pending,Importando base de datos…
 configuration:admin:db_import_pending_button,Importando…
 configuration:admin:db_import_success,Solicitud de importación de base de datos realizada
 configuration:admin:db_import_title,¿Reemplazar la base de datos actual?
+configuration:admin:db_import_tokens_warn,"Las credenciales y los tokens de API se restauran tal como estaban en la copia, incluidos los tokens revocados desde entonces."
 configuration:admin:install,Instalar
 configuration:admin:poweroff,Apagar
 configuration:admin:poweroff_description,Apague el equipo. Puede ser necesario acceso físico para volver a encenderlo.
@@ -203,8 +204,27 @@ configuration:admin:upgrade_success,Instalación de reef-pi solicitada
 configuration:admin:upgrade_title,¿Instalar reef-pi {{version}}?
 configuration:admin:version,Versión
 configuration:authentication:credentials,Credenciales
+configuration:authentication:credentials_tokens_warn,"Cambiar la contraseña no revoca los tokens de API. Revoca cualquier token que pueda estar comprometido."
 configuration:authentication:error_pass,Proporcione una contraseña
 configuration:authentication:error_user,Proporcione un nombre de usuario
+configuration:authentication:tokens,Tokens de API
+configuration:authentication:tokens_copied,Copiado
+configuration:authentication:tokens_copy,Copiar
+configuration:authentication:tokens_create,Crear token
+configuration:authentication:tokens_created_at,Creado {{date}}
+configuration:authentication:tokens_created_title,Token {{name}} creado
+configuration:authentication:tokens_created_warn,Solo se muestra una vez. Cópialo ahora.
+configuration:authentication:tokens_done,Hecho
+configuration:authentication:tokens_empty,No hay tokens de API
+configuration:authentication:tokens_error_name,Proporcione un nombre de hasta 64 caracteres
+configuration:authentication:tokens_help,"Los scripts y Home Assistant pueden llamar a la API sin iniciar sesión enviando la cabecera Authorization: Bearer <token>. Solo una sesión iniciada puede gestionar tokens, cambiar las credenciales, los ajustes, la telemetría, los drivers o la configuración de la cámara, o usar las acciones de Admin."
+configuration:authentication:tokens_last_used,Último uso {{date}}
+configuration:authentication:tokens_name,Nombre del token
+configuration:authentication:tokens_never_used,Nunca usado
+configuration:authentication:tokens_revoke,Revocar
+configuration:authentication:tokens_revoke_title,¿Revocar el token de API {{name}}?
+configuration:authentication:tokens_revoke_warn,Esta acción revocará el token de API {{name}}. Los clientes que lo usan pierden el acceso al momento.
+configuration:authentication:tokens_value,Token de API
 configuration:changes_saved,Cambios guardados
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,
