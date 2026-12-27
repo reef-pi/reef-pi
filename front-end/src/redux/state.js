@@ -30,6 +30,7 @@ export const createInitialState = () => ({
     pprof: false,
     prometheus: false,
     cors: false,
+    mdns: true,
     rpi_pwm_freq: 100,
     i2c_bus: 1
   },

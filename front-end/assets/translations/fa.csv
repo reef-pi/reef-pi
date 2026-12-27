@@ -267,6 +267,7 @@ configuration:settings:interface,
 configuration:settings:max_cpu,
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)
 configuration:settings:max_memory,
+configuration:settings:mdns,اعلام در شبکه محلی (mDNS)
 configuration:settings:name,
 configuration:settings:network_address_format,Address must be in host:port format (e.g. 0.0.0.0:80)
 configuration:settings:network_address_required,

@@ -22,6 +22,10 @@ type Settings struct {
 	I2CBus     int  `json:"i2c_bus"`
 	Prometheus bool `json:"prometheus"`
 	CORS       bool `json:"cors"`
+	// MDNS announces reef-pi on the local network through avahi, so clients
+	// such as Home Assistant can find it. Settings saved before it existed
+	// load with it on.
+	MDNS bool `json:"mdns"`
 }
 
 func (s Settings) Validate() error {
@@ -38,6 +42,7 @@ var DefaultSettings = Settings{
 	Capabilities: DefaultCapabilities,
 	RPI_PWMFreq:  100,
 	I2CBus:       1,
+	MDNS:         true,
 	HealthCheck: HealthCheckNotify{
 		MaxMemory: 500,
 		MaxCPU:    2,

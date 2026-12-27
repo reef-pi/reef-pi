@@ -24,6 +24,7 @@ const SettingsSchema = Yup.object().shape({
   https: Yup.bool(),
   pprof: Yup.bool(),
   prometheus: Yup.bool(),
+  mdns: Yup.bool(),
   rpi_pwm_freq: Yup.number()
     .required(i18n.t('validation:number_required'))
     .integer(i18n.t('validation:number_required'))

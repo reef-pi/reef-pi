@@ -37,6 +37,10 @@ type ReefPi struct {
 	notify          notifyFunc
 	watchdogTimeout func() (time.Duration, error)
 	watchdog        *systemdWatchdog
+	mdns            *mdnsPublisher
+	// mdnsConnect reaches the mDNS responder; nil means avahi. Tests
+	// replace it.
+	mdnsConnect func() (mdnsResponder, error)
 }
 
 func New(version, database string) (*ReefPi, error) {
@@ -123,6 +127,9 @@ func (r *ReefPi) Start() error {
 
 func (r *ReefPi) Stop() error {
 	r.notifyStopping()
+	// Withdraw the network announcement before the server goes away, so
+	// clients stop being pointed at it.
+	mdnsErr := r.stopMDNS()
 	// Stop taking requests before subsystems and the store go away, so no
 	// handler runs against a closed database.
 	serverErr := r.shutdownAPIServer()
@@ -134,7 +141,7 @@ func (r *ReefPi) Stop() error {
 	dmError := r.dm.Close()
 	log.Println("reef-pi is shutting down")
 	storeError := r.store.Close()
-	return errors.Join(serverErr, shutdownErr, dmError, storeError)
+	return errors.Join(mdnsErr, serverErr, shutdownErr, dmError, storeError)
 }
 
 func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {

@@ -40,6 +40,27 @@ underscores). State is sampled once per second and published initially and
 whenever it changes. ATO controllers continue publishing their existing
 `{prefix}/ato_<ato-name>_state` topic for compatibility.
 
+## mDNS discovery
+
+reef-pi announces itself on the local network through avahi-daemon, so
+clients such as Home Assistant can find it without its IP address. It
+publishes the `_reef-pi._tcp` service, and `_http._tcp` (or `_https._tcp`
+with HTTPS on), under the controller's name, on the API server's port, with
+these TXT records:
+
+| Key | Value |
+|---|---|
+| `path` | `/` |
+| `https` | `1` with HTTPS on, otherwise `0` |
+| `version` | reef-pi version |
+| `id` | stable id of the controller, derived from `/etc/machine-id` without revealing it |
+
+If another device already uses the name, avahi picks another one, such as
+`reef-pi #2`. Nothing is announced when the API server listens on loopback
+only, or when avahi-daemon is not running; turn it off with *Announce on the
+local network (mDNS)* in Settings. Check it with
+`avahi-browse --resolve --terminate _reef-pi._tcp`.
+
 ## Author
  -[Ranjib Dey](https://ranjib.github.io/)
 

@@ -100,3 +100,30 @@ func TestInitializeSettingsPersistsDevModeDefaults(t *testing.T) {
 		t.Errorf("expected persisted dev mode address, got %q", loaded.Address)
 	}
 }
+
+func TestSettingsRepositoryLoadsMDNSOnForOlderSettings(t *testing.T) {
+	store := testSettingsStore(t)
+	if err := store.CreateBucket(Bucket); err != nil {
+		t.Fatal(err)
+	}
+	// Settings saved before the mdns field existed.
+	if err := store.RawUpdate(Bucket, settingsKey, []byte(`{"name":"old","address":"0.0.0.0:80"}`)); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := newSettingsRepository(store).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !loaded.MDNS {
+		t.Error("expected mdns on for settings saved without the field")
+	}
+
+	off := loaded
+	off.MDNS = false
+	if err := newSettingsRepository(store).Update(off); err != nil {
+		t.Fatal(err)
+	}
+	if loaded, _ = newSettingsRepository(store).Load(); loaded.MDNS {
+		t.Error("expected mdns to stay off once turned off")
+	}
+}

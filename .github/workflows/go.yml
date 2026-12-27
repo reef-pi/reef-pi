@@ -66,3 +66,13 @@ jobs:
           go-version: '1.26.x'
           check-latest: true
       - run: make race
+
+  avahi:
+    name: Avahi Integration
+    runs-on: ubuntu-latest
+    # The tests restart avahi-daemon and change its host name, which needs
+    # root and must not touch the runner's own avahi.
+    container: golang:1.26
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/avahi-integration.sh

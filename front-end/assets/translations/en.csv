@@ -267,6 +267,7 @@ configuration:settings:interface,Interface
 configuration:settings:max_cpu,Max CPU
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)
 configuration:settings:max_memory,Max memory
+configuration:settings:mdns,Announce on the local network (mDNS)
 configuration:settings:name,Name
 configuration:settings:network_address_format,Address must be in host:port format (e.g. 0.0.0.0:80)
 configuration:settings:network_address_required,Network address is required

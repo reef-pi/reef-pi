@@ -85,11 +85,11 @@ PI_DEB_ARCH ?= armhf
 
 .PHONY: pi_deb
 pi_deb: common_deb
-	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service --deb-recommends avahi-daemon -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb
 x86_deb: common_deb
-	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service --deb-recommends avahi-daemon -C dist  -p reef-pi-$(VERSION).deb .
 
 # Internal helper: populate dist/ from a pre-built ui/ and bin/reef-pi. Called by
 # common_deb (via prerequisites) and pi_deb_prebuilt/x86_deb_prebuilt.
@@ -103,11 +103,11 @@ _dist_layout:
 
 .PHONY: pi_deb_prebuilt
 pi_deb_prebuilt: _dist_layout
-	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a $(PI_DEB_ARCH) -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service --deb-recommends avahi-daemon -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: x86_deb_prebuilt
 x86_deb_prebuilt: _dist_layout
-	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service -C dist  -p reef-pi-$(VERSION).deb .
+	bundle exec fpm -t deb -s dir -a amd64 -n reef-pi -v $(VERSION) -m ranjib@linux.com --deb-systemd build/reef-pi.service --deb-recommends avahi-daemon -C dist  -p reef-pi-$(VERSION).deb .
 
 .PHONY: clean
 clean:

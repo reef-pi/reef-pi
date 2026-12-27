@@ -35,6 +35,7 @@ func (r *ReefPi) API() error {
 		return err
 	}
 	r.server = srv
+	r.startMDNS()
 	return nil
 }
 
