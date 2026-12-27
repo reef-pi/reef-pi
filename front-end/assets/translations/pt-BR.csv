@@ -313,6 +313,7 @@ dashboard:setup_temperature_description,Adicionar um sensor de temperatura para 
 doser:actions,Ações para {{name}}
 doser:add_pump,Adicionar bomba de dosagem
 doser:calibrate,calibrar
+doser:calibrate_requires_off,Desligue a bomba para calibrar
 doser:calibration:current_rate,
 doser:calibration:dispensing,Dosando {{volume}} mL. Verifique o cilindro quando a bomba parar.
 doser:calibration:duration_help,"Tempo de funcionamento da bomba, em segundos"

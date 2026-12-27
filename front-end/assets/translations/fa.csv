@@ -313,6 +313,7 @@ dashboard:setup_temperature_description,یک پروب دما برای خوانش
 doser:actions,عملیات برای {{name}}
 doser:add_pump,افزودن پمپ دوزینگ
 doser:calibrate,
+doser:calibrate_requires_off,برای کالیبراسیون، پمپ را خاموش کنید
 doser:calibration:current_rate,
 doser:calibration:dispensing,در حال دوزینگ {{volume}} mL. پس از توقف پمپ، استوانه را بررسی کنید.
 doser:calibration:duration_help,مدت زمان کارکرد پمپ، به ثانیه

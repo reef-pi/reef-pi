@@ -313,6 +313,7 @@ dashboard:setup_temperature_description,Añade un sensor de temperatura para lec
 doser:actions,Acciones para {{name}}
 doser:add_pump,Añadir bomba de dosificación
 doser:calibrate,
+doser:calibrate_requires_off,Apaga la bomba para calibrarla
 doser:calibration:current_rate,
 doser:calibration:dispensing,Dosificando {{volume}} mL. Comprueba el cilindro cuando la bomba se detenga.
 doser:calibration:duration_help,"Duración de funcionamiento de la bomba, en segundos"

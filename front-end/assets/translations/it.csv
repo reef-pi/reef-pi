@@ -313,6 +313,7 @@ dashboard:setup_temperature_description,Aggiungi una sonda di temperatura per le
 doser:actions,Azioni per {{name}}
 doser:add_pump,Aggiungi pompa dosatrice
 doser:calibrate,
+doser:calibrate_requires_off,Spegni la pompa per calibrarla
 doser:calibration:current_rate,
 doser:calibration:dispensing,Erogazione di {{volume}} mL. Controlla il cilindro quando la pompa si ferma.
 doser:calibration:duration_help,"Durata di funzionamento della pompa, in secondi"

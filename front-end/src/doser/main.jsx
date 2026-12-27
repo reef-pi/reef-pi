@@ -45,6 +45,33 @@ function DoserPrimitives ({ doser, usage }) {
   )
 }
 
+// Calibration needs the pump off, or a scheduled dose could run during the measurement (#3322).
+// Say so next to the action, as the pH page does, instead of only inside the dialog.
+export function CalibrateAction ({ doser, onCalibrate }) {
+  const enabled = Boolean(doser.regiment && doser.regiment.enable)
+  const hintId = 'doser-calibrate-hint-' + doser.id
+  return (
+    <span className='doser-calibrate-action'>
+      <Button
+        type='button'
+        name={'calibrate-doser-' + doser.id}
+        data-testid={'smoke-doser-calibrate-' + doser.id}
+        disabled={enabled}
+        aria-describedby={enabled ? hintId : undefined}
+        variant='secondary'
+        onClick={e => onCalibrate(e, doser)}
+      >
+        {i18n.t('doser:calibrate')}
+      </Button>
+      {enabled && (
+        <span id={hintId} className='doser-calibrate-action__hint'>
+          {i18n.t('doser:calibrate_requires_off', { defaultValue: 'Turn the pump off to calibrate' })}
+        </span>
+      )}
+    </span>
+  )
+}
+
 export class RawDoser extends React.Component {
   constructor (props) {
     super(props)
@@ -76,17 +103,7 @@ export class RawDoser extends React.Component {
     return (
       this.props.dosers.slice().sort((a, b) => SortByName(a, b))
         .map(doser => {
-          const calibrationButton = (
-            <Button
-              type='button'
-              name={'calibrate-doser-' + doser.id}
-              data-testid={'smoke-doser-calibrate-' + doser.id}
-              variant='secondary'
-              onClick={(e) => this.calibrateDoser(e, doser)}
-            >
-              {i18n.t('doser:calibrate')}
-            </Button>
-          )
+          const calibrationButton = <CalibrateAction doser={doser} onCalibrate={(e, d) => this.calibrateDoser(e, d)} />
           const handleTState = () => {
             doser.regiment.enable = !doser.regiment.enable
             this.props.update(doser.id, doser)
