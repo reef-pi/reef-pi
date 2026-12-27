@@ -5,7 +5,7 @@ A small, disciplined aquarium controller system. Single green brand. Manrope on 
 ## Quick orientation
 
 - **Tokens:** `colors_and_type.css` (CSS custom properties, `--reefpi-*`)
-- **Brand:** `assets/reef-pi-wordmark.svg`, `assets/reef-pi-mark.svg` (inferred)
+- **Brand:** `assets/reef-pi-wordmark.svg`, `assets/reef-pi-mark.svg` (Tide Tile logomark), `assets/reef-pi-mark-small.svg` (≤48px)
 - **Previews:** `preview/*.html` — one self-contained card per token/component
 - **Live app kit:** `ui_kits/reef-pi-app/` — runnable sign-in → dashboard → equipment flow
 
@@ -20,9 +20,12 @@ A small, disciplined aquarium controller system. Single green brand. Manrope on 
 7. **Copy is impersonal and object-first.** `Heater Threshold`, `Delete Skimmer ?`, `Oops! Invalid Credentials`. No "we", rarely "you".
 8. **No emoji in UI.** Font Awesome 6 for icons, matching the marketing site.
 
+## Logomark
+
+- **Tide Tile** (`assets/reef-pi-mark.svg`): paper tile `#FAFAF7`, waterline and π dot in `#1F8A5B` (tokens `--reefpi-logo-paper` / `--reefpi-logo-ink`, the same in every theme). Shared with the iOS app icon and reef-pi.github.io. In the app use `ui_kits/reef-pi-app/shell/BrandMark.jsx`; at 48px and below use the two-tone reduction (`assets/reef-pi-mark-small.svg`, also the favicon).
+
 ## Flags (things that were inferred, not lifted)
 
-- **Mark / favicon** (`assets/reef-pi-mark.svg`): the project ships only a wordmark. The "rp" lockup is a reasonable favicon-scale substitute — confirm before using in official channels.
 - **Font fallback:** Manrope is the primary app face. Century Gothic remains only as a local fallback in the token stack for systems that already have it installed.
 - **`#174D16` focus ring**: the repo doesn't pin a focus color — this is a darkened brand green chosen to pass contrast against both the brand gradient and white.
 - **Tap target 44px**: repo has no explicit token; 44px is the iOS standard applied here to match the mobile-first reality of the app.

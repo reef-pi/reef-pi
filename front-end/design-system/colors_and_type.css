@@ -8,6 +8,10 @@
    ============================================================ */
 
 :root {
+  /* ---------- Logo: Tide Tile mark (theme-independent) ---------- */
+  --reefpi-logo-ink:   #1f8a5b;
+  --reefpi-logo-paper: #fafaf7;
+
   /* ---------- Neutral greys (theme-independent) ---------- */
   --reefpi-color-secondary: #6c757d;
   --reefpi-color-light:   #f8f9fa;

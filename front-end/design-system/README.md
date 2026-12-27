@@ -151,12 +151,12 @@ reef-pi's approach to iconography is **minimal and text-first**.
 - The nav toggler is Bootstrap's built-in `.navbar-toggler-icon` (CSS-drawn hamburger).
 - No emoji in UI copy.
 - Unicode glyphs used as icons: the `+` / `-` literal characters on the add-equipment toggle button. That's it.
-- **Brand mark** is the wordmark `reef-pi` rendered in the app font. There is no logomark / icon version in either repo.
+- **Brand mark** is the Tide Tile logomark (a paper tile with a green waterline and a π dot) next to the wordmark `reef-pi` in the app font. The same mark is the iOS app icon and the reef-pi.github.io logo.
 
 For this design system we ship:
 
 - `assets/reef-pi-wordmark.svg` — recreated wordmark in the brand font, used at any size.
-- `assets/reef-pi-mark.svg` — a compact "rp" lockup built from the same letterforms for favicon / small uses. **FLAG:** this is *inferred* from usage patterns (no canonical mark exists upstream). Confirm before use.
+- `assets/reef-pi-mark.svg` — the Tide Tile logomark. `assets/reef-pi-mark-small.svg` is its two-tone reduction for 48px and below (favicon, sidebar rail, sign-in card).
 - Icon usage convention: **Font Awesome 6** via CDN for UI icons. This matches the marketing site's FA family and keeps the monochromatic, flat, thin-stroke style consistent.
 
 ---
@@ -183,5 +183,4 @@ Folders:
 ## Caveats
 
 - **Font loading:** Manrope and JetBrains Mono are the canonical design-system fonts. Keep local fallback names in the token stacks so offline or cached Pi sessions still degrade gracefully.
-- **No canonical logomark** — only a wordmark exists upstream.
 - Screenshots of the real app (`dashboard.png`, `aio.png`) are on the website repo but not importable as text — refer to the repo if you need them.
