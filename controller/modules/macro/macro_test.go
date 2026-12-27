@@ -3,6 +3,7 @@ package macro
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
 )
@@ -239,5 +240,58 @@ func TestFailedStepStopsMacro(t *testing.T) {
 		if err == nil || recorder.calls != 1 {
 			t.Fatalf("reverse=%v calls=%d error=%v", reverse, recorder.calls, err)
 		}
+	}
+}
+
+// A macro's wait step must not hold shutdown: Stop ends the wait early and the
+// macro still runs its remaining steps, so its end state is reached.
+func TestStopEndsWaitStepsAndFinishesTheMacro(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	s, err := New(true, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	m := Macro{Name: "Feed", Steps: []Step{
+		{Type: "wait", Config: []byte(`{"duration":600}`)},
+		{Type: "alert", Config: []byte(`{"title":"done","message":"feed over"}`)},
+	}}
+	if err := s.Create(m); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	m.ID = "1"
+	if err := s.Run(m, false); err == nil {
+		t.Error("expected running a macro that is already running to fail")
+	}
+	stopped := make(chan struct{})
+	go func() { s.Stop(); close(stopped) }()
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Stop waited for the 600 s wait step")
+	}
+}
+
+func TestSubsystemStepCannotStopMacros(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	step := Step{Type: "subsystem", Config: []byte(`{"id":"macro","on":false}`)}
+	if err := step.Run(c, false); err == nil {
+		t.Fatal("expected an error: stopping the macro subsystem from a macro never returns")
 	}
 }
