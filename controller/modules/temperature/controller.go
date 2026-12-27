@@ -105,7 +105,7 @@ func (c *Controller) Start() {
 	}
 	c.Unlock()
 	for _, t := range enabled {
-		c.replaceWorkerLocked(t)
+		c.replaceWorkerLocked(nil, t)
 	}
 }
 
@@ -122,10 +122,13 @@ func (c *Controller) Stop() {
 }
 
 // replaceWorkerLocked must be called with lifecycleMu held. It stops and
-// joins the current loop for tc.ID, then starts a new one if tc is enabled,
-// so two loops never drive the same heater or cooler.
-func (c *Controller) replaceWorkerLocked(tc *TC) {
+// joins the current loop for tc.ID, switches off what old controlled and tc
+// no longer does, then starts a new loop if tc is enabled, so two loops never
+// drive the same heater or cooler.
+func (c *Controller) replaceWorkerLocked(old, tc *TC) {
 	c.workers.Stop(tc.ID)
+	// Between the two loops, so neither is reading or writing old's state.
+	c.releaseOutputs(old, tc)
 	if !tc.Enable {
 		return
 	}

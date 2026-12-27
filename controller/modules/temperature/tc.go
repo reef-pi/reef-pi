@@ -97,7 +97,7 @@ func (c *Controller) Create(tc *TC) error {
 	c.Unlock()
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
-	c.replaceWorkerLocked(tc)
+	c.replaceWorkerLocked(nil, tc)
 	return nil
 }
 
@@ -116,8 +116,7 @@ func (c *Controller) Update(id string, tc *TC) error {
 	old := c.tcs[tc.ID]
 	c.tcs[tc.ID] = tc
 	c.Unlock()
-	c.replaceWorkerLocked(tc)
-	c.releaseOutputs(old, tc)
+	c.replaceWorkerLocked(old, tc)
 	return nil
 }
 
@@ -126,7 +125,13 @@ func (c *Controller) Update(id string, tc *TC) error {
 // equipment), so they don't stay on with nothing watching them. A restart
 // leaves them alone: a heater keeps its own thermostat while reef-pi is down.
 func (c *Controller) releaseOutputs(old, next *TC) {
-	if old == nil || !old.Control || old.h == nil {
+	if old == nil {
+		return
+	}
+	old.Lock()
+	h := old.h
+	old.Unlock()
+	if !old.Control || h == nil {
 		return
 	}
 	keep := map[string]bool{}
@@ -137,7 +142,7 @@ func (c *Controller) releaseOutputs(old, next *TC) {
 		if id == "" || keep[id] {
 			continue
 		}
-		if err := old.h.Sub().On(id, false); err != nil {
+		if err := h.Sub().On(id, false); err != nil {
 			log.Println("ERROR: temperature subsystem: failed to switch off", id, "released by", old.Name, "Error:", err)
 		}
 	}
