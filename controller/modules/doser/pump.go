@@ -118,7 +118,10 @@ func (c *Controller) SaveCalibrationResult(id string, cal CalibrationDetails) er
 		return err
 	}
 	p.Regiment.VolumePerSecond = cal.Volume / cal.Duration
-	return c.repo.Update(id, p)
+	// Update, not repo.Update: a scheduled or continuous pump runs from the
+	// copy it was scheduled with, so it has to be rescheduled to pick up the
+	// new rate.
+	return c.Update(id, p)
 }
 
 // maxCalibrationSeconds bounds one calibration run, so a typo cannot run a

@@ -616,3 +616,56 @@ func TestControllerRestartKeepsOneCronEntryPerPump(t *testing.T) {
 		t.Fatalf("pump has %d cron entries after Stop/Start, it would dose %d times per schedule", n, n)
 	}
 }
+
+func TestSaveCalibrationResultReschedulesPump(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	ctrl, err := New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctrl.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	p := Pump{
+		Name: "scheduled",
+		Jack: "missing-jack",
+		Pin:  1,
+		Regiment: DosingRegiment{
+			Enable:          true,
+			VolumePerSecond: 1,
+			Schedule:        Schedule{Second: "0", Minute: "0", Hour: "0", Day: "1", Month: "1", Week: "*"},
+		},
+	}
+	if err := ctrl.Create(p); err != nil {
+		t.Fatal(err)
+	}
+	ctrl.Start()
+	defer ctrl.Stop()
+
+	if err := ctrl.SaveCalibrationResult("1", CalibrationDetails{Duration: 10, Volume: 25}); err != nil {
+		t.Fatal(err)
+	}
+
+	saved, err := ctrl.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Regiment.VolumePerSecond != 2.5 {
+		t.Fatalf("expected saved volume per second 2.5, got %v", saved.Regiment.VolumePerSecond)
+	}
+	entries := ctrl.runner.Entries()
+	if len(entries) != 1 {
+		t.Fatalf("expected one cron entry after calibration, got %d", len(entries))
+	}
+	r, ok := entries[0].Job.(*Runner)
+	if !ok {
+		t.Fatalf("unexpected cron job type %T", entries[0].Job)
+	}
+	if got := r.pump.Regiment.VolumePerSecond; got != 2.5 {
+		t.Fatalf("scheduled dose still uses %v ml/s, expected the calibrated 2.5", got)
+	}
+}
