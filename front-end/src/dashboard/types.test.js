@@ -37,13 +37,18 @@ describe('buildTypeMap', () => {
   it('returns an object with all expected panel types', () => {
     const typeMap = buildTypeMap({})
     const expectedTypes = [
-      'journal', 'ato', 'equipment', 'equipment_barchart', 'equipment_ctrlpanel',
+      'journal', 'ato', 'equipment_barchart', 'equipment_ctrlpanel',
       'blank_panel', 'health', 'lights', 'ph_current', 'ph_historical',
       'ph_usage', 'temp_current', 'temp_historical', 'doser'
     ]
     expectedTypes.forEach(type => {
       expect(typeMap).toHaveProperty(type)
     })
+  })
+
+  it('has no plain equipment type, which the dashboard cannot draw', () => {
+    // Equipment tiles are equipment_barchart or equipment_ctrlpanel.
+    expect(buildTypeMap({})).not.toHaveProperty('equipment')
   })
 
   it('uses provided props arrays', () => {
