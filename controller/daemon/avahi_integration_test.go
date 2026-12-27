@@ -4,6 +4,9 @@
 // Linux host with avahi-daemon and avahi-utils:
 //
 //	go test -tags avahi_integration -run Avahi ./controller/daemon/
+//
+// scripts/avahi-integration.sh runs all of them, as CI does, in a throwaway
+// container.
 package daemon
 
 import (
