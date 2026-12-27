@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import New from './new'
 import AtoForm from './ato_form'
 import CollapsibleList from '../ui_components/collapsible_list'
@@ -12,39 +12,27 @@ import i18n from 'utils/i18n'
 import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import { timestampToEpoch } from 'utils/timestamp'
-import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
-import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
+import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import ControllerSummary from '../ui_components/controller_summary'
 
-const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
-
 function AtoPrimitives ({ ato, usage }) {
-  const [range, setRange] = useState('1d')
-
-  const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
   const points = ((usage && usage.historical) || [])
-    .filter(d => timestampToEpoch(d.time) >= cutoff)
     .map(d => ({ t: timestampToEpoch(d.time), v: d.pump }))
     .sort((a, b) => a.t - b.t)
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
-      <RangeSelector value={range} onChange={setRange} compact scope={`ato-${ato.id}`} />
-      {points.length > 0
-        ? (
-          <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-            <Sparkline
-              points={points}
-              stroke='var(--reefpi-color-brand)'
-              fill='var(--reefpi-color-brand)'
-              height={56}
-              hover
-            />
-          </div>
-          )
-        : <p className='reefpi-controller-empty'>{i18n.t('ato:empty_usage', { defaultValue: 'No top-off usage yet. Usage appears after reef-pi commands the configured target.' })}</p>}
+      <DetailChart
+        points={points}
+        unit='s'
+        label={`${ato.name} top-off usage`}
+        scope={`ato-${ato.id}`}
+        emptyMessage={points.length
+          ? i18n.t('ato:empty_range', { defaultValue: 'No top-off usage in this time range.' })
+          : i18n.t('ato:empty_usage', { defaultValue: 'No top-off usage yet. Usage appears after reef-pi commands the configured target.' })}
+      />
     </div>
   )
 }
@@ -117,6 +105,13 @@ export class RawATOMain extends React.Component {
     this.props.fetchEquipment()
     this.props.fetchInlets()
     this.props.atos.forEach(ato => this.props.fetchATOUsage(ato.id))
+  }
+
+  componentDidUpdate (previousProps) {
+    const previousIds = new Set(previousProps.atos.map(ato => ato.id))
+    this.props.atos
+      .filter(ato => !previousIds.has(ato.id))
+      .forEach(ato => this.props.fetchATOUsage(ato.id))
   }
 
   handleSubmit (values) {

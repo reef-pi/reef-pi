@@ -6,6 +6,10 @@
   <title>reef-pi — Sparkline v2</title>
   <link rel="stylesheet" href="../_card.css">
   <style>
+    body {
+      padding: clamp(1rem, 3vw, 2rem);
+    }
+
     .subtitle {
       font-size: 0.875rem;
       color: var(--reefpi-color-text-muted);
@@ -16,10 +20,19 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
+      max-width: 1420px;
+    }
+
+    .story-grid .card {
+      width: 100%;
     }
 
     @media (max-width: 700px) {
       .story-grid { grid-template-columns: 1fr; }
+
+      .detail-story {
+        flex-direction: column;
+      }
     }
 
     .sparkline-host {
@@ -62,11 +75,114 @@
       margin-top: 0.5rem;
       font-family: var(--reefpi-font-mono);
     }
+
+    .detail-story {
+      width: min(700px, 100%);
+      margin-bottom: 1rem;
+    }
+
+    .detail-story .card-body {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .detail-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .detail-ranges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--reefpi-color-border);
+      border-radius: var(--reefpi-radius-sm);
+      overflow: hidden;
+    }
+
+    .detail-ranges label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.5rem;
+      color: var(--reefpi-color-text);
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .detail-ranges label + label {
+      border-inline-start: 1px solid var(--reefpi-color-border);
+    }
+
+    .detail-ranges label.selected {
+      color: var(--reefpi-color-on-brand);
+      background: var(--reefpi-color-brand);
+    }
+
+    .detail-ranges input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .detail-extent {
+      color: var(--reefpi-color-text-muted);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-chart text {
+      fill: var(--reefpi-color-text-muted);
+      font-family: var(--reefpi-font-mono);
+      font-size: 10px;
+    }
   </style>
 </head>
 <body>
   <h1>Sparkline v2</h1>
   <p class="subtitle">SVG sparkline with gradient fill, threshold band, hover crosshair, and keyboard navigation.</p>
+
+  <div class="card detail-story">
+    <div class="card-header">Detail history — visible range, axes, and units</div>
+    <div class="card-body">
+      <div class="detail-toolbar">
+        <fieldset class="detail-ranges">
+          <legend class="sr-only">Time range</legend>
+          <label><input type="radio" name="detail-range">1h</label>
+          <label><input type="radio" name="detail-range">6h</label>
+          <label class="selected"><input type="radio" name="detail-range" checked>1d</label>
+          <label><input type="radio" name="detail-range">7d</label>
+          <label><input type="radio" name="detail-range">30d</label>
+        </fieldset>
+        <output class="detail-extent">Showing last 1 day · Sat, Dec 26, 2026, 3:30 PM – Sun, Dec 27, 2026, 3:30 PM</output>
+      </div>
+      <svg class="sparkline detail-chart" height="180" viewBox="0 0 600 180" role="img" aria-label="Water temperature history, last 1d">
+        <line x1="52" y1="12" x2="52" y2="142" stroke="var(--reefpi-color-border-strong)"></line>
+        <line x1="52" y1="142" x2="588" y2="142" stroke="var(--reefpi-color-border-strong)"></line>
+        <line x1="52" y1="12" x2="588" y2="12" stroke="var(--reefpi-color-border)"></line>
+        <line x1="52" y1="77" x2="588" y2="77" stroke="var(--reefpi-color-border)" stroke-dasharray="2 3"></line>
+        <text x="45" y="15" text-anchor="end">79.1 °F</text>
+        <text x="45" y="80" text-anchor="end">78.4 °F</text>
+        <text x="45" y="145" text-anchor="end">77.7 °F</text>
+        <polyline points="82,124 186,98 320,112 454,46 570,64" fill="none" stroke="var(--reefpi-color-brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+        <text x="52" y="158" text-anchor="start">15:30</text>
+        <text x="186" y="158" text-anchor="middle">21:30</text>
+        <text x="320" y="158" text-anchor="middle">03:30</text>
+        <text x="454" y="158" text-anchor="middle">09:30</text>
+        <text x="588" y="158" text-anchor="end">15:30</text>
+        <text x="320" y="171" text-anchor="middle">Dec 27</text>
+      </svg>
+      <p class="story-caption">Detail-only mode; dashboard sparklines remain compact.</p>
+    </div>
+  </div>
 
   <div class="story-grid">
 

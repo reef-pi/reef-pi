@@ -1,5 +1,5 @@
 import { historyStatus } from './history_status'
-import React, { useState } from 'react'
+import React from 'react'
 import { fetchPhProbes, createProbe, updateProbe, deleteProbe, calibrateProbe, readProbe, fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
 import PhForm from './ph_form'
@@ -12,24 +12,28 @@ import i18next from 'i18next'
 import { SortByName } from 'utils/sort_by_name'
 import { configuredRange } from 'utils/configured_range'
 import { probeSamples } from 'utils/probe_samples'
-import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
-import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
+import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import AddToggle from '../ui_components/add_toggle'
 import ControllerSummary from '../ui_components/controller_summary'
 
-const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
+function phSeries (readings) {
+  const current = probeSamples(readings?.current, 0)
+  const historical = probeSamples(readings?.historical, 0)
+  return {
+    points: historical.points.filter(point => !current.points.length || point.t < current.points[0].t).concat(current.points),
+    invalid: current.invalid || historical.invalid
+  }
+}
+
+export function phPoints (readings) {
+  return phSeries(readings).points
+}
 
 function PhPrimitives ({ probe, readings, currentReading, historyError }) {
-  const [range, setRange] = useState('1d')
-  if (!readings || !readings.current || readings.current.length === 0) {
-    return <p className='reefpi-controller-empty'>{historyStatus(probe, readings, historyError)}</p>
-  }
-
-  const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
-  const { points, invalid } = probeSamples(readings.current, cutoff)
+  const { points, invalid } = phSeries(readings)
 
   const sampled = points.length ? points[points.length - 1].v : null
   const validLive = Number.isFinite(currentReading)
@@ -48,17 +52,14 @@ function PhPrimitives ({ probe, readings, currentReading, historyError }) {
           {sampled != null && latestValue === sampled && ' ' + new Date(points[points.length - 1].t).toLocaleString()}
         </p>
       )}
-      <RangeSelector value={range} onChange={setRange} compact scope={`ph-${probe.id}`} />
-      <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-        <Sparkline
-          points={points}
-          stroke='var(--reefpi-color-brand)'
-          fill='var(--reefpi-color-brand)'
-          band={safe}
-          height={56}
-          hover
-        />
-      </div>
+      <DetailChart
+        points={points}
+        unit={unit}
+        label={probe.name}
+        scope={`ph-${probe.id}`}
+        band={safe}
+        emptyMessage={historyStatus(probe, readings, historyError)}
+      />
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
           {safe || warn

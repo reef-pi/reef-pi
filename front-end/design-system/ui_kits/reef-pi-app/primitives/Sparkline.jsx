@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
+import { formatSeriesPoint, formatTimeTick, timeTicks } from './timeSeries'
 
 /** Normalise input: [{t,v}] or [number] → [{t, v}] */
 function normalise (points) {
@@ -11,42 +12,46 @@ function normalise (points) {
 }
 
 /** Map data coords → SVG pixel coords */
-function project (pts, width, height, padX = 0, padY = 4) {
+function project (pts, width, height, padding, xDomain) {
   const vs = pts.map(p => p.v)
   const ts = pts.map(p => p.t)
   const minV = Math.min(...vs); const maxV = Math.max(...vs)
-  const minT = Math.min(...ts); const maxT = Math.max(...ts)
-  const rangeV = maxV - minV || 1
+  const minT = xDomain ? xDomain[0] : Math.min(...ts)
+  const maxT = xDomain ? xDomain[1] : Math.max(...ts)
+  const rangeV = maxV - minV
   const rangeT = maxT - minT || 1
-  const W = width - padX * 2
-  const H = height - padY * 2
+  const W = width - padding.left - padding.right
+  const H = height - padding.top - padding.bottom
   return pts.map(p => ({
     ...p,
-    x: padX + ((p.t - minT) / rangeT) * W,
-    y: padY + (1 - (p.v - minV) / rangeV) * H
+    x: padding.left + ((p.t - minT) / rangeT) * W,
+    y: rangeV === 0
+      ? padding.top + H / 2
+      : padding.top + (1 - (p.v - minV) / rangeV) * H
   }))
 }
 
 /** Band y-range in SVG pixel space */
-function bandY (band, pts, height, padY = 4) {
+function bandY (band, pts, height, padding) {
   const vs = pts.map(p => p.v)
   const minV = Math.min(...vs); const maxV = Math.max(...vs)
   const rangeV = maxV - minV || 1
-  const H = height - padY * 2
-  const top = padY + (1 - (band[1] - minV) / rangeV) * H
-  const bot = padY + (1 - (band[0] - minV) / rangeV) * H
-  return { top: Math.max(padY, top), bot: Math.min(height - padY, bot) }
+  const H = height - padding.top - padding.bottom
+  const top = padding.top + (1 - (band[1] - minV) / rangeV) * H
+  const bot = padding.top + (1 - (band[0] - minV) / rangeV) * H
+  return { top: Math.max(padding.top, top), bot: Math.min(height - padding.bottom, bot) }
 }
 
 function polylinePoints (projected) {
   return projected.map(p => `${p.x},${p.y}`).join(' ')
 }
 
-function formatLabel (pt) {
+function formatLabel (pt, unit) {
   if (typeof pt.t === 'number' && pt.t < 1e9) return `i=${pt.t}: ${pt.v}`
-  const d = new Date(typeof pt.t === 'number' ? pt.t * 1000 : pt.t)
-  return `${d.toLocaleTimeString()}: ${pt.v}`
+  return formatSeriesPoint(pt, unit)
 }
+
+const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
 
 export default function Sparkline ({
   points = [],
@@ -56,7 +61,12 @@ export default function Sparkline ({
   bandColor = 'var(--reefpi-color-band-safe)',
   hover = false,
   onHover,
-  height = 60
+  height = 60,
+  axes = false,
+  xDomain,
+  range = '1d',
+  unit = '',
+  ariaLabel = 'Sparkline chart'
 }) {
   const uid = useId().replace(/:/g, '')
   const gradId = `sg-${uid}`
@@ -81,7 +91,10 @@ export default function Sparkline ({
   const normalised = normalise(points)
   if (normalised.length === 0) return null
 
-  const projected = project(normalised, width, height)
+  const padding = axes
+    ? { left: 52, right: 12, top: 12, bottom: 38 }
+    : { left: 0, right: 0, top: 4, bottom: 4 }
+  const projected = project(normalised, width, height, padding, xDomain)
 
   const activatePoint = useCallback((index) => {
     setActiveIdx(index)
@@ -123,12 +136,18 @@ export default function Sparkline ({
 
   const linePath = `M ${projected.map(p => `${p.x} ${p.y}`).join(' L ')}`
   const areaPath = fill === 'gradient'
-    ? `${linePath} L ${projected[projected.length - 1].x} ${height} L ${projected[0].x} ${height} Z`
+    ? `${linePath} L ${projected[projected.length - 1].x} ${height - padding.bottom} L ${projected[0].x} ${height - padding.bottom} Z`
     : null
 
   const activePt = activeIdx !== null ? projected[activeIdx] : null
 
-  const bandRect = band && band.length === 2 ? bandY(band, normalised, height) : null
+  const bandRect = band && band.length === 2 ? bandY(band, normalised, height, padding) : null
+  const valueMin = Math.min(...normalised.map(point => point.v))
+  const valueMax = Math.max(...normalised.map(point => point.v))
+  const yTicks = valueMin === valueMax ? [valueMin] : [valueMax, (valueMin + valueMax) / 2, valueMin]
+  const xTicks = axes && xDomain ? timeTicks(xDomain, range, width < 480 ? 3 : 5) : []
+  const plotWidth = width - padding.left - padding.right
+  const plotHeight = height - padding.top - padding.bottom
 
   return (
     <svg
@@ -138,12 +157,13 @@ export default function Sparkline ({
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio='none'
       role='img'
-      aria-label='Sparkline chart'
+      aria-label={ariaLabel}
       tabIndex={hover ? 0 : undefined}
       onPointerMove={hover ? handlePointerMove : undefined}
+      onPointerDown={hover ? handlePointerMove : undefined}
       onPointerLeave={hover ? handlePointerLeave : undefined}
       onKeyDown={hover ? handleKeyDown : undefined}
-      style={{ display: 'block', overflow: 'visible', outline: 'none' }}
+      style={{ display: 'block', overflow: 'visible', outline: 'none', touchAction: hover ? 'pan-y' : undefined }}
     >
       <defs>
         {fill === 'gradient' && (
@@ -153,9 +173,75 @@ export default function Sparkline ({
           </linearGradient>
         )}
         <clipPath id={clipId}>
-          <rect x='0' y='0' width={width} height={height} />
+          <rect x={padding.left} y={padding.top} width={plotWidth} height={plotHeight} />
         </clipPath>
       </defs>
+
+      {axes && xDomain && (
+        <g aria-hidden='true'>
+          <line
+            data-axis='y'
+            x1={padding.left} y1={padding.top}
+            x2={padding.left} y2={height - padding.bottom}
+            stroke='var(--reefpi-color-border-strong)'
+          />
+          <line
+            data-axis='x'
+            x1={padding.left} y1={height - padding.bottom}
+            x2={width - padding.right} y2={height - padding.bottom}
+            stroke='var(--reefpi-color-border-strong)'
+          />
+          {yTicks.map((tick, index) => {
+            const y = valueMin === valueMax
+              ? padding.top + plotHeight / 2
+              : padding.top + ((valueMax - tick) / (valueMax - valueMin)) * plotHeight
+            return (
+              <g key={`y-${tick}-${index}`} data-y-tick={tick}>
+                <line
+                  x1={padding.left - 4} y1={y}
+                  x2={width - padding.right} y2={y}
+                  stroke='var(--reefpi-color-border)'
+                  strokeDasharray={index === 1 ? '2 3' : undefined}
+                />
+                <text
+                  x={padding.left - 7}
+                  y={y + 3}
+                  textAnchor='end'
+                  fontSize='10'
+                  fontFamily='var(--reefpi-font-mono)'
+                  fill='var(--reefpi-color-text-muted)'
+                >
+                  {number.format(tick)} {unit}
+                </text>
+              </g>
+            )
+          })}
+          {xTicks.map((tick, index) => {
+            const x = padding.left + ((tick - xDomain[0]) / (xDomain[1] - xDomain[0])) * plotWidth
+            const label = formatTimeTick(tick, range, xDomain)
+            return (
+              <g key={`x-${tick}`}>
+                <line
+                  x1={x} y1={height - padding.bottom}
+                  x2={x} y2={height - padding.bottom + 4}
+                  stroke='var(--reefpi-color-border-strong)'
+                />
+                <text
+                  x={x}
+                  y={height - padding.bottom + 14}
+                  textAnchor={index === 0 ? 'start' : index === xTicks.length - 1 ? 'end' : 'middle'}
+                  fontSize='10'
+                  fontFamily='var(--reefpi-font-mono)'
+                  fill='var(--reefpi-color-text-muted)'
+                >
+                  <tspan x={x}>{label.primary}</tspan>
+                  {label.secondary && <tspan x={x} dy='11'>{label.secondary}</tspan>}
+                </text>
+              </g>
+            )
+          })}
+        </g>
+      )}
 
       {/* Threshold band */}
       {bandRect && (
@@ -214,7 +300,7 @@ export default function Sparkline ({
           <TooltipLabel
             x={activePt.x}
             y={activePt.y}
-            label={formatLabel(normalised[activeIdx])}
+            label={formatLabel(normalised[activeIdx], unit)}
             width={width}
             height={height}
           />
@@ -237,10 +323,11 @@ export default function Sparkline ({
 
 /** Small SVG tooltip that flips left/right to stay in bounds */
 function TooltipLabel ({ x, y, label, width, height }) {
-  const PAD = 6; const H = 22; const CHAR_W = 6.5
-  const tw = label.length * CHAR_W + PAD * 2
+  const PAD = 6; const H = 34; const CHAR_W = 6.5
+  const lines = label.split(' · ')
+  const tw = Math.min(width - 4, Math.max(...lines.map(line => line.length)) * CHAR_W + PAD * 2)
   const flipRight = x + tw + 8 > width
-  const tx = flipRight ? x - tw - 8 : x + 8
+  const tx = Math.max(2, Math.min(width - tw - 2, flipRight ? x - tw - 8 : x + 8))
   const ty = Math.max(H / 2 + 2, Math.min(y - H / 2, height - H - 2))
 
   return (
@@ -255,12 +342,14 @@ function TooltipLabel ({ x, y, label, width, height }) {
       />
       <text
         x={tx + PAD}
-        y={ty + H / 2 + 4}
+        y={ty + 13}
         fontSize='10'
         fontFamily='var(--reefpi-font-mono)'
         fill='var(--reefpi-color-text)'
       >
-        {label}
+        {lines.map((line, index) => (
+          <tspan key={line} x={tx + PAD} dy={index === 0 ? 0 : 13}>{line}</tspan>
+        ))}
       </text>
     </g>
   )
@@ -277,5 +366,10 @@ Sparkline.propTypes = {
   bandColor: PropTypes.string,
   hover: PropTypes.bool,
   onHover: PropTypes.func,
-  height: PropTypes.number
+  height: PropTypes.number,
+  axes: PropTypes.bool,
+  xDomain: PropTypes.arrayOf(PropTypes.number),
+  range: PropTypes.string,
+  unit: PropTypes.string,
+  ariaLabel: PropTypes.string
 }
