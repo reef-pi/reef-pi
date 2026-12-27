@@ -34,6 +34,12 @@ describe('buildCells', () => {
 })
 
 describe('buildTypeMap', () => {
+  it('offers Stat sources with distinct IDs even when their entity IDs overlap', () => {
+    const option = [{ id: '1', name: 'Tank' }]
+    const types = buildTypeMap({ atos: option, phs: option, tcs: option, timers: option, macros: option })
+    expect(types.stat.options.map(({ id }) => id)).toEqual(['temperature:1', 'ph:1', 'ato:1', 'timer:1', 'macro:1'])
+    expect(buildCells(1, 1, [[{ type: 'stat', id: 'macro:1' }]])[0][0]).toEqual({ type: 'stat', id: 'macro:1' })
+  })
   it('returns an object with all expected panel types', () => {
     const typeMap = buildTypeMap({})
     const expectedTypes = [

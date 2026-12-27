@@ -96,6 +96,7 @@ All stories live under `preview/dashboard/`. Open with `?theme=dark` or `?theme=
 | `TemperatureTile` | configured units + thresholds / current / stale / loading / empty / error | [dashboard/temperature-tile.html](dashboard/temperature-tile.html) |
 | `PhTile` + `AtoTile` | nominal / warning / critical / loading | [dashboard/ph-ato-tiles.html](dashboard/ph-ato-tiles.html) |
 | `EquipmentStrip` | mixed states / 12-item overflow / empty | [dashboard/equipment-strip.html](dashboard/equipment-strip.html) |
+| `StatPanel` | current sensor reading / running macro step / stale reading | [dashboard/stat-panel.html](dashboard/stat-panel.html) |
 
 ## Components (E4 · Control trust)
 

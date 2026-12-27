@@ -142,6 +142,8 @@ export class RawDashboardConfig extends React.Component {
             tcs={this.props.tcs}
             atos={this.props.atos}
             phs={this.props.phs}
+            timers={this.props.timers}
+            macros={this.props.macros}
             lights={this.props.lights}
             dosers={this.props.dosers}
             equips={this.props.equips}
@@ -170,6 +172,8 @@ const mapStateToProps = state => {
   return {
     atos: state.atos,
     phs: state.phprobes,
+    timers: state.timers,
+    macros: state.macros,
     tcs: state.tcs,
     lights: state.lights,
     dosers: state.dosers,

@@ -11,10 +11,13 @@ import JournalChart from 'journal/chart'
 import EquipmentChart from 'equipment/chart'
 import EquipmentPanel from 'equipment/ctrl_panel'
 import ErrorBoundary from '../ui_components/error_boundary'
+import StatPanel from './stat_panel'
 
-function chartFor (cell, size) {
+function chartFor (cell, size, stats) {
   const id = cell?.id
   switch (cell?.type) {
+    case 'stat':
+      return <StatPanel sourceId={id} snapshot={stats.snapshots[id]} now={stats.now} />
     case 'health':
       return <HealthChart {...size} trend={id === 'historical' ? 'historical' : 'current'} />
     case 'lights':
@@ -43,12 +46,12 @@ function chartFor (cell, size) {
   }
 }
 
-export default function SavedCharts ({ config }) {
+export default function SavedCharts ({ config, stats = { snapshots: {}, now: 0 } }) {
   if (!Array.isArray(config?.grid_details)) return null
   const size = { width: config.width || 500, height: config.height || 300 }
   return config.grid_details.slice(0, config.row).map((row, i) => {
     if (!Array.isArray(row)) return null
-    const charts = row.slice(0, config.column).map(cell => chartFor(cell, size))
+    const charts = row.slice(0, config.column).map(cell => chartFor(cell, size, stats))
     if (!charts.some(Boolean)) return null
     return (
       <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--reefpi-space-md)' }}>

@@ -137,6 +137,22 @@ components:
           description: Cron second field
         target:
           description: JSON payload identifying the target resource (e.g. {\"id\":\"abc\"})
+    MacroRuntime:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          description: idle, running, or failed
+        step:
+          type: integer
+          description: Current step number in execution order, starting at one
+        total:
+          type: integer
+        step_type:
+          type: string
+        reverse:
+          type: boolean
     Macro:
       type: object
       required:
@@ -149,6 +165,11 @@ components:
           type: string
         reversible:
           type: boolean
+        runtime:
+          readOnly: true
+          description: In-memory execution snapshot returned when fetching a single macro
+          allOf:
+            - $ref: '#/components/schemas/MacroRuntime'
         steps:
           type: array
           items:

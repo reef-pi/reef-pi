@@ -1,0 +1,9 @@
+# Dashboard Stat panels
+
+Stat joins the existing dashboard chart menu. Its source selector lists configured temperature, pH, ATO, timer, and macro sources by kind and name. The cell retains the existing `{type, id}` contract with `type: "stat"` and an ID of `kind:entity-id`. Existing chart cells keep their original data and rendering.
+
+The card uses the dashboard grid surface, a source name, one prominent reading or state, and a timestamp for when the browser last checked successfully. Numeric readings show two decimal places for pH and temperature and the source's configured units. ATO reads the controller's configured inlet using the existing read operation, with 0 shown as Low and 1 as Full, matching the ATO controller. There are separate messages for loading, missing configuration, failure, and stale readings. An old macro or timer snapshot never displays as a current state after a failed or stale refresh.
+
+Timers report configured Enabled or Disabled with execution status unavailable. Their API has no execution snapshot, and a cron job can hand off work to a subsystem after it returns. Macro GET responses add optional read-only runtime data. A mutex protects running state, the one-based execution step and step type (in execution order for reverse), and failure of the most recent run. A new run clears failure. An inactive or restarted controller reports Idle, and an older API without runtime data is Unknown. No snapshot is persisted.
+
+Poll only visible configured Stat cells and share polls for repeated sources. Use the same-origin request helper, a bounded request lifetime, and cancellation on layout change or unmount. Poll macro state every five seconds and sensors and timer configuration every fifteen seconds. Use the existing theme tokens and a responsive, read-only card.
