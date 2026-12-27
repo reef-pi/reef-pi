@@ -1296,6 +1296,11 @@
 
 .reefpi-telemetry-section {
   gap: var(--reefpi-space-sm);
+
+  .reefpi-integration-section__header a {
+    color: var(--reefpi-color-text);
+    text-decoration: underline;
+  }
 }
 
 .reefpi-telemetry-toggle {

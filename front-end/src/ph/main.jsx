@@ -45,7 +45,7 @@ function PhPrimitives ({ probe, readings, currentReading, historyError }) {
 
   return (
     <div style={{ padding: 'var(--reefpi-space-xs) 0' }}>
-      {historyError && <p role='status'>{historyStatus(probe, readings, historyError)}</p>}
+      {historyError && points.length > 0 && <p role='status'>{historyStatus(probe, readings, historyError)}</p>}
       {invalidReading && (
         <p role='status'>
           {i18next.t('ph:invalid_reading', { defaultValue: 'Invalid reading ignored.' })}
@@ -58,7 +58,7 @@ function PhPrimitives ({ probe, readings, currentReading, historyError }) {
         label={probe.name}
         scope={`ph-${probe.id}`}
         band={safe}
-        emptyMessage={historyStatus(probe, readings, historyError)}
+        emptyMessage={historyStatus(probe, readings, points.length ? undefined : historyError)}
       />
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>

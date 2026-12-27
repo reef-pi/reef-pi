@@ -626,6 +626,13 @@ describe('PhSummary (#3301)', () => {
     expect(html).toContain('reefpi-controller-empty')
   })
 
+  it('announces missing history once and keeps the time range controls', () => {
+    const html = renderToStaticMarkup(<PhSummary {...props} historyError='missing' />)
+    expect(html.match(/No stored history found\./g)).toHaveLength(1)
+    expect(html).toContain('role="status">No stored history found.')
+    expect(html).toContain('Time range')
+  })
+
   it('shows monitoring only and no mechanisms when control is off', () => {
     const html = renderToStaticMarkup(<PhSummary {...props} probe={{ ...probe, control: false, downer_eq: '', upper_eq: '' }} />)
     expect(html).toContain('Monitoring only')

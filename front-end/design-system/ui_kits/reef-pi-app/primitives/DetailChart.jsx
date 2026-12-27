@@ -59,7 +59,7 @@ export default function DetailChart ({
             />
           </div>
           )
-        : <p className='reefpi-controller-empty'>{emptyMessage}</p>}
+        : <p className='reefpi-controller-empty' role='status'>{emptyMessage}</p>}
     </section>
   )
 }
