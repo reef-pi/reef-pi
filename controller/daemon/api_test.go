@@ -276,7 +276,15 @@ func TestAPI(t *testing.T) {
 	tr := utils.NewTestRouter()
 
 	r.UnAuthenticatedAPI(tr.Router)
-	r.AuthenticatedAPI(tr.Router)
+	tr.Router.Group(func(router chi.Router) {
+		router.Use(r.authMiddleware)
+		r.AuthenticatedAPI(router)
+	})
+	signIn := new(bytes.Buffer)
+	json.NewEncoder(signIn).Encode(utils.Credentials{User: "reef-pi", Password: "reef-pi"})
+	if err := tr.Do("POST", "/auth/signin", signIn, nil); err != nil {
+		t.Fatal("Failed to sign in. Error:", err)
+	}
 	r.h.Check()
 	if err := tr.Do("GET", "/api/health_stats", new(bytes.Buffer), nil); err != nil {
 		t.Error("Failed to get per minute health data.Error:", err)

@@ -7,6 +7,7 @@ export const createInitialState = () => ({
   driverOptions: {},
   equipment: [],
   timers: [],
+  tokens: [],
   lights: [],
   atos: [],
   tcs: [],
