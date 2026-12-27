@@ -2,7 +2,6 @@ package connectors
 
 import (
 	"fmt"
-	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
@@ -10,7 +9,6 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
-	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const OutletBucket = storage.OutletBucket
@@ -121,39 +119,3 @@ func (c *Outlets) Get(id string) (Outlet, error) {
 }
 
 func (e *Outlets) LoadAPI(_ chi.Router) {}
-func (c *Outlets) get(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		return c.Get(id)
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Outlets) list(w http.ResponseWriter, r *http.Request) {
-	fn := func() (interface{}, error) {
-		return c.List()
-	}
-	utils.JSONListResponse(fn, w, r)
-}
-
-func (c *Outlets) update(w http.ResponseWriter, r *http.Request) {
-	var o Outlet
-	fn := func(id string) error {
-		return c.Update(id, o)
-	}
-	utils.JSONUpdateResponse(&o, fn, w, r)
-}
-
-func (c *Outlets) create(w http.ResponseWriter, r *http.Request) {
-	var o Outlet
-	fn := func() error {
-		return c.Create(o)
-	}
-	utils.JSONCreateResponse(&o, fn, w, r)
-}
-
-func (c *Outlets) delete(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) error {
-		return c.Delete(id)
-	}
-	utils.JSONDeleteResponse(fn, w, r)
-}
