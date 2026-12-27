@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { NAV_ICONS } from './navIcons'
 import { DEFAULT_GROUPS, groupRoutes } from './Sidebar'
+import BrandMark from './BrandMark'
 
 /*
  * Phone and tablet navigation — complements Sidebar. Aquatic Precision (#3289): neutral
@@ -155,6 +156,7 @@ export default function BottomNav ({
           <aside role='dialog' aria-modal='true' aria-label={l.drawer} data-testid='smoke-nav' className='reefpi-drawer' ref={drawerRef} tabIndex={-1}>
             <div className='reefpi-drawer-head'>
               <span data-testid='smoke-brand' className='reefpi-brand'>
+                <BrandMark />
                 <span className='reefpi-brand-name'>{l.brand}</span>
               </span>
               <button

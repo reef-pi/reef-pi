@@ -187,6 +187,7 @@
 
   .reefpi-brand-name {
     display: -webkit-box;
+    min-width: 0;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
