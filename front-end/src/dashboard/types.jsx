@@ -36,11 +36,6 @@ export const buildTypeMap = (props) => {
       label: i18next.t('ato'),
       options: props.atos || []
     },
-    equipment: {
-      name: 'equipment',
-      label: i18next.t('equipment'),
-      options: []
-    },
     equipment_barchart: {
       name: 'equipment_barchart',
       label: i18next.t('equipment:chart:barchart'),
