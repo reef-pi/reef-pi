@@ -45,9 +45,9 @@ func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemet
 		bus:          bus,
 		t:            t,
 	}
-	stats, sErr := host.Info()
-	log.Println("Debug: host arch:", stats.KernelArch)
-	if sErr == nil && isPiArch(stats.KernelArch) {
+	arch, err := kernelArch()
+	log.Println("Debug: host arch:", arch, err)
+	if err == nil && isPiArch(arch) {
 		d.isRaspberryPi = true
 	}
 	if s.Capabilities.DevMode {
@@ -55,6 +55,9 @@ func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemet
 	}
 	return d, d.loadAll()
 }
+
+var kernelArch = host.KernelArch
+
 func isPiArch(a string) bool {
 	if strings.HasPrefix(a, "arm") {
 		return true
@@ -158,7 +161,6 @@ func (d *Drivers) Create(d1 Driver) error {
 	if d1.Parameters == nil {
 		d1.Parameters = parseParams(d1.Config)
 	}
-	factory.ValidateParameters(d1.Parameters)
 
 	d1, err = d.store.create(d1)
 	if err != nil {
@@ -181,6 +183,20 @@ func (d *Drivers) Update(id string, d1 Driver) error {
 		return fmt.Errorf("rpi driver is readonly")
 	}
 
+	old, err := d.store.get(id)
+	if err != nil {
+		return err
+	}
+	if d1.Type != old.Type {
+		return fmt.Errorf("driver type can not be changed from %s to %s", old.Type, d1.Type)
+	}
+	failures, err := d.ValidateParameters(d1)
+	if err != nil {
+		return err
+	}
+	if len(failures) > 0 {
+		return errors.New(hal.ToErrorString(failures))
+	}
 	d1.ID = id
 	return d.store.update(id, d1)
 }

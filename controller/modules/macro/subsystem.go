@@ -17,7 +17,8 @@ type Subsystem struct {
 	mu         sync.Mutex
 	wg         sync.WaitGroup
 	devMode    bool
-	running    map[string]struct{}
+	runtime    map[string]runtimeEntry
+	quit       chan struct{} // closed by Stop; wait steps end early
 	controller controller.Controller
 	repo       repository
 }
@@ -27,7 +28,7 @@ func New(devMode bool, c controller.Controller) (*Subsystem, error) {
 		devMode:    devMode,
 		controller: c,
 		repo:       newRepository(c.Store()),
-		running:    make(map[string]struct{}),
+		quit:       make(chan struct{}),
 	}, nil
 }
 
@@ -36,10 +37,54 @@ func (s *Subsystem) Setup() error {
 }
 
 func (s *Subsystem) Start() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	select {
+	case <-s.quit:
+		s.quit = make(chan struct{})
+	default:
+	}
 }
 
+// Stop ends the wait steps of running macros early, so each finishes its
+// remaining steps, and waits for them. Without this a long wait step held
+// shutdown past systemd's stop timeout and the macro was killed partway.
 func (s *Subsystem) Stop() {
+	s.mu.Lock()
+	select {
+	case <-s.quit:
+	default:
+		close(s.quit)
+	}
+	s.mu.Unlock()
 	s.wg.Wait()
+}
+
+// begin marks a macro as running and counts it for Stop. It reports false
+// when the macro is already running.
+func (s *Subsystem) begin(id string) (<-chan struct{}, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.runtime[id].State == "running" {
+		return nil, false
+	}
+	if s.runtime == nil {
+		s.runtime = make(map[string]runtimeEntry)
+	}
+	s.runtime[id] = runtimeEntry{Runtime: Runtime{State: "running"}}
+	s.wg.Add(1)
+	return s.quit, true
+}
+
+func (s *Subsystem) end(id string, success bool) {
+	s.mu.Lock()
+	if success || s.runtime[id].deleted {
+		delete(s.runtime, id)
+	} else {
+		s.runtime[id] = runtimeEntry{Runtime: Runtime{State: "failed"}}
+	}
+	s.mu.Unlock()
+	s.wg.Done()
 }
 
 func (s *Subsystem) On(id string, b bool) error {
@@ -53,24 +98,13 @@ func (s *Subsystem) On(id string, b bool) error {
 	if err != nil {
 		return err
 	}
-	s.mu.Lock()
-	if _, alreadyRunning := s.running[id]; alreadyRunning {
-		s.mu.Unlock()
+	quit, ok := s.begin(id)
+	if !ok {
 		log.Println("macro-subsystem: macro already running, skipping:", m.Name)
 		return nil
 	}
-	s.running[id] = struct{}{}
-	s.mu.Unlock()
-
-	s.wg.Add(1)
 	go func() {
-		defer s.wg.Done()
-		defer func() {
-			s.mu.Lock()
-			delete(s.running, id)
-			s.mu.Unlock()
-		}()
-		if err := s.Run(m, false); err != nil {
+		if err := s.execute(m, false, quit); err != nil {
 			log.Println("ERROR: macro-subsystem. Failed to run macro:", m.Name, err)
 		}
 	}()

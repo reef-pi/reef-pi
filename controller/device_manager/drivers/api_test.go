@@ -52,9 +52,18 @@ func TestDrivers_API(t *testing.T) {
 		t.Error("Failed to create driver:", err)
 	}
 
-	updateD := Driver{Name: "bar", Type: "rpi"}
+	updateD := Driver{Name: "bar", Type: "pca9685", Config: []byte(`{"address":64,"frequency":1000}`)}
 	if err := d.Update("1", updateD); err != nil {
 		t.Error("Failed to update driver:", err)
+	}
+	if err := d.Update("1", Driver{Name: "bar", Type: "rpi"}); err == nil {
+		t.Error("Update changed the driver type")
+	}
+	if err := d.Update("1", Driver{Name: "bar", Type: "pca9685", Config: []byte(`{"address":64,"frequency":5}`)}); err == nil {
+		t.Error("Update saved an invalid frequency")
+	}
+	if got, _ := d.Get("1"); string(got.Config) != `{"address":64,"frequency":1000}` {
+		t.Error("rejected update was saved:", string(got.Config))
 	}
 	if _, err := d.Get("1"); err != nil {
 		t.Error("Failed to fetch driver:", err)

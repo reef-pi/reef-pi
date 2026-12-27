@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/reef-pi/reef-pi/hal"
 
@@ -494,7 +495,11 @@ func (s *ReefPiServer) RecordJournalEntry(_ context.Context, request gen.RecordJ
 	if request.Body == nil {
 		return gen.RecordJournalEntry400JSONResponse{Message: "missing request body"}, nil
 	}
-	entry := journalModule.Entry{Value: request.Body.Value}
+	entry := journalModule.Entry{Value: request.Body.Value, Timestamp: telemetry.TeleTime(time.Now())}
+	if ts := request.Body.Timestamp; ts != nil && !ts.IsZero() {
+		// Show the entry in the controller's own time zone, as readings are.
+		entry.Timestamp = telemetry.TeleTime(ts.Local())
+	}
 	if request.Body.Comment != nil {
 		entry.Comment = *request.Body.Comment
 	}
@@ -580,7 +585,16 @@ func (s *ReefPiServer) GetMacro(_ context.Context, request gen.GetMacroRequestOb
 		}
 		return gen.GetMacro401JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetMacro200JSONResponse(toGenMacro(m)), nil
+	resp := toGenMacro(m)
+	snapshot := s.macro.Runtime(m.ID)
+	resp.Runtime = &gen.MacroRuntime{State: snapshot.State}
+	if snapshot.Step > 0 {
+		resp.Runtime.Step = &snapshot.Step
+		resp.Runtime.Total = &snapshot.Total
+		resp.Runtime.StepType = &snapshot.StepType
+		resp.Runtime.Reverse = &snapshot.Reverse
+	}
+	return gen.GetMacro200JSONResponse(resp), nil
 }
 
 func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroRequestObject) (gen.UpdateMacroResponseObject, error) {
@@ -1050,19 +1064,62 @@ func (s *ReefPiServer) CameraShoot(_ context.Context, _ gen.CameraShootRequestOb
 
 func toGenCameraConfig(c cameraModule.Config) gen.CameraConfig {
 	enable := c.Enable
-	return gen.CameraConfig{Enable: &enable, ImageDirectory: &c.ImageDirectory}
+	imageDirectory := c.ImageDirectory
+	captureFlags := c.CaptureFlags
+	tickInterval := int(c.TickInterval)
+	upload := c.Upload
+	motionEnable := c.Motion.Enable
+	motionURL := c.Motion.URL
+	motionWidth := c.Motion.Width
+	motionHeight := c.Motion.Height
+	conf := gen.CameraConfig{
+		Enable:         &enable,
+		ImageDirectory: &imageDirectory,
+		CaptureFlags:   &captureFlags,
+		TickInterval:   &tickInterval,
+		Upload:         &upload,
+	}
+	conf.Motion = &struct {
+		Enable *bool   `json:"enable,omitempty"`
+		Height *int    `json:"height,omitempty"`
+		Url    *string `json:"url,omitempty"`
+		Width  *int    `json:"width,omitempty"`
+	}{Enable: &motionEnable, Height: &motionHeight, Url: &motionURL, Width: &motionWidth}
+	return conf
 }
 
+// fromGenCameraConfig builds a camera config from a request body. Fields the
+// body leaves out take the camera module's defaults.
 func fromGenCameraConfig(c gen.CameraConfig) cameraModule.Config {
-	conf := cameraModule.Config{
-		ImageDirectory: "/var/lib/reef-pi/images",
-		TickInterval:   120,
-	}
+	conf := cameraModule.Default
 	if c.Enable != nil {
 		conf.Enable = *c.Enable
 	}
 	if c.ImageDirectory != nil {
 		conf.ImageDirectory = *c.ImageDirectory
+	}
+	if c.CaptureFlags != nil {
+		conf.CaptureFlags = *c.CaptureFlags
+	}
+	if c.TickInterval != nil {
+		conf.TickInterval = time.Duration(*c.TickInterval)
+	}
+	if c.Upload != nil {
+		conf.Upload = *c.Upload
+	}
+	if m := c.Motion; m != nil {
+		if m.Enable != nil {
+			conf.Motion.Enable = *m.Enable
+		}
+		if m.Url != nil {
+			conf.Motion.URL = *m.Url
+		}
+		if m.Width != nil {
+			conf.Motion.Width = *m.Width
+		}
+		if m.Height != nil {
+			conf.Motion.Height = *m.Height
+		}
 	}
 	return conf
 }

@@ -7,6 +7,7 @@ import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import Config from './config'
 import SavedCharts from './saved_charts'
+import useStats from './use_stats'
 
 export function DashboardAction () {
   const [params, setParams] = useSearchParams()
@@ -36,11 +37,12 @@ export function DashboardAction () {
 function DashboardGrid () {
   const dispatch = useDispatch()
   const config = useSelector(state => state.dashboard)
+  const stats = useStats(config)
   useEffect(() => { dispatch(fetchDashboard()) }, [dispatch])
 
   return (
     <section aria-label={i18n.t('capabilities:dashboard')} data-testid='smoke-dashboard-v2' style={{ display: 'grid', gap: 'var(--reefpi-space-md)', gridTemplateColumns: 'minmax(0, 1fr)' }}>
-      <SavedCharts config={config} />
+      <SavedCharts config={config} stats={stats} />
     </section>
   )
 }

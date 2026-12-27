@@ -15,6 +15,7 @@ type Runner struct {
 	t        telemetry.Telemetry
 	control  func(string, map[int]float64) error
 	sleep    func(time.Duration)
+	stop     <-chan struct{} // closed at shutdown: cut the dose short
 }
 
 func (r *Runner) Run() {
@@ -73,7 +74,15 @@ func (r *Runner) pause(d time.Duration) {
 		r.sleep(d)
 		return
 	}
-	time.Sleep(d)
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+	case <-r.stop:
+		// Stopping waits for running doses. A long dose would outlast systemd's
+		// stop timeout and be killed with the pump still on.
+		log.Println("dosing subsystem: shutting down, ending dose early for", r.pump.Name)
+	}
 }
 
 func (r *Runner) setPWM(value float64) error {
@@ -95,8 +104,13 @@ func (r *Runner) rampPWM(speed float64, start int, end int, step int, stepDur ti
 // pump running.
 func (r *Runner) PWMDose(speed float64, duration float64) (err error) {
 	defer func() {
-		if err == nil {
+		p := recover()
+		if err == nil && p == nil {
 			return
+		}
+		if p != nil {
+			// cron.Recover logs the panic; the pump still has to stop first.
+			defer panic(p)
 		}
 		for attempt := 0; attempt < 2; attempt++ {
 			if offErr := r.setPWM(0); offErr == nil {

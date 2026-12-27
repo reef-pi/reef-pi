@@ -118,7 +118,10 @@ func (c *Controller) SaveCalibrationResult(id string, cal CalibrationDetails) er
 		return err
 	}
 	p.Regiment.VolumePerSecond = cal.Volume / cal.Duration
-	return c.repo.Update(id, p)
+	// Update, not repo.Update: a scheduled or continuous pump runs from the
+	// copy it was scheduled with, so it has to be rescheduled to pick up the
+	// new rate.
+	return c.Update(id, p)
 }
 
 // maxCalibrationSeconds bounds one calibration run, so a typo cannot run a
@@ -129,6 +132,11 @@ func (c *Controller) Calibrate(id string, cal CalibrationDetails) error {
 	p, err := c.Get(id)
 	if err != nil {
 		return err
+	}
+	if p.Regiment.Enable {
+		// A scheduled or continuous run would drive the same pump at the same
+		// time and spoil the measured volume.
+		return fmt.Errorf("disable doser %s before calibrating it", p.Name)
 	}
 	if p.Type == "stepper" && p.Stepper != nil {
 		if cal.Volume <= 0 {

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="32" height="32">
+  <title>reef-pi</title>
+  <defs>
+    <clipPath id="reefpi-tide-tile-small-clip">
+      <rect x="4" y="4" width="248" height="248" rx="60"/>
+    </clipPath>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="#FAFAF7"/>
+  <g clip-path="url(#reefpi-tide-tile-small-clip)">
+    <path d="M4 136 q 31 -26 62 0 t 62 0 t 62 0 t 62 0 V 252 H 4 Z" fill="#1F8A5B"/>
+  </g>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="none" stroke="#1F8A5B" stroke-width="16"/>
+  <circle cx="128" cy="72" r="18" fill="#1F8A5B"/>
+</svg>

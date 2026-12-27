@@ -37,7 +37,7 @@ func (p *HS103Plug) SetFactory(cf ConnectionFactory) {
 func (p *HS103Plug) On() error {
 	cmd := new(CmdRelayState)
 	cmd.System.RelayState.State = 1
-	if _, err := p.command.Execute(cmd, false); err != nil {
+	if err := p.command.setRelay(cmd); err != nil {
 		return err
 	}
 	p.state = true
@@ -47,7 +47,7 @@ func (p *HS103Plug) On() error {
 func (p *HS103Plug) Off() error {
 	cmd := new(CmdRelayState)
 	cmd.System.RelayState.State = 0
-	if _, err := p.command.Execute(cmd, false); err != nil {
+	if err := p.command.setRelay(cmd); err != nil {
 		return err
 	}
 	p.state = false

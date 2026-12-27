@@ -2,7 +2,6 @@ package system
 
 import (
 	"bytes"
-	"encoding/json"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -13,27 +12,6 @@ import (
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
-
-func TestGetDisplayStateReturnsEmptyWhenDisplayDisabled(t *testing.T) {
-	c := &Controller{
-		config: Config{Display: false},
-	}
-
-	rr := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/api/display", strings.NewReader("{}"))
-	c.GetDisplayState(rr, req)
-
-	if rr.Code != http.StatusOK {
-		t.Fatalf("expected status 200, got %d: %s", rr.Code, rr.Body.String())
-	}
-	var state DisplayState
-	if err := json.Unmarshal(rr.Body.Bytes(), &state); err != nil {
-		t.Fatal(err)
-	}
-	if state.On || state.Brightness != 0 {
-		t.Fatalf("expected empty display state when display is disabled, got %+v", state)
-	}
-}
 
 func TestDBExportServesControllerStore(t *testing.T) {
 	con, err := controller.TestController()

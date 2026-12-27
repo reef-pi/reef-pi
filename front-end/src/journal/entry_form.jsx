@@ -1,6 +1,7 @@
 import EditEntry from './edit_entry'
 import EntrySchema from './entry_schema'
 import { withFormik } from 'formik'
+import { teleTimeToISO } from 'utils/timestamp'
 
 const months = [
   'Jan',
@@ -43,8 +44,16 @@ export const mapEntryPropsToValues = props => {
   return values
 }
 
+// The record API wants a number and an RFC 3339 time, not the form's text.
+export const entryPayload = values => {
+  const payload = { value: Number(values.value), comment: values.comment || '' }
+  const timestamp = teleTimeToISO(values.timestamp)
+  if (timestamp) payload.timestamp = timestamp
+  return payload
+}
+
 export const submitEntryForm = (values, props) => {
-  props.onSubmit(values)
+  props.onSubmit(entryPayload(values))
 }
 
 const EntryForm = withFormik({

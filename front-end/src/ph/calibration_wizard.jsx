@@ -30,9 +30,9 @@ export default class CalibrationWizard extends React.Component {
   }
 
   componentDidMount () {
-    this.timer = setInterval(() => {
-      this.props.readProbe(this.props.probe.id)
-    }, 1500)
+    const read = () => this.props.readProbe(this.props.probe.id)
+    read()
+    this.timer = setInterval(read, 1500)
   }
 
   componentWillUnmount () {

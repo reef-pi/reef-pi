@@ -17,20 +17,19 @@ describe('EntrySchema', () => {
       })
   })
 
-  it('accepts timestamp strings without date parsing', () => {
-    expect.assertions(2)
+  it('rejects a timestamp that is not in the form\'s date format', () => {
+    expect.assertions(1)
     return EntrySchema.validate({ value: 8.1, timestamp: 'not a date' })
-      .then(value => {
-        expect(value.value).toBe(8.1)
-        expect(value.timestamp).toBe('not a date')
+      .catch(err => {
+        expect(err.message).toBeTruthy()
       })
   })
 
-  it('preserves yup string casting for timestamp', () => {
+  it('rejects a timestamp that does not exist on the calendar', () => {
     expect.assertions(1)
-    return EntrySchema.validate({ value: 8.1, timestamp: 1234 })
-      .then(value => {
-        expect(value.timestamp).toBe('1234')
+    return EntrySchema.validate({ value: 8.1, timestamp: 'Feb-31-10:00, 2024' })
+      .catch(err => {
+        expect(err.message).toBeTruthy()
       })
   })
 

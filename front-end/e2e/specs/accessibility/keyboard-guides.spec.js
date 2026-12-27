@@ -182,16 +182,34 @@ test.describe('keyboard-only accessibility journeys for the seven guides', () =>
   })
 
   test('Guide 6: pH calibration dialog traversal, Escape, and focus return', async ({ page }) => {
+    let releaseReading
+    const readingGate = new Promise(resolve => { releaseReading = resolve })
+    await page.route('**/api/phprobes/*/read', async route => {
+      await readingGate
+      await route.fulfill({ json: { value: 8.12 } })
+    })
     await page.goto('/ph')
     const trigger = page.locator('button[name^="calibrate-probe-"]')
-    await activate(page, trigger)
     const dialog = page.locator('.reefpi-dialog')
-    await expectReducedMotion(page, dialog)
     const cancel = dialog.locator('[data-action="abort"]')
     const done = dialog.locator('[data-action="confirm"]')
-    await expect(cancel).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(done).toBeFocused()
+    const midpoint = dialog.locator('[data-calibration-step="mid"]')
+    const store = midpoint.locator('button[type="submit"]')
+    try {
+      await activate(page, trigger)
+      await expectReducedMotion(page, dialog)
+      await expect(store).toBeDisabled()
+      await expect(cancel).toBeFocused()
+      await page.keyboard.press('Shift+Tab')
+      await expect(done).toBeFocused()
+    } finally {
+      releaseReading()
+    }
+    await expect(store).toBeEnabled()
+    await page.keyboard.press('Tab')
+    await expect(midpoint.getByRole('spinbutton')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(store).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(cancel).toBeFocused()
     await expectTapTarget(cancel)

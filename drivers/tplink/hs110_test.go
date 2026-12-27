@@ -9,11 +9,12 @@ import (
 func TestHS110Plug(t *testing.T) {
 	p := newHS110Plug("127.0.0.1:9999", hal.Metadata{})
 	nop := NewNop()
+	nop.Buffer([]byte(`{"system":{"set_relay_state":{"err_code":0}}}`))
 	p.SetFactory(nop.Factory)
 	if err := p.On(); err != nil {
 		t.Error(err)
 	}
-	nop.Buffer([]byte(`{}`))
+	nop.Buffer([]byte(`{"system":{"set_relay_state":{"err_code":0}}}`))
 	if err := p.Off(); err != nil {
 		t.Error(err)
 	}

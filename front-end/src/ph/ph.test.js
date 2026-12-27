@@ -4,7 +4,7 @@ import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import PhForm, { mapPhPropsToValues, phControlValue } from './ph_form'
 import { RawPhChart } from './chart'
-import { RawPhMain } from './main'
+import { RawPhMain, phPoints } from './main'
 import CalibrationWizard from './calibration_wizard'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import 'isomorphic-fetch'
@@ -616,14 +616,21 @@ describe('PhSummary (#3301)', () => {
       expect(html).toContain(text)
     }
     expect((html.match(/reefpi-controller-summary__section"/g) || []).length).toBe(3)
-    // Values are text, not disabled form controls.
-    expect(html).not.toContain('<input')
+    // Settings values are text, not disabled form controls; the chart range remains operable.
+    expect(html).not.toContain('<input disabled')
     expect(html).not.toContain('<select')
   })
 
   it('says when there are no readings instead of drawing an empty chart', () => {
     const html = renderToStaticMarkup(<PhSummary {...props} readings={undefined} />)
     expect(html).toContain('reefpi-controller-empty')
+  })
+
+  it('announces missing history once and keeps the time range controls', () => {
+    const html = renderToStaticMarkup(<PhSummary {...props} historyError='missing' />)
+    expect(html.match(/No stored history found\./g)).toHaveLength(1)
+    expect(html).toContain('role="status">No stored history found.')
+    expect(html).toContain('Time range')
   })
 
   it('shows monitoring only and no mechanisms when control is off', () => {
@@ -669,6 +676,48 @@ it('loads late pH probes, refreshes enabled history and stops when removed', () 
     jest.advanceTimersByTime(10000)
     expect(fetchProbeReadings).toHaveBeenCalledTimes(2)
     page.componentWillUnmount()
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+it('extends pH history with rollups without replacing overlapping recent samples', () => {
+  const readings = {
+    historical: [
+      { time: 'Dec-20-15:00, 2026', value: 8 },
+      { time: 'Dec-27-15:00, 2026', value: 7.9 }
+    ],
+    current: [{ time: 'Dec-27-15:00, 2026', value: 8.1 }]
+  }
+
+  expect(phPoints(readings).map(point => point.v)).toEqual([8, 8.1])
+})
+
+it('labels pH detail history with its configured unit and selected extent', () => {
+  const { PhSummary } = require('./main')
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 27, 15, 30))
+  try {
+    const probe = {
+      id: '1',
+      name: 'Tank pH',
+      enable: true,
+      period: 60,
+      control: false,
+      chart: { unit: 'pH' },
+      notify: { enable: false }
+    }
+    const html = renderToStaticMarkup(
+      <PhSummary
+        probe={probe}
+        readings={{ current: [{ time: 'Dec-27-15:00, 2026', value: 8.1 }] }}
+      />
+    )
+
+    expect(html).toContain('Showing last 1 day')
+    expect(html).toContain('aria-label="Tank pH history, last 1d"')
+    expect(html).toContain('8.1 pH')
+    expect(html).toContain('data-axis="x"')
+    expect(html).toContain('data-axis="y"')
   } finally {
     jest.useRealTimers()
   }

@@ -1,17 +1,18 @@
 package tplink
 
 import (
-	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"net"
 	"time"
 )
 
 const (
-	_timeOut    = 2 * time.Second
-	_buffLength = 512
+	_timeOut  = 2 * time.Second
+	_maxReply = 64 << 10
 )
 
 type Conn interface {
@@ -55,14 +56,41 @@ func (c *cmd) Execute(command interface{}, pResult bool) ([]byte, error) {
 	if !pResult {
 		return []byte{}, nil
 	}
-	if _, err := conn.Read(header); err != nil {
+	// Replies are framed by a 4-byte length; the plug may keep the
+	// connection open, so read exactly that many bytes.
+	if _, err := io.ReadFull(conn, header); err != nil {
 		return nil, err
 	}
-	buf := new(bytes.Buffer)
-	_, rErr := io.Copy(buf, conn)
-	resp := buf.Bytes()
-	if len(resp) == 0 && rErr != nil {
-		return nil, rErr
+	n := binary.BigEndian.Uint32(header)
+	if n > _maxReply {
+		return nil, fmt.Errorf("tplink: reply of %d bytes is too large", n)
+	}
+	resp := make([]byte, n)
+	if _, err := io.ReadFull(conn, resp); err != nil {
+		return nil, err
 	}
 	return autokeyDecrypt(resp), nil
+}
+
+// setRelay switches a relay and returns an error unless the plug's reply
+// confirms the change with err_code 0.
+func (c *cmd) setRelay(r *CmdRelayState) error {
+	buf, err := c.Execute(r, true)
+	if err != nil {
+		return err
+	}
+	var reply struct {
+		System struct {
+			RelayState struct {
+				Code *int `json:"err_code"`
+			} `json:"set_relay_state"`
+		} `json:"system"`
+	}
+	if err := json.Unmarshal(buf, &reply); err != nil {
+		return err
+	}
+	if code := reply.System.RelayState.Code; code == nil || *code != 0 {
+		return errors.New("tplink: plug did not confirm relay change")
+	}
+	return nil
 }

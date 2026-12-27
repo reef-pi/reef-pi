@@ -1,4 +1,5 @@
 import i18next from 'i18next'
+import { STAT_SOURCES } from './stat_data'
 
 export const buildCells = (rows, columns, cells) => {
   const pCells = []
@@ -26,6 +27,12 @@ export const buildTypeMap = (props) => {
     props = {}
   }
   const validTypes = {
+    stat: {
+      name: 'stat',
+      label: i18next.t('dashboard:stat', { defaultValue: 'Stat' }),
+      options: Object.entries(STAT_SOURCES).flatMap(([kind, source]) => (props[source.options] || [])
+        .map(item => ({ id: kind + ':' + item.id, name: i18next.t(source.label, { defaultValue: source.fallback }) + ' · ' + item.name })))
+    },
     journal: {
       name: 'journal',
       label: i18next.t('journal'),
@@ -35,11 +42,6 @@ export const buildTypeMap = (props) => {
       name: 'ato',
       label: i18next.t('ato'),
       options: props.atos || []
-    },
-    equipment: {
-      name: 'equipment',
-      label: i18next.t('equipment'),
-      options: []
     },
     equipment_barchart: {
       name: 'equipment_barchart',

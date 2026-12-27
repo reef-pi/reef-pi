@@ -3,6 +3,7 @@ import i18n from 'utils/i18n'
 import { isSignedIn, signIn, signOut } from './session_api'
 import SignInConfidenceCard from '../design-system/ui_kits/reef-pi-app/shell/SignInConfidenceCard'
 import Button from '../design-system/ui_kits/reef-pi-app/primitives/Button'
+import BrandMark from '../design-system/ui_kits/reef-pi-app/shell/BrandMark'
 import { Field, Input } from '../design-system/ui_kits/reef-pi-app/primitives/Form'
 
 export default class SignIn extends React.Component {
@@ -71,7 +72,7 @@ export default class SignIn extends React.Component {
       <main className='sign-in-page'>
         <div className='sign-in-panel'>
           <div className='reefpi-brand sign-in-brand'>
-            <span className='reefpi-brand-mark' aria-hidden='true'>rp</span>
+            <BrandMark />
             <span className='reefpi-brand-text'>
               <span className='reefpi-brand-name'>reef-pi</span>
               <span className='reefpi-brand-tagline'>{i18n.t('nav:tagline')}</span>

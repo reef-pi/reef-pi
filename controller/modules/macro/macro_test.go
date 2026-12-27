@@ -3,6 +3,7 @@ package macro
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
 )
@@ -239,5 +240,106 @@ func TestFailedStepStopsMacro(t *testing.T) {
 		if err == nil || recorder.calls != 1 {
 			t.Fatalf("reverse=%v calls=%d error=%v", reverse, recorder.calls, err)
 		}
+	}
+}
+
+func TestRuntimeSnapshotFollowsReverseExecutionAndFailure(t *testing.T) {
+	recorder := &runtimeStepRecorder{entered: make(chan struct{}), release: make(chan struct{})}
+	s := &Subsystem{controller: recorder}
+	if got := s.Runtime("1"); got.State != "idle" {
+		t.Fatalf("initial runtime: %+v", got)
+	}
+	m := Macro{ID: "1", Reversible: true, Steps: []Step{
+		{Type: "wait", Config: []byte(`{"duration":0}`)},
+		{Type: "ato", Config: []byte(`{"id":"missing","on":true}`)},
+	}}
+	result := make(chan error, 1)
+	go func() { result <- s.Run(m, true) }()
+	select {
+	case <-recorder.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("reverse run never entered its first step")
+	}
+	got := s.Runtime("1")
+	close(recorder.release)
+	if got.State != "running" || got.Step != 1 || got.Total != 2 || got.StepType != "ato" || !got.Reverse {
+		t.Fatalf("running snapshot: %+v", got)
+	}
+	if err := <-result; err == nil {
+		t.Fatal("expected the first step to fail")
+	}
+	if got := s.Runtime("1"); got != (Runtime{State: "failed"}) {
+		t.Fatalf("failed snapshot: %+v", got)
+	}
+	if err := s.Run(Macro{ID: "1"}, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Runtime("1"); got != (Runtime{State: "idle"}) {
+		t.Fatalf("completed snapshot: %+v", got)
+	}
+}
+
+type runtimeStepRecorder struct {
+	controller.Controller
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (r *runtimeStepRecorder) Subsystem(string) (controller.Subsystem, error) {
+	close(r.entered)
+	<-r.release
+	return nil, errors.New("missing target")
+}
+
+// A macro's wait step must not hold shutdown: Stop ends the wait early and the
+// macro still runs its remaining steps, so its end state is reached.
+func TestStopEndsWaitStepsAndFinishesTheMacro(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	s, err := New(true, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	m := Macro{Name: "Feed", Steps: []Step{
+		{Type: "wait", Config: []byte(`{"duration":600}`)},
+		{Type: "alert", Config: []byte(`{"title":"done","message":"feed over"}`)},
+	}}
+	if err := s.Create(m); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	m.ID = "1"
+	if err := s.Run(m, false); err == nil {
+		t.Error("expected running a macro that is already running to fail")
+	}
+	stopped := make(chan struct{})
+	go func() { s.Stop(); close(stopped) }()
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Stop waited for the 600 s wait step")
+	}
+}
+
+func TestSubsystemStepCannotStopMacros(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	step := Step{Type: "subsystem", Config: []byte(`{"id":"macro","on":false}`)}
+	if err := step.Run(c, false); err == nil {
+		t.Fatal("expected an error: stopping the macro subsystem from a macro never returns")
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"sync"
 	"testing"
 	"time"
 
@@ -261,5 +262,54 @@ func TestRunnerPWMDoseTurnsPumpOffWhenRampDownFails(t *testing.T) {
 	}
 	if last := got[len(got)-1]; last != 0 {
 		t.Fatalf("expected the pump to be set to 0 after the failure, got sequence %v", got)
+	}
+}
+
+func TestPWMDoseEndsEarlyAndStopsPumpWhenStopped(t *testing.T) {
+	var mu sync.Mutex
+	var writes []float64
+	stop := make(chan struct{})
+	r := &Runner{
+		pump: &Pump{Name: "Kalk", Jack: "1", Pin: 0},
+		control: func(_ string, v map[int]float64) error {
+			mu.Lock()
+			writes = append(writes, v[0])
+			mu.Unlock()
+			return nil
+		},
+		stop: stop,
+	}
+	done := make(chan error)
+	go func() { done <- r.PWMDose(80, 600) }()
+	time.Sleep(50 * time.Millisecond)
+	close(stop)
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("a 600 s dose ignored Stop")
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(writes) == 0 || writes[len(writes)-1] != 0 {
+		t.Fatalf("pump not stopped, writes %v", writes)
+	}
+}
+
+func TestPWMDoseStopsPumpOnPanic(t *testing.T) {
+	var last float64 = -1
+	r := &Runner{
+		pump:    &Pump{Name: "Kalk", Jack: "1", Pin: 0},
+		control: func(_ string, v map[int]float64) error { last = v[0]; return nil },
+		sleep:   func(time.Duration) { panic("driver bug") },
+	}
+	func() {
+		defer func() { recover() }()
+		r.PWMDose(80, 10)
+	}()
+	if last != 0 {
+		t.Fatalf("pump left at %v after a panic", last)
 	}
 }

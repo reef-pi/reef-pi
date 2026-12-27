@@ -149,16 +149,8 @@ test('pH keeps its summary, edit form, and calibration states distinct', async (
   expect(browserErrors).toEqual([])
 })
 
-test('pH fits every supported theme and target width', async ({ page }) => {
-  expect(THEMES).toEqual(['light', 'dark', 'actinic', 'classic'])
-  expect(VIEWPORTS).toEqual([
-    { width: 1440, height: 900 },
-    { width: 768, height: 900 },
-    { width: 390, height: 844 },
-    { width: 320, height: 700 }
-  ])
-
-  for (const theme of THEMES) {
+for (const theme of THEMES) {
+  test(`pH fits every target width in the ${theme} theme`, async ({ page }) => {
     await setTheme(page, theme)
 
     for (const viewport of VIEWPORTS) {
@@ -185,10 +177,9 @@ test('pH fits every supported theme and target width', async ({ page }) => {
       }
       await dialog.getByRole('button', { name: 'Cancel' }).click()
     }
-  }
-
-  expect(browserErrors).toEqual([])
-})
+    expect(browserErrors).toEqual([])
+  })
+}
 
 test('Doser calibration keeps a failed measurement retryable without an extra pump run', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })

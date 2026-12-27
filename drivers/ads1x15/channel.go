@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/reef-pi/reef-pi/hal"
@@ -19,9 +20,12 @@ type channel struct {
 	calibrator hal.Calibrator
 	shift      int
 	delay      time.Duration
+	// mu is shared by all channels of one chip: each conversion rewrites
+	// the chip's single config register and reads its single result.
+	mu *sync.Mutex
 }
 
-func newChannel(b i2c.Bus, address byte, channelNum int, pinAddress uint16, gain uint16, shift int, delay time.Duration) (*channel, error) {
+func newChannel(b i2c.Bus, mu *sync.Mutex, address byte, channelNum int, pinAddress uint16, gain uint16, shift int, delay time.Duration) (*channel, error) {
 	c, err := hal.CalibratorFactory([]hal.Measurement{})
 	if err != nil {
 		return nil, err
@@ -36,6 +40,7 @@ func newChannel(b i2c.Bus, address byte, channelNum int, pinAddress uint16, gain
 		calibrator: c,
 		shift:      shift,
 		delay:      delay,
+		mu:         mu,
 	}, nil
 
 }
@@ -76,6 +81,8 @@ func (c *channel) Value() (float64, error) {
 	var v float64
 	var e error
 
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	for attempt := 0; attempt <= 3; attempt++ {
 		v, e = c.performConversion(configBytes[:])
 

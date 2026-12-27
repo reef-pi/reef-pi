@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -57,12 +58,16 @@ func newHTTPCompositionTestReefPi(t *testing.T) *ReefPi {
 		t.Fatal(err)
 	}
 	s := settings.DefaultSettings
+	dm, err := device_manager.New(s, store, tele)
+	if err != nil {
+		t.Fatal(err)
+	}
 	return &ReefPi{
 		a:          auth,
 		store:      store,
 		settings:   s,
 		telemetry:  tele,
-		dm:         device_manager.New(s, store, tele),
+		dm:         dm,
 		subsystems: controller.NewSubsystemComposite(),
 	}
 }
@@ -345,8 +350,10 @@ func TestAPI(t *testing.T) {
 	if err := tr.Do("POST", "/api/dev/smoke/reset", new(bytes.Buffer), nil); err != nil {
 		t.Error("Failed to reset smoke state using api. Error:", err)
 	}
-	if err := tr.Do("POST", "/api/telemetry/test_message", new(bytes.Buffer), nil); err != nil {
-		t.Error("Failed to send test message using api. Error:", err)
+	// Email alerts are off in the default config, so the route must answer
+	// 400 rather than claim the test message was sent.
+	if err := tr.Do("POST", "/api/telemetry/test_message", new(bytes.Buffer), nil); err == nil || !strings.Contains(err.Error(), "HTTP Code 400") {
+		t.Error("Expected test message to be refused with email alerts off. Error:", err)
 	}
 	if err := r.Stop(); err != nil {
 		t.Error(err)

@@ -88,8 +88,9 @@ func (f *pcaFactory) ValidateParameters(parameters map[string]interface{}) (bool
 			failure := fmt.Sprint(freqParam, " is not a number. ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
-		if val <= 0 || val > 1500 {
-			failure := fmt.Sprint(freqParam, " is out of range (1 - 1500). ", v, " was received.")
+		// Below 24 Hz the prescale value no longer fits in its 8-bit register.
+		if val < 24 || val > 1500 {
+			failure := fmt.Sprint(freqParam, " is out of range (24 - 1500). ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
 	} else {

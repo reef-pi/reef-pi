@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { NAV_ICONS } from './navIcons'
+import BrandMark from './BrandMark'
 
 /*
  * Desktop navigation (≥992px; BottomNav takes over below). Aquatic Precision (#3289):
@@ -94,9 +95,8 @@ export default function Sidebar ({
     >
       <div className='reefpi-sidebar-head'>
         <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label={l.brand} title={l.brand}>
-          {expanded
-            ? <span className='reefpi-brand-name'>{l.brand}</span>
-            : <span className='reefpi-brand-mark' aria-hidden='true'>{NAV_ICONS.dashboard}</span>}
+          <BrandMark />
+          {expanded && <span className='reefpi-brand-name'>{l.brand}</span>}
         </a>
         <button
           type='button'

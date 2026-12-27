@@ -1,6 +1,6 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { RawATOMain } from './main'
+import { AtoSummary, RawATOMain } from './main'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import 'isomorphic-fetch'
 
@@ -48,6 +48,15 @@ describe('ATO Main', () => {
     expect(props.fetchATOs).toHaveBeenCalled()
     expect(props.fetchEquipment).toHaveBeenCalled()
     expect(props.fetchInlets).toHaveBeenCalled()
+  })
+
+  it('fetches usage when ATO controllers arrive after mount', () => {
+    const fetchATOUsage = jest.fn()
+    const component = new RawATOMain(makeProps({ fetchATOUsage }))
+
+    component.componentDidUpdate({ atos: [] })
+
+    expect(fetchATOUsage).toHaveBeenCalledWith('1')
   })
 
   it('renders a collapsible entry for each ATO', () => {
@@ -214,4 +223,27 @@ describe('ATO Main', () => {
     const tree = component.render()
     expect(tree.props.title).toBe('No ATO configured')
   })
+})
+
+it('labels detail history with pump seconds and a visible selected extent', () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 27, 15, 30))
+  try {
+    const html = renderToStaticMarkup(
+      <AtoSummary
+        ato={ato}
+        usage={{ historical: [{ time: 'Dec-27-15:00, 2026', pump: 5 }] }}
+        inlets={inlets}
+        equipment={equipment}
+        macros={macros}
+      />
+    )
+
+    expect(html).toContain('Showing last 1 day')
+    expect(html).toContain('aria-label="Top-off top-off usage history, last 1d"')
+    expect(html).toContain('5 s')
+    expect(html).toContain('data-axis="x"')
+    expect(html).toContain('data-axis="y"')
+  } finally {
+    jest.useRealTimers()
+  }
 })

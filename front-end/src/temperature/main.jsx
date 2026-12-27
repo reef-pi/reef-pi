@@ -12,15 +12,12 @@ import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import { configuredRange } from 'utils/configured_range'
 import { probeSamples } from 'utils/probe_samples'
-import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
-import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
+import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import AddToggle from '../ui_components/add_toggle'
 import ControllerSummary from '../ui_components/controller_summary'
-
-const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
 function temperatureSeries (usage, cutoff) {
   const current = probeSamples(usage?.current, cutoff)
@@ -51,11 +48,7 @@ function useStaleReading (time, period) {
 }
 
 function TemperaturePrimitives ({ probe, usage, currentReading, live }) {
-  const [range, setRange] = useState('1d')
-
-  const cutoff = Date.now() - (RANGE_MS[range] || RANGE_MS['1d'])
   const { points: history, invalid } = temperatureSeries(usage, 0)
-  const points = history.filter(point => point.t >= cutoff)
   const last = history[history.length - 1]
   const direct = live ? live.value : currentReading
   const validLive = Number.isFinite(direct)
@@ -86,21 +79,16 @@ function TemperaturePrimitives ({ probe, usage, currentReading, live }) {
           {source} · <time dateTime={new Date(observedAt).toISOString()}>{new Date(observedAt).toLocaleString()}</time>
         </p>
       )}
-      <RangeSelector value={range} onChange={setRange} compact scope={`temp-${probe.id}`} />
-      {points.length > 0
-        ? (
-          <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-            <Sparkline
-              points={points}
-              stroke='var(--reefpi-color-brand)'
-              fill='var(--reefpi-color-brand)'
-              band={safe}
-              height={56}
-              hover
-            />
-          </div>
-          )
-        : !last && !readFailed && !invalidReading && !validLive && <p className='reefpi-controller-empty'>{i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}</p>}
+      <DetailChart
+        points={history}
+        unit={unit}
+        label={`${probe.name} temperature`}
+        scope={`temp-${probe.id}`}
+        band={safe}
+        emptyMessage={last
+          ? i18next.t('temperature:empty_range', { defaultValue: 'No temperature readings in this time range.' })
+          : i18next.t('temperature:empty_readings', { defaultValue: 'No temperature readings yet. Data appears after the first successful sample.' })}
+      />
       {latestValue != null && (
         <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
           {safe || warn
