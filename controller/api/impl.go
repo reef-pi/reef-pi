@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/reef-pi/reef-pi/hal"
 
@@ -494,7 +495,10 @@ func (s *ReefPiServer) RecordJournalEntry(_ context.Context, request gen.RecordJ
 	if request.Body == nil {
 		return gen.RecordJournalEntry400JSONResponse{Message: "missing request body"}, nil
 	}
-	entry := journalModule.Entry{Value: request.Body.Value}
+	entry := journalModule.Entry{Value: request.Body.Value, Timestamp: telemetry.TeleTime(time.Now())}
+	if ts := request.Body.Timestamp; ts != nil && !ts.IsZero() {
+		entry.Timestamp = telemetry.TeleTime(*ts)
+	}
 	if request.Body.Comment != nil {
 		entry.Comment = *request.Body.Comment
 	}
