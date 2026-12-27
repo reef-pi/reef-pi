@@ -11,6 +11,8 @@ import (
 	"time"
 
 	sd "github.com/coreos/go-systemd/v22/daemon"
+
+	"github.com/reef-pi/reef-pi/controller/liveness"
 )
 
 type notifyRecorder struct {
@@ -160,4 +162,52 @@ func TestSdNotifyWritesToSystemdSocket(t *testing.T) {
 			t.Fatalf("expected %q on the socket, got %q", state, got)
 		}
 	}
+}
+
+// A stalled control loop withholds the ping, so systemd restarts reef-pi;
+// the pings resume once the loop makes progress again (#3493).
+func TestSystemdWatchdogWithholdsPingWhileALoopIsStalled(t *testing.T) {
+	rec := &notifyRecorder{}
+	var mu sync.Mutex
+	var stalled []string
+	setStalled := func(s ...string) {
+		mu.Lock()
+		defer mu.Unlock()
+		stalled = s
+	}
+	w := newSystemdWatchdog(rec.notify, 20*time.Millisecond)
+	w.stalled = func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]string(nil), stalled...)
+	}
+
+	setStalled("temperature controller Tank")
+	go w.run()
+	time.Sleep(50 * time.Millisecond)
+	if n := rec.count(sd.SdNotifyWatchdog); n != 0 {
+		t.Fatalf("pinged %d times while a loop was stalled", n)
+	}
+
+	setStalled()
+	waitFor(t, func() bool { return rec.count(sd.SdNotifyWatchdog) >= 2 })
+	w.stop()
+}
+
+func TestNotifyReadyGatesWatchdogOnLiveness(t *testing.T) {
+	rec := &notifyRecorder{}
+	r := &ReefPi{
+		notify:          rec.notify,
+		watchdogTimeout: func() (time.Duration, error) { return 20 * time.Millisecond, nil },
+		liveness:        liveness.New(),
+	}
+	// A watched loop within its grace period does not hold back the ping.
+	heart := r.liveness.Watch("health checker", time.Nanosecond)
+	defer heart.Stop()
+	r.NotifyReady()
+	if r.watchdog == nil || r.watchdog.stalled == nil {
+		t.Fatal("expected the watchdog to check the liveness registry")
+	}
+	waitFor(t, func() bool { return rec.count(sd.SdNotifyWatchdog) >= 1 })
+	r.notifyStopping()
 }
