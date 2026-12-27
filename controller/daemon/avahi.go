@@ -22,6 +22,15 @@ const (
 	// AvahiEntryGroupState values reef-pi reacts to.
 	avahiGroupCollision int32 = 3
 	avahiGroupFailure   int32 = 4
+
+	// AvahiServerState values. The host name is only valid while RUNNING:
+	// avahi goes to REGISTERING when the name changes (SetHostName, or its
+	// own rename after a conflict) and to COLLISION when another host
+	// already uses it.
+	avahiServerRegistering int32 = 1
+	avahiServerRunning     int32 = 2
+	avahiServerCollision   int32 = 3
+	avahiServerFailure     int32 = 4
 )
 
 // avahiResponder talks to avahi-daemon over the system bus.
@@ -48,6 +57,11 @@ func connectAvahi() (mdnsResponder, error) {
 	// Subscribe before any group exists, so no state change of one is missed.
 	matches := [][]dbus.MatchOption{
 		{dbus.WithMatchInterface(avahiEntryGroupFace), dbus.WithMatchMember("StateChanged")},
+		{
+			dbus.WithMatchObjectPath("/"),
+			dbus.WithMatchInterface(avahiServerIface),
+			dbus.WithMatchMember("StateChanged"),
+		},
 		{
 			dbus.WithMatchSender("org.freedesktop.DBus"),
 			dbus.WithMatchInterface("org.freedesktop.DBus"),
@@ -92,6 +106,18 @@ func avahiEvent(sig *dbus.Signal) (mdnsEvent, bool) {
 			return mdnsEvent{kind: mdnsCollision, group: string(sig.Path)}, true
 		case avahiGroupFailure:
 			return mdnsEvent{kind: mdnsFailure, group: string(sig.Path), err: msg}, true
+		}
+	case avahiServerIface + ".StateChanged":
+		var state int32
+		var msg string
+		if err := dbus.Store(sig.Body, &state, &msg); err != nil {
+			return mdnsEvent{}, false
+		}
+		switch state {
+		case avahiServerRegistering, avahiServerCollision, avahiServerFailure:
+			return mdnsEvent{kind: mdnsHostChanging}, true
+		case avahiServerRunning:
+			return mdnsEvent{kind: mdnsHostReady}, true
 		}
 	case "org.freedesktop.DBus.NameOwnerChanged":
 		var name, oldOwner, newOwner string

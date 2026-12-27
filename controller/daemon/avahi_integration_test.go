@@ -16,7 +16,9 @@ import (
 )
 
 // browse lists the resolved _reef-pi._tcp services avahi-browse sees, as
-// "name;port;txt" lines.
+// "name;port;txt;host" lines. A service whose records point at a host name
+// that no longer resolves is listed by avahi-browse but never resolved, so
+// it is left out.
 func browse(t *testing.T) []string {
 	t.Helper()
 	out, err := exec.Command("avahi-browse", "--resolve", "--parsable", "--terminate", "--no-db-lookup", mdnsServiceType).Output()
@@ -31,7 +33,7 @@ func browse(t *testing.T) []string {
 		if len(f) < 10 || f[0] != "=" {
 			continue
 		}
-		entry := unescapeBrowse(f[3]) + ";" + f[8] + ";" + f[9]
+		entry := unescapeBrowse(f[3]) + ";" + f[8] + ";" + f[9] + ";" + f[6]
 		if !seen[entry] {
 			seen[entry] = true
 			found = append(found, entry)
@@ -153,6 +155,54 @@ func TestAvahiRepublishesAfterRestart(t *testing.T) {
 		t.Fatalf("start avahi: %v %s", err, out)
 	}
 	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi restart") })
+}
+
+// TestAvahiRepublishesAfterHostRename renames avahi's host with
+// SetHostName, as avahi does on its own after a host name conflict, and
+// checks the service resolves to the new name. Like the restart test, it
+// changes avahi's state, so it needs REEF_PI_AVAHI_RESTART=1.
+func TestAvahiRepublishesAfterHostRename(t *testing.T) {
+	if os.Getenv("REEF_PI_AVAHI_RESTART") != "1" {
+		t.Skip("set REEF_PI_AVAHI_RESTART=1 to let this test rename avahi's host")
+	}
+	r, err := connectAvahi()
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := r.(*avahiResponder).server
+	var oldHost string
+	if err := server.Call(avahiServerIface+".GetHostName", 0).Store(&oldHost); err != nil {
+		t.Fatal(err)
+	}
+	setHost := func(name string) {
+		t.Helper()
+		if err := server.Call(avahiServerIface+".SetHostName", 0, name).Err; err != nil {
+			t.Fatalf("SetHostName %q: %v", name, err)
+		}
+	}
+
+	p := newMDNSPublisher(r, mdnsAdvert{name: "reef-pi rename", types: []string{mdnsServiceType}, port: 8080})
+	p.start()
+	// A cleanup, not a defer: cleanups run last-in first-out, after the
+	// test, so the host name below is restored before this closes the
+	// connection it uses.
+	t.Cleanup(func() { p.stop() })
+	resolvesTo := func(host string) func([]string) bool {
+		return func(e []string) bool {
+			for _, s := range e {
+				if strings.HasPrefix(s, "reef-pi rename;") && strings.HasSuffix(s, ";"+host+".local") {
+					return true
+				}
+			}
+			return false
+		}
+	}
+	waitBrowse(t, resolvesTo(oldHost))
+
+	newHost := oldHost + "-renamed"
+	setHost(newHost)
+	t.Cleanup(func() { setHost(oldHost) })
+	waitBrowse(t, resolvesTo(newHost))
 }
 
 // TestAvahiPublishesOnceAvahiStarts starts reef-pi's publisher while

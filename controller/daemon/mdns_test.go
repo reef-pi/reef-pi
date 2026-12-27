@@ -284,6 +284,32 @@ func TestMDNSPublisherRepublishesWhenResponderRestarts(t *testing.T) {
 	}
 }
 
+func TestMDNSPublisherRepublishesAfterHostRename(t *testing.T) {
+	r := newFakeResponder()
+	p := newMDNSPublisher(r, testAdvert())
+	p.start()
+	defer p.stop()
+
+	// The services' records name the old host: they go until the new name
+	// is registered, then come back in a new group under the same name.
+	r.events <- mdnsEvent{kind: mdnsHostChanging}
+	waitFor(t, func() bool { return len(r.live()) == 0 })
+	// avahi reports REGISTERING and COLLISION in turn; a second one is a no-op.
+	r.events <- mdnsEvent{kind: mdnsHostChanging}
+	r.events <- mdnsEvent{kind: mdnsHostReady}
+	want := []fakeService{{"reef-pi", "_reef-pi._tcp", 80}, {"reef-pi", "_http._tcp", 80}}
+	waitFor(t, func() bool { return reflect.DeepEqual(r.live(), want) })
+
+	// RUNNING with the services already published changes nothing.
+	r.events <- mdnsEvent{kind: mdnsHostReady}
+	r.events <- mdnsEvent{kind: mdnsHostReady}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.groups) != 2 {
+		t.Errorf("expected one new group after the rename, got %d groups", len(r.groups))
+	}
+}
+
 func TestMDNSPublisherFailureWithdraws(t *testing.T) {
 	r := newFakeResponder()
 	p := newMDNSPublisher(r, testAdvert())
@@ -358,6 +384,9 @@ func TestAvahiEvent(t *testing.T) {
 	group := func(state int32, msg string) *dbus.Signal {
 		return &dbus.Signal{Path: "/Client1/EntryGroup1", Name: avahiEntryGroupFace + ".StateChanged", Body: []interface{}{state, msg}}
 	}
+	server := func(state int32) *dbus.Signal {
+		return &dbus.Signal{Path: "/", Name: avahiServerIface + ".StateChanged", Body: []interface{}{state, ""}}
+	}
 	owner := func(newOwner string) *dbus.Signal {
 		return &dbus.Signal{Name: "org.freedesktop.DBus.NameOwnerChanged", Body: []interface{}{avahiBusName, ":1.1", newOwner}}
 	}
@@ -369,6 +398,12 @@ func TestAvahiEvent(t *testing.T) {
 		{group(avahiGroupCollision, ""), mdnsEvent{kind: mdnsCollision, group: "/Client1/EntryGroup1"}, true},
 		{group(avahiGroupFailure, "no"), mdnsEvent{kind: mdnsFailure, group: "/Client1/EntryGroup1", err: "no"}, true},
 		{group(2, ""), mdnsEvent{}, false}, // established
+		{server(avahiServerRegistering), mdnsEvent{kind: mdnsHostChanging}, true},
+		{server(avahiServerCollision), mdnsEvent{kind: mdnsHostChanging}, true},
+		{server(avahiServerFailure), mdnsEvent{kind: mdnsHostChanging}, true},
+		{server(avahiServerRunning), mdnsEvent{kind: mdnsHostReady}, true},
+		{server(0), mdnsEvent{}, false}, // invalid
+		{&dbus.Signal{Path: "/", Name: avahiServerIface + ".StateChanged", Body: []interface{}{"bad"}}, mdnsEvent{}, false},
 		{owner(":1.9"), mdnsEvent{kind: mdnsResponderUp}, true},
 		{owner(""), mdnsEvent{kind: mdnsResponderDown}, true},
 		{&dbus.Signal{Name: "org.freedesktop.DBus.NameOwnerChanged", Body: []interface{}{"org.other", "", ":1.2"}}, mdnsEvent{}, false},

@@ -145,6 +145,12 @@ const (
 	mdnsResponderUp
 	// mdnsResponderDown: the responder went away with reef-pi's services.
 	mdnsResponderDown
+	// mdnsHostChanging: the responder's host name is changing or clashes
+	// with another host's, so published services point at a stale name.
+	mdnsHostChanging
+	// mdnsHostReady: the responder registered its host name and accepts
+	// services again.
+	mdnsHostReady
 )
 
 type mdnsEvent struct {
@@ -228,6 +234,17 @@ func (p *mdnsPublisher) handle(ev mdnsEvent) {
 	case mdnsResponderDown:
 		// The responder took the group with it.
 		p.group = nil
+	case mdnsHostChanging:
+		// The services' records name the old host: withdraw them until the
+		// new name is registered, as avahi's client examples do.
+		if p.group != nil {
+			log.Println("mdns: host name is changing, withdrawing", p.name)
+		}
+		p.withdraw()
+	case mdnsHostReady:
+		if p.group == nil {
+			p.publish()
+		}
 	case mdnsCollision:
 		if p.group == nil || ev.group != p.group.ID() {
 			return
