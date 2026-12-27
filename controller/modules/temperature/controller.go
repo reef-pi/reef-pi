@@ -14,6 +14,7 @@ import (
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
+	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const Bucket = storage.TemperatureBucket
@@ -22,11 +23,14 @@ const CalibrationBucket = storage.TemperatureCalibrationBucket
 
 type Controller struct {
 	sync.Mutex
-	c           controller.Controller
-	repo        repository
-	devMode     bool
-	quitters    map[string]chan struct{}
-	wg          sync.WaitGroup
+	c       controller.Controller
+	repo    repository
+	devMode bool
+	// lifecycleMu orders worker starts and stops. It is never held together
+	// with the controller mutex while a worker is joined, since workers take
+	// that mutex to record readings.
+	lifecycleMu sync.Mutex
+	workers     utils.KeyedWorkers
 	statsMgr    telemetry.StatsManager
 	tcs         map[string]*TC
 	calibrators map[string]hal.Calibrator
@@ -38,7 +42,6 @@ func New(devMode bool, c controller.Controller) (*Controller, error) {
 		c:           c,
 		repo:        newRepository(c.Store()),
 		devMode:     devMode,
-		quitters:    make(map[string]chan struct{}),
 		tcs:         make(map[string]*TC),
 		calibrators: make(map[string]hal.Calibrator),
 		statsMgr:    c.Telemetry().NewStatsManager(UsageBucket),
@@ -78,8 +81,10 @@ func (c *Controller) Setup() error {
 }
 
 func (c *Controller) Start() {
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
 	c.Lock()
-	defer c.Unlock()
+	var enabled []*TC
 	for _, t := range c.tcs {
 		fn := func(d json.RawMessage) interface{} {
 			var u controller.Observation
@@ -94,40 +99,55 @@ func (c *Controller) Start() {
 				log.Println("ERROR: temperature subsystem. Failed to load usage. Error:", err)
 			}
 		}
-		if !t.Enable {
-			continue
+		if t.Enable {
+			enabled = append(enabled, t)
 		}
-		quit := make(chan struct{})
-		c.quitters[t.ID] = quit
-		c.wg.Add(1)
-		go func(tc *TC, q chan struct{}) {
-			defer c.wg.Done()
-			c.Run(tc, q)
-		}(t, quit)
+	}
+	c.Unlock()
+	for _, t := range enabled {
+		c.replaceWorkerLocked(nil, t)
 	}
 }
 
 func (c *Controller) Stop() {
-	c.Lock()
-	quitters := c.quitters
-	c.quitters = make(map[string]chan struct{})
-	c.Unlock()
-	for id, quit := range quitters {
-		close(quit)
+	c.lifecycleMu.Lock()
+	defer c.lifecycleMu.Unlock()
+	// Save usage only after each loop has exited, so its last sample is kept.
+	for _, id := range c.workers.StopAll() {
 		if err := c.statsMgr.Save(id); err != nil {
 			log.Println("ERROR: temperature controller. Failed to save usage. Error:", err)
 		}
 		log.Println("temperature subsystem: Saved usage data of sensor:", id)
 	}
-	c.wg.Wait()
+}
+
+// replaceWorkerLocked must be called with lifecycleMu held. It stops and
+// joins the current loop for tc.ID, switches off what old controlled and tc
+// no longer does, then starts a new loop if tc is enabled, so two loops never
+// drive the same heater or cooler.
+func (c *Controller) replaceWorkerLocked(old, tc *TC) {
+	c.workers.Stop(tc.ID)
+	// Between the two loops, so neither is reading or writing old's state.
+	c.releaseOutputs(old, tc)
+	if !tc.Enable {
+		return
+	}
+	c.workers.Start(tc.ID, func(quit <-chan struct{}) {
+		c.run(tc, quit, true)
+	})
 }
 
 func (c *Controller) On(id string, on bool) error {
-	tc, err := c.Get(id)
+	current, err := c.Get(id)
 	if err != nil {
 		return err
 	}
-	tc.SetEnable(on)
+	// Work on a copy: the running loop still reads the current controller.
+	tc, err := current.clone()
+	if err != nil {
+		return err
+	}
+	tc.Enable = on
 	if on && tc.OneShot {
 		q := make(chan struct{})
 		defer close(q)

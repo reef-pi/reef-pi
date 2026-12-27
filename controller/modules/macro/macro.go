@@ -32,10 +32,21 @@ func (s *Subsystem) Delete(id string) error {
 	return s.repo.Delete(id)
 }
 
+// Run runs a macro and returns when it is done. Stop waits for it, and a
+// macro that is already running is not started a second time.
 func (s *Subsystem) Run(m Macro, reverse bool) error {
 	if reverse && !m.Reversible {
 		return fmt.Errorf("macro is not reversible")
 	}
+	quit, ok := s.begin(m.ID)
+	if !ok {
+		return fmt.Errorf("macro %q is already running", m.Name)
+	}
+	defer s.end(m.ID)
+	return s.runSteps(m, reverse, quit)
+}
+
+func (s *Subsystem) runSteps(m Macro, reverse bool, quit <-chan struct{}) error {
 	log.Println("macro-subsystem. Running:", m.Name)
 	steps := m.Steps
 	if reverse {
@@ -45,7 +56,7 @@ func (s *Subsystem) Run(m Macro, reverse bool) error {
 		}
 	}
 	for i, step := range steps {
-		if err := step.Run(s.controller, reverse); err != nil {
+		if err := step.run(s.controller, reverse, quit); err != nil {
 			return fmt.Errorf("macro %q step %d (%s): %w", m.Name, i+1, step.Type, err)
 		}
 	}

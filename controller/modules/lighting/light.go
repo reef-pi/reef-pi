@@ -103,6 +103,9 @@ type lightWorker struct {
 
 // Worker lifecycle changes are serialized by the controller lock.
 func (c *Controller) startLight(l Light) {
+	// Start can run again without Stop (a macro subsystem step); replace the
+	// old worker instead of leaking it.
+	c.stopLight(l.ID)
 	w := lightWorker{quit: make(chan struct{}), done: make(chan struct{})}
 	c.workers[l.ID] = w
 	go func() {

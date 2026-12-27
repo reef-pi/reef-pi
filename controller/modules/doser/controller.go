@@ -28,6 +28,7 @@ type Controller struct {
 	mu                *sync.Mutex
 	runner            *cron.Cron
 	cronIDs           map[string]cron.EntryID
+	stop              chan struct{}             // closed by Stop; guarded by mu
 	quitters          map[string]*continuousRun // for continuous pumps
 	continuousMu      sync.Mutex                // serializes lifecycle changes; workers never acquire it
 	continuousControl func(string, map[int]float64) error
@@ -43,6 +44,7 @@ func New(devMode bool, c controller.Controller) (*Controller, error) {
 		DevMode:  devMode,
 		cronIDs:  make(map[string]cron.EntryID),
 		quitters: make(map[string]*continuousRun),
+		stop:     make(chan struct{}),
 		mu:       &sync.Mutex{},
 		runner: cron.New(
 			cron.WithParser(cron.NewParser(_cronParserSpec)),
@@ -60,6 +62,13 @@ func (c *Controller) GetEntity(id string) (controller.Entity, error) {
 }
 
 func (c *Controller) Stop() {
+	c.mu.Lock()
+	select {
+	case <-c.stop:
+	default:
+		close(c.stop)
+	}
+	c.mu.Unlock()
 	<-c.runner.Stop().Done()
 	c.continuousMu.Lock()
 	c.mu.Lock()
@@ -84,6 +93,13 @@ func (c *Controller) Setup() error {
 }
 
 func (c *Controller) Start() {
+	c.mu.Lock()
+	select {
+	case <-c.stop:
+		c.stop = make(chan struct{})
+	default:
+	}
+	c.mu.Unlock()
 	pumps, err := c.List()
 	if err != nil {
 		log.Println("ERROR: Doser subsystem: Failed to list pumps. Error: ", err)
@@ -171,10 +187,9 @@ func (c *Controller) addToCron(p Pump) error {
 	if old, ok := c.cronIDs[p.ID]; ok {
 		c.runner.Remove(old)
 	}
-	cronID, err := c.runner.AddJob(
-		p.Regiment.Schedule.CronSpec(),
-		p.Runner(c.c.DM(), c.c.Telemetry(), c.statsMgr),
-	)
+	job := p.Runner(c.c.DM(), c.c.Telemetry(), c.statsMgr)
+	job.(*Runner).stop = c.stop
+	cronID, err := c.runner.AddJob(p.Regiment.Schedule.CronSpec(), job)
 	if err != nil {
 		return err
 	}

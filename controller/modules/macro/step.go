@@ -35,6 +35,13 @@ type Step struct {
 }
 
 func (s *Step) Run(c controller.Controller, reverse bool) error {
+	return s.run(c, reverse, nil)
+}
+
+// run executes the step. A wait step ends early once quit is closed, so a
+// macro that is running at shutdown finishes its remaining steps instead of
+// being killed partway with equipment left in its middle state.
+func (s *Step) run(c controller.Controller, reverse bool, quit <-chan struct{}) error {
 	switch s.Type {
 	case storage.EquipmentBucket, storage.ATOBucket, storage.TemperatureBucket, storage.LightingBucket,
 		storage.DoserBucket, storage.PhBucket, storage.TimerBucket, storage.MacroBucket:
@@ -61,6 +68,11 @@ func (s *Step) Run(c controller.Controller, reverse bool) error {
 		if reverse {
 			state = !state
 		}
+		if g.ID == storage.MacroBucket {
+			// Stopping the macro subsystem waits for running macros, this one
+			// included, so it could never return.
+			return fmt.Errorf("a macro step can not start or stop the macro subsystem")
+		}
 		sub, err := c.Subsystem(g.ID)
 		if err != nil {
 			return err
@@ -77,7 +89,13 @@ func (s *Step) Run(c controller.Controller, reverse bool) error {
 			return err
 		}
 		log.Println("macro-subsystem: executing step: sleep for", int(w.Duration), "seconds")
-		time.Sleep(w.Duration * time.Second)
+		t := time.NewTimer(w.Duration * time.Second)
+		defer t.Stop()
+		select {
+		case <-t.C:
+		case <-quit:
+			log.Println("macro-subsystem: shutting down, ending wait step early")
+		}
 		return nil
 	case "alert":
 		var a AlertStep

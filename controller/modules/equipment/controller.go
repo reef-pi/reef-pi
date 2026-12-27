@@ -124,6 +124,12 @@ func (c *Controller) On(id string, b bool) error {
 		return err
 	}
 	log.Println("Equipment:", e.Name, "On:", b)
+	if e.On == b {
+		// Control loops repeat the same command every tick. Still drive the
+		// outlet, but skip the database write and its SD card fsync, which
+		// every other module's switch would otherwise wait behind.
+		return c.updateOutlet(e)
+	}
 	previous := e
 	e.On = b
 	return c.applyUpdate(previous, e)

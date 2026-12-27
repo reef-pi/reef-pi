@@ -62,6 +62,17 @@ func NoopSubsystem() *mockSubsystem {
 	}
 }
 
+// TestControllerWithSubsystems is TestController with a caller-supplied
+// subsystem lookup, so tests can watch what a module switches.
+func TestControllerWithSubsystems(fn func(string) (Subsystem, error)) (Controller, error) {
+	c, err := TestController()
+	if err != nil {
+		return nil, err
+	}
+	c.(*noopController).subFn = fn
+	return c, nil
+}
+
 func TestController() (Controller, error) {
 	store, err := storage.TestDB()
 	if err != nil {

@@ -22,6 +22,7 @@ type SubSystemRunner struct {
 	Type    string
 	sub     controller.Subsystem
 	trigger Trigger
+	stop    <-chan struct{} // closed at shutdown: revert now
 }
 
 func NewSubSystemRunner(j Job, c controller.Controller) (cron.Job, error) {
@@ -57,12 +58,16 @@ func (m *SubSystemRunner) Run() {
 		return
 	}
 	if m.trigger.Revert {
+		t := time.NewTimer(m.trigger.Duration * time.Second)
+		defer t.Stop()
 		select {
-		case <-time.After(m.trigger.Duration * time.Second):
-			if err := m.sub.On(m.trigger.ID, !m.trigger.On); err != nil {
-				log.Println("ERROR:", m.Type, "subsystem, Failed to revert. Error:", err)
-			}
-			log.Println("timer subsystem. Executing module ", m.Type, "element", m.trigger.ID, "reversed")
+		case <-t.C:
+		case <-m.stop:
+			log.Println("timer subsystem: shutting down, reverting early")
 		}
+		if err := m.sub.On(m.trigger.ID, !m.trigger.On); err != nil {
+			log.Println("ERROR:", m.Type, "subsystem, Failed to revert. Error:", err)
+		}
+		log.Println("timer subsystem. Executing module ", m.Type, "element", m.trigger.ID, "reversed")
 	}
 }
