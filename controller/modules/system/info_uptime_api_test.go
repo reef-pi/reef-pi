@@ -1,12 +1,8 @@
 package system
 
 import (
-	"encoding/json"
 	"errors"
 	"net"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 )
@@ -89,45 +85,5 @@ func TestHostIPReturnsLoopbackIPv4(t *testing.T) {
 	}
 	if parsed := net.ParseIP(ip); parsed == nil || parsed.To4() == nil {
 		t.Fatalf("expected IPv4 loopback address, got %q", ip)
-	}
-}
-
-func TestGetDisplayStateReturnsCurrentStateWhenDisplayEnabled(t *testing.T) {
-	t.Parallel()
-
-	c := &Controller{
-		config: Config{
-			DevMode: true,
-			Display: true,
-		},
-	}
-
-	rr := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/api/display", strings.NewReader("{}"))
-	c.GetDisplayState(rr, req)
-
-	if rr.Code != http.StatusOK {
-		t.Fatalf("expected status 200, got %d: %s", rr.Code, rr.Body.String())
-	}
-	var state DisplayState
-	if err := json.Unmarshal(rr.Body.Bytes(), &state); err != nil {
-		t.Fatal(err)
-	}
-	if state.On || state.Brightness != 0 {
-		t.Fatalf("expected dev-mode display state, got %+v", state)
-	}
-}
-
-func TestUpgradeRejectsInvalidJSONWithoutRunningUpgrade(t *testing.T) {
-	t.Parallel()
-
-	c := &Controller{}
-	rr := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPost, "/api/admin/upgrade", strings.NewReader("{"))
-
-	c.upgrade(rr, req)
-
-	if rr.Code != http.StatusBadRequest {
-		t.Fatalf("expected status 400, got %d: %s", rr.Code, rr.Body.String())
 	}
 }

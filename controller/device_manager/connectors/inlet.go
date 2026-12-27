@@ -3,7 +3,6 @@ package connectors
 import (
 	"errors"
 	"fmt"
-	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
@@ -11,7 +10,6 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
-	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
 const InletBucket = storage.InletBucket
@@ -119,47 +117,4 @@ func (c *Inlets) Delete(id string) error {
 
 func (c *Inlets) Get(id string) (Inlet, error) {
 	return c.repo.Get(id)
-}
-
-func (c *Inlets) get(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		return c.Get(id)
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Inlets) list(w http.ResponseWriter, r *http.Request) {
-	fn := func() (interface{}, error) {
-		return c.List()
-	}
-	utils.JSONListResponse(fn, w, r)
-}
-
-func (c *Inlets) update(w http.ResponseWriter, r *http.Request) {
-	var i Inlet
-	fn := func(id string) error {
-		return c.Update(id, i)
-	}
-	utils.JSONUpdateResponse(&i, fn, w, r)
-}
-func (c *Inlets) read(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		return c.Read(id)
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Inlets) create(w http.ResponseWriter, r *http.Request) {
-	var i Inlet
-	fn := func() error {
-		return c.Create(i)
-	}
-	utils.JSONCreateResponse(&i, fn, w, r)
-}
-
-func (c *Inlets) delete(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) error {
-		return c.Delete(id)
-	}
-	utils.JSONDeleteResponse(fn, w, r)
 }

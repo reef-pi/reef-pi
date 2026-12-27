@@ -16,10 +16,6 @@ import (
 	"github.com/reef-pi/reef-pi/controller/utils"
 )
 
-type InstallReq struct {
-	Version string `json:"version"`
-}
-
 func (c *Controller) LoadAPI(r chi.Router) {
 	// Display and admin routes are migrated to OA3; keep only routes not yet migrated.
 	r.Get("/api/admin/reef-pi.db", c.dbExport)
@@ -97,95 +93,11 @@ func (c *Controller) enablePprof(r chi.Router) {
 	}
 }
 
-func (c *Controller) EnableDisplay(w http.ResponseWriter, r *http.Request) {
-	fn := func(_ string) error {
-		return c.enableDisplay()
-	}
-	utils.JSONDeleteResponse(fn, w, r)
-}
-
-func (c *Controller) DisableDisplay(w http.ResponseWriter, r *http.Request) {
-	fn := func(_ string) error {
-		return c.disableDisplay()
-	}
-	utils.JSONDeleteResponse(fn, w, r)
-}
-
-func (c *Controller) SetBrightness(w http.ResponseWriter, r *http.Request) {
-	var conf DisplayConfig
-	fn := func() error {
-		return c.setBrightness(conf.Brightness)
-	}
-	utils.JSONCreateResponse(&conf, fn, w, r)
-}
-
-func (c *Controller) GetDisplayState(w http.ResponseWriter, r *http.Request) {
-	fn := func(id string) (interface{}, error) {
-		if !c.config.Display {
-			return DisplayState{}, nil
-		}
-		return c.currentDisplayState()
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
 func (t *Controller) GetSummary(w http.ResponseWriter, r *http.Request) {
 	fn := func(id string) (interface{}, error) {
 		return t.ComputeSummary(), nil
 	}
 	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Controller) Poweroff(w http.ResponseWriter, r *http.Request) {
-	fn := func(string) (interface{}, error) {
-		log.Println("Shutting down reef-pi controller")
-		devMode := c.config.DevMode
-		go func() {
-			// Delay so the HTTP response is sent before the shutdown sequence
-			// begins. systemd will then send SIGTERM to reef-pi, giving it time
-			// to flush and close the database cleanly before the power-off.
-			time.Sleep(2 * time.Second)
-			if out, err := utils.Command("/bin/systemctl", "poweroff").WithDevMode(devMode).CombinedOutput(); err != nil {
-				log.Println("ERROR: Failed to power off reef-pi. Output:", string(out), "Error:", err)
-			}
-		}()
-		return "shutting down", nil
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Controller) Reboot(w http.ResponseWriter, r *http.Request) {
-	fn := func(string) (interface{}, error) {
-		log.Println("Rebooting reef-pi controller")
-		devMode := c.config.DevMode
-		go func() {
-			// Delay so the HTTP response is sent before the reboot sequence
-			// begins. systemd will then send SIGTERM to reef-pi, giving it time
-			// to flush and close the database cleanly before the reboot.
-			time.Sleep(2 * time.Second)
-			if out, err := utils.Command("/bin/systemctl", "reboot").WithDevMode(devMode).CombinedOutput(); err != nil {
-				log.Println("ERROR: Failed to reboot reef-pi. Output:", string(out), "Error:", err)
-			}
-		}()
-		return "rebooting", nil
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-
-func (c *Controller) reload(w http.ResponseWriter, r *http.Request) {
-	fn := func(string) (interface{}, error) {
-		log.Println("Reloading reef-pi controller")
-		return "reloading", c.SystemReload()
-
-	}
-	utils.JSONGetResponse(fn, w, r)
-}
-func (c *Controller) upgrade(w http.ResponseWriter, r *http.Request) {
-	var v InstallReq
-	fn := func(string) error {
-		log.Println("Upgrading reef-pi controller to version:", v.Version)
-		return utils.SystemdExecute("reef-pi-install.service", "/usr/bin/reef-pi install -version "+v.Version, false)
-	}
-	utils.JSONUpdateResponse(&v, fn, w, r)
 }
 
 func (c *Controller) dbImport(w http.ResponseWriter, r *http.Request) {
