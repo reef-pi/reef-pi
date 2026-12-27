@@ -14,6 +14,13 @@ const adminText = (key, defaultValue, options = {}) => i18n.t('configuration:adm
   ...options
 })
 
+// A backup holds the credentials and API tokens it was taken with, so a
+// token revoked since then works again after the restore.
+const tokensRestoredWarning = () => adminText(
+  'db_import_tokens_warn',
+  'Credentials and API tokens are restored as they were in the backup, including tokens revoked since.'
+)
+
 const actionCopy = key => ({
   reload: {
     pending: adminText('reload_pending', 'Reloading reef-pi…'),
@@ -152,7 +159,7 @@ export class RawAdmin extends React.Component {
     return this.runConfirmedAction({
       key: 'dbImport',
       title: adminText('db_import_title', 'Replace current database?'),
-      description: adminText('db_import_description', 'Replace the current database with the selected backup.'),
+      description: adminText('db_import_description', 'Replace the current database with the selected backup.') + ' ' + tokensRestoredWarning(),
       confirmLabel: adminText('db_import', 'Import database'),
       request: () => this.props.dbImport(formData)
     })
@@ -248,6 +255,7 @@ export class RawAdmin extends React.Component {
           <div className='reefpi-admin-section__header'>
             <h2 id='admin-database-title'>{adminText('section_database', 'Database')}</h2>
             <p>{adminText('db_import_description', 'Replace the current database with the selected backup.')}</p>
+            <p>{tokensRestoredWarning()}</p>
           </div>
           <div className='reefpi-admin-database'>
             <a className='reefpi-admin-download' href='/api/admin/reef-pi.db' download>

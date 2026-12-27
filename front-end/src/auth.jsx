@@ -5,6 +5,7 @@ import { showUpdateSuccessful } from 'utils/alert'
 import i18n from 'utils/i18n'
 import Button from '../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input } from '../design-system/ui_kits/reef-pi-app/primitives/Form'
+import APITokens from './api_tokens'
 
 export class auth extends React.Component {
   constructor (props) {
@@ -58,6 +59,9 @@ export class auth extends React.Component {
             <b>{i18n.t('configuration:authentication:credentials')}</b>
           </label>
         </div>
+        <p style={{ color: 'var(--reefpi-color-text-muted)', fontSize: 'var(--reefpi-font-size-caption)' }}>
+          {i18n.t('configuration:authentication:credentials_tokens_warn')}
+        </p>
         <FormField
           label={i18n.t('signin:username')}
           error={this.state.usernameError ? i18n.t('configuration:authentication:error_user') : undefined}
@@ -86,6 +90,7 @@ export class auth extends React.Component {
             {i18n.t('update')}
           </Button>
         </div>
+        <APITokens />
       </div>
     )
   }
