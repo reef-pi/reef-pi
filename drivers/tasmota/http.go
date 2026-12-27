@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"sort"
 	"strconv"
@@ -326,7 +327,13 @@ func (c *channelDriver) dimmerCommand(value float64) string {
 	return fmt.Sprintf("Dimmer%%20%.0f", value)
 }
 
+// Set sets the channel to value percent. Values outside 0..100 are clamped,
+// since Tasmota's Dimmer and Channel commands only take 0..100.
 func (c *channelDriver) Set(value float64) error {
+	if math.IsNaN(value) {
+		return errors.New("PWM value is not a number")
+	}
+	value = math.Max(0, math.Min(100, value))
 	uri := fmt.Sprintf("http://%s/cm?cmnd=%s", c.driver.address, c.dimmerCommand(value))
 	resp, err := c.driver.doRequest(uri)
 	if err != nil {
@@ -418,7 +425,7 @@ func HttpDriverFactory() hal.DriverFactory {
 					Name:    address,
 					Type:    hal.String,
 					Order:   0,
-					Default: "192.1.168.4",
+					Default: "192.168.1.4",
 				},
 				{
 					Name:    output,

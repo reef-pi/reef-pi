@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -1385,6 +1386,72 @@ func TestValidation_ValidateParametersMatchesNewDriver(t *testing.T) {
 		params := map[string]interface{}{"Address": "192.168.1.4", "Output": out}
 		if valid, failures := f.ValidateParameters(params); !valid {
 			t.Errorf("ValidateParameters(Output=%v): unexpected failures %v", out, failures)
+		}
+	}
+}
+
+func TestHttpDriver_PWM_SetClampsToPercent(t *testing.T) {
+	cases := []struct {
+		value    float64
+		expected string
+	}{
+		{-5, "Dimmer 0"},
+		{-0.4, "Dimmer 0"},
+		{0, "Dimmer 0"},
+		{42, "Dimmer 42"},
+		{100, "Dimmer 100"},
+		{150, "Dimmer 100"},
+		{math.Inf(1), "Dimmer 100"},
+		{math.Inf(-1), "Dimmer 0"},
+	}
+
+	for _, tc := range cases {
+		var commands []string
+		server := recordingTasmotaServer(t, &commands)
+
+		d, err := HttpDriverFactory().NewDriver(map[string]interface{}{
+			"Address": server.URL[7:],
+			"Output":  "1",
+		}, nil)
+		if err != nil {
+			server.Close()
+			t.Fatal("Failed to create driver:", err)
+		}
+		if err := d.(hal.PWMDriver).PWMChannels()[0].Set(tc.value); err != nil {
+			t.Errorf("Set(%v): unexpected error: %v", tc.value, err)
+		}
+		server.Close()
+
+		if len(commands) != 1 || commands[0] != tc.expected {
+			t.Errorf("Set(%v): expected [%q], got %v", tc.value, tc.expected, commands)
+		}
+	}
+}
+
+func TestHttpDriver_PWM_SetRejectsNaN(t *testing.T) {
+	var commands []string
+	server := recordingTasmotaServer(t, &commands)
+	defer server.Close()
+
+	d, err := HttpDriverFactory().NewDriver(map[string]interface{}{
+		"Address": server.URL[7:],
+		"Output":  "1",
+	}, nil)
+	if err != nil {
+		t.Fatal("Failed to create driver:", err)
+	}
+	if err := d.(hal.PWMDriver).PWMChannels()[0].Set(math.NaN()); err == nil {
+		t.Error("Set(NaN): expected an error")
+	}
+	if len(commands) != 0 {
+		t.Errorf("Set(NaN): expected no request, got %v", commands)
+	}
+}
+
+func TestHttpDriver_DefaultAddress(t *testing.T) {
+	for _, p := range HttpDriverFactory().GetParameters() {
+		if p.Name == address && p.Default != "192.168.1.4" {
+			t.Errorf("Expected default address 192.168.1.4, got %v", p.Default)
 		}
 	}
 }
