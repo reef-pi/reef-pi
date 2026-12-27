@@ -23,6 +23,19 @@ export const ParseTimestamp = (v) => {
   return new Date(year, months[month], day, hours, minutes)
 }
 
+// teleTimeToISO turns a "Jul-08-23:38, 2022" display time, read in the
+// browser's time zone, into an RFC 3339 time for the API. It returns null when
+// the text is not in that format.
+export const teleTimeToISO = (v) => {
+  if (typeof v !== 'string' || !/^[A-Z][a-z]{2}-\d{2}-\d{2}:\d{2}, \d{4}$/.test(v.trim())) return null
+  const text = v.trim()
+  if (months[text.slice(0, 3)] === undefined) return null
+  const d = ParseTimestamp(text)
+  if (isNaN(d.getTime()) || d.getDate() !== Number(text.slice(4, 6)) ||
+    d.getHours() !== Number(text.slice(7, 9)) || d.getMinutes() !== Number(text.slice(10, 12))) return null
+  return d.toISOString()
+}
+
 export const filterToday = (readings) => {
   const today = new Date().toDateString()
   return readings.filter(r => ParseTimestamp(r.time).toDateString() === today)

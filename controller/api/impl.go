@@ -497,7 +497,8 @@ func (s *ReefPiServer) RecordJournalEntry(_ context.Context, request gen.RecordJ
 	}
 	entry := journalModule.Entry{Value: request.Body.Value, Timestamp: telemetry.TeleTime(time.Now())}
 	if ts := request.Body.Timestamp; ts != nil && !ts.IsZero() {
-		entry.Timestamp = telemetry.TeleTime(*ts)
+		// Show the entry in the controller's own time zone, as readings are.
+		entry.Timestamp = telemetry.TeleTime(ts.Local())
 	}
 	if request.Body.Comment != nil {
 		entry.Comment = *request.Body.Comment
