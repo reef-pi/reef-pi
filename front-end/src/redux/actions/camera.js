@@ -72,8 +72,15 @@ export const takeImage = () => {
   }
 }
 
+// GET /api/camera/latest answers { message: "<image name>" }. The camera page
+// reads the name from latest.image.
+const toLatestImage = (data) => {
+  const image = data?.image ?? data?.message
+  return typeof image === 'string' && image !== '' ? { image } : {}
+}
+
 export const getLatestImage = () => {
-  return getAction(['camera', 'latest'], latestImageLoaded)
+  return getAction(['camera', 'latest'], data => latestImageLoaded(toLatestImage(data)))
 }
 
 // GET /api/camera/list answers with an array of image names. The gallery

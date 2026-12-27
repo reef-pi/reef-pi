@@ -70,7 +70,7 @@ describe('camera actions', () => {
   it('takes an image, refreshes gallery and latest, then succeeds', () => {
     fetchMock.postOnce('/api/camera/shoot', {})
     fetchMock.getOnce('/api/camera/list', ['image.jpg'])
-    fetchMock.getOnce('/api/camera/latest', { name: 'latest.jpg' })
+    fetchMock.getOnce('/api/camera/latest', { message: 'latest.jpg' })
     const store = mockStore()
     return store.dispatch(takeImage()).then(result => {
       expect(result).toEqual(captureSucceeded())
@@ -79,7 +79,7 @@ describe('camera actions', () => {
         { type: 'CAMERA_IMAGE_CAPTURED' },
         imagesLoading(),
         imagesLoaded([{ name: 'image.jpg' }]),
-        latestImageLoaded({ name: 'latest.jpg' }),
+        latestImageLoaded({ image: 'latest.jpg' }),
         captureSucceeded()
       ])
       expect(fetchMock.callHistory.calls('/api/camera/shoot')).toHaveLength(1)
@@ -112,7 +112,7 @@ describe('camera actions', () => {
   })
 
   it.each([
-    ['gallery', { status: 500, body: 'broken' }, { name: 'latest.jpg' }],
+    ['gallery', { status: 500, body: 'broken' }, { message: 'latest.jpg' }],
     ['latest image', ['image.jpg'], { status: 500, body: 'broken' }]
   ])('fails capture when refreshing the %s fails', (label, imagesResponse, latestResponse) => {
     fetchMock.postOnce('/api/camera/shoot', {})
@@ -154,6 +154,14 @@ describe('camera actions', () => {
     const store = mockStore()
     return store.dispatch(getLatestImage()).then(() => {
       expect(store.getActions()).toEqual([latestImageLoaded({})])
+    })
+  })
+
+  it('getLatestImage reads the image name the controller sends as message', () => {
+    fetchMock.getOnce('/api/camera/latest', { message: 'shot-42.png' })
+    const store = mockStore()
+    return store.dispatch(getLatestImage()).then(() => {
+      expect(store.getActions()).toEqual([latestImageLoaded({ image: 'shot-42.png' })])
     })
   })
 })
