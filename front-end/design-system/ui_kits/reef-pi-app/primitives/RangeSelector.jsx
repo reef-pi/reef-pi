@@ -38,6 +38,7 @@ export default function RangeSelector ({
   }, [valueProp])
 
   const debounceRef = useRef(null)
+  const [focused, setFocused] = useState(null)
 
   const handleChange = useCallback(opt => {
     setValue(opt)
@@ -103,7 +104,9 @@ export default function RangeSelector ({
                 background: selected ? 'var(--reefpi-color-brand)' : 'transparent',
                 color: selected ? 'var(--reefpi-color-on-brand)' : 'var(--reefpi-color-text)',
                 transition: 'background-color 0.12s, color 0.12s',
-                userSelect: 'none'
+                userSelect: 'none',
+                outline: focused === opt ? '2px solid var(--reefpi-color-focus)' : 'none',
+                outlineOffset: focused === opt ? '-2px' : undefined
               }}
             >
               <input
@@ -113,6 +116,8 @@ export default function RangeSelector ({
                 value={opt}
                 checked={selected}
                 onChange={() => handleChange(opt)}
+                onFocus={() => setFocused(opt)}
+                onBlur={() => setFocused(null)}
                 style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
               />
               {label}

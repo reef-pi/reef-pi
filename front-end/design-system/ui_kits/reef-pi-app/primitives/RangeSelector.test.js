@@ -58,6 +58,23 @@ describe('design-system RangeSelector and ToggleSwitch', () => {
     act(() => root.unmount())
   })
 
+  it('draws a visible focus indicator around the keyboard-focused range', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(<RangeSelector value='1h' options={['1h', '6h']} scope='focus' />)
+    })
+
+    const input = container.querySelector('input[value="6h"]')
+    act(() => input.focus())
+    expect(input.closest('label').style.outline).toContain('var(--reefpi-color-focus)')
+
+    act(() => root.unmount())
+    container.remove()
+  })
+
 
   it('renders RangeSelector as a radio fieldset and keeps the unit in compact labels', () => {
     const html = renderToStaticMarkup(<RangeSelector value='1h' options={['1h', '6h']} compact />)

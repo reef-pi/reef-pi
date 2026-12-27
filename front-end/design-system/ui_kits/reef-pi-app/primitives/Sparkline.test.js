@@ -83,4 +83,81 @@ describe('design-system Sparkline', () => {
     act(() => root.unmount())
     container.remove()
   })
+
+  it('renders opt-in time and value axes without changing the default chart', () => {
+    const start = new Date(2026, 11, 27, 12).getTime()
+    const end = new Date(2026, 11, 27, 13).getTime()
+    const html = renderToStaticMarkup(
+      <Sparkline
+        points={[{ t: start + 1800000, v: 78 }, { t: end, v: 79 }]}
+        axes
+        xDomain={[start, end]}
+        range='1h'
+        unit='°F'
+        ariaLabel='Water temperature history'
+        height={180}
+      />
+    )
+
+    expect(html).toContain('aria-label="Water temperature history"')
+    expect(html).toContain('data-axis="x"')
+    expect(html).toContain('data-axis="y"')
+    expect(html).toContain('°F')
+    expect(html).toContain('points="170,')
+  })
+
+  it('labels a constant series with only its observed Y value', () => {
+    const start = new Date(2026, 11, 27, 12).getTime()
+    const html = renderToStaticMarkup(
+      <Sparkline
+        points={[{ t: start, v: 8.1 }, { t: start + 60000, v: 8.1 }]}
+        axes
+        xDomain={[start, start + 3600000]}
+        range='1h'
+        unit='pH'
+      />
+    )
+
+    expect((html.match(/data-y-tick=/g) || [])).toHaveLength(1)
+    expect(html).toContain('8.1 pH')
+  })
+
+  it('shows a full local date, time, value, and unit for keyboard and touch inspection', () => {
+    const onHover = jest.fn()
+    const point = { t: new Date(2026, 11, 27, 15, 30).getTime(), v: 78.25 }
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    act(() => {
+      root.render(
+        <Sparkline
+          points={[point]}
+          axes
+          xDomain={[point.t - 3600000, point.t]}
+          range='1h'
+          unit='°F'
+          hover
+          onHover={onHover}
+        />
+      )
+    })
+
+    const svg = container.querySelector('svg')
+    svg.getBoundingClientRect = () => ({ left: 0, width: 300 })
+    act(() => {
+      svg.focus()
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    })
+    expect(container.textContent).toMatch(/Sun.*Dec.*27.*2026.*3:30.*78.25 °F/)
+
+    act(() => {
+      svg.dispatchEvent(new MouseEvent('pointerdown', { clientX: 280, bubbles: true }))
+    })
+    expect(onHover).toHaveBeenLastCalledWith(point)
+    expect(svg.style.touchAction).toBe('pan-y')
+
+    act(() => root.unmount())
+    container.remove()
+  })
 })

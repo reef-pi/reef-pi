@@ -11,7 +11,7 @@ class CameraPage {
     exposeCapability = true,
     imageFailures = 0,
     captureFailures = 0,
-    imageDelayMs = 0,
+    imageResponseGate,
     images = []
   } = {}) {
     let remainingImageFailures = imageFailures
@@ -36,7 +36,7 @@ class CameraPage {
     // The controller lists images as an array of names.
     const imageNames = images.map(image => (typeof image === 'string' ? image : image.name))
     await this.page.route('**/api/camera/list', async route => {
-      if (imageDelayMs > 0) await new Promise(resolve => setTimeout(resolve, imageDelayMs))
+      if (imageResponseGate) await imageResponseGate
       if (remainingImageFailures > 0) {
         remainingImageFailures -= 1
         await route.fulfill({ status: 500, body: 'camera image list failed' })
@@ -67,12 +67,6 @@ class CameraPage {
   async expectLandingState () {
     await expect(this.page.getByTestId('smoke-camera-root')).toBeVisible()
     await expect(this.page.getByTestId('smoke-camera-config-toggle')).toBeVisible()
-    await expect(this.page.getByTestId('smoke-camera-empty')).toBeVisible()
-    await expectNoFatalError(this.page)
-  }
-
-  async expectLoadingThenEmpty () {
-    await expect(this.page.getByTestId('camera-images-loading')).toBeVisible()
     await expect(this.page.getByTestId('smoke-camera-empty')).toBeVisible()
     await expectNoFatalError(this.page)
   }

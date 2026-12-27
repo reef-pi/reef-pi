@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RawControlChart } from './control_chart'
-import { RawTemperatureMain, temperaturePoints } from './main'
+import { RawTemperatureMain, TemperatureSummary, temperaturePoints } from './main'
 import { RawReadingsChart } from './readings_chart'
 import 'isomorphic-fetch'
 import TemperatureForm, { mapTemperaturePropsToValues } from './temperature_form'
@@ -15,6 +15,36 @@ jest.mock('utils/confirm', () => {
         })
       })
       .bind(this)
+  }
+})
+
+it('labels detail history with the configured temperature unit and selected extent', () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 27, 15, 30))
+  try {
+    const probe = {
+      id: '1',
+      name: 'Water',
+      enable: true,
+      fahrenheit: true,
+      control: false,
+      period: 60,
+      chart: {},
+      notify: { enable: false }
+    }
+    const html = renderToStaticMarkup(
+      <TemperatureSummary
+        probe={probe}
+        usage={{ current: [{ time: 'Dec-27-15:00, 2026', value: 78.25 }] }}
+      />
+    )
+
+    expect(html).toContain('Showing last 1 day')
+    expect(html).toContain('aria-label="Water temperature history, last 1d"')
+    expect(html).toContain('78.25 °F')
+    expect(html).toContain('data-axis="x"')
+    expect(html).toContain('data-axis="y"')
+  } finally {
+    jest.useRealTimers()
   }
 })
 

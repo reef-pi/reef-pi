@@ -26,13 +26,20 @@ test('camera moves from initial loading to the empty state', async ({ page }) =>
   const errors = observeConsoleErrors(page)
   const navBar = new NavBar(page)
   const camera = new CameraPage(page, navBar)
-  await camera.installApiFixture({ imageDelayMs: 300 })
+  let releaseImageResponse
+  const imageResponseGate = new Promise(resolve => { releaseImageResponse = resolve })
+  await camera.installApiFixture({ imageResponseGate })
 
   await page.goto('/')
   await navBar.expectShell()
   errors.length = 0
-  await camera.open()
-  await camera.expectLoadingThenEmpty()
+  try {
+    await camera.open()
+    await expect(page.getByTestId('camera-images-loading')).toBeVisible()
+  } finally {
+    releaseImageResponse()
+  }
+  await camera.expectLandingState()
   expect(errors).toEqual([])
 })
 
