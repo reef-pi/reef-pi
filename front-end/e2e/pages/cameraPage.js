@@ -33,14 +33,16 @@ class CameraPage {
         upload: false
       }
     }))
-    await this.page.route('**/api/camera/images', async route => {
+    // The controller lists images as an array of names.
+    const imageNames = images.map(image => (typeof image === 'string' ? image : image.name))
+    await this.page.route('**/api/camera/list', async route => {
       if (imageDelayMs > 0) await new Promise(resolve => setTimeout(resolve, imageDelayMs))
       if (remainingImageFailures > 0) {
         remainingImageFailures -= 1
         await route.fulfill({ status: 500, body: 'camera image list failed' })
         return
       }
-      await route.fulfill({ json: captured ? [{ name: 'captured.gif' }] : images })
+      await route.fulfill({ json: captured ? ['captured.gif'] : imageNames })
     })
     await this.page.route('**/api/camera/shoot', async route => {
       if (remainingCaptureFailures > 0) {

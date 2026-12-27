@@ -69,7 +69,7 @@ describe('camera actions', () => {
 
   it('takes an image, refreshes gallery and latest, then succeeds', () => {
     fetchMock.postOnce('/api/camera/shoot', {})
-    fetchMock.getOnce('/api/camera/images', ['image.jpg'])
+    fetchMock.getOnce('/api/camera/list', ['image.jpg'])
     fetchMock.getOnce('/api/camera/latest', { name: 'latest.jpg' })
     const store = mockStore()
     return store.dispatch(takeImage()).then(result => {
@@ -78,7 +78,7 @@ describe('camera actions', () => {
         captureLoading(),
         { type: 'CAMERA_IMAGE_CAPTURED' },
         imagesLoading(),
-        imagesLoaded(['image.jpg']),
+        imagesLoaded([{ name: 'image.jpg' }]),
         latestImageLoaded({ name: 'latest.jpg' }),
         captureSucceeded()
       ])
@@ -87,11 +87,12 @@ describe('camera actions', () => {
   })
 
   it('loads images with lifecycle actions', () => {
-    fetchMock.getOnce('/api/camera/images', ['one.jpg'])
+    fetchMock.getOnce('/api/camera/list', ['one.jpg'])
     const store = mockStore()
     return store.dispatch(listImages()).then(result => {
-      expect(result).toEqual(imagesLoaded(['one.jpg']))
-      expect(store.getActions()).toEqual([imagesLoading(), imagesLoaded(['one.jpg'])])
+      expect(result).toEqual(imagesLoaded([{ name: 'one.jpg' }]))
+      expect(store.getActions()).toEqual([imagesLoading(), imagesLoaded([{ name: 'one.jpg' }])])
+      expect(fetchMock.callHistory.calls('/api/camera/list')).toHaveLength(1)
     })
   })
 
@@ -99,7 +100,7 @@ describe('camera actions', () => {
     ['HTTP', { status: 500, body: 'broken' }, false],
     ['network', { throws: new Error('offline') }, true]
   ])('marks image loading failed after a %s failure', (label, response, networkFailure) => {
-    fetchMock.getOnce('/api/camera/images', response)
+    fetchMock.getOnce('/api/camera/list', response)
     const store = mockStore()
     return store.dispatch(listImages()).then(result => {
       expect(result).toEqual(imagesFailed(true))
@@ -115,7 +116,7 @@ describe('camera actions', () => {
     ['latest image', ['image.jpg'], { status: 500, body: 'broken' }]
   ])('fails capture when refreshing the %s fails', (label, imagesResponse, latestResponse) => {
     fetchMock.postOnce('/api/camera/shoot', {})
-    fetchMock.getOnce('/api/camera/images', imagesResponse)
+    fetchMock.getOnce('/api/camera/list', imagesResponse)
     fetchMock.getOnce('/api/camera/latest', latestResponse)
     const store = mockStore()
     return store.dispatch(takeImage()).then(result => {
@@ -137,8 +138,8 @@ describe('camera actions', () => {
   })
 
   it('does not mutate earlier image payloads across repeated loads', async () => {
-    fetchMock.getOnce('/api/camera/images', [{ name: 'first.jpg' }])
-    fetchMock.getOnce('/api/camera/images', [{ name: 'second.jpg' }])
+    fetchMock.getOnce('/api/camera/list', ['first.jpg'])
+    fetchMock.getOnce('/api/camera/list', ['second.jpg'])
     const store = mockStore()
     await store.dispatch(listImages())
     const firstPayload = store.getActions()[1].payload
