@@ -165,6 +165,7 @@ configuration:admin:db_import_pending,Importazione database…
 configuration:admin:db_import_pending_button,Importazione…
 configuration:admin:db_import_success,Importazione database richiesta
 configuration:admin:db_import_title,Sostituire il database corrente?
+configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Installa
 configuration:admin:poweroff,
 configuration:admin:poweroff_description,Spegni l'host. Potrebbe essere necessario l'accesso fisico per riavviarlo.
@@ -203,8 +204,27 @@ configuration:admin:upgrade_success,Installazione di reef-pi richiesta
 configuration:admin:upgrade_title,Installare reef-pi {{version}}?
 configuration:admin:version,Versione
 configuration:authentication:credentials,
+configuration:authentication:credentials_tokens_warn,
 configuration:authentication:error_pass,
 configuration:authentication:error_user,
+configuration:authentication:tokens,
+configuration:authentication:tokens_copied,
+configuration:authentication:tokens_copy,
+configuration:authentication:tokens_create,
+configuration:authentication:tokens_created_at,
+configuration:authentication:tokens_created_title,
+configuration:authentication:tokens_created_warn,
+configuration:authentication:tokens_done,
+configuration:authentication:tokens_empty,
+configuration:authentication:tokens_error_name,
+configuration:authentication:tokens_help,
+configuration:authentication:tokens_last_used,
+configuration:authentication:tokens_name,
+configuration:authentication:tokens_never_used,
+configuration:authentication:tokens_revoke,
+configuration:authentication:tokens_revoke_title,
+configuration:authentication:tokens_revoke_warn,
+configuration:authentication:tokens_value,
 configuration:changes_saved,Modifiche salvate
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,

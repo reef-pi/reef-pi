@@ -13,7 +13,15 @@ components:
       in: cookie
       name: auth
       description: >
-        Session cookie set by POST /auth/signin. Required for all /api/* routes.
+        Session cookie set by POST /auth/signin. Required for all /api/* routes
+        unless an API token is sent instead.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        API token sent as "Authorization: Bearer <token>". Tokens are created,
+        listed and revoked under Configuration > Authentication, or with
+        GET/POST /api/tokens and DELETE /api/tokens/{id}, which need a session.
   schemas:
     ErrorResponse:
       type: object
@@ -537,6 +545,7 @@ components:
           type: string
 security:
   - sessionAuth: []
+  - bearerAuth: []
 paths:
   /api/equipment:
     get:
