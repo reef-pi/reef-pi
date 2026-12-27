@@ -52,21 +52,6 @@ describe('ui actions', () => {
     })
   })
 
-  it('fetchUIData fetches manager data when manager capability is enabled', () => {
-    const caps = {
-      manager: true
-    }
-    fetchMock.getOnce('/api/capabilities', caps)
-    fetchMock.getOnce('/api/instances', [])
-    const store = mockStore()
-    return store.dispatch(fetchUIData()).then(() => {
-      expect(fetchMock.callHistory.called('/api/instances')).toBe(true)
-      expect(store.getActions()).toContainEqual(expect.objectContaining({
-        type: 'CAPABILITIES_LOADED',
-        payload: expect.objectContaining(caps)
-      }))
-    })
-  })
 
   it('fetchUIData dispatches all capability-gated fetches when all flags are true', () => {
     const caps = {

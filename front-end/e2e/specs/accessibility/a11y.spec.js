@@ -2,7 +2,6 @@ const path = require('path')
 const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../../fixtures/apiSeed')
 const { CameraPage } = require('../../pages/cameraPage')
-const { InstancesPage } = require('../../pages/instancesPage')
 const { JournalPage } = require('../../pages/journalPage')
 const { NavBar } = require('../../pages/navBar')
 const { SEEDED_LANDING_SCREENS } = require('../../fixtures/seededScreenCatalog')
@@ -26,7 +25,6 @@ const findings = []
 
 async function installMiscRouteFixtures (page) {
   const camera = new CameraPage(page, null)
-  const instances = new InstancesPage(page, null)
   const journal = new JournalPage(page, null)
   await page.route('**/api/capabilities', async route => {
     const response = await route.fetch()
@@ -34,7 +32,6 @@ async function installMiscRouteFixtures (page) {
     await route.fulfill({ response, json: { ...capabilities, camera: true, journal: true } })
   })
   await camera.installApiFixture({ exposeCapability: false })
-  await instances.installApiFixture({ exposeCapability: false })
   await journal.installApiFixture({ exposeCapability: false })
 }
 

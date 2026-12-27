@@ -305,11 +305,6 @@ describe('Redux Reducer', () => {
         expected: { analog_inputs: [{ id: 'analog-input-1' }] }
       },
       {
-        type: 'INSTANCES_LOADED',
-        payload: [{ id: 'instance-1' }],
-        expected: { instances: [{ id: 'instance-1' }] }
-      },
-      {
         type: 'JOURNALS_LOADED',
         payload: [{ id: 'journal-1' }],
         expected: { journals: [{ id: 'journal-1' }] }

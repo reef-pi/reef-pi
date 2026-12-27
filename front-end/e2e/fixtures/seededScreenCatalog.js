@@ -17,8 +17,7 @@ const REQUIRED_LANDING_SCREEN_IDS = [
   'doser',
   'macro',
   'camera',
-  'journal',
-  'manager'
+  'journal'
 ]
 
 const SEEDED_LANDING_SCREENS = [
@@ -40,8 +39,7 @@ const SEEDED_LANDING_SCREENS = [
   { id: 'doser', kind: 'module', route: '/doser', expectedText: ['Two Part - CaCO3'] },
   { id: 'macro', kind: 'module', route: '/macro', expectedText: ['Feed Start', 'Water Change'] },
   { id: 'camera', kind: 'module', route: '/camera', expectedText: ['No images yet', 'Configure'] },
-  { id: 'journal', kind: 'module', route: '/journal', expectedText: ['Tank Notes'] },
-  { id: 'manager', kind: 'direct', route: '/manager', expectedText: ['Display Tank', 'Frag Tank'] }
+  { id: 'journal', kind: 'module', route: '/journal', expectedText: ['Tank Notes'] }
 ]
 
 function validateSeededLandingScreens (screens) {

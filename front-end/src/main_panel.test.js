@@ -203,7 +203,6 @@ describe('MainPanel', () => {
       ['doser', '/doser'],
       ['macro', '/macro'],
       ['camera', '/camera'],
-      ['manager', '/manager'],
       ['journal', '/journal'],
       ['configuration', '/configuration/*']
     ])

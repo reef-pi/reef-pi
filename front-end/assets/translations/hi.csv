@@ -135,7 +135,6 @@ capabilities:lights,
 capabilities:log,
 capabilities:macro,
 capabilities:macros,
-capabilities:manager,
 capabilities:ph,
 capabilities:phprobes,
 capabilities:system,
@@ -438,7 +437,6 @@ health_chart:historical,
 health_chart:load,लोड (5 मिनट)
 health_chart:memory,मेमोरी
 health_chart:temperature,सीपीयू का तापमान
-instances:warn_delete,
 journal:actions,{{name}} के लिए क्रियाएँ
 journal:add_entry,
 journal:comment,

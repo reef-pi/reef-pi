@@ -1,6 +1,5 @@
 const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../fixtures/apiSeed')
-const { InstancesPage } = require('../pages/instancesPage')
 
 const THEMES = ['light', 'dark', 'actinic', 'classic']
 const VIEWPORTS = [
@@ -23,8 +22,6 @@ test('integration pages stay usable across themes and target widths', async ({ p
     await api.dispose()
   }
 
-  const instances = new InstancesPage(page, null)
-  await instances.installApiFixture()
   await page.route('**/api/telemetry/test_message', route => route.fulfill({ json: {} }))
   await page.route('**/api/telemetry', async route => {
     if (route.request().method() !== 'GET') return route.fulfill({ json: {} })
@@ -64,11 +61,6 @@ test('integration pages stay usable across themes and target widths', async ({ p
       await expect(page.getByRole('heading', { name: 'Prometheus and retention' })).toBeVisible()
       await page.locator('#send-test-email').click()
       await expect(page.getByRole('status')).toContainText('Test message sent.')
-      await expectNoHorizontalOverflow(page, viewport.width)
-
-      await page.goto('/manager')
-      await expect(page.getByRole('heading', { name: 'Instances' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Instance actions' }).first()).toBeVisible()
       await expectNoHorizontalOverflow(page, viewport.width)
     }
   }

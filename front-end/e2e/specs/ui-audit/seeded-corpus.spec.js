@@ -2,7 +2,6 @@ const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../../fixtures/apiSeed')
 const { NavBar } = require('../../pages/navBar')
 const { CameraPage } = require('../../pages/cameraPage')
-const { InstancesPage } = require('../../pages/instancesPage')
 const { JournalPage } = require('../../pages/journalPage')
 const { SEEDED_LANDING_SCREENS } = require('../../fixtures/seededScreenCatalog')
 const {
@@ -168,7 +167,6 @@ async function captureLandingScreens (page, navBar, viewport, screens, auditObse
 
 async function installMiscRouteFixtures (page) {
   const camera = new CameraPage(page, null)
-  const instances = new InstancesPage(page, null)
   const journal = new JournalPage(page, null)
   await page.route('**/api/capabilities', async route => {
     const response = await route.fetch()
@@ -176,7 +174,6 @@ async function installMiscRouteFixtures (page) {
     await route.fulfill({ response, json: { ...capabilities, camera: true, journal: true } })
   })
   await camera.installApiFixture({ exposeCapability: false })
-  await instances.installApiFixture({ exposeCapability: false })
   await journal.installApiFixture({ exposeCapability: false })
 }
 
@@ -216,8 +213,7 @@ test.describe('seeded UI audit screenshot corpus', () => {
       'ato',
       'ph',
       'camera',
-      'journal',
-      'manager'
+      'journal'
     ])
     const mobileScreens = SEEDED_LANDING_SCREENS.filter(screen => mobileScreenIds.has(screen.id))
     try {

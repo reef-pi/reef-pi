@@ -135,7 +135,6 @@ capabilities:lights,Lights
 capabilities:log,Log
 capabilities:macro,Macro
 capabilities:macros,Macros
-capabilities:manager,Instances
 capabilities:ph,pH
 capabilities:phprobes,Probes (pH)
 capabilities:system,System
@@ -438,7 +437,6 @@ health_chart:memory,Memory
 health_chart:temperature,CPU temperature
 health_chart:current,current
 health_chart:historical,historical
-instances:warn_delete,This action will delete instance {{name}}
 journal:actions,Actions for {{name}}
 journal:add_entry,Add entry
 journal:comment,Comment

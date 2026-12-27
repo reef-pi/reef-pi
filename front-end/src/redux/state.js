@@ -59,6 +59,5 @@ export const createInitialState = () => ({
     captureError: null
   },
   logs: [],
-  alerts: [],
-  instances: []
+  alerts: []
 })

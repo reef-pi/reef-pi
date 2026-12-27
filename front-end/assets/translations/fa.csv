@@ -135,7 +135,6 @@ capabilities:lights,
 capabilities:log,
 capabilities:macro,
 capabilities:macros,
-capabilities:manager,
 capabilities:ph,
 capabilities:phprobes,
 capabilities:system,
@@ -438,7 +437,6 @@ health_chart:historical,
 health_chart:load,بار (۵ دقیقه)
 health_chart:memory,حافظه
 health_chart:temperature,دمای پردازنده
-instances:warn_delete,
 journal:actions,عملیات برای {{name}}
 journal:add_entry,
 journal:comment,

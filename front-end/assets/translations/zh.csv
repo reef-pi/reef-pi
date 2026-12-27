@@ -135,7 +135,6 @@ capabilities:lights,灯具
 capabilities:log,日志
 capabilities:macro,宏命令
 capabilities:macros,宏命令
-capabilities:manager,实例
 capabilities:ph,PH值
 capabilities:phprobes,
 capabilities:system,
@@ -438,7 +437,6 @@ health_chart:historical,
 health_chart:load,负载（5 分钟）
 health_chart:memory,内存
 health_chart:temperature,CPU 温度
-instances:warn_delete,
 journal:actions,{{name}} 的操作
 journal:add_entry,
 journal:comment,

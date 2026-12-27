@@ -135,7 +135,6 @@ capabilities:lights,Lichten
 capabilities:log,Log
 capabilities:macro,Macro
 capabilities:macros,Macros
-capabilities:manager,Instances
 capabilities:ph,pH
 capabilities:phprobes,
 capabilities:system,
@@ -438,7 +437,6 @@ health_chart:historical,
 health_chart:load,Belasting (5 min)
 health_chart:memory,Geheugen
 health_chart:temperature,CPU-temperatuur
-instances:warn_delete,
 journal:actions,Acties voor {{name}}
 journal:add_entry,
 journal:comment,
