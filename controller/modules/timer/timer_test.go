@@ -2,7 +2,9 @@ package timer
 
 import (
 	"encoding/json"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/storage"
@@ -93,5 +95,66 @@ func TestUnscheduledEnabledTimerCanBeDisabledAndDeleted(t *testing.T) {
 	}
 	if err := ctrl.Delete(second.ID); err != nil {
 		t.Fatal("delete reported an error:", err)
+	}
+}
+
+type switchLog struct {
+	controller.Subsystem
+	mu    sync.Mutex
+	state map[string]bool
+}
+
+func (s *switchLog) On(id string, b bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.state[id] = b
+	return nil
+}
+
+func (s *switchLog) get(id string) (bool, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	v, ok := s.state[id]
+	return v, ok
+}
+
+// A restart in the middle of "skimmer off for 10 minutes, then revert" must
+// still turn the skimmer back on.
+func TestStopRunsPendingReverts(t *testing.T) {
+	eq := &switchLog{state: map[string]bool{}}
+	con, err := controller.TestControllerWithSubsystems(func(string) (controller.Subsystem, error) { return eq, nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	ctrl := New(con)
+	if err := ctrl.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	trigger, _ := json.Marshal(Trigger{ID: "skimmer", On: false, Revert: true, Duration: 600})
+	r, err := ctrl.Runner(Job{Type: storage.EquipmentBucket, Target: trigger})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() { r.Run(); close(done) }()
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		if on, ok := eq.get("skimmer"); ok && !on {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("timer never switched the skimmer off")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	ctrl.Stop()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("revert still waiting after Stop")
+	}
+	if on, _ := eq.get("skimmer"); !on {
+		t.Fatal("skimmer left off after Stop")
 	}
 }

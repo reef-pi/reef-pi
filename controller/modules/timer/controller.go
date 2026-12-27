@@ -19,13 +19,17 @@ type Controller struct {
 	// mu guards cronIDs, which HTTP handlers, macros and cron jobs all change.
 	mu      sync.Mutex
 	cronIDs map[string]cron.EntryID
-	c       controller.Controller
-	repo    repository
+	// stop is closed by Stop, so pending reverts happen now instead of being
+	// lost with the process.
+	stop chan struct{}
+	c    controller.Controller
+	repo repository
 }
 
 func New(c controller.Controller) *Controller {
 	return &Controller{
 		cronIDs: make(map[string]cron.EntryID),
+		stop:    make(chan struct{}),
 		runner: cron.New(
 			cron.WithParser(cron.NewParser(_cronParserSpec)),
 			cron.WithChain(cron.Recover(cron.DefaultLogger)),
@@ -40,14 +44,37 @@ func (c *Controller) Setup() error {
 }
 
 func (c *Controller) Start() {
+	c.mu.Lock()
+	select {
+	case <-c.stop:
+		c.stop = make(chan struct{})
+	default:
+	}
+	c.mu.Unlock()
 	if err := c.loadAllJobs(); err != nil {
 		log.Println("ERROR: timer-subsystem: Failed to load timer jobs. Error:", err)
 	}
 	c.runner.Start()
 }
 
+// Stop reverts timers that are waiting to revert, then waits for running
+// jobs, so a "skimmer off for 30 minutes" timer doesn't leave the skimmer off
+// after a restart.
 func (c *Controller) Stop() {
-	c.runner.Stop()
+	c.mu.Lock()
+	select {
+	case <-c.stop:
+	default:
+		close(c.stop)
+	}
+	c.mu.Unlock()
+	<-c.runner.Stop().Done()
+}
+
+func (c *Controller) stopChan() <-chan struct{} {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.stop
 }
 
 func (c *Controller) On(id string, on bool) error {
@@ -103,7 +130,12 @@ func (c *Controller) Runner(j Job) (cron.Job, error) {
 			body:  reminder.Message,
 		}, nil
 	case storage.MacroBucket, storage.EquipmentBucket, storage.ATOBucket, storage.CameraBucket, storage.DoserBucket, storage.LightingBucket, storage.PhBucket, storage.TemperatureBucket:
-		return NewSubSystemRunner(j, c.c)
+		r, err := NewSubSystemRunner(j, c.c)
+		if err != nil {
+			return nil, err
+		}
+		r.(*SubSystemRunner).stop = c.stopChan()
+		return r, nil
 	default:
 		return nil, fmt.Errorf("Failed to find suitable job runner")
 	}
