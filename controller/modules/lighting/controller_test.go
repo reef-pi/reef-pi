@@ -269,3 +269,37 @@ func TestLightDisableAndDeleteClearPWM(t *testing.T) {
 		t.Error("delete left PWM at 100%")
 	}
 }
+
+func TestStartTwiceReplacesTheLightWorker(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	c, err := New(Config{Interval: time.Hour}, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Stop()
+	if err := c.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.jacks.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.jacks.Create(connectors.Jack{Name: "PWM", Driver: "rpi", Pins: []int{0}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Create(Light{Name: "L", Jack: "1", Enable: true, Channels: map[int]*Channel{0: {Manual: true, Value: 50}}}); err != nil {
+		t.Fatal(err)
+	}
+	c.Lock()
+	first := c.workers["1"]
+	c.Unlock()
+	c.Start() // a macro "lighting on" subsystem step, without Stop first
+	select {
+	case <-first.done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Start left the old light worker running next to the new one")
+	}
+}
