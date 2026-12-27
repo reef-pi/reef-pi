@@ -3,6 +3,7 @@ import ComponentSelector from './component_selector'
 import { buildTypeMap, buildCells } from './types'
 import i18next from 'i18next'
 import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
+import { Field, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
 export const numColsToColSize = (numCols) => {
   /*
@@ -21,8 +22,7 @@ export default class Grid extends React.Component {
   constructor (props) {
     super(props)
     this.state = {
-      cells: buildCells(props.rows, props.columns, props.cells),
-      types: buildTypeMap(props)
+      cells: buildCells(props.rows, props.columns, props.cells)
     }
     this.setType = this.setType.bind(this)
     this.setID = this.setID.bind(this)
@@ -31,17 +31,22 @@ export default class Grid extends React.Component {
     this.menuItems = this.menuItems.bind(this)
   }
 
+  get types () {
+    return buildTypeMap(this.props)
+  }
+
   cellUI (i, j, cell) {
-    let label = this.state.types.blank_panel.label
-    let options = this.state.types.blank_panel.options
+    const types = this.types
+    let label = types.blank_panel.label
+    let options = types.blank_panel.options
     let id = 'current'
     if (cell === undefined) {
       cell = { type: 'blank_panel', id: 'none' }
     }
 
-    if (this.state.types[cell.type] !== undefined) {
-      label = this.state.types[cell.type].label
-      options = this.state.types[cell.type].options
+    if (types[cell.type] !== undefined) {
+      label = types[cell.type].label
+      options = types[cell.type].options
       id = cell.id
     }
 
@@ -55,12 +60,18 @@ export default class Grid extends React.Component {
             />
           </div>
           <div style={{ marginTop: 'var(--reefpi-space-xs)' }}>
-            <ComponentSelector
-              components={options}
-              hook={this.setID(i, j)}
-              selector_id={'component-' + i + '-' + j}
-              current_id={id}
-            />
+            {cell.type === 'stat'
+              ? (
+                <Field id={`stat-source-${i}-${j}`} label={i18next.t('dashboard:stat_source', { defaultValue: 'Stat source' })}>
+                  <Select id={`stat-source-${i}-${j}`} value={id} onChange={event => this.setID(i, j)(event.target.value)}>
+                    <option value='none'>{i18next.t('dashboard:stat_choose', { defaultValue: 'Choose a source' })}</option>
+                    {id !== 'none' && !options.some(option => option.id === id) && (
+                      <option value={id}>{i18next.t('dashboard:stat_missing', { defaultValue: 'Source unavailable' })}</option>
+                    )}
+                    {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+                  </Select>
+                </Field>)
+              : <ComponentSelector components={options} hook={this.setID(i, j)} selector_id={`component-${i}-${j}`} current_id={id} />}
           </div>
         </div>
       </div>
@@ -85,6 +96,7 @@ export default class Grid extends React.Component {
       const cells = this.state.cells.slice()
       const row = cells[i] ? cells[i].slice() : []
       const cell = row[j] ? { ...row[j] } : {}
+      if (cell.type !== type && (cell.type === 'stat' || type === 'stat')) cell.id = 'none'
       cell.type = type
       row[j] = cell
       cells[i] = row
@@ -105,22 +117,10 @@ export default class Grid extends React.Component {
   }
 
   menuItems (i, j) {
-    const types = [
-      this.menuItem(this.state.types.ato, false, i, j),
-      this.menuItem(this.state.types.equipment_barchart, false, i, j),
-      this.menuItem(this.state.types.equipment_ctrlpanel, false, i, j),
-      this.menuItem(this.state.types.health, false, i, j),
-      this.menuItem(this.state.types.lights, false, i, j),
-      this.menuItem(this.state.types.ph_current, false, i, j),
-      this.menuItem(this.state.types.ph_historical, false, i, j),
-      this.menuItem(this.state.types.ph_usage, false, i, j),
-      this.menuItem(this.state.types.temp_current, false, i, j),
-      this.menuItem(this.state.types.temp_historical, false, i, j),
-      this.menuItem(this.state.types.doser, false, i, j),
-      this.menuItem(this.state.types.journal, false, i, j),
-      this.menuItem(this.state.types.blank_panel, false, i, j)
-    ].filter(Boolean)
-    return types
+    const types = this.types
+    return ['stat', 'ato', 'equipment_barchart', 'equipment_ctrlpanel', 'health', 'lights',
+      'ph_current', 'ph_historical', 'ph_usage', 'temp_current', 'temp_historical', 'doser', 'journal', 'blank_panel']
+      .map(type => this.menuItem(types[type], false, i, j)).filter(Boolean)
   }
 
   render () {

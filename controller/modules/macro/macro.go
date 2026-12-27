@@ -29,7 +29,18 @@ func (s *Subsystem) Update(id string, m Macro) error {
 }
 
 func (s *Subsystem) Delete(id string) error {
-	return s.repo.Delete(id)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.repo.Delete(id); err != nil {
+		return err
+	}
+	if entry := s.runtime[id]; entry.State == "running" {
+		entry.deleted = true
+		s.runtime[id] = entry
+	} else {
+		delete(s.runtime, id)
+	}
+	return nil
 }
 
 // Run runs a macro and returns when it is done. Stop waits for it, and a
@@ -42,11 +53,12 @@ func (s *Subsystem) Run(m Macro, reverse bool) error {
 	if !ok {
 		return fmt.Errorf("macro %q is already running", m.Name)
 	}
-	defer s.end(m.ID)
-	return s.runSteps(m, reverse, quit)
+	return s.execute(m, reverse, quit)
 }
 
-func (s *Subsystem) runSteps(m Macro, reverse bool, quit <-chan struct{}) error {
+func (s *Subsystem) execute(m Macro, reverse bool, quit <-chan struct{}) error {
+	success := false
+	defer func() { s.end(m.ID, success) }()
 	log.Println("macro-subsystem. Running:", m.Name)
 	steps := m.Steps
 	if reverse {
@@ -56,10 +68,12 @@ func (s *Subsystem) runSteps(m Macro, reverse bool, quit <-chan struct{}) error 
 		}
 	}
 	for i, step := range steps {
+		s.setRuntimeStep(m.ID, i+1, len(steps), step.Type, reverse)
 		if err := step.run(s.controller, reverse, quit); err != nil {
 			return fmt.Errorf("macro %q step %d (%s): %w", m.Name, i+1, step.Type, err)
 		}
 	}
 	log.Println("macro-subsystem. Finished:", m.Name)
+	success = true
 	return nil
 }

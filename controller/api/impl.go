@@ -584,7 +584,16 @@ func (s *ReefPiServer) GetMacro(_ context.Context, request gen.GetMacroRequestOb
 		}
 		return gen.GetMacro401JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetMacro200JSONResponse(toGenMacro(m)), nil
+	resp := toGenMacro(m)
+	snapshot := s.macro.Runtime(m.ID)
+	resp.Runtime = &gen.MacroRuntime{State: snapshot.State}
+	if snapshot.Step > 0 {
+		resp.Runtime.Step = &snapshot.Step
+		resp.Runtime.Total = &snapshot.Total
+		resp.Runtime.StepType = &snapshot.StepType
+		resp.Runtime.Reverse = &snapshot.Reverse
+	}
+	return gen.GetMacro200JSONResponse(resp), nil
 }
 
 func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroRequestObject) (gen.UpdateMacroResponseObject, error) {

@@ -243,6 +243,54 @@ func TestFailedStepStopsMacro(t *testing.T) {
 	}
 }
 
+func TestRuntimeSnapshotFollowsReverseExecutionAndFailure(t *testing.T) {
+	recorder := &runtimeStepRecorder{entered: make(chan struct{}), release: make(chan struct{})}
+	s := &Subsystem{controller: recorder}
+	if got := s.Runtime("1"); got.State != "idle" {
+		t.Fatalf("initial runtime: %+v", got)
+	}
+	m := Macro{ID: "1", Reversible: true, Steps: []Step{
+		{Type: "wait", Config: []byte(`{"duration":0}`)},
+		{Type: "ato", Config: []byte(`{"id":"missing","on":true}`)},
+	}}
+	result := make(chan error, 1)
+	go func() { result <- s.Run(m, true) }()
+	select {
+	case <-recorder.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("reverse run never entered its first step")
+	}
+	got := s.Runtime("1")
+	close(recorder.release)
+	if got.State != "running" || got.Step != 1 || got.Total != 2 || got.StepType != "ato" || !got.Reverse {
+		t.Fatalf("running snapshot: %+v", got)
+	}
+	if err := <-result; err == nil {
+		t.Fatal("expected the first step to fail")
+	}
+	if got := s.Runtime("1"); got != (Runtime{State: "failed"}) {
+		t.Fatalf("failed snapshot: %+v", got)
+	}
+	if err := s.Run(Macro{ID: "1"}, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Runtime("1"); got != (Runtime{State: "idle"}) {
+		t.Fatalf("completed snapshot: %+v", got)
+	}
+}
+
+type runtimeStepRecorder struct {
+	controller.Controller
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (r *runtimeStepRecorder) Subsystem(string) (controller.Subsystem, error) {
+	close(r.entered)
+	<-r.release
+	return nil, errors.New("missing target")
+}
+
 // A macro's wait step must not hold shutdown: Stop ends the wait early and the
 // macro still runs its remaining steps, so its end state is reached.
 func TestStopEndsWaitStepsAndFinishesTheMacro(t *testing.T) {

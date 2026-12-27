@@ -62,6 +62,44 @@ func macroStep(stepType string, config map[string]interface{}) map[string]interf
 	return map[string]interface{}{"type": stepType, "config": config}
 }
 
+func TestGetMacroSerializesRuntime(t *testing.T) {
+	server, macros := newMacroTestServer(t)
+	m := macroModule.Macro{Name: "Runtime fixture", Steps: []macroModule.Step{{Type: "invalid"}}}
+	if err := macros.Create(m); err != nil {
+		t.Fatal(err)
+	}
+	list, err := macros.List()
+	if err != nil || len(list) != 1 {
+		t.Fatalf("list macros: %v, %v", list, err)
+	}
+	m = list[0]
+	for _, want := range []string{"idle", "failed"} {
+		if want == "failed" && macros.Run(m, false) == nil {
+			t.Fatal("invalid step succeeded")
+		}
+		resp, err := server.GetMacro(context.Background(), gen.GetMacroRequestObject{Id: m.ID})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := httptest.NewRecorder()
+		if err := resp.VisitGetMacroResponse(w); err != nil {
+			t.Fatal(err)
+		}
+		var body struct {
+			Runtime struct {
+				State string
+				Step  *int
+			}
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if w.Code != 200 || body.Runtime.State != want || body.Runtime.Step != nil {
+			t.Fatalf("want %s without step, got %d %s", want, w.Code, w.Body.String())
+		}
+	}
+}
+
 func TestCreateMacroPersistsSteps(t *testing.T) {
 	server, macros := newMacroTestServer(t)
 	steps := []map[string]interface{}{

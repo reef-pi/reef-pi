@@ -17,7 +17,7 @@ type Subsystem struct {
 	mu         sync.Mutex
 	wg         sync.WaitGroup
 	devMode    bool
-	running    map[string]struct{}
+	runtime    map[string]runtimeEntry
 	quit       chan struct{} // closed by Stop; wait steps end early
 	controller controller.Controller
 	repo       repository
@@ -28,7 +28,6 @@ func New(devMode bool, c controller.Controller) (*Subsystem, error) {
 		devMode:    devMode,
 		controller: c,
 		repo:       newRepository(c.Store()),
-		running:    make(map[string]struct{}),
 		quit:       make(chan struct{}),
 	}, nil
 }
@@ -66,20 +65,24 @@ func (s *Subsystem) Stop() {
 func (s *Subsystem) begin(id string) (<-chan struct{}, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, running := s.running[id]; running {
+	if s.runtime[id].State == "running" {
 		return nil, false
 	}
-	if s.running == nil {
-		s.running = make(map[string]struct{})
+	if s.runtime == nil {
+		s.runtime = make(map[string]runtimeEntry)
 	}
-	s.running[id] = struct{}{}
+	s.runtime[id] = runtimeEntry{Runtime: Runtime{State: "running"}}
 	s.wg.Add(1)
 	return s.quit, true
 }
 
-func (s *Subsystem) end(id string) {
+func (s *Subsystem) end(id string, success bool) {
 	s.mu.Lock()
-	delete(s.running, id)
+	if success || s.runtime[id].deleted {
+		delete(s.runtime, id)
+	} else {
+		s.runtime[id] = runtimeEntry{Runtime: Runtime{State: "failed"}}
+	}
 	s.mu.Unlock()
 	s.wg.Done()
 }
@@ -101,8 +104,7 @@ func (s *Subsystem) On(id string, b bool) error {
 		return nil
 	}
 	go func() {
-		defer s.end(id)
-		if err := s.runSteps(m, false, quit); err != nil {
+		if err := s.execute(m, false, quit); err != nil {
 			log.Println("ERROR: macro-subsystem. Failed to run macro:", m.Name, err)
 		}
 	}()

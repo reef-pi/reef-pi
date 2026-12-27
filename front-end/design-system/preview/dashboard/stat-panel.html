@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Stat panels</title>
+  <link rel="stylesheet" href="../_card.css">
+  <style>
+    main { padding: var(--reefpi-space-md); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--reefpi-space-md); }
+    section {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--reefpi-space-sm);
+      min-height: 11rem;
+      padding: var(--reefpi-space-md);
+      border: 1px solid var(--reefpi-color-border-strong);
+      border-radius: var(--reefpi-radius-md);
+      color: var(--reefpi-color-text);
+      background: var(--reefpi-color-surface-elevated);
+    }
+    h2, p { margin: 0; }
+    h2 { font-size: var(--reefpi-font-size-section); }
+    .value { align-self: center; font-size: var(--reefpi-font-size-telemetry); font-weight: var(--reefpi-font-weight-semibold); }
+    .detail, .unit { font-size: var(--reefpi-font-size-label); color: var(--reefpi-color-text-muted); }
+    .stale .value { color: var(--reefpi-color-text-muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dashboard Stat panels</h1>
+    <div class="stats">
+      <section>
+        <h2>Reef temperature</h2>
+        <p class="value">78.50 <span class="unit">°F</span></p>
+        <p class="detail">Last checked <time datetime="2026-12-27T04:00:00Z">Dec 26, 8:00 PM</time></p>
+      </section>
+      <section>
+        <h2>Feed cycle</h2>
+        <p class="value">Running</p>
+        <div class="detail"><p>Step 2 of 3 · wait</p><p>Last checked <time datetime="2026-12-27T04:00:00Z">Dec 26, 8:00 PM</time></p></div>
+      </section>
+      <section class="stale">
+        <h2>Reef pH</h2>
+        <p class="value">8.12 <span class="unit">pH</span></p>
+        <div class="detail"><p>Stale · refresh overdue</p><p>Last successful check <time datetime="2026-12-27T03:58:00Z">Dec 26, 7:58 PM</time></p></div>
+      </section>
+    </div>
+  </main>
+  <script src="../_card.js"></script>
+</body>
+</html>
