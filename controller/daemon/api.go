@@ -76,7 +76,7 @@ func (r *ReefPi) shutdownAPIServer() error {
 }
 
 func (r *ReefPi) UnAuthenticatedAPI(router chi.Router) {
-	router.Post("/auth/signin", r.a.SignIn)
+	router.With(r.signInLimits()...).Post("/auth/signin", r.a.SignIn)
 	router.Get("/auth/signout", r.a.SignOut)
 }
 

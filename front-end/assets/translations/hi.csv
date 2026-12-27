@@ -618,6 +618,7 @@ ph:warn_reset,
 signin:invalidcredentials,
 signin:password,
 signin:signin,
+signin:toomanyattempts,
 signin:username,
 status:details,सिस्टम विवरण
 status:error_count,त्रुटियाँ: {{count}}

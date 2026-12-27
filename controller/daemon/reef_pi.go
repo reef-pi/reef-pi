@@ -37,6 +37,9 @@ type ReefPi struct {
 	notify          notifyFunc
 	watchdogTimeout func() (time.Duration, error)
 	watchdog        *systemdWatchdog
+	// trustedProxies are the CIDR prefixes of reverse proxies whose
+	// X-Forwarded-For header names the client, from config.yaml.
+	trustedProxies []string
 }
 
 func New(version, database string) (*ReefPi, error) {
@@ -47,6 +50,16 @@ func New(version, database string) (*ReefPi, error) {
 	}
 
 	return newReefPi(version, store)
+}
+
+// NewFromConfig is New with the rest of the daemon config applied.
+func NewFromConfig(version string, conf Config) (*ReefPi, error) {
+	r, err := New(version, conf.Database)
+	if err != nil {
+		return nil, err
+	}
+	r.trustedProxies = conf.TrustedProxies
+	return r, nil
 }
 
 func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {

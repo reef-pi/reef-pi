@@ -9,8 +9,8 @@ import (
 	"github.com/reef-pi/reef-pi/controller/daemon"
 )
 
-func daemonize(db string) {
-	c, err := daemon.New(Version, db)
+func daemonize(conf daemon.Config) {
+	c, err := daemon.NewFromConfig(Version, conf)
 	if err != nil {
 		log.Fatal("ERROR: Failed to initialize controller. Error:", err)
 	}

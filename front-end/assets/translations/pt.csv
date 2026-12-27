@@ -618,6 +618,7 @@ ph:warn_reset,Reset
 signin:invalidcredentials,Credenciais invalidas
 signin:password,Password
 signin:signin,Entrar
+signin:toomanyattempts,
 signin:username,Nome de utilizador
 status:details,Detalhes do sistema
 status:error_count,Erros: {{count}}

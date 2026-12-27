@@ -618,6 +618,7 @@ ph:warn_reset,
 signin:invalidcredentials,Foutieve aanmeldingsgegevens
 signin:password,Passwoord
 signin:signin,Log in
+signin:toomanyattempts,
 signin:username,Gebruikersnaam
 status:details,Systeeminformatie
 status:error_count,Fouten: {{count}}

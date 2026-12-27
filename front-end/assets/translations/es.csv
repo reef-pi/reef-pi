@@ -618,6 +618,7 @@ ph:warn_reset,
 signin:invalidcredentials,Usuario o Contraseña Incorrectos
 signin:password,Contraseña
 signin:signin,Iniciar Sesion
+signin:toomanyattempts,Demasiados intentos de inicio de sesión. Vuelve a intentarlo dentro de {{minutes}} min.
 signin:username,Usuario
 status:details,Detalles del sistema
 status:error_count,Errores: {{count}}

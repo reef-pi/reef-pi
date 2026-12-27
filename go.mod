@@ -24,8 +24,14 @@ require (
 	github.com/casbin/govaluate v1.11.0
 	github.com/getkin/kin-openapi v0.149.0
 	github.com/go-chi/chi/v5 v5.4.0
+	github.com/go-chi/httprate v0.16.1
 	github.com/oapi-codegen/runtime v1.9.1
 	go.yaml.in/yaml/v3 v3.0.6
+)
+
+require (
+	github.com/klauspost/cpuid/v2 v2.2.10 // indirect
+	github.com/zeebo/xxh3 v1.0.2 // indirect
 )
 
 require (

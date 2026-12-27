@@ -618,6 +618,7 @@ ph:warn_reset,Wollen Sie den Verlauf von {{name}} wirklich löschen?
 signin:invalidcredentials,Anmeldefehler!
 signin:password,Passwort
 signin:signin,Anmelden
+signin:toomanyattempts,
 signin:username,Name
 status:details,Systemdetails
 status:error_count,Fehler: {{count}}

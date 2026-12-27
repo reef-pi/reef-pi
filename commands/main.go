@@ -142,7 +142,7 @@ func run(argv []string) error {
 		if err != nil {
 			return fmt.Errorf("Failed to load config file. Error: %w", err)
 		}
-		runDaemonize(config.Database)
+		runDaemonize(config)
 	default:
 		return fmt.Errorf("Unknown command: '%s'", v)
 	}

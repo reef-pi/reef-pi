@@ -618,6 +618,7 @@ ph:warn_reset,This action will reset usage data for probe {{name}}
 signin:invalidcredentials,Invalid Credentials
 signin:password,Password
 signin:signin,Sign in
+signin:toomanyattempts,Too many sign-in attempts. Try again in {{minutes}} min.
 signin:username,Username
 status:details,System details
 status:error_count,Errors: {{count}}

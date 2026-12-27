@@ -1,2 +1,8 @@
 ---
 database: /var/lib/reef-pi/reef-pi.db
+# Reverse proxies in front of reef-pi, as CIDR prefixes. For requests from
+# them, the client address is read from X-Forwarded-For, so sign-in limits
+# apply to each client instead of to the proxy as a whole.
+# trusted_proxies:
+#   - 127.0.0.1/32
+#   - ::1/128

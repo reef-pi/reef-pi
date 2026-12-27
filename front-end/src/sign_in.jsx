@@ -12,7 +12,8 @@ export default class SignIn extends React.Component {
     this.state = {
       user: '',
       password: '',
-      invalidCredentials: false
+      invalidCredentials: false,
+      retryMinutes: null
     }
     this.handleLogin = this.handleLogin.bind(this)
     this.handleUserChange = this.handleUserChange.bind(this)
@@ -29,13 +30,23 @@ export default class SignIn extends React.Component {
     })
   }
 
+  // retryMinutes reads how long the server asks to wait after too many
+  // attempts, in whole minutes, rounded up.
+  static retryMinutes (response) {
+    const seconds = parseInt(response.headers?.get('Retry-After'), 10)
+    if (!(seconds > 0)) {
+      return 1
+    }
+    return Math.ceil(seconds / 60)
+  }
+
   /* istanbul ignore next */
   static refreshPage () {
     window.location.reload(true)
   }
 
   handleLogin (e) {
-    this.setState({ invalidCredentials: false })
+    this.setState({ invalidCredentials: false, retryMinutes: null })
     e.preventDefault()
     const creds = {
       user: this.state.user,
@@ -50,6 +61,9 @@ export default class SignIn extends React.Component {
           break
         case 200:
           SignIn.refreshPage()
+          break
+        case 429:
+          setState({ retryMinutes: SignIn.retryMinutes(response) })
           break
         default:
           setState({ invalidCredentials: true })
@@ -83,6 +97,11 @@ export default class SignIn extends React.Component {
             {this.state.invalidCredentials && (
               <div role='alert' className='sign-in-error'>
                 {i18n.t('signin:invalidcredentials')}
+              </div>
+            )}
+            {this.state.retryMinutes !== null && (
+              <div role='alert' className='sign-in-error' data-testid='sign-in-too-many-attempts'>
+                {i18n.t('signin:toomanyattempts', { minutes: this.state.retryMinutes })}
               </div>
             )}
             <Field label={i18n.t('signin:username')}>
