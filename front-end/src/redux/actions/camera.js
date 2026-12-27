@@ -76,10 +76,17 @@ export const getLatestImage = () => {
   return getAction(['camera', 'latest'], latestImageLoaded)
 }
 
+// GET /api/camera/list answers with an array of image names. The gallery
+// works with { name } objects, so turn each name into one.
+const toImageItems = (data) => {
+  if (!Array.isArray(data)) return []
+  return data.map(item => (typeof item === 'string' ? { name: item } : item))
+}
+
 export const listImages = () => {
   return async dispatch => {
     dispatch(imagesLoading())
-    const result = await dispatch(getAction(['camera', 'images'], imagesLoaded))
+    const result = await dispatch(getAction(['camera', 'list'], data => imagesLoaded(toImageItems(data))))
     if (result?.type === 'IMAGES_LOADED') return result
     return dispatch(imagesFailed())
   }
