@@ -95,9 +95,8 @@ export default function Sidebar ({
     >
       <div className='reefpi-sidebar-head'>
         <a href='/' data-testid='smoke-brand' className='reefpi-brand' aria-label={l.brand} title={l.brand}>
-          {expanded
-            ? <span className='reefpi-brand-name'>{l.brand}</span>
-            : <BrandMark />}
+          <BrandMark />
+          {expanded && <span className='reefpi-brand-name'>{l.brand}</span>}
         </a>
         <button
           type='button'
