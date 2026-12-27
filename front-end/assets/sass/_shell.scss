@@ -125,19 +125,12 @@
   }
 }
 
+// The Tide Tile logomark (BrandMark.jsx). The SVG draws its own tile, so no fill here.
 .reefpi-brand-mark {
-  display: inline-flex;
+  display: block;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 0.5rem;
-  background: var(--reefpi-color-brand);
-  color: var(--reefpi-color-on-brand);
-  font-size: var(--reefpi-font-size-label);
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .reefpi-brand-text {

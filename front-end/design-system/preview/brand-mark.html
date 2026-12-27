@@ -1,23 +1,20 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Mark (inferred)</title>
+<!doctype html><html><head><meta charset="utf-8"><title>Mark</title>
 <link rel="stylesheet" href="_card.css">
 <style>
   .card { height: 180px; padding: 20px 24px; align-items: center; gap: 24px; }
-  .mark { width: 96px; height: 96px; border-radius: 16px; background: linear-gradient(180deg,var(--reefpi-color-brand) 0%,var(--reefpi-color-brand-alt) 100%); color:var(--reefpi-color-nav-text-strong); display:flex; align-items:center; justify-content:center; font-family: var(--reefpi-font-app); font-size: 52px; letter-spacing: -1px; }
-  .mark.sm { width: 56px; height: 56px; font-size: 32px; border-radius: 12px; }
-  .mark.xs { width: 32px; height: 32px; font-size: 18px; border-radius: 8px; }
+  .mark { display: block; }
   .meta { flex:1; font-size: 12px; color:var(--reefpi-color-text-muted); line-height: 1.55; }
-  .pill { display: inline-block; background:var(--reefpi-color-alert-warning-bg); border:1px solid var(--reefpi-color-alert-warning-border); color:var(--reefpi-color-alert-warning-text); padding: 2px 8px; font-size: 10px; border-radius: 4px; margin-bottom: 4px; }
 </style>
 </head><body>
 <div class="card">
-  <span class="mark">rp</span>
-  <span class="mark sm">rp</span>
-  <span class="mark xs">rp</span>
+  <img class="mark" src="../assets/reef-pi-mark.svg" width="96" height="96" alt="reef-pi Tide Tile mark">
+  <img class="mark" src="../assets/reef-pi-mark.svg" width="56" height="56" alt="">
+  <img class="mark" src="../assets/reef-pi-mark-small.svg" width="32" height="32" alt="">
+  <img class="mark" src="../assets/reef-pi-mark-small.svg" width="16" height="16" alt="">
   <div class="meta">
-    <span class="pill">SUBSTITUTION</span><br>
-    Inferred "rp" lockup for favicon / compact contexts.<br>
-    reef-pi does <b>not</b> ship a canonical logomark — only the wordmark.<br>
-    Confirm with the project lead before using in official materials.
+    <b>Tide Tile</b>: a paper tile with a green waterline and a dot for the π.<br>
+    The same mark is the iOS app icon, the web UI favicon and the reef-pi.github.io logo.<br>
+    At 48px and below use <code>reef-pi-mark-small.svg</code> (two-tone: tile + waterline + dot).
   </div>
 </div>
 <script src="_card.js"></script>

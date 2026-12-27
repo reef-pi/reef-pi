@@ -251,6 +251,11 @@ $reefpi-font-weight-semibold: 600;
   --reefpi-color-success-hover: var(--reefpi-color-success-strong);
   --reefpi-gradient-brand: linear-gradient(var(--reefpi-color-brand), var(--reefpi-color-brand));
 
+  // Logo (Tide Tile mark): fixed brand colours, the same in every theme so the icon matches the
+  // favicon, the iOS app and reef-pi.github.io. The tile carries its own paper fill, so it reads on dark themes.
+  --reefpi-logo-ink:   #1f8a5b;
+  --reefpi-logo-paper: #fafaf7;
+
   // Navigation now sits on a neutral panel, not the green gradient. nav-text-strong is "text on the
   // brand fill" in the components that still use it.
   --reefpi-color-nav-text:        var(--reefpi-color-text);
