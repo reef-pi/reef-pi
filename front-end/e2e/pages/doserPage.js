@@ -27,6 +27,9 @@ class DoserPage {
     await this.page.getByTestId('smoke-doser-type').selectOption('dcpump')
     await selectByLabelOrValue(this.page.getByTestId('smoke-doser-jack'), doser.jack)
     await selectByLabelOrValue(this.page.getByTestId('smoke-doser-pin'), doser.pin)
+    if (doser.enable !== undefined) {
+      await this.page.locator('select[name="enable"]').selectOption(doser.enable)
+    }
     await this.page.getByTestId('smoke-cron-hour').fill(doser.hour)
     await this.page.getByTestId('smoke-cron-minute').fill(doser.minute)
     await this.page.getByTestId('smoke-cron-second').fill(doser.second)

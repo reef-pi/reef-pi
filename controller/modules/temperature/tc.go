@@ -220,6 +220,10 @@ func (c *Controller) run(t *TC, quit <-chan struct{}, managed bool) error {
 	}
 	t.loadHomeostasis(c.c)
 	ticker := time.NewTicker(t.Period * time.Second)
+	// The systemd watchdog restarts reef-pi if this loop stops making
+	// progress, such as on a sensor read that never returns (#3493).
+	heart := c.c.Liveness().Watch("temperature controller "+t.Name, t.Period*time.Second)
+	defer heart.Stop()
 	defer func() {
 		if r := recover(); r != nil {
 			log.Printf("ERROR: temperature subsystem. Panic in Run goroutine for sensor:%s: %v\n", t.Name, r)
@@ -231,6 +235,7 @@ func (c *Controller) run(t *TC, quit <-chan struct{}, managed bool) error {
 		select {
 		case <-ticker.C:
 			reading, err := c.Check(t)
+			heart.Beat()
 			if t.OneShot {
 				if err != nil {
 					return err

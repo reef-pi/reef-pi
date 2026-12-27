@@ -188,7 +188,8 @@ test('Doser calibration keeps a failed measurement retryable without an extra pu
 
   const row = await openDoserSummary(page)
   const dialog = await openDoserCalibration(page, row)
-  await expect(dialog.locator('.doser-calibration__notice')).toBeVisible()
+  // Calibrate is only offered while the pump is off (#3322), so the schedule-on notice stays hidden.
+  await expect(dialog.locator('.doser-calibration__notice')).toHaveCount(0)
   const runStep = dialog.locator('[data-calibration-step="run"]')
   const run = dialog.getByTestId('doser-calibration-run')
   await expectMinTapTarget(run)

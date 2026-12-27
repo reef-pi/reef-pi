@@ -165,6 +165,7 @@ configuration:admin:db_import_pending,Importing database…
 configuration:admin:db_import_pending_button,Importing…
 configuration:admin:db_import_success,Database import requested
 configuration:admin:db_import_title,Replace current database?
+configuration:admin:db_import_tokens_warn,"Credentials and API tokens are restored as they were in the backup, including tokens revoked since."
 configuration:admin:install,Install
 configuration:admin:poweroff,Power off
 configuration:admin:poweroff_description,Shut down the host. Physical access may be required to start it again.
@@ -203,8 +204,27 @@ configuration:admin:upgrade_success,reef-pi installation requested
 configuration:admin:upgrade_title,Install reef-pi {{version}}?
 configuration:admin:version,Version
 configuration:authentication:credentials,Credentials
+configuration:authentication:credentials_tokens_warn,"Changing the password does not revoke API tokens. Revoke any token that may be compromised."
 configuration:authentication:error_pass,You Must Provide a password
 configuration:authentication:error_user,You Must Provide a username
+configuration:authentication:tokens,API Tokens
+configuration:authentication:tokens_copied,Copied
+configuration:authentication:tokens_copy,Copy
+configuration:authentication:tokens_create,Create token
+configuration:authentication:tokens_created_at,Created {{date}}
+configuration:authentication:tokens_created_title,Token {{name}} created
+configuration:authentication:tokens_created_warn,Shown only once. Copy it now.
+configuration:authentication:tokens_done,Done
+configuration:authentication:tokens_empty,No API tokens
+configuration:authentication:tokens_error_name,You Must Provide a name of up to 64 characters
+configuration:authentication:tokens_help,"Scripts and Home Assistant can call the API without signing in by sending the header Authorization: Bearer <token>. Only a signed-in session can manage tokens, change credentials, settings, telemetry, drivers or the camera configuration, or use the Admin actions."
+configuration:authentication:tokens_last_used,Last used {{date}}
+configuration:authentication:tokens_name,Token name
+configuration:authentication:tokens_never_used,Never used
+configuration:authentication:tokens_revoke,Revoke
+configuration:authentication:tokens_revoke_title,Revoke API token {{name}} ?
+configuration:authentication:tokens_revoke_warn,This action will revoke API token {{name}}. Clients using it lose access immediately.
+configuration:authentication:tokens_value,API token
 configuration:changes_saved,Changes saved
 configuration:connectors:title_delete,Delete {{name}} ?
 configuration:connectors:warn_delete,This action will delete connector {{name}}
@@ -267,6 +287,7 @@ configuration:settings:interface,Interface
 configuration:settings:max_cpu,Max CPU
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)
 configuration:settings:max_memory,Max memory
+configuration:settings:mdns,Announce on the local network (mDNS)
 configuration:settings:name,Name
 configuration:settings:network_address_format,Address must be in host:port format (e.g. 0.0.0.0:80)
 configuration:settings:network_address_required,Network address is required
@@ -312,6 +333,7 @@ dashboard:setup_temperature_description,Add a temperature probe for live reading
 doser:actions,Actions for {{name}}
 doser:add_pump,Add dosing pump
 doser:calibrate,Calibrate
+doser:calibrate_requires_off,Turn the pump off to calibrate
 doser:calibration:current_rate,Calibrated rate
 doser:calibration:dispensing,Dispensing {{volume}} mL. Check the cylinder once the pump stops.
 doser:calibration:duration_help,"How long the pump runs, in seconds"

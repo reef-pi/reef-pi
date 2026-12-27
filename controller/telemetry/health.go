@@ -16,6 +16,7 @@ import (
 	"github.com/shirou/gopsutil/v4/load"
 	"github.com/shirou/gopsutil/v4/mem"
 
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/utils"
@@ -28,6 +29,9 @@ type HealthChecker interface {
 	Start()
 	Stop()
 	GetStats(http.ResponseWriter, *http.Request)
+	// SetLiveness has the checker's loop beat in r, so the systemd watchdog
+	// notices when it stops. Call it before Start.
+	SetLiveness(r *liveness.Registry)
 }
 
 type hc struct {
@@ -41,6 +45,7 @@ type hc struct {
 	reporter      *cron.Cron
 	metricMu      sync.Mutex
 	lastMetric    HealthMetric
+	liveness      *liveness.Registry
 }
 
 type HealthMetric struct {
@@ -220,6 +225,10 @@ func (h *hc) Stop() {
 	}
 }
 
+func (h *hc) SetLiveness(r *liveness.Registry) {
+	h.liveness = r
+}
+
 func (h *hc) setup() {
 	h.t.CreateFeedIfNotExist("system-load5")
 	h.t.CreateFeedIfNotExist("system-mem-used")
@@ -247,12 +256,16 @@ func (h *hc) Start() {
 		}
 	}
 	log.Println("Starting health checker")
+	heart := h.liveness.Watch("health checker", h.interval)
+	defer heart.Stop()
 	h.Check()
+	heart.Beat()
 	ticker := time.NewTicker(h.interval)
 	for {
 		select {
 		case <-ticker.C:
 			h.Check()
+			heart.Beat()
 		case <-h.stopCh:
 			ticker.Stop()
 			return

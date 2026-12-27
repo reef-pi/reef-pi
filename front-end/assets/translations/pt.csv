@@ -165,6 +165,7 @@ configuration:admin:db_import_pending,A importar base de dados…
 configuration:admin:db_import_pending_button,A importar…
 configuration:admin:db_import_success,Importação da base de dados solicitada
 configuration:admin:db_import_title,Substituir a base de dados atual?
+configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Instalar
 configuration:admin:poweroff,Desligar
 configuration:admin:poweroff_description,Desligar o anfitrião. Pode ser necessário acesso físico para o ligar novamente.
@@ -203,8 +204,27 @@ configuration:admin:upgrade_success,Instalação do reef-pi solicitada
 configuration:admin:upgrade_title,Instalar o reef-pi {{version}}?
 configuration:admin:version,Versão
 configuration:authentication:credentials,Credenciais
+configuration:authentication:credentials_tokens_warn,
 configuration:authentication:error_pass,Tens que inserir uma password
 configuration:authentication:error_user,Tens que inserir um nome de utilizador
+configuration:authentication:tokens,
+configuration:authentication:tokens_copied,
+configuration:authentication:tokens_copy,
+configuration:authentication:tokens_create,
+configuration:authentication:tokens_created_at,
+configuration:authentication:tokens_created_title,
+configuration:authentication:tokens_created_warn,
+configuration:authentication:tokens_done,
+configuration:authentication:tokens_empty,
+configuration:authentication:tokens_error_name,
+configuration:authentication:tokens_help,
+configuration:authentication:tokens_last_used,
+configuration:authentication:tokens_name,
+configuration:authentication:tokens_never_used,
+configuration:authentication:tokens_revoke,
+configuration:authentication:tokens_revoke_title,
+configuration:authentication:tokens_revoke_warn,
+configuration:authentication:tokens_value,
 configuration:changes_saved,Alterações guardadas
 configuration:connectors:title_delete,Apagar
 configuration:connectors:warn_delete,Aviso Apagar
@@ -267,6 +287,7 @@ configuration:settings:interface,Interface
 configuration:settings:max_cpu,Maximo de CPU
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)
 configuration:settings:max_memory,Maximo de Memoria
+configuration:settings:mdns,Anunciar na rede local (mDNS)
 configuration:settings:name,Nome
 configuration:settings:network_address_format,Address must be in host:port format (e.g. 0.0.0.0:80)
 configuration:settings:network_address_required,Endereço de rede é obrigatório
@@ -312,6 +333,7 @@ dashboard:setup_temperature_description,Adicionar uma sonda de temperatura para 
 doser:actions,Ações para {{name}}
 doser:add_pump,Adicionar bomba de dosagem
 doser:calibrate,calibrar
+doser:calibrate_requires_off,Desligue a bomba para calibrar
 doser:calibration:current_rate,
 doser:calibration:dispensing,A dosar {{volume}} mL. Verifique o cilindro quando a bomba parar.
 doser:calibration:duration_help,"Duração da bomba, em segundos"

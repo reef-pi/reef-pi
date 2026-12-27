@@ -127,6 +127,7 @@
   "dashboard:setup_temperature_description",
   "doser:actions",
   "doser:add_pump",
+  "doser:calibrate_requires_off",
   "doser:calibration:dispensing",
   "doser:calibration:duration_help",
   "doser:calibration:intro",

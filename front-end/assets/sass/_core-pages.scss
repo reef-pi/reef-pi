@@ -1001,7 +1001,8 @@
   font-size: var(--reefpi-font-size-label);
 }
 
-.ph-calibrate-action {
+.ph-calibrate-action,
+.doser-calibrate-action {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1009,7 +1010,8 @@
   gap: var(--reefpi-space-xs);
 }
 
-.ph-calibrate-action__hint {
+.ph-calibrate-action__hint,
+.doser-calibrate-action__hint {
   color: var(--reefpi-color-text-muted);
   font-size: var(--reefpi-font-size-caption);
 }

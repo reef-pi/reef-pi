@@ -49,7 +49,7 @@ func (r *ReefPi) GetSettings(w http.ResponseWriter, req *http.Request) {
 }
 
 func (r *ReefPi) UpdateSettings(w http.ResponseWriter, req *http.Request) {
-	var s settings.Settings
+	s := settingsWithNewDefaults()
 	fn := func(_ string) error {
 		if err := s.Validate(); err != nil {
 			return err

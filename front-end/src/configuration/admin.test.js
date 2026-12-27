@@ -175,6 +175,7 @@ describe('Admin DB import', () => {
     expect(screen.getByText('Restart the host operating system. Control will be unavailable while it restarts.')).toBeTruthy()
     expect(screen.getByText('Shut down the host. Physical access may be required to start it again.')).toBeTruthy()
     expect(screen.getByText('Replace the current database with the selected backup.')).toBeTruthy()
+    expect(screen.getByText('Credentials and API tokens are restored as they were in the backup, including tokens revoked since.')).toBeTruthy()
     expect(screen.getByText('Install a reef-pi release by version. The controller service will restart.')).toBeTruthy()
 
     const download = screen.getByRole('link', { name: 'Download current database' })
@@ -219,7 +220,7 @@ describe('Admin DB import', () => {
     })
     await component.handleDBFileImport()
     expect(confirm).toHaveBeenLastCalledWith('Replace current database?', {
-      description: 'Replace the current database with the selected backup.',
+      description: 'Replace the current database with the selected backup. Credentials and API tokens are restored as they were in the backup, including tokens revoked since.',
       confirmLabel: 'Import database'
     })
     await component.handleInstall()

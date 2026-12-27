@@ -44,6 +44,8 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, info: action.payload }
     case 'TELEMETRY_LOADED':
       return { ...state, telemetry: action.payload }
+    case 'TOKENS_LOADED':
+      return { ...state, tokens: action.payload }
     case 'TIMERS_LOADED':
       return { ...state, timers: action.payload }
     case 'ATOS_LOADED':

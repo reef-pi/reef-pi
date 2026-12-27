@@ -165,6 +165,7 @@ configuration:admin:db_import_pending,Importation de la base de données…
 configuration:admin:db_import_pending_button,Importation…
 configuration:admin:db_import_success,Importation de la base de données demandée
 configuration:admin:db_import_title,Remplacer la base de données actuelle ?
+configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Installer
 configuration:admin:poweroff,Arrêt
 configuration:admin:poweroff_description,Éteindre l'hôte. Un accès physique peut être nécessaire pour le redémarrer.
@@ -203,8 +204,27 @@ configuration:admin:upgrade_success,Installation de reef-pi demandée
 configuration:admin:upgrade_title,Installer reef-pi {{version}} ?
 configuration:admin:version,Version
 configuration:authentication:credentials,Informations d'identification
+configuration:authentication:credentials_tokens_warn,
 configuration:authentication:error_pass,Vous devez fournir un mot de passe
 configuration:authentication:error_user,Vous devez fournir un nom d'utilisateur
+configuration:authentication:tokens,
+configuration:authentication:tokens_copied,
+configuration:authentication:tokens_copy,
+configuration:authentication:tokens_create,
+configuration:authentication:tokens_created_at,
+configuration:authentication:tokens_created_title,
+configuration:authentication:tokens_created_warn,
+configuration:authentication:tokens_done,
+configuration:authentication:tokens_empty,
+configuration:authentication:tokens_error_name,
+configuration:authentication:tokens_help,
+configuration:authentication:tokens_last_used,
+configuration:authentication:tokens_name,
+configuration:authentication:tokens_never_used,
+configuration:authentication:tokens_revoke,
+configuration:authentication:tokens_revoke_title,
+configuration:authentication:tokens_revoke_warn,
+configuration:authentication:tokens_value,
 configuration:changes_saved,Modifications enregistrées
 configuration:connectors:title_delete,
 configuration:connectors:warn_delete,
@@ -267,6 +287,7 @@ configuration:settings:interface,Interface
 configuration:settings:max_cpu,CPU maximum
 configuration:settings:max_cpu_temp,Max CPU Temp (°C)
 configuration:settings:max_memory,Mémoire maximum
+configuration:settings:mdns,Annoncer sur le réseau local (mDNS)
 configuration:settings:name,Nom
 configuration:settings:network_address_format,Address must be in host:port format (e.g. 0.0.0.0:80)
 configuration:settings:network_address_required,Adresse réseau requise
@@ -312,6 +333,7 @@ dashboard:setup_temperature_description,Ajouter une sonde de température pour d
 doser:actions,Actions pour {{name}}
 doser:add_pump,Ajouter une pompe de dosage
 doser:calibrate,
+doser:calibrate_requires_off,Désactivez la pompe pour l'étalonner
 doser:calibration:current_rate,
 doser:calibration:dispensing,Dosage de {{volume}} mL. Vérifiez le cylindre une fois la pompe arrêtée.
 doser:calibration:duration_help,"Durée de fonctionnement de la pompe, en secondes"

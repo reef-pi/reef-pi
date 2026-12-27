@@ -6,6 +6,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager"
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
@@ -104,6 +105,10 @@ func (c *noopController) Store() storage.Store {
 
 func (c *noopController) DM() *device_manager.DeviceManager {
 	return c.dm
+}
+
+func (c *noopController) Liveness() *liveness.Registry {
+	return nil
 }
 
 func (c *noopController) LogError(id, msg string) error {

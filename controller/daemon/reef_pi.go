@@ -12,6 +12,7 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/device_manager"
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	equipmentModule "github.com/reef-pi/reef-pi/controller/modules/equipment"
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
@@ -40,6 +41,12 @@ type ReefPi struct {
 	// trustedProxies are the CIDR prefixes of reverse proxies whose
 	// X-Forwarded-For header names the client, from config.yaml.
 	trustedProxies []string
+	// liveness holds the control loops whose progress gates the watchdog.
+	liveness *liveness.Registry
+	mdns     *mdnsPublisher
+	// mdnsConnect reaches the mDNS responder; nil means avahi. Tests
+	// replace it.
+	mdnsConnect func() (mdnsResponder, error)
 }
 
 func New(version, database string) (*ReefPi, error) {
@@ -103,6 +110,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 		a:          auth,
 		errLog:     errLog,
 		dm:         dm,
+		liveness:   liveness.New(),
 		notify:     sdNotify,
 		watchdogTimeout: func() (time.Duration, error) {
 			return sd.SdWatchdogEnabled(false)
@@ -110,6 +118,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 	}
 	if s.Capabilities.HealthCheck {
 		r.h = telemetry.NewHealthChecker(Bucket, 1*time.Minute, s.HealthCheck, tele, store)
+		r.h.SetLiveness(r.liveness)
 	}
 	return r, nil
 }
@@ -136,6 +145,9 @@ func (r *ReefPi) Start() error {
 
 func (r *ReefPi) Stop() error {
 	r.notifyStopping()
+	// Withdraw the network announcement before the server goes away, so
+	// clients stop being pointed at it.
+	mdnsErr := r.stopMDNS()
 	// Stop taking requests before subsystems and the store go away, so no
 	// handler runs against a closed database.
 	serverErr := r.shutdownAPIServer()
@@ -147,7 +159,7 @@ func (r *ReefPi) Stop() error {
 	dmError := r.dm.Close()
 	log.Println("reef-pi is shutting down")
 	storeError := r.store.Close()
-	return errors.Join(serverErr, shutdownErr, dmError, storeError)
+	return errors.Join(mdnsErr, serverErr, shutdownErr, dmError, storeError)
 }
 
 func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {
@@ -156,6 +168,10 @@ func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {
 
 func (r *ReefPi) DM() *device_manager.DeviceManager {
 	return r.dm
+}
+
+func (r *ReefPi) Liveness() *liveness.Registry {
+	return r.liveness
 }
 
 func (r *ReefPi) Store() storage.Store {

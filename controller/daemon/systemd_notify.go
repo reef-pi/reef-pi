@@ -2,6 +2,7 @@ package daemon
 
 import (
 	"log"
+	"strings"
 	"time"
 
 	sd "github.com/coreos/go-systemd/v22/daemon"
@@ -13,14 +14,22 @@ type notifyFunc func(state string) (bool, error)
 
 func sdNotify(state string) (bool, error) { return sd.SdNotify(false, state) }
 
-// systemdWatchdog pings systemd's service watchdog while the process runs.
-// If the pings stop, systemd restarts reef-pi once WatchdogSec passes
-// without one.
+// systemdWatchdog pings systemd's service watchdog while the process runs
+// and no watched control loop has stalled. If the pings stop, systemd aborts
+// reef-pi once WatchdogSec passes without one, and Restart=always brings it
+// back. The abort makes the Go runtime dump every goroutine's stack to the
+// journal, which shows where a loop hung.
 type systemdWatchdog struct {
 	notify   notifyFunc
 	interval time.Duration
-	quit     chan struct{}
-	done     chan struct{}
+	// stalled names the watched loops that stopped making progress. Nil
+	// means only the process is checked.
+	stalled func() []string
+	// lastStalled is what the previous ping saw, so a stall is logged once.
+	// Only run's goroutine uses it.
+	lastStalled string
+	quit        chan struct{}
+	done        chan struct{}
 }
 
 func newSystemdWatchdog(notify notifyFunc, timeout time.Duration) *systemdWatchdog {
@@ -49,6 +58,20 @@ func (w *systemdWatchdog) run() {
 }
 
 func (w *systemdWatchdog) ping() {
+	if w.stalled != nil {
+		stalled := strings.Join(w.stalled(), ", ")
+		if stalled != w.lastStalled {
+			if stalled == "" {
+				log.Println("watchdog: control loops are making progress again, resuming pings")
+			} else {
+				log.Println("ERROR: watchdog: withholding pings, control loops stalled:", stalled)
+			}
+			w.lastStalled = stalled
+		}
+		if stalled != "" {
+			return
+		}
+	}
 	if _, err := w.notify(sd.SdNotifyWatchdog); err != nil {
 		log.Println("ERROR: watchdog: failed to ping systemd:", err)
 	}
@@ -78,6 +101,9 @@ func (r *ReefPi) NotifyReady() {
 		return
 	}
 	r.watchdog = newSystemdWatchdog(r.notify, timeout)
+	if r.liveness != nil {
+		r.watchdog.stalled = r.liveness.Stalled
+	}
 	log.Println("watchdog: pinging systemd every", r.watchdog.interval)
 	go r.watchdog.run()
 }

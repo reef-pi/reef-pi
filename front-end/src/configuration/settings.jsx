@@ -367,6 +367,7 @@ export class RawSettings extends React.Component {
             {this.checkBoxComponent('pprof')}
             {this.checkBoxComponent('prometheus')}
             {this.checkBoxComponent('cors')}
+            {this.checkBoxComponent('mdns')}
             {capabilityCheck('dev_mode')}
           </div>
           {this.showDisplay()}

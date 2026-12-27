@@ -16,8 +16,16 @@ func newSettingsRepository(store storage.Store) settingsRepository {
 }
 
 func (r settingsRepository) Load() (settings.Settings, error) {
-	var s settings.Settings
-	return s, r.store.Get(Bucket, settingsKey, &s)
+	s := settingsWithNewDefaults()
+	err := r.store.Get(Bucket, settingsKey, &s)
+	return s, err
+}
+
+// settingsWithNewDefaults returns the settings to decode saved or submitted
+// settings into: a field the JSON leaves out keeps the value here. Only
+// fields added after release, whose zero value is not their default, are set.
+func settingsWithNewDefaults() settings.Settings {
+	return settings.Settings{MDNS: true}
 }
 
 func (r settingsRepository) Setup(s settings.Settings) error {
