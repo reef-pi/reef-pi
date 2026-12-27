@@ -46,7 +46,7 @@ func (s *HS303Strip) DigitalOutputPins() []hal.DigitalOutputPin {
 }
 
 func (s *HS303Strip) DigitalOutputPin(i int) (hal.DigitalOutputPin, error) {
-	if i < 0 || i > 2 {
+	if i < 0 || i >= len(s.children) {
 		return nil, fmt.Errorf("invalid pin: %d", i)
 	}
 	return s.children[i], nil

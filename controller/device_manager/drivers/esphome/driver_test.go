@@ -107,7 +107,7 @@ func TestSwitchPin_WriteHTTPError(t *testing.T) {
 }
 
 func TestSwitchPin_LastState(t *testing.T) {
-	entities := []entityState{{ID: "switch-light", State: "ON", Value: 0}}
+	entities := []entityState{{ID: "switch-light", State: "ON"}}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(entities)
 	}))
@@ -134,7 +134,7 @@ func TestSwitchPin_LastStateErrorsReturnFalse(t *testing.T) {
 }
 
 func TestSensorPin_Value(t *testing.T) {
-	entities := []entityState{{ID: "sensor-temp", State: "", Value: 23.5}}
+	entities := []entityState{{ID: "sensor-temp", State: "", Value: new(23.5)}}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(entities)
 	}))
@@ -157,8 +157,20 @@ func TestSensorPin_Value(t *testing.T) {
 	}
 }
 
+func TestSensorPin_NullValue(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`[{"id":"sensor-temp","state":"nan","value":null}]`))
+	}))
+	defer srv.Close()
+
+	s := &sensorPin{address: strings.TrimPrefix(srv.URL, "http://"), entityID: "temp"}
+	if v, err := s.Value(); err == nil {
+		t.Fatalf("null value read as %f", v)
+	}
+}
+
 func TestSensorPin_Measure(t *testing.T) {
-	entities := []entityState{{ID: "temp", State: "", Value: 23.5}}
+	entities := []entityState{{ID: "temp", State: "", Value: new(23.5)}}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(entities)
 	}))
@@ -194,7 +206,7 @@ func TestSensorPin_Measure(t *testing.T) {
 
 func TestFetchEntityStateErrors(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode([]entityState{{ID: "other", Value: 1}})
+		json.NewEncoder(w).Encode([]entityState{{ID: "other", Value: new(1.0)}})
 	}))
 	defer srv.Close()
 

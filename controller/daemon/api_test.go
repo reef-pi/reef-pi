@@ -57,12 +57,16 @@ func newHTTPCompositionTestReefPi(t *testing.T) *ReefPi {
 		t.Fatal(err)
 	}
 	s := settings.DefaultSettings
+	dm, err := device_manager.New(s, store, tele)
+	if err != nil {
+		t.Fatal(err)
+	}
 	return &ReefPi{
 		a:          auth,
 		store:      store,
 		settings:   s,
 		telemetry:  tele,
-		dm:         device_manager.New(s, store, tele),
+		dm:         dm,
 		subsystems: controller.NewSubsystemComposite(),
 	}
 }

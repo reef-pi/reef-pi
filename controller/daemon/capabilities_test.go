@@ -35,10 +35,14 @@ func Test_Capabilities(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	dm, err := device_manager.New(settings.DefaultSettings, store, tele)
+	if err != nil {
+		t.Fatal(err)
+	}
 	r := &ReefPi{
 		a:          auth,
 		telemetry:  tele,
-		dm:         device_manager.New(settings.DefaultSettings, store, tele),
+		dm:         dm,
 		subsystems: controller.NewSubsystemComposite(),
 	}
 	buf := new(bytes.Buffer)

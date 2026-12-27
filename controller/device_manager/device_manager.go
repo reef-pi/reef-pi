@@ -106,7 +106,7 @@ func (p *inletStatePublisher) publishAt(inlets *connectors.Inlets, t metricEmitt
 	}
 }
 
-func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *DeviceManager {
+func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) (*DeviceManager, error) {
 	mbus := i2c.MockBus()
 	mbus.Bytes = make([]byte, 2) // ph sensor expects two bytes
 	bus := i2c.Bus(mbus)
@@ -129,6 +129,10 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 	monitorCtx, monitorCancel := context.WithCancel(context.Background())
 
 	drvrs, err := drivers.NewDrivers(s, bus, store, t)
+	if drvrs == nil {
+		monitorCancel()
+		return nil, fmt.Errorf("initialize drivers: %w", err)
+	}
 	if err != nil {
 		log.Println("ERROR: failed to initialize drivers. Error:", err)
 		t.LogError("device-manager", "failed to initialize drivers:"+err.Error())
@@ -151,7 +155,7 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) *Devic
 			log.Println("device-manager: auto-provision failed for driver", id, ":", err)
 		}
 	}
-	return dm
+	return dm, nil
 }
 
 func (dm *DeviceManager) Setup() error {

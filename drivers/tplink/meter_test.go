@@ -1,6 +1,7 @@
 package tplink
 
 import (
+	"encoding/binary"
 	"io"
 	"net"
 	"strings"
@@ -39,7 +40,7 @@ func TestMeterReadOnly(t *testing.T) {
 					t.Error("unexpected command")
 					return
 				}
-				b.Write(append(make([]byte, 4), autokeyEncrypt([]byte(response))...))
+				b.Write(append(binary.BigEndian.AppendUint32(nil, uint32(len(response))), autokeyEncrypt([]byte(response))...))
 			}()
 			return a, nil
 		}

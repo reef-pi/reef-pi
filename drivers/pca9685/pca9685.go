@@ -3,7 +3,6 @@ package pca9685
 import (
 	"errors"
 	"fmt"
-	"log"
 	"math"
 	"time"
 
@@ -16,6 +15,7 @@ const (
 	mode1RegAddr     = 0x00
 	mode1Sleep       = 0x10
 	mode1Restart     = 0x80
+	mode1AutoInc     = 0x20
 	preScaleRegAddr  = 0xFE
 	pwm0OnLowReg     = 0x6
 	defaultFreq      = 490
@@ -69,7 +69,8 @@ func (p *PCA9685) Wake() error {
 	if err != nil {
 		return err
 	}
-	awake := mode &^ (mode1Sleep | mode1Restart)
+	// Auto-increment lets SetPwm write a channel's four registers in one transfer.
+	awake := mode&^(mode1Sleep|mode1Restart) | mode1AutoInc
 	if err := p.bus.WriteToReg(p.addr, mode1RegAddr, []byte{awake}); err != nil {
 		return err
 	}
@@ -83,25 +84,13 @@ func (p *PCA9685) Wake() error {
 }
 
 func (p *PCA9685) SetPwm(channel int, onTime, offTime uint16) error {
-	log.Println("onTime ", onTime, " offTime ", offTime)
-	// Split the ints into 4 bytes
+	// One auto-incremented write so a failed transfer cannot leave a channel
+	// with a mix of old and new bytes.
 	timeReg := byte(pwm0OnLowReg + (4 * channel))
-	onTimeLow := byte(onTime & 0xFF)
-	onTimeHigh := byte(onTime >> 8)
-	offTimeLow := byte(offTime & 0xFF)
-	offTimeHigh := byte(offTime >> 8)
-
-	//log.Println("onLow ", onTimeLow, " onHigh ", onTimeHigh, " offLow ", offTimeLow, " offHigh ", offTimeHigh)
-	if err := p.bus.WriteToReg(p.addr, timeReg, []byte{onTimeLow}); err != nil {
-		return err
-	}
-	if err := p.bus.WriteToReg(p.addr, timeReg+1, []byte{onTimeHigh}); err != nil {
-		return err
-	}
-	if err := p.bus.WriteToReg(p.addr, timeReg+2, []byte{offTimeLow}); err != nil {
-		return err
-	}
-	return p.bus.WriteToReg(p.addr, timeReg+3, []byte{offTimeHigh})
+	return p.bus.WriteToReg(p.addr, timeReg, []byte{
+		byte(onTime & 0xFF), byte(onTime >> 8),
+		byte(offTime & 0xFF), byte(offTime >> 8),
+	})
 }
 
 func (p *PCA9685) Close() error {

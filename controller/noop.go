@@ -71,12 +71,16 @@ func TestController() (Controller, error) {
 	s := settings.DefaultSettings
 	s.Capabilities.DevMode = true
 	t := telemetry.TestTelemetry(store)
+	dm, err := device_manager.New(s, store, t)
+	if err != nil {
+		return nil, err
+	}
 	return &noopController{
 		t:        t,
 		s:        store,
 		logError: logError,
 		subFn:    func(_ string) (Subsystem, error) { return NoopSubsystem(), nil },
-		dm:       device_manager.New(s, store, t),
+		dm:       dm,
 	}, nil
 }
 func (c *noopController) Telemetry() telemetry.Telemetry {
