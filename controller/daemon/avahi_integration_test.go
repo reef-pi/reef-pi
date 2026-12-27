@@ -86,6 +86,49 @@ func hasName(entries []string, name string) bool {
 	return false
 }
 
+func avahiRunning() bool {
+	return exec.Command("avahi-daemon", "--check").Run() == nil
+}
+
+// stopAvahi stops avahi-daemon and waits until it is gone. avahi-daemon
+// --kill gives up after five seconds, which a loaded CI runner can exceed,
+// so a timeout there is not a failure. The test starts avahi-daemon again
+// when it ends, so a failure leaves the next test a running daemon.
+func stopAvahi(t *testing.T) {
+	t.Helper()
+	t.Cleanup(func() { startAvahi(t) })
+	start := time.Now()
+	out, err := exec.Command("avahi-daemon", "--kill").CombinedOutput()
+	for avahiRunning() {
+		if time.Since(start) > 30*time.Second {
+			t.Fatalf("avahi-daemon still running after --kill: %v %s", err, out)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if err != nil {
+		t.Logf("avahi-daemon --kill: %v %s; it stopped after %v", err, strings.TrimSpace(string(out)), time.Since(start).Round(time.Millisecond))
+	}
+}
+
+// startAvahi starts avahi-daemon unless it runs, and waits until it owns
+// its bus name.
+func startAvahi(t *testing.T) {
+	t.Helper()
+	if avahiRunning() {
+		return
+	}
+	if out, err := exec.Command("avahi-daemon", "--no-drop-root", "--no-rlimits", "-D").CombinedOutput(); err != nil {
+		t.Fatalf("start avahi: %v %s", err, out)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for exec.Command("avahi-browse", "--all", "--terminate", "--no-db-lookup").Run() != nil {
+		if time.Now().After(deadline) {
+			t.Fatal("avahi-daemon started but does not answer on the bus")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
 func TestAvahiPublishesRenamesAndWithdraws(t *testing.T) {
 	ad := mdnsAdvert{
 		name:  "reef-pi integration",
@@ -150,13 +193,8 @@ func TestAvahiRepublishesAfterRestart(t *testing.T) {
 	defer p.stop()
 	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi restart") })
 
-	if out, err := exec.Command("avahi-daemon", "--kill").CombinedOutput(); err != nil {
-		t.Fatalf("stop avahi: %v %s", err, out)
-	}
-	time.Sleep(time.Second)
-	if out, err := exec.Command("avahi-daemon", "--no-drop-root", "--no-rlimits", "-D").CombinedOutput(); err != nil {
-		t.Fatalf("start avahi: %v %s", err, out)
-	}
+	stopAvahi(t)
+	startAvahi(t)
 	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi restart") })
 }
 
@@ -168,6 +206,7 @@ func TestAvahiRepublishesAfterHostRename(t *testing.T) {
 	if os.Getenv("REEF_PI_AVAHI_RESTART") != "1" {
 		t.Skip("set REEF_PI_AVAHI_RESTART=1 to let this test rename avahi's host")
 	}
+	startAvahi(t)
 	r, err := connectAvahi()
 	if err != nil {
 		t.Fatal(err)
@@ -215,10 +254,7 @@ func TestAvahiPublishesOnceAvahiStarts(t *testing.T) {
 	if os.Getenv("REEF_PI_AVAHI_RESTART") != "1" {
 		t.Skip("set REEF_PI_AVAHI_RESTART=1 to let this test restart avahi-daemon")
 	}
-	if out, err := exec.Command("avahi-daemon", "--kill").CombinedOutput(); err != nil {
-		t.Fatalf("stop avahi: %v %s", err, out)
-	}
-	time.Sleep(time.Second)
+	stopAvahi(t)
 
 	r, err := connectAvahi()
 	if err != nil {
@@ -228,8 +264,6 @@ func TestAvahiPublishesOnceAvahiStarts(t *testing.T) {
 	p.start()
 	defer p.stop()
 
-	if out, err := exec.Command("avahi-daemon", "--no-drop-root", "--no-rlimits", "-D").CombinedOutput(); err != nil {
-		t.Fatalf("start avahi: %v %s", err, out)
-	}
+	startAvahi(t)
 	waitBrowse(t, func(e []string) bool { return hasName(e, "reef-pi late") })
 }
