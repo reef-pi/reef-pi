@@ -4,6 +4,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager"
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
 )
@@ -24,6 +25,9 @@ type Controller interface {
 	Store() storage.Store
 	LogError(string, string) error
 	DM() *device_manager.DeviceManager
+	// Liveness tracks the control loops the systemd watchdog watches. It
+	// may be nil; a nil registry ignores every call.
+	Liveness() *liveness.Registry
 }
 
 type Entity interface {

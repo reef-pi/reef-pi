@@ -3,9 +3,11 @@ package telemetry
 import (
 	"errors"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
@@ -182,5 +184,44 @@ func TestConcurrentHealthChecks(t *testing.T) {
 	<-done
 	if checker.lastMetric.UsedMemory <= 0 {
 		t.Fatal("missing measured health sample")
+	}
+}
+
+func TestHealthCheckerBeatsLiveness(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	now := time.Unix(0, 0)
+	var mu sync.Mutex
+	clock := func() time.Time {
+		mu.Lock()
+		defer mu.Unlock()
+		return now
+	}
+	registry := liveness.NewWithClock(clock)
+	checker := NewHealthChecker("reef-pi", time.Hour, settings.HealthCheckNotify{}, TestTelemetry(store), store)
+	checker.SetLiveness(registry)
+	go checker.Start()
+	// Start beats after its first check; a stalled checker is reported.
+	deadline := time.Now().Add(5 * time.Second)
+	for len(registry.Stalled()) == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("health checker was never watched")
+		}
+		mu.Lock()
+		now = now.Add(24 * time.Hour)
+		mu.Unlock()
+		time.Sleep(5 * time.Millisecond)
+	}
+	checker.Stop()
+	// Start stops watching on its way out, just after Stop hands it the signal.
+	deadline = time.Now().Add(5 * time.Second)
+	for len(registry.Stalled()) != 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("a stopped health checker is still watched: %v", registry.Stalled())
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 }

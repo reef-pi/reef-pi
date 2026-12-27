@@ -12,6 +12,7 @@ import (
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/device_manager"
+	"github.com/reef-pi/reef-pi/controller/liveness"
 	equipmentModule "github.com/reef-pi/reef-pi/controller/modules/equipment"
 	"github.com/reef-pi/reef-pi/controller/settings"
 	"github.com/reef-pi/reef-pi/controller/storage"
@@ -37,7 +38,9 @@ type ReefPi struct {
 	notify          notifyFunc
 	watchdogTimeout func() (time.Duration, error)
 	watchdog        *systemdWatchdog
-	mdns            *mdnsPublisher
+	// liveness holds the control loops whose progress gates the watchdog.
+	liveness *liveness.Registry
+	mdns     *mdnsPublisher
 	// mdnsConnect reaches the mDNS responder; nil means avahi. Tests
 	// replace it.
 	mdnsConnect func() (mdnsResponder, error)
@@ -94,6 +97,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 		a:          auth,
 		errLog:     errLog,
 		dm:         dm,
+		liveness:   liveness.New(),
 		notify:     sdNotify,
 		watchdogTimeout: func() (time.Duration, error) {
 			return sd.SdWatchdogEnabled(false)
@@ -101,6 +105,7 @@ func newReefPi(version string, store storage.Store) (r *ReefPi, err error) {
 	}
 	if s.Capabilities.HealthCheck {
 		r.h = telemetry.NewHealthChecker(Bucket, 1*time.Minute, s.HealthCheck, tele, store)
+		r.h.SetLiveness(r.liveness)
 	}
 	return r, nil
 }
@@ -150,6 +155,10 @@ func (r *ReefPi) Subsystem(s string) (controller.Subsystem, error) {
 
 func (r *ReefPi) DM() *device_manager.DeviceManager {
 	return r.dm
+}
+
+func (r *ReefPi) Liveness() *liveness.Registry {
+	return r.liveness
 }
 
 func (r *ReefPi) Store() storage.Store {
