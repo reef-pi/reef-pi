@@ -130,6 +130,11 @@ func (c *Controller) Calibrate(id string, cal CalibrationDetails) error {
 	if err != nil {
 		return err
 	}
+	if p.Regiment.Enable {
+		// A scheduled or continuous run would drive the same pump at the same
+		// time and spoil the measured volume.
+		return fmt.Errorf("disable doser %s before calibrating it", p.Name)
+	}
 	if p.Type == "stepper" && p.Stepper != nil {
 		if cal.Volume <= 0 {
 			return fmt.Errorf("calibration volume must be positive")

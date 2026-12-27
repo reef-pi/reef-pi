@@ -79,7 +79,7 @@ func TestScheduleDoserPumpKeepsTheRestOfTheRegiment(t *testing.T) {
 }
 
 func TestCalibrateDoserPumpUsesRequestAndValidates(t *testing.T) {
-	s, _, id := newDoserTestServer(t)
+	s, d, id := newDoserTestServer(t)
 	ctx := context.Background()
 
 	resp, _ := s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{Id: id})
@@ -97,6 +97,22 @@ func TestCalibrateDoserPumpUsesRequestAndValidates(t *testing.T) {
 	}
 
 	speed, duration = 50, 0.01
+	resp, _ = s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{
+		Id:   id,
+		Body: &gen.CalibrateDoserPumpJSONRequestBody{Speed: &speed, Duration: &duration},
+	})
+	if _, ok := resp.(gen.CalibrateDoserPump400JSONResponse); !ok {
+		t.Fatalf("expected 400 while the doser's schedule is enabled, got %#v", resp)
+	}
+
+	p, err := d.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Regiment.Enable = false
+	if err := d.Schedule(id, p.Regiment); err != nil {
+		t.Fatal(err)
+	}
 	resp, _ = s.CalibrateDoserPump(ctx, gen.CalibrateDoserPumpRequestObject{
 		Id:   id,
 		Body: &gen.CalibrateDoserPumpJSONRequestBody{Speed: &speed, Duration: &duration},
