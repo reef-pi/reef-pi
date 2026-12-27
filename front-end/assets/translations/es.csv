@@ -217,7 +217,7 @@ configuration:authentication:tokens_created_warn,Solo se muestra una vez. Cópia
 configuration:authentication:tokens_done,Hecho
 configuration:authentication:tokens_empty,No hay tokens de API
 configuration:authentication:tokens_error_name,Proporcione un nombre de hasta 64 caracteres
-configuration:authentication:tokens_help,"Los scripts y Home Assistant pueden llamar a la API sin iniciar sesión enviando la cabecera Authorization: Bearer <token>. Solo una sesión iniciada puede gestionar tokens, cambiar las credenciales, los ajustes o la telemetría, o usar las acciones de Admin."
+configuration:authentication:tokens_help,"Los scripts y Home Assistant pueden llamar a la API sin iniciar sesión enviando la cabecera Authorization: Bearer <token>. Solo una sesión iniciada puede gestionar tokens, cambiar las credenciales, los ajustes, la telemetría, los drivers o la configuración de la cámara, o usar las acciones de Admin."
 configuration:authentication:tokens_last_used,Último uso {{date}}
 configuration:authentication:tokens_name,Nombre del token
 configuration:authentication:tokens_never_used,Nunca usado

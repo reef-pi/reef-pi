@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -98,6 +99,15 @@ func TestAPITokenFlowThroughServerHandler(t *testing.T) {
 		{"GET", "/debug/pprof/", ""},
 		// The dev-mode reset wipes most of the configuration.
 		{"POST", "/api/dev/smoke/reset", ""},
+		// A driver's config names the files and devices it writes to: a
+		// file-digital driver on reef-pi.db would destroy the database.
+		{"PUT", "/api/drivers", `{"name":"f","type":"file-digital","config":{"Path":"reef-pi.db"}}`},
+		{"POST", "/api/drivers/validate", `{"name":"f","type":"file-digital","config":{"Path":"reef-pi.db"}}`},
+		{"POST", "/api/drivers/1", `{"name":"f","type":"file-digital","config":{"Path":"reef-pi.db"}}`},
+		{"DELETE", "/api/drivers/1", ""},
+		{"POST", "/api/drivers/1/provision", ""},
+		// The capture flags are passed to libcamera-jpeg.
+		{"POST", "/api/camera/config", `{"capture_flags":"-o /var/lib/reef-pi/reef-pi.db"}`},
 	} {
 		if rr := send(c.method, c.path, c.body, bearer, nil); rr.Code != http.StatusForbidden {
 			t.Fatalf("expected %s %s with a token to be forbidden, got %d", c.method, c.path, rr.Code)
@@ -109,6 +119,22 @@ func TestAPITokenFlowThroughServerHandler(t *testing.T) {
 	// that auth let it through.
 	if rr := send("GET", "/api/telemetry", "", bearer, nil); rr.Code == http.StatusUnauthorized || rr.Code == http.StatusForbidden {
 		t.Fatalf("expected a token to read the telemetry config, got %d", rr.Code)
+	}
+
+	// Reading drivers and the camera config stays open to tokens, as does a
+	// path that only starts like /api/drivers.
+	for _, path := range []string{"/api/drivers", "/api/drivers/1"} {
+		if rr := send("GET", path, "", bearer, nil); rr.Code == http.StatusUnauthorized || rr.Code == http.StatusForbidden {
+			t.Fatalf("expected a token to read %s, got %d", path, rr.Code)
+		}
+	}
+	// The fixture loads no camera, and the camera handler then answers 401
+	// itself: its message shows that auth let the request through.
+	if rr := send("GET", "/api/camera/config", "", bearer, nil); !strings.Contains(rr.Body.String(), "camera subsystem not loaded") {
+		t.Fatalf("expected a token to read the camera config, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if sessionOnlyRoute(httptest.NewRequest("POST", "/api/driversx", nil)) {
+		t.Fatal("only /api/drivers and paths below it are session-only")
 	}
 
 	// Reading settings stays open to tokens. The fixture saves no settings,

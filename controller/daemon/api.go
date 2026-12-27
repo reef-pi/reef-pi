@@ -168,7 +168,15 @@ func (r *ReefPi) authMiddleware(next http.Handler) http.Handler {
 //   - the dev-mode smoke reset, which wipes most of the configuration;
 //   - saving telemetry or sending its test message: the stored email, MQTT
 //     and Adafruit IO secrets are kept when the client sends the placeholder
-//     back, so pointing the server at another host would hand them over.
+//     back, so pointing the server at another host would hand them over;
+//   - changing drivers: a driver's config names the files, devices and hosts
+//     it writes to, so a file-digital driver pointed at reef-pi.db, driven
+//     through an outlet, destroys the database;
+//   - saving the camera config: its capture flags are passed to
+//     libcamera-jpeg and its image directory is written to.
+//
+// Reading any of these, and using drivers through outlets, jacks and
+// inlets that already exist, stays open to tokens.
 func sessionOnlyRoute(req *http.Request) bool {
 	path := req.URL.Path
 	switch {
@@ -179,7 +187,9 @@ func sessionOnlyRoute(req *http.Request) bool {
 		path == "/api/dev/smoke/reset",
 		path == "/api/telemetry/test_message":
 		return true
-	case path == "/api/settings", path == "/api/telemetry":
+	case path == "/api/settings", path == "/api/telemetry",
+		path == "/api/drivers", strings.HasPrefix(path, "/api/drivers/"),
+		path == "/api/camera/config":
 		return req.Method != http.MethodGet && req.Method != http.MethodHead
 	}
 	return false

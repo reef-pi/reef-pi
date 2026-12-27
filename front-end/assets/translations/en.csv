@@ -217,7 +217,7 @@ configuration:authentication:tokens_created_warn,Shown only once. Copy it now.
 configuration:authentication:tokens_done,Done
 configuration:authentication:tokens_empty,No API tokens
 configuration:authentication:tokens_error_name,You Must Provide a name of up to 64 characters
-configuration:authentication:tokens_help,"Scripts and Home Assistant can call the API without signing in by sending the header Authorization: Bearer <token>. Only a signed-in session can manage tokens, change credentials, settings or telemetry, or use the Admin actions."
+configuration:authentication:tokens_help,"Scripts and Home Assistant can call the API without signing in by sending the header Authorization: Bearer <token>. Only a signed-in session can manage tokens, change credentials, settings, telemetry, drivers or the camera configuration, or use the Admin actions."
 configuration:authentication:tokens_last_used,Last used {{date}}
 configuration:authentication:tokens_name,Token name
 configuration:authentication:tokens_never_used,Never used
