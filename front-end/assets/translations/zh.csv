@@ -333,6 +333,7 @@ dashboard:setup_temperature_description,添加温度探头以获取实时读数�
 doser:actions,{{name}} 的操作
 doser:add_pump,添加注药泵
 doser:calibrate,
+doser:calibrate_requires_off,请关闭泵以进行校准
 doser:calibration:current_rate,
 doser:calibration:dispensing,正在排出 {{volume}} mL。泵停止后请检查量筒。
 doser:calibration:duration_help,泵运行时长（秒）

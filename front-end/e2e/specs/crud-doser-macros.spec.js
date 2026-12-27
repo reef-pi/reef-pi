@@ -29,7 +29,8 @@ test.describe('doser and macro create, edit and delete round trips', () => {
   test('dc pump doser', async ({ page }) => {
     const doser = new DoserPage(page, navBar)
     await doser.open()
-    await doser.createDcPump({ name: 'Smoke Doser', jack: 'J1', pin: '1', hour: '3', minute: '5', second: '0', duration: '10', speed: '40' })
+    // Created off: Calibrate is only offered while the pump is off (#3322).
+    await doser.createDcPump({ name: 'Smoke Doser', enable: 'false', jack: 'J1', pin: '1', hour: '3', minute: '5', second: '0', duration: '10', speed: '40' })
     const created = (await list(api, '/api/doser/pumps')).find(item => item.name === 'Smoke Doser')
     expect(created).toBeTruthy()
     expect(created.type).toBe('dcpump')

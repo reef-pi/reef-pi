@@ -333,6 +333,7 @@ dashboard:setup_temperature_description,Voeg een temperatuurprobe toe voor live 
 doser:actions,Acties voor {{name}}
 doser:add_pump,Doseringpomp toevoegen
 doser:calibrate,
+doser:calibrate_requires_off,Schakel de pomp uit om te kalibreren
 doser:calibration:current_rate,
 doser:calibration:dispensing,Dosering van {{volume}} mL. Controleer de cilinder zodra de pomp stopt.
 doser:calibration:duration_help,"Hoe lang de pomp draait, in seconden"

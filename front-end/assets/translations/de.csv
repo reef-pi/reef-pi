@@ -333,6 +333,7 @@ dashboard:setup_temperature_description,Füge eine Temperatursonde für Live-Mes
 doser:actions,Aktionen für {{name}}
 doser:add_pump,Dosierpumpe hinzufügen
 doser:calibrate,Kalibrieren
+doser:calibrate_requires_off,"Pumpe ausschalten, um zu kalibrieren"
 doser:calibration:current_rate,
 doser:calibration:dispensing,"Dosiert {{volume}} mL. Prüfe den Messzylinder, wenn die Pumpe stoppt."
 doser:calibration:duration_help,"Wie lange die Pumpe läuft, in Sekunden"

@@ -1,6 +1,6 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import Main, { RawDoser } from './main'
+import Main, { RawDoser, CalibrateAction } from './main'
 import 'isomorphic-fetch'
 import DoserSummary from './doser_summary'
 import DoserForm, { mapDoserPropsToValues, submitDoserForm } from './doser_form'
@@ -344,5 +344,30 @@ describe('Doser ui', () => {
     })
     const primitives = component.doserList()[0].props.children[0].props.children
     expect(renderToStaticMarkup(primitives)).toBe('')
+  })
+})
+
+describe('Doser calibrate action (#3322)', () => {
+  const pump = enable => ({ id: '1', name: 'Alk', regiment: { enable } })
+
+  it('disables Calibrate and says why while the pump is on', () => {
+    const html = renderToStaticMarkup(<CalibrateAction doser={pump(true)} onCalibrate={jest.fn()} />)
+    expect(html).toContain('disabled=""')
+    expect(html).toContain('aria-describedby="doser-calibrate-hint-1"')
+    expect(html).toContain('id="doser-calibrate-hint-1"')
+    expect(html).toContain('Turn the pump off to calibrate')
+  })
+
+  it('offers Calibrate while the pump is off', () => {
+    const onCalibrate = jest.fn()
+    const element = CalibrateAction({ doser: pump(false), onCalibrate })
+    const html = renderToStaticMarkup(element)
+    expect(html).not.toContain('disabled=""')
+    expect(html).not.toContain('doser-calibrate-hint-1')
+    expect(html).toContain('data-testid="smoke-doser-calibrate-1"')
+    const button = element.props.children[0]
+    const event = { stopPropagation: jest.fn() }
+    button.props.onClick(event)
+    expect(onCalibrate).toHaveBeenCalledWith(event, pump(false))
   })
 })

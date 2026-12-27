@@ -386,7 +386,8 @@ async function seedFullSmokeConfiguration (api, { fileDrivers = false } = {}) {
     jack: jacks[1].id,
     pin: 0,
     regiment: {
-      enable: true,
+      // Off, like the seeded pH probe: Calibrate is only offered while the pump is off (#3322).
+      enable: false,
       schedule: {
         month: '*',
         week: '?',

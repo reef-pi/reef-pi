@@ -333,6 +333,7 @@ dashboard:setup_temperature_description,Ajouter une sonde de température pour d
 doser:actions,Actions pour {{name}}
 doser:add_pump,Ajouter une pompe de dosage
 doser:calibrate,
+doser:calibrate_requires_off,Désactivez la pompe pour l'étalonner
 doser:calibration:current_rate,
 doser:calibration:dispensing,Dosage de {{volume}} mL. Vérifiez le cylindre une fois la pompe arrêtée.
 doser:calibration:duration_help,"Durée de fonctionnement de la pompe, en secondes"
