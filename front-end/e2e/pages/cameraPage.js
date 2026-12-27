@@ -53,7 +53,7 @@ class CameraPage {
       captured = true
       await route.fulfill({ json: {} })
     })
-    await this.page.route('**/api/camera/latest', route => route.fulfill({ json: { image: captured ? 'captured.gif' : 'latest.gif' } }))
+    await this.page.route('**/api/camera/latest', route => route.fulfill({ json: { message: captured ? 'captured.gif' : 'latest.gif' } }))
     await this.page.route('**/images/**', route => route.fulfill({
       contentType: 'image/gif',
       body: Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')
