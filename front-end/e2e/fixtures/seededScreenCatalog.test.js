@@ -23,8 +23,7 @@ const requiredIds = [
   'doser',
   'macro',
   'camera',
-  'journal',
-  'manager'
+  'journal'
 ]
 
 describe('seeded screen catalog', () => {

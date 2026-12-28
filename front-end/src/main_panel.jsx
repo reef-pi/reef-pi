@@ -35,7 +35,6 @@ export const ROUTE_GROUPS = {
   ato: 'operate',
   ph: 'operate',
   doser: 'operate',
-  manager: 'configure',
   configuration: 'configure'
 }
 

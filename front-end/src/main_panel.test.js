@@ -203,7 +203,6 @@ describe('MainPanel', () => {
       ['doser', '/doser'],
       ['macro', '/macro'],
       ['camera', '/camera'],
-      ['manager', '/manager'],
       ['journal', '/journal'],
       ['configuration', '/configuration/*']
     ])
@@ -240,7 +239,7 @@ describe('MainPanel', () => {
 
   it('normalizes only dashboard navigation to the empty path', () => {
     expect(routeNavigationPath(mainPanelRoutes[0])).toBe('')
-    expect(routeNavigationPath(mainPanelRoutes[12])).toBe('/configuration')
+    expect(routeNavigationPath(mainPanelRoutes.find(route => route.key === 'configuration'))).toBe('/configuration')
   })
 
   it('renders NewShellNav as the only navigation', () => {

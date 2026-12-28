@@ -134,8 +134,6 @@ export const rootReducer = (state = createInitialState(), action) => {
       return { ...state, camera: updateCamera(state.camera, { config: action.payload }) }
     case 'DOSING_PUMPS_LOADED':
       return { ...state, dosers: action.payload }
-    case 'INSTANCES_LOADED':
-      return { ...state, instances: action.payload }
     case 'JOURNALS_LOADED':
       return { ...state, journals: action.payload }
     case 'JOURNAL_USAGE_LOADED':

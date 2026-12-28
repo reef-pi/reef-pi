@@ -43,6 +43,6 @@ describe('accessibility interactive states', () => {
     expect(EXPECTED_ACCESSIBILITY_SCAN_COUNT).toBe(
       (SEEDED_LANDING_SCREENS.length + ACCESSIBILITY_STATES.length) * THEMES.length
     )
-    expect(EXPECTED_ACCESSIBILITY_SCAN_COUNT).toBe(124)
+    expect(EXPECTED_ACCESSIBILITY_SCAN_COUNT).toBe(120)
   })
 })

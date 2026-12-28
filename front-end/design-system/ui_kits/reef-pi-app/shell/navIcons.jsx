@@ -12,7 +12,6 @@ import {
   FaLightbulb,
   FaListCheck,
   FaPlug,
-  FaServer,
   FaTemperatureHalf
 } from 'react-icons/fa6'
 
@@ -39,7 +38,6 @@ export const NAV_ICONS = {
   doser: glyph(FaEyeDropper),
   macro: glyph(FaListCheck),
   camera: glyph(FaCamera),
-  manager: glyph(FaServer),
   journal: glyph(FaBook),
   configuration: glyph(FaGear),
   health: glyph(FaHeartPulse)

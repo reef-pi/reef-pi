@@ -3,7 +3,6 @@ const { createSmokeApi, seedFullSmokeConfiguration } = require('../fixtures/apiS
 const { NavBar } = require('../pages/navBar')
 const { CameraPage } = require('../pages/cameraPage')
 const { JournalPage } = require('../pages/journalPage')
-const { InstancesPage } = require('../pages/instancesPage')
 
 function observeConsoleErrors (page) {
   const errors = []
@@ -87,19 +86,5 @@ test('journal opens from navigation with the seeded entry', async ({ page }) => 
   await journal.expectNewestThree(row)
   await journal.openEditor(row)
   await journal.cancelEditor(row)
-  expect(errors).toEqual([])
-})
-
-test('manager opens from navigation with fixture instances', async ({ page }) => {
-  const errors = observeConsoleErrors(page)
-  const navBar = new NavBar(page)
-  const instances = new InstancesPage(page, navBar)
-  await instances.installApiFixture()
-
-  await page.goto('/')
-  await navBar.expectShell()
-  errors.length = 0
-  await instances.open()
-  await instances.expectSeededInstances()
   expect(errors).toEqual([])
 })

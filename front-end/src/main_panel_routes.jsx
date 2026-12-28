@@ -15,7 +15,6 @@ const Timers = lazy(() => import('timers/main'))
 const Doser = lazy(() => import('doser/main'))
 const Ph = lazy(() => import('ph/main'))
 const Macro = lazy(() => import('macro/main'))
-const Instances = lazy(() => import('instances/main'))
 const Journal = lazy(() => import('journal/main'))
 
 const page = Page => (
@@ -35,7 +34,6 @@ export const mainPanelRoutes = [
   { key: 'doser', path: '/doser', element: page(Doser), label: i18n.t('capabilities:dosing_pumps') },
   { key: 'macro', path: '/macro', element: page(Macro), label: i18n.t('capabilities:macros') },
   { key: 'camera', path: '/camera', element: page(Camera), label: i18n.t('capabilities:camera') },
-  { key: 'manager', path: '/manager', element: page(Instances), label: i18n.t('capabilities:manager') },
   { key: 'journal', path: '/journal', element: page(Journal), label: i18n.t('capabilities:journal') },
   { key: 'configuration', path: '/configuration/*', element: page(Configuration), label: i18n.t('capabilities:configuration') }
 ]

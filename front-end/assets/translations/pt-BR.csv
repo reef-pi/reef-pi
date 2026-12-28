@@ -135,7 +135,6 @@ capabilities:lights,Luzes
 capabilities:log,Registro
 capabilities:macro,Macro
 capabilities:macros,Macros
-capabilities:manager,Instâncias
 capabilities:ph,pH
 capabilities:phprobes,Sondas
 capabilities:system,sistema
@@ -438,7 +437,6 @@ health_chart:historical,Histórico
 health_chart:load,Carga (5 min)
 health_chart:memory,Memória
 health_chart:temperature,Temperatura da CPU
-instances:warn_delete,Aviso de exclusão
 journal:actions,Ações para {{name}}
 journal:add_entry,Adicionar entrada
 journal:comment,Comentário

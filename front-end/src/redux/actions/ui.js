@@ -13,7 +13,6 @@ import { fetchPhProbes } from './phprobes'
 import { fetchEquipment } from './equipment'
 import { fetchTimers } from './timer'
 import { capabilitiesLoaded } from './capabilities'
-import { fetchInstances } from './instances'
 import { fetchMacros } from './macro'
 import { fetchInfo } from './info'
 import { fetchJournals } from './journal'
@@ -63,18 +62,10 @@ export const fetchControllerData = (dispatch, capabilities) => {
   })
 }
 
-export const fetchManagerData = (dispatch) => {
-  dispatch(fetchInstances())
-}
-
 export const fetchUIData = () => {
   return dispatch => dispatch(getAction(
     'capabilities',
     (capabilities) => {
-      if (capabilities.manager) {
-        fetchManagerData(dispatch)
-        return capabilitiesLoaded(capabilities)
-      }
       fetchControllerData(dispatch, capabilities)
       return capabilitiesLoaded(capabilities)
     }

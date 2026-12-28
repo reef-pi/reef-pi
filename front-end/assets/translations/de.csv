@@ -135,7 +135,6 @@ capabilities:lights,Beleuchtung
 capabilities:log,Protokoll
 capabilities:macro,Makro
 capabilities:macros,Makros
-capabilities:manager,Instanzen
 capabilities:ph,pH
 capabilities:phprobes,Sonden (pH)
 capabilities:system,System
@@ -438,7 +437,6 @@ health_chart:historical,Verlauf
 health_chart:load,Last (5 Min.)
 health_chart:memory,Arbeitsspeicher
 health_chart:temperature,CPU-Temperatur
-instances:warn_delete,Wollen Sie die Instanz {{name}} wirklich löschen?
 journal:actions,Aktionen für {{name}}
 journal:add_entry,Neuer Eintrag
 journal:comment,Kommentar
