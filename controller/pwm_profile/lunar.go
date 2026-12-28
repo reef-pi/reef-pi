@@ -33,6 +33,7 @@ func Lunar(conf json.RawMessage, min, max float64) (*lunar, error) {
 		return nil, err
 	}
 	if err := l.Build(min, max); err != nil {
+		return nil, err
 	}
 	fullMoon, err := time.Parse(FullMoonFormat, l.FullMoon)
 	if err != nil {

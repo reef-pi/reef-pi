@@ -27,3 +27,14 @@ func TestLunar(t *testing.T) {
 		t.Error("Expected 0, found:", v1)
 	}
 }
+
+func TestLunarInvalidTimes(t *testing.T) {
+	for name, conf := range map[string]string{
+		"start": `{"start":"25:00:00", "end":"19:30:00", "full_moon":"2013-02-03"}`,
+		"end":   `{"start":"10:00:00", "end":"7pm", "full_moon":"2013-02-03"}`,
+	} {
+		if _, err := Lunar([]byte(conf), 0, 100); err == nil {
+			t.Errorf("Expected an error for an invalid %s time", name)
+		}
+	}
+}
