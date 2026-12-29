@@ -131,3 +131,47 @@ func TestOnRestartsTheLoopWithoutTwoLoops(t *testing.T) {
 	}
 	c.Stop()
 }
+
+// fixedReading replaces the dev sensor's reading.
+type fixedReading float64
+
+func (f fixedReading) Calibrate(float64) float64 { return float64(f) }
+
+// Hysteresis keeps the heater on when the reading enters the range, which is
+// also when a one-shot run ends.
+func TestOneShotLeavesHeaterOff(t *testing.T) {
+	for name, enabled := range map[string]bool{"enabled": true, "started by On": false} {
+		t.Run(name, func(t *testing.T) {
+			c, eq := newLockedTempController(t)
+			defer c.Stop()
+			read := func(v float64) {
+				c.Lock()
+				defer c.Unlock()
+				c.calibrators["probe"] = fixedReading(v)
+			}
+			read(23)
+			tc := &TC{Name: "Tank", Sensor: "probe", Enable: enabled, OneShot: true, Control: true,
+				Heater: "heater", Min: 24, Max: 26, Hysteresis: 1, Period: 1}
+			if err := c.Create(tc); err != nil {
+				t.Fatal(err)
+			}
+			done := make(chan error, 1)
+			if !enabled {
+				go func() { done <- c.On(tc.ID, true) }()
+			}
+			waitFor(t, "heater on", func() bool { return eq.isOn("heater") })
+			read(24.2)
+			if enabled {
+				waitFor(t, "one-shot to finish", func() bool {
+					tcs, err := c.List()
+					return err == nil && len(tcs) == 1 && !tcs[0].Enable
+				})
+			} else if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			if eq.isOn("heater") {
+				t.Fatal("heater still on after the one-shot run ended")
+			}
+		})
+	}
+}

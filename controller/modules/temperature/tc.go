@@ -241,6 +241,15 @@ func (c *Controller) run(t *TC, quit <-chan struct{}, managed bool) error {
 					return err
 				}
 				if t.WithinRange(reading) {
+					// Hysteresis keeps the heater or cooler on inside the range,
+					// and nothing watches it once this loop ends.
+					if t.Control {
+						if err := t.h.Off(); err != nil {
+							log.Println("ERROR: temperature subsystem: one-shot failed to switch off heater and cooler, retrying:", t.Name, "Error:", err)
+							c.c.LogError("tc-"+t.ID, "Failed to switch off heater and cooler after one-shot run of "+t.Name+". Error:"+err.Error())
+							continue
+						}
+					}
 					t.SetEnable(false)
 					if managed {
 						return c.saveOneShotDone(t)

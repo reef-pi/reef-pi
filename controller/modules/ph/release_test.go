@@ -3,6 +3,7 @@ package ph
 import (
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -68,5 +69,50 @@ func TestReleasedEquipmentIsSwitchedOff(t *testing.T) {
 				t.Fatal("CO2 solenoid still on after its probe let go of it")
 			}
 		})
+	}
+}
+
+// fixedReading replaces the dev probe's reading.
+type fixedReading float64
+
+func (f fixedReading) Calibrate(float64) float64 { return float64(f) }
+
+// Hysteresis keeps the equipment on when the reading enters the range, which
+// is also when a one-shot run ends.
+func TestOneShotLeavesEquipmentOff(t *testing.T) {
+	eq := &switchLog{state: map[string]bool{}}
+	con, err := controller.TestControllerWithSubsystems(func(string) (controller.Subsystem, error) { return eq, nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	c := New(true, con)
+	if err := c.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	defer c.Stop()
+	read := func(v float64) {
+		c.Lock()
+		defer c.Unlock()
+		c.calibrators["1"] = fixedReading(v)
+	}
+	waitFor := func(what string, cond func() bool) {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); !cond(); time.Sleep(20 * time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatal("timed out waiting for", what)
+			}
+		}
+	}
+	read(9)
+	if err := c.Create(Probe{Name: "tank", Enable: true, OneShot: true, Control: true, Period: 1,
+		Min: 7.8, Max: 8.3, Hysteresis: 0.2, DownerEq: "co2"}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor("CO2 on", func() bool { return eq.isOn("co2") })
+	read(8.2)
+	waitFor("one-shot to finish", func() bool { p, err := c.Get("1"); return err == nil && !p.Enable })
+	if eq.isOn("co2") {
+		t.Fatal("CO2 still on after the one-shot run ended")
 	}
 }

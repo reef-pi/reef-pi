@@ -248,6 +248,15 @@ func (c *Controller) run(p Probe, quit <-chan struct{}, managed bool) error {
 					return err
 				}
 				if p.WithinRange(reading) {
+					// Hysteresis keeps the equipment on inside the range, and
+					// nothing watches it once this loop ends.
+					if p.Control {
+						if err := p.h.Off(); err != nil {
+							log.Println("ERROR: ph subsystem: one-shot failed to switch off equipment, retrying:", p.Name, "Error:", err)
+							c.c.LogError("ph-"+p.ID, "Failed to switch off equipment after one-shot run of "+p.Name+". Error:"+err.Error())
+							continue
+						}
+					}
 					p.Enable = false
 					if managed {
 						// The managed worker is joined while lifecycleMu is held.
