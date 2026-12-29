@@ -60,6 +60,8 @@ test.describe('create, edit and delete round trips', () => {
         return element === hit || element.contains(hit)
       }))
       expect(onTop).toEqual([true, true])
+      // A menu that fits must not clip its overflow: the items' focus ring is drawn outside them.
+      await expect(page.getByRole('menu')).toHaveCSS('overflow-y', 'visible')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('menu')).toHaveCount(0)
     }

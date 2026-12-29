@@ -151,7 +151,7 @@ function MenuItemButton ({ item, onClose }) {
 }
 
 // Fixed-position offsets that place the menu panel against its trigger's rect (viewport coordinates).
-function menuPanelPosition (anchor, alignLeft, openUp) {
+function menuPanelPosition (anchor, alignLeft, openUp, scrolls) {
   const a = anchor || { top: 0, bottom: 0, left: 0, right: 0 }
   const viewportWidth = typeof document === 'undefined' ? 0 : document.documentElement.clientWidth
   const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight
@@ -160,9 +160,16 @@ function menuPanelPosition (anchor, alignLeft, openUp) {
     right: alignLeft ? 'auto' : Math.max(0, viewportWidth - a.right) + 'px',
     top: openUp ? 'auto' : 'calc(' + a.bottom + 'px + var(--reefpi-space-xxs))',
     bottom: openUp ? 'calc(' + Math.max(0, viewportHeight - a.top) + 'px + var(--reefpi-space-xxs))' : 'auto',
-    // A fixed panel cannot be scrolled into view with the page: a long one scrolls inside the room left.
-    maxHeight: 'calc(' + Math.max(0, openUp ? a.top : viewportHeight - a.bottom) + 'px - 2 * var(--reefpi-space-xxs))',
-    overflowY: 'auto'
+    // A fixed panel cannot be scrolled into view with the page, so one too tall for the room left scrolls
+    // inside it. Only then does it clip its overflow: it would otherwise cut the items' focus ring, which
+    // is drawn outside them. Its wider padding keeps that ring inside the scrolling box.
+    ...(scrolls
+      ? {
+          maxHeight: 'calc(' + Math.max(0, openUp ? a.top : viewportHeight - a.bottom) + 'px - 2 * var(--reefpi-space-xxs))',
+          overflowY: 'auto',
+          padding: 'var(--reefpi-space-xs)'
+        }
+      : { padding: 'var(--reefpi-space-xxs)' })
   }
 }
 
@@ -176,6 +183,7 @@ export function Menu ({
   const [open, setOpen] = useState(false)
   const [alignLeft, setAlignLeft] = useState(false)
   const [openUp, setOpenUp] = useState(false)
+  const [scrolls, setScrolls] = useState(false)
   const [anchor, setAnchor] = useState(null)
   const buttonRef = useRef(null)
   const menuRef = useRef(null)
@@ -207,17 +215,24 @@ export function Menu ({
     if (!open || !menuRef.current) {
       setAlignLeft(false)
       setOpenUp(false)
+      setScrolls(false)
       return
     }
     // Until the trigger is measured the panel is not placed yet: checking its edges now would misread it.
     if (!anchor) return
     const rect = menuRef.current.getBoundingClientRect()
     if (!alignLeft && rect.left < 0) setAlignLeft(true)
-    // The panel's height is capped to the room below it, so measure the content to see whether it fits.
+    // A scrolling panel is capped to the room left, so measure the content to see whether it fits.
     const needed = Math.max(rect.height, menuRef.current.scrollHeight)
-    const roomBelow = window.innerHeight - (anchor?.bottom || 0)
-    if (!openUp && anchor && needed > roomBelow && anchor.top > roomBelow) setOpenUp(true)
-  }, [open, alignLeft, openUp, anchor])
+    const roomBelow = window.innerHeight - anchor.bottom
+    if (!openUp && needed > roomBelow && anchor.top > roomBelow) {
+      setOpenUp(true)
+      return
+    }
+    // Leave the gap between trigger and panel and a margin at the viewport edge.
+    const room = (openUp ? anchor.top : roomBelow) - 8
+    if (!scrolls && needed > room) setScrolls(true)
+  }, [open, alignLeft, openUp, scrolls, anchor])
 
   useEffect(() => {
     if (!open) return undefined
@@ -286,10 +301,9 @@ export function Menu ({
           onKeyDown={handleMenuKeyDown}
           ref={menuRef}
           role='menu'
-          style={Object.assign({}, surfaceStyle, menuPanelPosition(anchor, alignLeft, openUp), {
+          style={Object.assign({}, surfaceStyle, menuPanelPosition(anchor, alignLeft, openUp, scrolls), {
             display: 'grid',
             minWidth: '12rem',
-            padding: 'var(--reefpi-space-xxs)',
             position: 'fixed',
             maxWidth: 'calc(100vw - 2 * var(--reefpi-space-sm))',
             zIndex: 1000

@@ -22,6 +22,14 @@
   outline-offset: 2px;
 }
 
+// Menu items sit edge to edge on opaque backgrounds, so the next item would paint over the focus ring of
+// the one above it. Lift the focused item over its neighbours.
+.reefpi-menu-panel [role='menuitem']:focus,
+.reefpi-menu-panel [role='menuitem']:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
 // ── Content area ───────────────────────────────────────────────────────────
 .content-panel {
   padding: 0 var(--reefpi-shell-gutter);

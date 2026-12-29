@@ -185,6 +185,9 @@ describe('design-system interaction primitives', () => {
     expect(document.querySelector('.clipping-row').contains(panel)).toBe(false)
     expect(panel.parentElement).toBe(document.body)
     expect(panel.style.position).toBe('fixed')
+    // A menu that fits does not clip its overflow, which would cut the items' focus ring.
+    expect(panel.style.overflowY).toBe('')
+    expect(panel.style.padding).toBe('var(--reefpi-space-xxs)')
     expect([...panel.querySelectorAll('[role="menuitem"]')].map(item => item.textContent)).toEqual(['Edit', 'Delete'])
   })
 
@@ -232,7 +235,9 @@ describe('design-system interaction primitives', () => {
       const panel = document.querySelector('[role="menu"]')
       expect(panel.style.top).toBe('auto')
       expect(panel.style.bottom).toBe('calc(68px + var(--reefpi-space-xxs))')
-      expect(panel.style.maxHeight).toBe('calc(700px - 2 * var(--reefpi-space-xxs))')
+      // It fits above, so it does not clip: the items' focus ring is drawn outside them.
+      expect(panel.style.maxHeight).toBe('')
+      expect(panel.style.overflowY).toBe('')
     } finally {
       window.innerHeight = innerHeight
       scrollHeight.mockRestore()
@@ -259,6 +264,8 @@ describe('design-system interaction primitives', () => {
       expect(panel.style.top).toBe('calc(144px + var(--reefpi-space-xxs))')
       expect(panel.style.maxHeight).toBe('calc(576px - 2 * var(--reefpi-space-xxs))')
       expect(panel.style.overflowY).toBe('auto')
+      // Room inside the scrolling box for the items' 2px + 2px focus ring.
+      expect(panel.style.padding).toBe('var(--reefpi-space-xs)')
     } finally {
       window.innerHeight = innerHeight
       scrollHeight.mockRestore()
