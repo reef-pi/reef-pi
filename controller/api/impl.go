@@ -1990,7 +1990,13 @@ func (s *ReefPiServer) ListOutlets(_ context.Context, _ gen.ListOutletsRequestOb
 	}
 	out := make([]gen.Outlet, 0, len(os))
 	for _, o := range os {
-		out = append(out, toGenOutlet(o))
+		g := toGenOutlet(o)
+		users, err := s.connectorUsers(storage.OutletBucket, o.ID)
+		if err != nil {
+			return gen.ListOutlets401JSONResponse{Message: err.Error()}, nil
+		}
+		g.UsedBy = &users
+		out = append(out, g)
 	}
 	return gen.ListOutlets200JSONResponse(out), nil
 }
@@ -2017,7 +2023,13 @@ func (s *ReefPiServer) GetOutlet(_ context.Context, request gen.GetOutletRequest
 		}
 		return gen.GetOutlet500JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetOutlet200JSONResponse(toGenOutlet(o)), nil
+	g := toGenOutlet(o)
+	users, err := s.connectorUsers(storage.OutletBucket, o.ID)
+	if err != nil {
+		return gen.GetOutlet401JSONResponse{Message: err.Error()}, nil
+	}
+	g.UsedBy = &users
+	return gen.GetOutlet200JSONResponse(g), nil
 }
 
 func (s *ReefPiServer) UpdateOutlet(_ context.Context, request gen.UpdateOutletRequestObject) (gen.UpdateOutletResponseObject, error) {
@@ -2034,6 +2046,16 @@ func (s *ReefPiServer) UpdateOutlet(_ context.Context, request gen.UpdateOutletR
 func (s *ReefPiServer) DeleteOutlet(_ context.Context, request gen.DeleteOutletRequestObject) (gen.DeleteOutletResponseObject, error) {
 	if s.outlets == nil {
 		return gen.DeleteOutlet503JSONResponse{Message: "outlets not loaded"}, nil
+	}
+	// Deleting a connector that something still uses would leave that thing pointing at nothing.
+	if c, err := s.outlets.Get(request.Id); err == nil {
+		users, err := s.connectorUsers(storage.OutletBucket, c.ID)
+		if err != nil {
+			return gen.DeleteOutlet401JSONResponse{Message: err.Error()}, nil
+		}
+		if msg := connectorInUse("Outlet", c.Name, users); msg != "" {
+			return gen.DeleteOutlet409JSONResponse{Message: msg}, nil
+		}
 	}
 	if err := s.outlets.Delete(request.Id); err != nil {
 		if isNotFound(err) {
@@ -2056,7 +2078,13 @@ func (s *ReefPiServer) ListInlets(_ context.Context, _ gen.ListInletsRequestObje
 	}
 	out := make([]gen.Inlet, 0, len(is))
 	for _, i := range is {
-		out = append(out, toGenInlet(i))
+		g := toGenInlet(i)
+		users, err := s.connectorUsers(storage.InletBucket, i.ID)
+		if err != nil {
+			return gen.ListInlets401JSONResponse{Message: err.Error()}, nil
+		}
+		g.UsedBy = &users
+		out = append(out, g)
 	}
 	return gen.ListInlets200JSONResponse(out), nil
 }
@@ -2083,7 +2111,13 @@ func (s *ReefPiServer) GetInlet(_ context.Context, request gen.GetInletRequestOb
 		}
 		return gen.GetInlet500JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetInlet200JSONResponse(toGenInlet(i)), nil
+	g := toGenInlet(i)
+	users, err := s.connectorUsers(storage.InletBucket, i.ID)
+	if err != nil {
+		return gen.GetInlet401JSONResponse{Message: err.Error()}, nil
+	}
+	g.UsedBy = &users
+	return gen.GetInlet200JSONResponse(g), nil
 }
 
 func (s *ReefPiServer) UpdateInlet(_ context.Context, request gen.UpdateInletRequestObject) (gen.UpdateInletResponseObject, error) {
@@ -2100,6 +2134,16 @@ func (s *ReefPiServer) UpdateInlet(_ context.Context, request gen.UpdateInletReq
 func (s *ReefPiServer) DeleteInlet(_ context.Context, request gen.DeleteInletRequestObject) (gen.DeleteInletResponseObject, error) {
 	if s.inlets == nil {
 		return gen.DeleteInlet503JSONResponse{Message: "inlets not loaded"}, nil
+	}
+	// Deleting a connector that something still uses would leave that thing pointing at nothing.
+	if c, err := s.inlets.Get(request.Id); err == nil {
+		users, err := s.connectorUsers(storage.InletBucket, c.ID)
+		if err != nil {
+			return gen.DeleteInlet401JSONResponse{Message: err.Error()}, nil
+		}
+		if msg := connectorInUse("Inlet", c.Name, users); msg != "" {
+			return gen.DeleteInlet409JSONResponse{Message: msg}, nil
+		}
 	}
 	if err := s.inlets.Delete(request.Id); err != nil {
 		if isNotFound(err) {
@@ -2136,7 +2180,13 @@ func (s *ReefPiServer) ListJacks(_ context.Context, _ gen.ListJacksRequestObject
 	}
 	out := make([]gen.Jack, 0, len(js))
 	for _, j := range js {
-		out = append(out, toGenJack(j))
+		g := toGenJack(j)
+		users, err := s.connectorUsers(storage.JackBucket, j.ID)
+		if err != nil {
+			return gen.ListJacks401JSONResponse{Message: err.Error()}, nil
+		}
+		g.UsedBy = &users
+		out = append(out, g)
 	}
 	return gen.ListJacks200JSONResponse(out), nil
 }
@@ -2163,7 +2213,13 @@ func (s *ReefPiServer) GetJack(_ context.Context, request gen.GetJackRequestObje
 		}
 		return gen.GetJack500JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetJack200JSONResponse(toGenJack(j)), nil
+	g := toGenJack(j)
+	users, err := s.connectorUsers(storage.JackBucket, j.ID)
+	if err != nil {
+		return gen.GetJack401JSONResponse{Message: err.Error()}, nil
+	}
+	g.UsedBy = &users
+	return gen.GetJack200JSONResponse(g), nil
 }
 
 func (s *ReefPiServer) UpdateJack(_ context.Context, request gen.UpdateJackRequestObject) (gen.UpdateJackResponseObject, error) {
@@ -2180,6 +2236,16 @@ func (s *ReefPiServer) UpdateJack(_ context.Context, request gen.UpdateJackReque
 func (s *ReefPiServer) DeleteJack(_ context.Context, request gen.DeleteJackRequestObject) (gen.DeleteJackResponseObject, error) {
 	if s.jacks == nil {
 		return gen.DeleteJack503JSONResponse{Message: "jacks not loaded"}, nil
+	}
+	// Deleting a connector that something still uses would leave that thing pointing at nothing.
+	if c, err := s.jacks.Get(request.Id); err == nil {
+		users, err := s.connectorUsers(storage.JackBucket, c.ID)
+		if err != nil {
+			return gen.DeleteJack401JSONResponse{Message: err.Error()}, nil
+		}
+		if msg := connectorInUse("Jack", c.Name, users); msg != "" {
+			return gen.DeleteJack409JSONResponse{Message: msg}, nil
+		}
 	}
 	if err := s.jacks.Delete(request.Id); err != nil {
 		if isNotFound(err) {
@@ -2223,7 +2289,13 @@ func (s *ReefPiServer) ListAnalogInputs(_ context.Context, _ gen.ListAnalogInput
 	}
 	out := make([]gen.AnalogInput, 0, len(as))
 	for _, a := range as {
-		out = append(out, toGenAnalogInput(a))
+		g := toGenAnalogInput(a)
+		users, err := s.connectorUsers(storage.AnalogInputBucket, a.ID)
+		if err != nil {
+			return gen.ListAnalogInputs401JSONResponse{Message: err.Error()}, nil
+		}
+		g.UsedBy = &users
+		out = append(out, g)
 	}
 	return gen.ListAnalogInputs200JSONResponse(out), nil
 }
@@ -2250,7 +2322,13 @@ func (s *ReefPiServer) GetAnalogInput(_ context.Context, request gen.GetAnalogIn
 		}
 		return gen.GetAnalogInput500JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetAnalogInput200JSONResponse(toGenAnalogInput(a)), nil
+	g := toGenAnalogInput(a)
+	users, err := s.connectorUsers(storage.AnalogInputBucket, a.ID)
+	if err != nil {
+		return gen.GetAnalogInput401JSONResponse{Message: err.Error()}, nil
+	}
+	g.UsedBy = &users
+	return gen.GetAnalogInput200JSONResponse(g), nil
 }
 
 func (s *ReefPiServer) UpdateAnalogInput(_ context.Context, request gen.UpdateAnalogInputRequestObject) (gen.UpdateAnalogInputResponseObject, error) {
@@ -2267,6 +2345,16 @@ func (s *ReefPiServer) UpdateAnalogInput(_ context.Context, request gen.UpdateAn
 func (s *ReefPiServer) DeleteAnalogInput(_ context.Context, request gen.DeleteAnalogInputRequestObject) (gen.DeleteAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
 		return gen.DeleteAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
+	}
+	// Deleting a connector that something still uses would leave that thing pointing at nothing.
+	if c, err := s.analogInputs.Get(request.Id); err == nil {
+		users, err := s.connectorUsers(storage.AnalogInputBucket, c.ID)
+		if err != nil {
+			return gen.DeleteAnalogInput401JSONResponse{Message: err.Error()}, nil
+		}
+		if msg := connectorInUse("Analog input", c.Name, users); msg != "" {
+			return gen.DeleteAnalogInput409JSONResponse{Message: msg}, nil
+		}
 	}
 	if err := s.analogInputs.Delete(request.Id); err != nil {
 		if isNotFound(err) {

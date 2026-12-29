@@ -225,7 +225,7 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 		}
 		for _, d := range ds {
 			if d.Jack == id {
-				deps = append(deps, id)
+				deps = append(deps, d.Name)
 			}
 		}
 		return deps, nil

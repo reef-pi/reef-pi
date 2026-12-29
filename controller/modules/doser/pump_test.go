@@ -107,7 +107,7 @@ func TestControllerCalibrationAndDependencyPaths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(deps) != 1 || deps[0] != "jack-1" {
+	if len(deps) != 1 || deps[0] != "pump-1" { // the doser that uses the jack, not the jack
 		t.Fatalf("unexpected jack dependencies: %v", deps)
 	}
 
