@@ -173,6 +173,121 @@ describe('design-system interaction primitives', () => {
     expect(document.querySelector('[role="menu"]').style.right).toBe('0px')
   })
 
+  it('renders the Menu panel outside a container that clips its overflow', () => {
+    render(
+      <div className='clipping-row' style={{ overflow: 'hidden', height: '44px' }}>
+        <Menu buttonLabel='More' items={[{ label: 'Edit' }, { label: 'Delete' }]} />
+      </div>
+    )
+    act(() => document.querySelector('.reefpi-menu > button').click())
+
+    const panel = document.querySelector('[role="menu"]')
+    expect(document.querySelector('.clipping-row').contains(panel)).toBe(false)
+    expect(panel.parentElement).toBe(document.body)
+    expect(panel.style.position).toBe('fixed')
+    expect([...panel.querySelectorAll('[role="menuitem"]')].map(item => item.textContent)).toEqual(['Edit', 'Delete'])
+  })
+
+  it('places the Menu panel under its trigger, right-aligned', () => {
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function () {
+      return this.getAttribute('aria-haspopup') === 'menu'
+        ? { left: 900, right: 944, top: 200, bottom: 244, width: 44, height: 44, x: 900, y: 200 }
+        : original.call(this)
+    }
+    const clientWidth = jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000)
+    try {
+      render(<Menu buttonLabel='More' items={[{ label: 'Edit' }]} />)
+      act(() => document.querySelector('button').click())
+
+      const panel = document.querySelector('[role="menu"]')
+      expect(panel.style.right).toBe('56px')
+      expect(panel.style.top).toBe('calc(244px + var(--reefpi-space-xxs))')
+      expect(panel.style.bottom).toBe('auto')
+    } finally {
+      clientWidth.mockRestore()
+      Element.prototype.getBoundingClientRect = original
+    }
+  })
+
+  it('opens the Menu panel above a trigger near the bottom of the viewport', () => {
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function () {
+      if (this.getAttribute('aria-haspopup') === 'menu') {
+        return { left: 900, right: 944, top: 700, bottom: 744, width: 44, height: 44, x: 900, y: 700 }
+      }
+      if (this.getAttribute('role') === 'menu') {
+        const up = this.style.bottom !== 'auto'
+        return { left: 752, right: 944, top: up ? 604 : 748, bottom: up ? 696 : 768, width: 192, height: up ? 92 : 20, x: 752, y: 748 }
+      }
+      return original.call(this)
+    }
+    const scrollHeight = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(92)
+    const innerHeight = window.innerHeight
+    window.innerHeight = 768
+    try {
+      render(<Menu buttonLabel='More' items={[{ label: 'Edit' }, { label: 'Delete' }]} />)
+      act(() => document.querySelector('button').click())
+
+      const panel = document.querySelector('[role="menu"]')
+      expect(panel.style.top).toBe('auto')
+      expect(panel.style.bottom).toBe('calc(68px + var(--reefpi-space-xxs))')
+      expect(panel.style.maxHeight).toBe('calc(700px - 2 * var(--reefpi-space-xxs))')
+    } finally {
+      window.innerHeight = innerHeight
+      scrollHeight.mockRestore()
+      Element.prototype.getBoundingClientRect = original
+    }
+  })
+
+  it('caps a long Menu panel to the room below its trigger and lets it scroll', () => {
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function () {
+      return this.getAttribute('aria-haspopup') === 'menu'
+        ? { left: 900, right: 944, top: 100, bottom: 144, width: 44, height: 44, x: 900, y: 100 }
+        : original.call(this)
+    }
+    const scrollHeight = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(900)
+    const innerHeight = window.innerHeight
+    window.innerHeight = 720
+    try {
+      const items = Array.from({ length: 14 }, (_, i) => ({ label: 'Item ' + i }))
+      render(<Menu buttonLabel='Type' items={items} />)
+      act(() => document.querySelector('button').click())
+
+      const panel = document.querySelector('[role="menu"]')
+      expect(panel.style.top).toBe('calc(144px + var(--reefpi-space-xxs))')
+      expect(panel.style.maxHeight).toBe('calc(576px - 2 * var(--reefpi-space-xxs))')
+      expect(panel.style.overflowY).toBe('auto')
+    } finally {
+      window.innerHeight = innerHeight
+      scrollHeight.mockRestore()
+      Element.prototype.getBoundingClientRect = original
+    }
+  })
+
+  it('keeps Menu open while Tab moves between items and closes it when Tab leaves the panel', () => {
+    render(<Menu buttonLabel='More' items={[{ label: 'Edit' }, { label: 'Delete' }]} />)
+    const trigger = document.querySelector('.reefpi-menu > button')
+    act(() => trigger.click())
+    const [edit, remove] = document.querySelectorAll('[role="menuitem"]')
+    expect(document.activeElement).toBe(edit)
+
+    act(() => { edit.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })) })
+    expect(document.querySelector('[role="menu"]')).toBeTruthy()
+
+    act(() => remove.focus())
+    act(() => { remove.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })) })
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+
+    act(() => trigger.click())
+    const first = document.querySelector('[role="menuitem"]')
+    act(() => { first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true })) })
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('shows Tooltip on focus and hover with described-by wiring', () => {
     render(<Tooltip text='Retry command'><button>Retry</button></Tooltip>)
     const button = document.querySelector('button')

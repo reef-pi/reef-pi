@@ -41,6 +41,30 @@ test.describe('create, edit and delete round trips', () => {
     await expect.poll(() => names(api, '/api/equipment')).not.toContain('Smoke Pump 2')
   })
 
+  // The row menu used to open inside the list row, whose content clips its overflow, so only Edit
+  // showed and Delete was cut off below it. Check every item is drawn on top, without scrolling.
+  test('equipment row menu shows every action in full', async ({ page }) => {
+    const equipment = new EquipmentPage(page, navBar)
+    await equipment.open()
+    const rows = page.locator('[data-testid^="equipment-row-"]')
+    await expect(rows.first()).toBeVisible()
+    const count = await rows.count()
+
+    for (const index of [0, count - 1]) {
+      await rows.nth(index).getByRole('button', { name: /Equipment actions/ }).click()
+      const items = page.getByRole('menuitem')
+      await expect(items).toHaveText(['Edit', 'Delete'])
+      const onTop = await items.evaluateAll(elements => elements.map(element => {
+        const rect = element.getBoundingClientRect()
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        return element === hit || element.contains(hit)
+      }))
+      expect(onTop).toEqual([true, true])
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+    }
+  })
+
   test('equipment switch turns the outlet on', async ({ page }) => {
     const equipment = new EquipmentPage(page, navBar)
     await equipment.open()
