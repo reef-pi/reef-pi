@@ -1,6 +1,7 @@
 package lighting
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 func TestLightingController(t *testing.T) {
@@ -249,14 +251,14 @@ func TestLightDisableAndDeleteClearPWM(t *testing.T) {
 		t.Fatal("no lighting sample")
 	}
 	waitOn()
-	if !pin.LastState() {
+	if !written(t, pin) {
 		t.Fatal("expected simulated PWM to start at 100%")
 	}
 	l.Enable = false
 	if err := c.Update("1", l); err != nil {
 		t.Fatal(err)
 	}
-	if pin.LastState() {
+	if written(t, pin) {
 		t.Error("disable left PWM at 100%")
 	}
 	if err := c.On("1", true); err != nil {
@@ -265,7 +267,7 @@ func TestLightDisableAndDeleteClearPWM(t *testing.T) {
 	if err := c.Delete("1"); err != nil {
 		t.Fatal(err)
 	}
-	if pin.LastState() {
+	if written(t, pin) {
 		t.Error("delete left PWM at 100%")
 	}
 }
@@ -357,17 +359,17 @@ func TestLightsSharingAJackSavedByReefPi6(t *testing.T) {
 		t.Fatalf("%d lights started at boot, want 2", started)
 	}
 	deadline := time.Now().Add(2 * time.Second)
-	for !pin.LastState() && time.Now().Before(deadline) {
+	for !written(t, pin) && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
-	if !pin.LastState() {
+	if !written(t, pin) {
 		t.Fatal("expected the shared jack on")
 	}
 
 	if err := c.On("1", false); err != nil {
 		t.Fatal("switching off a light that shares its jack:", err)
 	}
-	if !pin.LastState() {
+	if !written(t, pin) {
 		t.Error("disabling Day cleared the jack Moon still drives")
 	}
 	moon, err := c.Get("2")
@@ -397,7 +399,18 @@ func TestLightsSharingAJackSavedByReefPi6(t *testing.T) {
 	if err := c.Delete("2"); err != nil {
 		t.Fatal(err)
 	}
-	if pin.LastState() {
+	if written(t, pin) {
 		t.Error("deleting the last enabled light left the jack on")
 	}
+}
+
+// written returns the state a latch-only output last wrote. Such a driver
+// cannot ask the device, so LastState must say so.
+func written(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if !errors.Is(err, hal.ErrStateNotReported) {
+		t.Fatalf("LastState error = %v, want ErrStateNotReported", err)
+	}
+	return on
 }

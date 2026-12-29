@@ -2,7 +2,7 @@
 
 ## Problem
 
-`equipment.Equipment.On` is persisted commanded state. `Outlets.Configure` writes a HAL digital output, and the HAL output interface exposes `LastState()`, which is driver-reported latch state rather than proof that a relay switched or a device is drawing power. Presenting any of those values as physical activity would overstate what reef-pi knows.
+`equipment.Equipment.On` is persisted commanded state. `Outlets.Configure` writes a HAL digital output, and the HAL output interface exposes `LastState() (bool, error)`. Drivers that ask the device (Tasmota, ESPHome, WLED) return its answer; the others return the state they last wrote with `hal.ErrStateNotReported`. Neither is proof that a relay switched or a device is drawing power. Presenting any of those values as physical activity would overstate what reef-pi knows.
 
 The backend needs to expose commanded, driver-reported, and independently observed state without collapsing them into one boolean.
 
@@ -45,7 +45,7 @@ feedback_stale_after_seconds: integer
 
 An inlet-backed feedback signal is the first supported physical observation. `feedback_reverse` normalizes normally-closed sensors. `feedback_stale_after_seconds` controls when the last successful sample becomes `unknown`; it does not preserve a stale `on` or `off` claim.
 
-Future HAL drivers may expose real output readback through a new optional capability. `DigitalOutputPin.LastState()` remains `driver_latch` and is not promoted to physical observation.
+Drivers report what the device answers through `DigitalOutputPin.LastState()`, and the equipment controller records it as the equipment's state (#3560). A device's answer is still not promoted to physical observation.
 
 ## Controller boundary
 

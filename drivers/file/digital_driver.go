@@ -39,8 +39,8 @@ func (f *digital) Read() (bool, error) {
 
 }
 
-func (f *digital) LastState() bool {
-	return f.lastState
+func (f *digital) LastState() (bool, error) {
+	return f.lastState, hal.ErrStateNotReported
 }
 
 func (f *digital) Write(b bool) error {

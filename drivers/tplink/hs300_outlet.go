@@ -45,8 +45,8 @@ func (o *Outlet) RTEmeter() (*HS300Realtime, error) {
 	return &cmd.Emeter.Realtime, nil
 }
 
-func (o *Outlet) LastState() bool {
-	return o.state
+func (o *Outlet) LastState() (bool, error) {
+	return o.state, hal.ErrStateNotReported
 }
 
 func (o *Outlet) On() error {

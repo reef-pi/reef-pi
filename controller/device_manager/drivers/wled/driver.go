@@ -142,6 +142,9 @@ func (c *wledChannel) getState() (wledState, error) {
 	if err != nil {
 		return wledState{}, err
 	}
+	if resp.StatusCode != http.StatusOK {
+		return wledState{}, fmt.Errorf("wled: HTTP %d: %s", resp.StatusCode, body)
+	}
 	var state wledState
 	if err := json.Unmarshal(body, &state); err != nil {
 		return wledState{}, fmt.Errorf("wled: failed to parse state: %w", err)
@@ -168,13 +171,13 @@ func (c *wledChannel) setState(state wledState) error {
 	return nil
 }
 
-// LastState returns whether the WLED device is currently on.
-func (c *wledChannel) LastState() bool {
+// LastState asks the WLED device whether it is on.
+func (c *wledChannel) LastState() (bool, error) {
 	state, err := c.getState()
 	if err != nil {
-		return false
+		return false, err
 	}
-	return state.On
+	return state.On, nil
 }
 
 // Write turns the WLED device on or off.

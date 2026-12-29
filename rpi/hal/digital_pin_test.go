@@ -6,6 +6,8 @@ import (
 	"errors"
 	"slices"
 	"testing"
+
+	reefhal "github.com/reef-pi/reef-pi/hal"
 )
 
 type fakeOutput struct {
@@ -34,7 +36,7 @@ func TestSingleLineOutput(t *testing.T) {
 		}}
 		p := &pin{digitalPin: d}
 		for _, v := range []bool{initial, !initial} {
-			if err := p.Write(v); err != nil || p.LastState() != v {
+			if err := p.Write(v); err != nil || written(t, p) != v {
 				t.Fatal(err, v)
 			}
 		}
@@ -46,7 +48,7 @@ func TestSingleLineOutput(t *testing.T) {
 			t.Fatal(requests, out.writes)
 		}
 		out.fail = errors.New("write failed")
-		if err := p.Write(initial); err == nil || p.LastState() == initial {
+		if err := p.Write(initial); err == nil || written(t, p) == initial {
 			t.Fatal("failed write changed state")
 		}
 		if p.Close() != nil || p.Close() != nil || out.closed != 1 {
@@ -58,7 +60,7 @@ func TestSingleLineOutput(t *testing.T) {
 func TestBusyOutput(t *testing.T) {
 	busy := errors.New("busy")
 	p := &pin{digitalPin: &digitalPin{request: func(int) (outputLine, error) { return nil, busy }}}
-	if err := p.Write(true); !errors.Is(err, busy) || p.LastState() {
+	if err := p.Write(true); !errors.Is(err, busy) || written(t, p) {
 		t.Fatal(err)
 	}
 	if err := p.Close(); err != nil {
@@ -144,4 +146,15 @@ func TestFailedReadDropsInputLine(t *testing.T) {
 	if _, err := d.Read(); err != nil || requests != 2 {
 		t.Fatal("next read should request the line again", err, requests)
 	}
+}
+
+// written returns the state a latch-only output last wrote. Such a driver
+// cannot ask the device, so LastState must say so.
+func written(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if !errors.Is(err, reefhal.ErrStateNotReported) {
+		t.Fatalf("LastState error = %v, want ErrStateNotReported", err)
+	}
+	return on
 }

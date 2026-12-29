@@ -269,36 +269,22 @@ func (p *pinDriver) Write(b bool) error {
 	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
-func (p *pinDriver) LastState() bool {
+func (p *pinDriver) LastState() (bool, error) {
 	const urlBase = "http://%s/cm?cmnd=Power%d"
 	uri := fmt.Sprintf(urlBase, p.driver.address, p.number)
 	resp, err := p.driver.doRequest(uri)
 	if err != nil {
-		return false
+		return false, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return false
-	}
 	body, err := p.driver.readBody(resp.Body)
 	if err != nil {
-		return false
+		return false, err
 	}
-	var result map[string]interface{}
-	err = json.Unmarshal(body, &result)
-	if err != nil {
-		return false
+	if resp.StatusCode != 200 {
+		return false, fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 	}
-
-	if result[fmt.Sprintf("POWER%d", p.number)] == "ON" {
-		return true
-	}
-
-	if result["POWER"] == "ON" {
-		return true
-	}
-
-	return false
+	return powerState(body, p.number)
 }
 
 // channelDriver methods
@@ -368,36 +354,69 @@ func (c *channelDriver) Write(b bool) error {
 	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
-func (c *channelDriver) LastState() bool {
+func (c *channelDriver) LastState() (bool, error) {
 	const urlBase = "http://%s/cm?cmnd=Power%d"
 	uri := fmt.Sprintf(urlBase, c.driver.address, c.number)
 	resp, err := c.driver.doRequest(uri)
 	if err != nil {
-		return false
+		return false, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return false
-	}
 	body, err := c.driver.readBody(resp.Body)
 	if err != nil {
-		return false
+		return false, err
 	}
+	if resp.StatusCode != 200 {
+		return false, fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
+	}
+	return powerState(body, c.number)
+}
+
+// powerState reads the answer to a PowerN query, such as {"POWER1":"ON"}. A
+// device with a single output answers with POWER instead. Power0 addresses
+// every output, so it is on or off only when all of them agree.
+func powerState(body []byte, number int) (bool, error) {
 	var result map[string]interface{}
-	err = json.Unmarshal(body, &result)
-	if err != nil {
-		return false
+	if err := json.Unmarshal(body, &result); err != nil {
+		return false, fmt.Errorf("invalid Power%d response %q: %w", number, string(body), err)
 	}
-
-	if result[fmt.Sprintf("POWER%d", c.number)] == "ON" {
-		return true
+	keys := []string{fmt.Sprintf("POWER%d", number), "POWER"}
+	if number == 0 {
+		keys = keys[1:]
+		for k := range result {
+			if strings.HasPrefix(k, "POWER") && k != "POWER" {
+				keys = append(keys, k)
+			}
+		}
 	}
-
-	if result["POWER"] == "ON" {
-		return true
+	found := false
+	on := false
+	for _, k := range keys {
+		v, ok := result[k]
+		if !ok {
+			continue
+		}
+		var state bool
+		switch v {
+		case "ON":
+			state = true
+		case "OFF":
+			state = false
+		default:
+			return false, fmt.Errorf("%s reports unknown state %v", k, v)
+		}
+		if number != 0 {
+			return state, nil
+		}
+		if found && state != on {
+			return false, fmt.Errorf("Power0 outputs differ: %s", string(body))
+		}
+		found, on = true, state
 	}
-
-	return false
+	if !found {
+		return false, fmt.Errorf("no POWER state in Power%d response %q", number, string(body))
+	}
+	return on, nil
 }
 
 type factory struct {

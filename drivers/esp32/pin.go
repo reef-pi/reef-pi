@@ -61,8 +61,8 @@ func (p *pin) readBody(body io.ReadCloser) ([]byte, error) {
 	return msg, nil
 }
 
-func (p *pin) LastState() bool {
-	return false
+func (p *pin) LastState() (bool, error) {
+	return false, hal.ErrStateNotReported
 }
 
 func mapTo255String(f float64) int {

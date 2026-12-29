@@ -218,12 +218,20 @@ func (p *switchPin) Name() string { return p.entityID }
 func (p *switchPin) Number() int  { return 0 }
 func (p *switchPin) Close() error { return nil }
 
-func (p *switchPin) LastState() bool {
+// LastState asks the ESPHome device whether the switch is on.
+func (p *switchPin) LastState() (bool, error) {
 	e, err := fetchEntityState(p.address, p.entityID)
 	if err != nil {
-		return false
+		return false, err
 	}
-	return e.State == "ON"
+	switch e.State {
+	case "ON":
+		return true, nil
+	case "OFF":
+		return false, nil
+	default:
+		return false, fmt.Errorf("esphome: switch %q reports unknown state %q", p.entityID, e.State)
+	}
 }
 
 func (p *switchPin) Write(on bool) error {

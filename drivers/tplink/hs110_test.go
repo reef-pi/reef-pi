@@ -46,7 +46,7 @@ func TestHS110Plug(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	if pin.LastState() != false {
+	if written(t, pin) != false {
 		t.Error("Expected initial state to be false")
 	}
 }

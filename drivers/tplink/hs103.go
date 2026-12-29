@@ -95,8 +95,8 @@ func (p *HS103Plug) Write(state bool) error {
 	return p.Off()
 }
 
-func (p *HS103Plug) LastState() bool {
-	return p.state
+func (p *HS103Plug) LastState() (bool, error) {
+	return p.state, hal.ErrStateNotReported
 }
 
 func (p *HS103Plug) Close() error {

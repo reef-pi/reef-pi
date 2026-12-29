@@ -1,11 +1,13 @@
 package connectors
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	"github.com/reef-pi/reef-pi/controller/storage"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 func TestJacksAPI(t *testing.T) {
@@ -112,7 +114,18 @@ func TestJackControlWritesNothingWhenAValueIsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ch.LastState() {
+	if written(t, ch) {
 		t.Error("pin 0 was set to 100% although the call failed on pin 1")
 	}
+}
+
+// written returns the state a latch-only output last wrote. Such a driver
+// cannot ask the device, so LastState must say so.
+func written(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if !errors.Is(err, hal.ErrStateNotReported) {
+		t.Fatalf("LastState error = %v, want ErrStateNotReported", err)
+	}
+	return on
 }

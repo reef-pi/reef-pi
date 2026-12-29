@@ -1,6 +1,7 @@
 package shelly
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/hal"
@@ -24,10 +25,21 @@ func TestShelly1(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	if pin.LastState() != false {
+	if written(t, pin) != false {
 		t.Error("Expected initial state to be false")
 	}
 	if err := pin.Write(true); err != nil {
 		t.Error(err)
 	}
+}
+
+// written returns the state a latch-only output last wrote. Such a driver
+// cannot ask the device, so LastState must say so.
+func written(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if !errors.Is(err, hal.ErrStateNotReported) {
+		t.Fatalf("LastState error = %v, want ErrStateNotReported", err)
+	}
+	return on
 }

@@ -115,12 +115,12 @@ func TestSwitchPin_LastState(t *testing.T) {
 
 	address := strings.TrimPrefix(srv.URL, "http://")
 	p := &switchPin{address: address, entityID: "light"}
-	if !p.LastState() {
+	if !reported(t, p) {
 		t.Error("expected LastState to be true")
 	}
 }
 
-func TestSwitchPin_LastStateErrorsReturnFalse(t *testing.T) {
+func TestSwitchPin_LastStateErrors(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`not-json`))
 	}))
@@ -128,8 +128,8 @@ func TestSwitchPin_LastStateErrorsReturnFalse(t *testing.T) {
 
 	address := strings.TrimPrefix(srv.URL, "http://")
 	p := &switchPin{address: address, entityID: "light"}
-	if p.LastState() {
-		t.Fatal("expected invalid response to return false")
+	if _, err := p.LastState(); err == nil {
+		t.Fatal("expected invalid response to fail")
 	}
 }
 
@@ -304,4 +304,15 @@ func TestNewDriver_MissingParams(t *testing.T) {
 	if err == nil {
 		t.Error("expected error for missing parameters")
 	}
+}
+
+// reported returns the state the device reports, failing the test when it
+// does not answer.
+func reported(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if err != nil {
+		t.Fatal("LastState:", err)
+	}
+	return on
 }
