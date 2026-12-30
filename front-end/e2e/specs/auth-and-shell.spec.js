@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test')
 const { LoginPage } = require('../pages/loginPage')
 const { NavBar } = require('../pages/navBar')
+const { expectMinTapTarget } = require('../fixtures/responsiveAssertions')
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -60,4 +61,29 @@ test('sidebar tooltips anchor next to their trigger icons', async ({ page }) => 
   expect(Math.abs(rects.tooltip.top - rects.trigger.top)).toBeLessThanOrEqual(20)
   expect(Math.abs((rects.tooltip.top + rects.tooltip.height / 2) - (rects.trigger.top + rects.trigger.height / 2))).toBeLessThanOrEqual(2)
   expect(Math.abs(rects.tooltip.left - (rects.sidebar.right + 8))).toBeLessThanOrEqual(1)
+})
+
+test('sidebar controls meet the 44px tap target', async ({ page }) => {
+  const loginPage = new LoginPage(page)
+  const navBar = new NavBar(page)
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await loginPage.goto()
+  await loginPage.login()
+  await navBar.expectShell()
+
+  const sidebar = page.getByTestId('smoke-nav')
+  const status = sidebar.getByRole('region', { name: 'Controller status' })
+  await expectMinTapTarget(sidebar.getByRole('button', { name: 'Collapse navigation' }))
+  await expectMinTapTarget(status.getByRole('link', { name: /No errors logged|Errors:/ }))
+
+  const details = status.getByText('System details')
+  await expectMinTapTarget(details)
+  await details.click()
+  await expectMinTapTarget(status.getByRole('link', { name: 'API' }))
+  await expectMinTapTarget(status.getByRole('link', { name: 'Documentation' }))
+
+  await sidebar.getByRole('button', { name: 'Collapse navigation' }).click()
+  await expectMinTapTarget(sidebar.getByRole('button', { name: 'Expand navigation' }))
+  await expectMinTapTarget(status.getByRole('link', { name: /No errors logged|Errors:/ }))
 })

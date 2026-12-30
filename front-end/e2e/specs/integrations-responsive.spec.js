@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { createSmokeApi, seedFullSmokeConfiguration } = require('../fixtures/apiSeed')
+const { expectMinTapTarget } = require('../fixtures/responsiveAssertions')
 
 const THEMES = ['light', 'dark', 'actinic', 'classic']
 const VIEWPORTS = [
@@ -70,6 +71,7 @@ for (const viewport of VIEWPORTS) {
   test(`Telemetry leads to the Prometheus switch at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/configuration/telemetry')
+    await expectMinTapTarget(page.getByRole('link', { name: 'Prometheus settings' }))
     await page.getByRole('link', { name: 'Prometheus settings' }).click()
     const toggle = page.getByRole('checkbox', { name: 'Enable Prometheus' })
     await expect(toggle).toBeFocused()
