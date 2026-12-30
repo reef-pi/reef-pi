@@ -56,12 +56,12 @@ describe('<ViewEquipment />', () => {
     expect(trigger).toBeTruthy()
 
     act(() => trigger.click())
-    act(() => Array.from(container.querySelectorAll('[role="menuitem"]')).find(item => item.textContent === 'Edit').click())
+    act(() => Array.from(document.querySelectorAll('[role="menuitem"]')).find(item => item.textContent === 'Edit').click())
     expect(onEdit).toHaveBeenCalled()
     expect(document.activeElement).toBe(trigger)
 
     act(() => trigger.click())
-    act(() => Array.from(container.querySelectorAll('[role="menuitem"]')).find(item => item.textContent === 'Delete').click())
+    act(() => Array.from(document.querySelectorAll('[role="menuitem"]')).find(item => item.textContent === 'Delete').click())
     expect(onDelete).toHaveBeenCalled()
     expect(document.activeElement).toBe(trigger)
 
