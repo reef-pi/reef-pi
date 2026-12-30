@@ -249,7 +249,7 @@ func assertHTTPStatus(t *testing.T, handler http.Handler, method, path string, b
 }
 
 func TestAPI(t *testing.T) {
-	const dbFile = "api-test.db"
+	dbFile := filepath.Join(t.TempDir(), "api-test.db")
 	os.Remove(dbFile)
 	store, err := storage.NewStore(dbFile)
 	if store != nil {
@@ -270,7 +270,7 @@ func TestAPI(t *testing.T) {
 	}
 	store.Close()
 
-	r, err := New("0.1", "api-test.db")
+	r, err := New("0.1", dbFile)
 	if err != nil {
 		t.Fatal("Failed to create new reef-pi controller. Error:", err)
 	}

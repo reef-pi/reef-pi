@@ -49,7 +49,8 @@ func (s *store) Backup(w io.Writer) (int64, error) {
 }
 
 // ValidateDatabaseFile reports whether path is a readable bbolt database that
-// contains the reef-pi bucket.
+// contains the reef-pi bucket, with a schema this reef-pi can read. An older
+// schema is fine: it is migrated when reef-pi next starts.
 func ValidateDatabaseFile(path string) error {
 	db, err := bolt.Open(path, 0600, &bolt.Options{ReadOnly: true, Timeout: time.Second})
 	if err != nil {
@@ -59,6 +60,13 @@ func ValidateDatabaseFile(path string) error {
 	return db.View(func(tx *bolt.Tx) error {
 		if tx.Bucket([]byte(ReefPiBucket)) == nil {
 			return fmt.Errorf("not a reef-pi database: bucket %q is missing", ReefPiBucket)
+		}
+		version, _, err := schemaVersion(tx)
+		if err != nil {
+			return err
+		}
+		if version > LatestSchema() {
+			return tooNew("", version)
 		}
 		return nil
 	})

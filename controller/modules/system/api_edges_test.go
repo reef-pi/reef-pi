@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -142,5 +144,48 @@ func TestDBImportWritesUploadedDatabaseBeforeRestore(t *testing.T) {
 	}
 	if !bytes.Equal(data, exported) {
 		t.Fatal("expected the uploaded database to be saved unchanged")
+	}
+}
+
+func TestDBImportRejectsDatabaseFromNewerReefPi(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	temporaryDB := con.Store().Path() + ".new"
+	defer os.Remove(temporaryDB)
+
+	newer, err := storage.NewStore(filepath.Join(t.TempDir(), "newer.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := newer.CreateBucket(storage.ReefPiBucket); err != nil {
+		t.Fatal(err)
+	}
+	if err := newer.CreateBucket(storage.MetaBucket); err != nil {
+		t.Fatal(err)
+	}
+	if err := newer.RawUpdate(storage.MetaBucket, "version", []byte(strconv.Itoa(storage.LatestSchema()+1))); err != nil {
+		t.Fatal(err)
+	}
+	var upload bytes.Buffer
+	if _, err := newer.Backup(&upload); err != nil {
+		t.Fatal(err)
+	}
+	newer.Close()
+
+	c := &Controller{c: con, restoreDB: func() error {
+		t.Fatal("restore must not start for a database from a newer reef-pi")
+		return nil
+	}}
+	rr := httptest.NewRecorder()
+	c.dbImport(rr, dbImportRequest(t, upload.Bytes()))
+
+	if rr.Code != http.StatusBadRequest {
+		t.Fatalf("expected a newer database to return 400, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if !strings.Contains(rr.Body.String(), "newer") {
+		t.Fatalf("expected the response to say the database is newer, got %s", rr.Body.String())
 	}
 }

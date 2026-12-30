@@ -2,6 +2,7 @@ package daemon
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/reef-pi/reef-pi/controller/storage"
 )
 
 // upgradeFixtures are databases written by released versions of reef-pi.
@@ -56,6 +59,15 @@ func TestUpgradeFromReleasedDatabases(t *testing.T) {
 			})
 			if !r.settings.Capabilities.DevMode {
 				t.Fatalf("%s must be recorded in dev mode", fixture)
+			}
+			if backups, _ := filepath.Glob(db + ".pre-v*"); len(backups) != 1 {
+				t.Errorf("expected one backup before migrating %s, got %v", fixture, backups)
+			}
+			if err := storage.ValidateDatabaseFile(db + fmt.Sprintf(".pre-v%d", storage.LatestSchema())); err != nil {
+				t.Errorf("backup of %s is not a valid database: %v", fixture, err)
+			}
+			if raw, err := r.store.RawGet(storage.MetaBucket, "version"); err != nil || string(raw) != fmt.Sprint(storage.LatestSchema()) {
+				t.Errorf("expected %s migrated to schema v%d, got %q (%v)", fixture, storage.LatestSchema(), raw, err)
 			}
 
 			handler := r.serverHandler()

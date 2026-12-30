@@ -1,0 +1,189 @@
+package storage
+
+import (
+	"errors"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	bolt "go.etcd.io/bbolt"
+)
+
+const (
+	// MetaBucket holds data about the database itself, not about the tank.
+	MetaBucket       = "schema"
+	schemaVersionKey = "version"
+)
+
+// ErrSchemaTooNew means the database was written by a newer reef-pi.
+var ErrSchemaTooNew = errors.New("database schema is newer than this reef-pi supports")
+
+// Migration changes stored data from schema Version-1 to Version.
+type Migration struct {
+	Version int
+	Name    string
+	Up      func(tx *bolt.Tx) error
+}
+
+// migrations is append-only. Never edit or remove an entry: databases in the
+// field have already run it. An Up works on the raw JSON of the buckets it
+// changes (map[string]any), never on the current module structs, which will
+// change later. Every migration runs inside the same transaction as the
+// version stamp, so a failure or a power cut leaves the database untouched.
+var migrations = []Migration{
+	{
+		Version: 1,
+		Name:    "stamp schema version",
+		Up:      func(*bolt.Tx) error { return nil },
+	},
+}
+
+func init() {
+	if err := checkMigrations(migrations); err != nil {
+		panic(err)
+	}
+}
+
+func checkMigrations(ms []Migration) error {
+	for i, m := range ms {
+		if m.Version != i+1 {
+			return fmt.Errorf("storage: migration %q has version %d, expected %d", m.Name, m.Version, i+1)
+		}
+		if m.Up == nil {
+			return fmt.Errorf("storage: migration %d (%q) has no Up", m.Version, m.Name)
+		}
+	}
+	return nil
+}
+
+// LatestSchema is the schema version this code writes.
+func LatestSchema() int {
+	return len(migrations)
+}
+
+// schemaVersion reads the stored version. A database with no buckets at all is
+// fresh. One with buckets but no version was written before versioning
+// existed (up to and including 7.0): version 0.
+func schemaVersion(tx *bolt.Tx) (version int, fresh bool, err error) {
+	if b := tx.Bucket([]byte(MetaBucket)); b != nil {
+		if raw := b.Get([]byte(schemaVersionKey)); raw != nil {
+			v, err := strconv.Atoi(string(raw))
+			if err != nil {
+				return 0, false, fmt.Errorf("invalid schema version %q: %w", raw, err)
+			}
+			return v, false, nil
+		}
+	}
+	empty := true
+	if err := tx.ForEach(func([]byte, *bolt.Bucket) error {
+		empty = false
+		return nil
+	}); err != nil {
+		return 0, false, err
+	}
+	return 0, empty, nil
+}
+
+func stampSchema(tx *bolt.Tx, version int) error {
+	b, err := tx.CreateBucketIfNotExists([]byte(MetaBucket))
+	if err != nil {
+		return err
+	}
+	return b.Put([]byte(schemaVersionKey), []byte(strconv.Itoa(version)))
+}
+
+func tooNew(path string, found int) error {
+	hint := "upgrade reef-pi"
+	if path != "" {
+		if backups, _ := filepath.Glob(path + ".pre-v*"); len(backups) > 0 {
+			hint += ", or restore one of these backups: " + strings.Join(backups, ", ")
+		}
+	}
+	return fmt.Errorf("%w: found v%d, this reef-pi supports up to v%d; %s", ErrSchemaTooNew, found, LatestSchema(), hint)
+}
+
+// Open opens the database at path and brings it to LatestSchema. Before it
+// changes an existing database it writes a copy to <path>.pre-v<latest>. It
+// refuses a database written by a newer reef-pi.
+func Open(path string) (*store, error) {
+	s, err := NewStore(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.migrate(migrations); err != nil {
+		return nil, errors.Join(err, s.Close())
+	}
+	return s, nil
+}
+
+func (s *store) migrate(ms []Migration) error {
+	latest := len(ms)
+	var current int
+	var fresh bool
+	if err := s.db.View(func(tx *bolt.Tx) error {
+		var err error
+		current, fresh, err = schemaVersion(tx)
+		return err
+	}); err != nil {
+		return err
+	}
+	switch {
+	case current == latest:
+		return nil
+	case current > latest:
+		return tooNew(s.Path(), current)
+	case fresh:
+		return s.db.Update(func(tx *bolt.Tx) error { return stampSchema(tx, latest) })
+	}
+
+	backup, err := s.backupFile(fmt.Sprintf("%s.pre-v%d", s.Path(), latest))
+	if err != nil {
+		return fmt.Errorf("back up database before migrating: %w", err)
+	}
+	log.Printf("Database schema v%d is older than v%d. Backed up to %s", current, latest, backup)
+	if err := s.db.Update(func(tx *bolt.Tx) error {
+		for _, m := range ms[current:] {
+			log.Printf("Running database migration %d: %s", m.Version, m.Name)
+			if err := m.Up(tx); err != nil {
+				return fmt.Errorf("migration %d (%s): %w", m.Version, m.Name, err)
+			}
+		}
+		return stampSchema(tx, latest)
+	}); err != nil {
+		return fmt.Errorf("migrate database from v%d to v%d (left unchanged, backup at %s): %w", current, latest, backup, err)
+	}
+	log.Printf("Database migrated to schema v%d", latest)
+	return nil
+}
+
+// backupFile writes a consistent copy of the database to dst, through a
+// temporary file so a crash cannot leave a partial backup under that name.
+func (s *store) backupFile(dst string) (string, error) {
+	tmp := dst + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
+	if err != nil {
+		return "", err
+	}
+	if _, err := s.Backup(f); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return "", err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return "", err
+	}
+	if err := os.Rename(tmp, dst); err != nil {
+		os.Remove(tmp)
+		return "", err
+	}
+	return dst, nil
+}
