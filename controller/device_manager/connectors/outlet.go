@@ -39,7 +39,7 @@ func (o Outlet) outputPin(drivers *drivers.Drivers) (hal.DigitalOutputPin, error
 	}
 	pin, err := d.DigitalOutputPin(o.Pin)
 	if err != nil {
-		return nil, fmt.Errorf("no valid input pin %d: %v", o.Pin, err)
+		return nil, fmt.Errorf("no valid output pin %d: %v", o.Pin, err)
 	}
 	return pin, nil
 }

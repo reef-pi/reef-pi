@@ -1,6 +1,7 @@
 package connectors
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
@@ -62,5 +63,23 @@ func TestOutletsAPI(t *testing.T) {
 	o.Pin = 1
 	if err := o.IsValid(drvrs); err == nil {
 		t.Errorf("Outlet validation should fail if GPIO pin is not valid")
+	}
+}
+
+func TestOutletInvalidPinNamesOutput(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	drvrs := drivers.TestDrivers(store)
+
+	o := Outlet{Name: "Foo", Pin: 999, Driver: "rpi"}
+	err = o.IsValid(drvrs)
+	if err == nil {
+		t.Fatal("expected an outlet on a missing pin to be invalid")
+	}
+	if !strings.Contains(err.Error(), "no valid output pin 999") {
+		t.Errorf("error should name an output pin, got: %v", err)
 	}
 }
