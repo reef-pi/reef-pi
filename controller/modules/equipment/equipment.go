@@ -27,7 +27,13 @@ func (c *Controller) List() ([]Equipment, error) {
 	return c.repo.List()
 }
 
-func (c *Controller) validateOutlet(eq Equipment) error {
+// validateOutlet rejects an outlet that other equipment already uses. An
+// update that keeps the outlet passes: reef-pi 6 let equipment share one,
+// and such equipment must stay editable until it is moved.
+func (c *Controller) validateOutlet(eq Equipment, previous *Equipment) error {
+	if previous != nil && previous.Outlet == eq.Outlet {
+		return nil
+	}
 	existing, err := c.List()
 	if err != nil {
 		return err
@@ -41,7 +47,7 @@ func (c *Controller) validateOutlet(eq Equipment) error {
 }
 
 func (c *Controller) Create(eq Equipment) error {
-	if err := c.validateOutlet(eq); err != nil {
+	if err := c.validateOutlet(eq, nil); err != nil {
 		return err
 	}
 	created, err := c.repo.Create(eq)
@@ -63,7 +69,7 @@ func (c *Controller) Update(id string, eq Equipment) error {
 		return err
 	}
 	eq.ID = id
-	if err := c.validateOutlet(eq); err != nil {
+	if err := c.validateOutlet(eq, &previous); err != nil {
 		return err
 	}
 	return c.applyUpdate(previous, eq)
@@ -83,8 +89,7 @@ func (c *Controller) applyUpdate(previous, eq Equipment) error {
 		return err
 	}
 	if previous.Outlet != eq.Outlet {
-		// Nothing owns the old outlet any more, so it must not stay powered.
-		c.switchOff(previous.Outlet)
+		c.releaseOutlet(previous.Outlet)
 	}
 	return nil
 }
@@ -99,8 +104,29 @@ func (c *Controller) Delete(id string) error {
 	if err := c.repo.Delete(id); err != nil {
 		return err
 	}
-	c.switchOff(eq.Outlet)
+	c.releaseOutlet(eq.Outlet)
 	return nil
+}
+
+// releaseOutlet is called once an equipment no longer uses outlet. If other
+// equipment still uses it (allowed in reef-pi 6), the outlet takes that
+// equipment's state. Otherwise nothing owns it, so it must not stay powered.
+func (c *Controller) releaseOutlet(outlet string) {
+	eqs, err := c.List()
+	if err != nil {
+		log.Println("ERROR: equipment: failed to list equipment for released outlet", outlet, "Error:", err)
+		c.switchOff(outlet)
+		return
+	}
+	for _, e := range eqs {
+		if e.Outlet == outlet {
+			if err := c.updateOutlet(e); err != nil {
+				log.Println("ERROR: equipment: failed to restore outlet", outlet, "for", e.Name, "Error:", err)
+			}
+			return
+		}
+	}
+	c.switchOff(outlet)
 }
 
 // switchOff turns off an outlet that no equipment controls any more. A failure
