@@ -847,3 +847,156 @@ func TestInstallOn64BitKernel(t *testing.T) {
 		})
 	}
 }
+
+func TestNewDBCmdOptionsAfterArguments(t *testing.T) {
+	cmd, err := NewDBCmd([]string{"-output", "o.json", "update", "atos", "-store", "s.db", "1", "-input", "i.json"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cmd.sPath != "s.db" || cmd.input != "i.json" || cmd.output != "o.json" {
+		t.Fatalf("options not parsed: store=%q input=%q output=%q", cmd.sPath, cmd.input, cmd.output)
+	}
+	if strings.Join(cmd.args, " ") != "update atos 1" {
+		t.Fatalf("unexpected arguments: %q", cmd.args)
+	}
+}
+
+func TestNewDBCmdDoubleDashEndsOptions(t *testing.T) {
+	cmd, err := NewDBCmd([]string{"show", "atos", "--", "-input"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cmd.input != "" || strings.Join(cmd.args, " ") != "show atos -input" {
+		t.Fatalf("unexpected parse: input=%q args=%q", cmd.input, cmd.args)
+	}
+}
+
+func TestDBCmdRejectsExtraArguments(t *testing.T) {
+	dbPath, cleanup := setupTestDB(t)
+	defer cleanup()
+	for _, args := range [][]string{
+		{"buckets", "atos"},
+		{"list", "atos", "1"},
+		{"show", "atos", "1", "2"},
+		{"create", "atos", "1"},
+		{"update", "atos", "1", "sample.json"},
+		{"delete", "atos", "1", "2"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			cmd := &dbCmd{sPath: dbPath, args: args}
+			defer cmd.Close()
+			err := cmd.Execute()
+			if err == nil || !strings.Contains(err.Error(), "unexpected arguments") {
+				t.Fatalf("expected unexpected arguments error, got %v", err)
+			}
+		})
+	}
+}
+
+func TestDBCmdUpdateWithOptionsAfterArguments(t *testing.T) {
+	dbPath, cleanup := setupTestDB(t)
+	defer cleanup()
+	s, _ := storage.NewStore(dbPath)
+	s.Create("atos", func(id string) interface{} { return map[string]string{"name": "orig"} })
+	s.Close()
+
+	input := filepath.Join(t.TempDir(), "input.json")
+	if err := os.WriteFile(input, []byte(`{"name":"updated"}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cmd, err := NewDBCmd([]string{"update", "atos", "1", "-store", dbPath, "-input", input})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	cmd.Close()
+
+	s, _ = storage.NewStore(dbPath)
+	defer s.Close()
+	got, err := s.RawGet("atos", "1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != `{"name":"updated"}` {
+		t.Fatalf("unexpected stored item: %s", got)
+	}
+}
+
+func TestDBCmdInputRejectsEmptyAndInvalidJSON(t *testing.T) {
+	for name, content := range map[string]string{
+		"empty":      "",
+		"whitespace": " \n",
+		"invalid":    `{"name":`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			input := filepath.Join(t.TempDir(), "input.json")
+			if err := os.WriteFile(input, []byte(content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			repo := &recordingDBRepository{}
+			for _, run := range []func(*dbCmd) error{(*dbCmd).Create, (*dbCmd).Update} {
+				cmd := &dbCmd{args: []string{"update", "atos", "1"}, input: input, repo: repo}
+				if err := run(cmd); err == nil {
+					t.Fatal("expected input to be refused")
+				}
+			}
+			if repo.writes != 0 {
+				t.Fatalf("expected nothing to be stored, got %d writes", repo.writes)
+			}
+		})
+	}
+}
+
+func TestDBCmdInputRejectsEmptyStdin(t *testing.T) {
+	oldStdin := os.Stdin
+	t.Cleanup(func() { os.Stdin = oldStdin })
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdin = reader
+	writer.Close()
+	if _, err := (&dbCmd{}).Input(); err == nil {
+		t.Fatal("expected empty standard input to be refused")
+	}
+}
+
+func TestDBCmdCreateStoresJSON(t *testing.T) {
+	dbPath, cleanup := setupTestDB(t)
+	defer cleanup()
+
+	input := filepath.Join(t.TempDir(), "input.json")
+	if err := os.WriteFile(input, []byte(`{"name":"test"}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cmd, close := openCmd(t, dbPath, []string{"create", "atos"})
+	cmd.input = input
+	if err := cmd.Create(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := cmd.repo.RawGet("atos", "1")
+	close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != `{"name":"test"}` {
+		t.Fatalf("expected the JSON document to be stored, got %s", got)
+	}
+}
+
+type recordingDBRepository struct {
+	testDBRepository
+	writes int
+}
+
+func (r *recordingDBRepository) Create(string, []byte) error {
+	r.writes++
+	return nil
+}
+
+func (r *recordingDBRepository) Update(string, string, []byte) error {
+	r.writes++
+	return nil
+}

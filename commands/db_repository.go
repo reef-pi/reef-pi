@@ -47,7 +47,8 @@ func (r storeDBRepository) List(bucket string) (map[string]json.RawMessage, erro
 
 func (r storeDBRepository) Create(bucket string, data []byte) error {
 	fn := func(_ string) interface{} {
-		return data
+		// RawMessage is stored as is; a []byte would be marshalled to base64.
+		return json.RawMessage(data)
 	}
 	return r.store.Create(bucket, fn)
 }
