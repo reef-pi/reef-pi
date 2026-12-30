@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import ColorPicker from '../ui_components/color_picker'
 import PropTypes from 'prop-types'
 import { NameFor, ErrorMessage, ShowError } from '../utils/validation_helper'
@@ -84,6 +85,7 @@ const EditPh = ({
 
   return (
     <form className='reefpi-controller-form' onSubmit={handleSubmit}>
+      <FocusFirstError />
       <div className='reefpi-controller-form__sections'>
         <section className='reefpi-section-card' aria-label={i18next.t('ph:probe_sampling', { defaultValue: 'Probe & sampling' })}>
           <div className='reefpi-controller-section__header'>

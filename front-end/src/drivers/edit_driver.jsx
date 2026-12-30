@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import PropTypes from 'prop-types'
 import { ErrorFor, ShowError } from '../utils/validation_helper'
@@ -93,6 +94,7 @@ const EditDriver = ({
 
   return (
     <form onSubmit={handleSubmit}>
+      <FocusFirstError />
       {!readOnly && (
         <div className='reefpi-driver-form-grid'>
           <FormField label={i18n.t('name')}>

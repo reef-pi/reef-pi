@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import PropTypes from 'prop-types'
 import { ErrorMessage, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
@@ -80,6 +81,7 @@ const EditAto = ({
 
   return (
     <form className='reefpi-controller-form' onSubmit={handleSubmit}>
+      <FocusFirstError />
       <div className='reefpi-controller-form__sections'>
         <section className='reefpi-section-card' aria-label={i18next.t('ato:sensor_timing', { defaultValue: 'Sensor & timing' })}>
           <div className='reefpi-controller-section__header'>
