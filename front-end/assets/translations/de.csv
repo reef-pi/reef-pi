@@ -107,12 +107,15 @@ ato:warn_reset,Wollen Sie den Verlauf von {{name}} wirklich löschen?
 camera:capture_error,Bildaufnahme fehlgeschlagen.
 camera:capture_flags,Aufnahmeoptionen
 camera:capture_pending,Wird aufgenommen…
+camera:disabled_body,"Schalte sie unter Konfigurieren ein, um Fotos aufzunehmen."
+camera:disabled_title,Die Kamera ist ausgeschaltet
 camera:empty_body,"Nehmen Sie ein Bild auf, um zu beginnen."
 camera:empty_title,Noch keine Bilder
 camera:enable,Aktiv
 camera:images_error,Bilder konnten nicht geladen werden.
 camera:images_loading,Bilder werden geladen…
 camera:latest_image_alt,Neuestes Kamerabild
+camera:motion_alt,Live-Kamerabild
 camera:retry_capture,Aufnahme wiederholen
 camera:retry_images,Wiederholen
 camera:take_photo,Aufnahme!

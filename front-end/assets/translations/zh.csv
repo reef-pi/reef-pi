@@ -107,12 +107,15 @@ ato:warn_reset,
 camera:capture_error,图像捕获失败。
 camera:capture_flags,
 camera:capture_pending,正在捕获…
+camera:disabled_body,请在“配置”中开启以拍摄照片。
+camera:disabled_title,摄像头已关闭
 camera:empty_body,捕获一张图像以开始使用。
 camera:empty_title,暂无图像
 camera:enable,
 camera:images_error,无法加载图像。
 camera:images_loading,正在加载图像…
 camera:latest_image_alt,最新摄像头图像
+camera:motion_alt,摄像头实时画面
 camera:retry_capture,重试捕获
 camera:retry_images,重试
 camera:take_photo,

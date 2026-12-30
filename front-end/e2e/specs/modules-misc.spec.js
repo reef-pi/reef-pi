@@ -71,6 +71,41 @@ test('camera retries capture and refreshes the gallery and latest image', async 
   expect(errors).toEqual([])
 })
 
+test('a disabled camera shows its off state without the motion stream or latest image', async ({ page }) => {
+  const errors = observeConsoleErrors(page)
+  const navBar = new NavBar(page)
+  const camera = new CameraPage(page, navBar)
+  const motionRequests = []
+  page.on('request', request => {
+    if (request.url().startsWith('http://localhost:8081')) motionRequests.push(request.url())
+  })
+  await camera.installApiFixture({
+    enable: false,
+    motion: { enable: true, url: 'http://localhost:8081', width: 800, height: 600 }
+  })
+
+  await page.goto('/')
+  await navBar.expectShell()
+  errors.length = 0
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/camera')
+
+  const disabled = page.getByTestId('camera-disabled')
+  await expect(disabled).toContainText('Camera is turned off')
+  await expect(page.getByTestId('smoke-camera-capture')).toHaveCount(0)
+  await expect(page.getByTestId('smoke-camera-empty')).toHaveCount(0)
+  await expect(page.locator('.reefpi-camera__motion-image')).toHaveCount(0)
+  await expect(page.getByTestId('camera-latest-preview')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  await expect(page.getByRole('button', { name: 'Configure' })).toHaveCount(1)
+  await page.getByTestId('smoke-camera-config-toggle').click()
+  await expect(page.locator('.reefpi-camera__configuration')).toBeVisible()
+  expect(camera.latestRequests).toBe(0)
+  expect(motionRequests).toEqual([])
+  expect(errors).toEqual([])
+})
+
 test('journal opens from navigation with the seeded entry', async ({ page }) => {
   const errors = observeConsoleErrors(page)
   const navBar = new NavBar(page)

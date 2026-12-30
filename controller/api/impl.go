@@ -1029,6 +1029,11 @@ func (s *ReefPiServer) GetCameraLatest(_ context.Context, _ gen.GetCameraLatestR
 		return gen.GetCameraLatest401JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	data, err := s.camera.GetLatest()
+	if isNotFound(err) {
+		// No image has been captured yet (or the camera is off): that is not
+		// an error, the page shows its empty state.
+		return gen.GetCameraLatest200JSONResponse{Message: ""}, nil
+	}
 	if err != nil {
 		return gen.GetCameraLatest401JSONResponse{Message: err.Error()}, nil
 	}
