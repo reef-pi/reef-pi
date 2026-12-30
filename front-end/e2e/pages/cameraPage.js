@@ -12,7 +12,9 @@ class CameraPage {
     imageFailures = 0,
     captureFailures = 0,
     imageResponseGate,
-    images = []
+    images = [],
+    enable = true,
+    motion
   } = {}) {
     let remainingImageFailures = imageFailures
     let remainingCaptureFailures = captureFailures
@@ -26,11 +28,12 @@ class CameraPage {
     }
     await this.page.route('**/api/camera/config', route => route.fulfill({
       json: {
-        enable: false,
+        enable,
         tick_interval: 60,
         capture_flags: '',
         image_directory: '',
-        upload: false
+        upload: false,
+        ...(motion ? { motion } : {})
       }
     }))
     // The controller lists images as an array of names.
@@ -53,7 +56,11 @@ class CameraPage {
       captured = true
       await route.fulfill({ json: {} })
     })
-    await this.page.route('**/api/camera/latest', route => route.fulfill({ json: { message: captured ? 'captured.gif' : 'latest.gif' } }))
+    this.latestRequests = 0
+    await this.page.route('**/api/camera/latest', route => {
+      this.latestRequests += 1
+      return route.fulfill({ json: { message: captured ? 'captured.gif' : 'latest.gif' } })
+    })
     await this.page.route('**/images/**', route => route.fulfill({
       contentType: 'image/gif',
       body: Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')

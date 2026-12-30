@@ -107,12 +107,15 @@ ato:warn_reset,
 camera:capture_error,Acquisizione immagine non riuscita.
 camera:capture_flags,
 camera:capture_pending,Acquisizione in corso…
+camera:disabled_body,Attivala in Configura per scattare foto.
+camera:disabled_title,La fotocamera è spenta
 camera:empty_body,Acquisisci un'immagine per iniziare.
 camera:empty_title,Nessuna immagine
 camera:enable,
 camera:images_error,Impossibile caricare le immagini.
 camera:images_loading,Caricamento immagini…
 camera:latest_image_alt,Ultima immagine della fotocamera
+camera:motion_alt,Flusso live della fotocamera
 camera:retry_capture,Riprova acquisizione
 camera:retry_images,Riprova
 camera:take_photo,

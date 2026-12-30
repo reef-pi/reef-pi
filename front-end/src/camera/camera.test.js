@@ -98,7 +98,7 @@ describe('Camera module', () => {
     camera.componentDidMount()
     expect(fetchConfig).toHaveBeenCalled()
     expect(listImages).toHaveBeenCalled()
-    expect(getLatestImage).toHaveBeenCalled()
+    expect(getLatestImage).not.toHaveBeenCalled()
 
     const rendered = camera.render()
     expect(rendered.type).toBe('div')
@@ -178,22 +178,20 @@ describe('Camera module', () => {
     expect(config.props.update).toBe(updateConfig)
   })
 
-  it('<Main /> renders motion preview only when motion config is available', () => {
+  it('<Main /> renders motion preview only when the camera and motion are enabled', () => {
     const camera = new RawCamera(cameraProps({ config: {}, images: [], latest: undefined }))
 
     expect(camera.motion()).toBeUndefined()
 
-    const motionCamera = new RawCamera(cameraProps({ config: {
-      motion: {
-        width: 320,
-        height: 240,
-        url: '/motion'
-      }
-    } }))
+    const motion = { enable: true, width: 320, height: 240, url: '/motion' }
+    expect(new RawCamera(cameraProps({ config: { enable: false, motion } })).motion()).toBeUndefined()
+    expect(new RawCamera(cameraProps({ config: { enable: true, motion: { ...motion, enable: false } } })).motion()).toBeUndefined()
 
-    const motion = motionCamera.motion()
-    expect(motion.type).toBe(Motion)
-    expect(motion.props).toEqual({
+    const motionCamera = new RawCamera(cameraProps({ config: { enable: true, motion } }))
+
+    const preview = motionCamera.motion()
+    expect(preview.type).toBe(Motion)
+    expect(preview.props).toEqual({
       width: 320,
       height: 240,
       url: '/motion'
@@ -238,7 +236,7 @@ describe('Camera module', () => {
   })
 
   it('<Main /> renders an accessible latest image preview and Camera action bar', () => {
-    const tree = new RawCamera(cameraProps()).render()
+    const tree = new RawCamera(cameraProps({ config: { tick_interval: 60, enable: true } })).render()
     const image = findAll(tree, node => node.type === 'img' && node.props.className === 'reefpi-camera__latest-image')[0]
     const actions = findAll(tree, node => node.props?.className === 'reefpi-camera__actions')[0]
 
@@ -421,5 +419,59 @@ describe('Camera module', () => {
     const rendered = motion.render()
     expect(rendered.type).toBe('div')
     expect(countByType(rendered, node => node.type === 'img')).toBe(1)
+    const image = findAll(rendered, node => node.type === 'img')[0]
+    expect(image.props.alt).toBe('Live camera stream')
+    expect(image.props.className).toBe('reefpi-camera__motion-image')
+  })
+
+  it('<Main /> asks for the latest image only once the camera is enabled', () => {
+    const getLatestImage = jest.fn()
+    const props = cameraProps({ config: {}, getLatestImage })
+    const camera = new RawCamera(props)
+    camera.componentDidMount()
+    expect(getLatestImage).not.toHaveBeenCalled()
+
+    camera.props = { ...props, config: { enable: false } }
+    camera.componentDidUpdate(props)
+    expect(getLatestImage).not.toHaveBeenCalled()
+
+    const offProps = camera.props
+    camera.props = { ...props, config: { enable: true } }
+    camera.componentDidUpdate(offProps)
+    expect(getLatestImage).toHaveBeenCalledTimes(1)
+
+    const onProps = camera.props
+    camera.props = { ...onProps, images: [] }
+    camera.componentDidUpdate(onProps)
+    expect(getLatestImage).toHaveBeenCalledTimes(1)
+
+    const mountedOn = jest.fn()
+    new RawCamera(cameraProps({ config: { enable: true }, getLatestImage: mountedOn })).componentDidMount()
+    expect(mountedOn).toHaveBeenCalledTimes(1)
+  })
+
+  it('<Main /> shows a camera-disabled state instead of capture, latest and motion', () => {
+    const camera = new RawCamera(cameraProps({
+      config: { enable: false, motion: { enable: true, url: 'http://localhost:8081', width: 800, height: 600 } },
+      images: [],
+      imagesStatus: 'ready'
+    }))
+    const tree = camera.render()
+    const empty = findAllByType(tree, EmptyState)
+
+    expect(empty).toHaveLength(1)
+    expect(empty[0].props.testId).toBe('camera-disabled')
+    expect(empty[0].props.action).toBeUndefined()
+    expect(findAllByType(tree, Capture)).toHaveLength(0)
+    expect(findAllByType(tree, Motion)).toHaveLength(0)
+    expect(findAll(tree, node => node.props?.['data-testid'] === 'camera-latest-preview')).toHaveLength(0)
+
+  })
+
+  it('<Main /> keeps saved images visible while the camera is disabled', () => {
+    const tree = new RawCamera(cameraProps({ config: { enable: false } })).render()
+
+    expect(findAllByType(tree, Gallery)).toHaveLength(1)
+    expect(findAllByType(tree, EmptyState)).toHaveLength(0)
   })
 })

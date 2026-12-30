@@ -1435,6 +1435,15 @@
   background: var(--reefpi-color-surface-sunken);
 }
 
+// motion's stream comes with a fixed width (800px by default): never let it
+// push the page wider than the viewport.
+.reefpi-camera__motion-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--reefpi-radius-md);
+}
+
 .reefpi-camera__latest-image {
   display: block;
   width: 100%;

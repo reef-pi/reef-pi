@@ -107,12 +107,15 @@ ato:warn_reset,Aviso de reinicialização
 camera:capture_error,Falha na captura da imagem.
 camera:capture_flags,Capturar bandeira
 camera:capture_pending,Capturando…
+camera:disabled_body,Ative-a em Configurar para tirar fotos.
+camera:disabled_title,A câmera está desligada
 camera:empty_body,Capture uma imagem para começar.
 camera:empty_title,Nenhuma imagem ainda
 camera:enable,Ativar
 camera:images_error,Não foi possível carregar as imagens.
 camera:images_loading,Carregando imagens…
 camera:latest_image_alt,Imagem mais recente da câmera
+camera:motion_alt,Transmissão ao vivo da câmera
 camera:retry_capture,Tentar novamente a captura
 camera:retry_images,Tentar novamente
 camera:take_photo,Tirar Foto

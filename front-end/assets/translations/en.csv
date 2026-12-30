@@ -107,12 +107,15 @@ ato:warn_reset,This action will reset usage data for ATO {{name}}
 camera:capture_error,Image capture failed.
 camera:capture_flags,Capture flags
 camera:capture_pending,Capturing…
+camera:disabled_body,Turn it on in Configure to take photos.
+camera:disabled_title,Camera is turned off
 camera:empty_body,Capture an image to get started.
 camera:empty_title,No images yet
 camera:enable,Enable
 camera:images_error,Images could not be loaded.
 camera:images_loading,Loading images…
 camera:latest_image_alt,Latest camera image
+camera:motion_alt,Live camera stream
 camera:retry_capture,Retry capture
 camera:retry_images,Retry
 camera:take_photo,Take Photo!

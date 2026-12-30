@@ -1,8 +1,11 @@
 package api
 
 import (
+	"context"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/api/gen"
 	cameraModule "github.com/reef-pi/reef-pi/controller/modules/camera"
 )
@@ -63,5 +66,38 @@ func TestCameraConfigMissingFieldsUseDefaults(t *testing.T) {
 	want.Enable = true
 	if got != want {
 		t.Fatalf("expected defaults for missing fields:\nwant %#v\ngot  %#v", want, got)
+	}
+}
+
+// Before the first capture there is no latest image. That is not an error:
+// answering 401 made the page report "Authentication failure" (#3539).
+func TestGetCameraLatestWithoutImageIsEmpty(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	cam, err := cameraModule.New(true, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cam.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	s := &ReefPiServer{camera: cam}
+
+	r, err := s.GetCameraLatest(context.Background(), gen.GetCameraLatestRequestObject{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	if err := r.VisitGetCameraLatestResponse(rec); err != nil {
+		t.Fatal(err)
+	}
+	if rec.Code != 200 {
+		t.Fatalf("got %d, want 200: %s", rec.Code, rec.Body)
+	}
+	if got, ok := r.(gen.GetCameraLatest200JSONResponse); !ok || got.Message != "" {
+		t.Fatalf("want an empty 200 response, got %#v", r)
 	}
 }

@@ -107,12 +107,15 @@ ato:warn_reset,
 camera:capture_error,Échec de la capture d'image.
 camera:capture_flags,
 camera:capture_pending,Capture en cours…
+camera:disabled_body,Activez-la dans Configurer pour prendre des photos.
+camera:disabled_title,La caméra est désactivée
 camera:empty_body,Capturez une image pour commencer.
 camera:empty_title,Aucune image pour le moment
 camera:enable,
 camera:images_error,Impossible de charger les images.
 camera:images_loading,Chargement des images…
 camera:latest_image_alt,Dernière image de la caméra
+camera:motion_alt,Flux vidéo en direct de la caméra
 camera:retry_capture,Réessayer la capture
 camera:retry_images,Réessayer
 camera:take_photo,

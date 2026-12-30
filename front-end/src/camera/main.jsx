@@ -22,7 +22,9 @@ export class RawCamera extends React.Component {
 
   motion () {
     const motion = this.props.config?.motion
-    if (motion === undefined) return
+    // The motion stream lives on another server (motion's own port). Only
+    // point an <img> at it when the camera and motion are both turned on.
+    if (!this.cameraEnabled() || !motion?.enable || !motion.url) return
     return (
       <Motion
         width={motion.width}
@@ -30,6 +32,10 @@ export class RawCamera extends React.Component {
         url={motion.url}
       />
     )
+  }
+
+  cameraEnabled () {
+    return this.props.config?.enable === true
   }
 
   handleToggleConfig () {
@@ -43,7 +49,15 @@ export class RawCamera extends React.Component {
   componentDidMount () {
     this.props.fetchConfig()
     this.props.listImages()
-    this.props.getLatestImage()
+    if (this.cameraEnabled()) this.props.getLatestImage()
+  }
+
+  // The config usually arrives after mount: ask for the latest image once it
+  // says the camera is on, and never while it is off.
+  componentDidUpdate (prevProps) {
+    if (this.cameraEnabled() && prevProps.config?.enable !== true) {
+      this.props.getLatestImage()
+    }
   }
 
   render () {
@@ -57,6 +71,8 @@ export class RawCamera extends React.Component {
     const loadingImages = (this.props.imagesStatus === 'idle' || this.props.imagesStatus === 'loading')
     const imageError = this.props.imagesStatus === 'error' || this.props.imagesError
     const latestName = this.props.latest?.image
+    const configLoaded = this.props.config?.enable !== undefined
+    const disabled = configLoaded && !this.cameraEnabled()
 
     return (
       <div className='reefpi-view reefpi-camera' data-testid='smoke-camera-root'>
@@ -69,7 +85,7 @@ export class RawCamera extends React.Component {
           >
             {i18next.t('configure')}
           </Button>
-          <Capture />
+          {!disabled && <Capture />}
         </div>
 
         {this.state.showConfig && (
@@ -91,7 +107,14 @@ export class RawCamera extends React.Component {
               </Button>
             </div>
           )}
-          {!hasImages && this.props.imagesStatus === 'ready' && (
+          {disabled && !hasImages && (
+            <EmptyState
+              testId='camera-disabled'
+              title={i18next.t('camera:disabled_title', { defaultValue: 'Camera is turned off' })}
+              body={i18next.t('camera:disabled_body', { defaultValue: 'Turn it on in Configure to take photos.' })}
+            />
+          )}
+          {!disabled && !hasImages && this.props.imagesStatus === 'ready' && (
             <EmptyState
               testId='smoke-camera-empty'
               title={i18next.t('camera:empty_title', { defaultValue: 'No images yet' })}
@@ -100,7 +123,7 @@ export class RawCamera extends React.Component {
           )}
         </div>
 
-        {latestName && (
+        {latestName && !disabled && (
           <div className='reefpi-camera__latest' data-testid='camera-latest-preview'>
             <img
               className='reefpi-camera__latest-image'
