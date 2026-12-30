@@ -22,7 +22,8 @@ export const mapDoserPropsToValues = props => {
     soft_start: data.regiment.soft_start || 0,
     duration: data.regiment.duration || 0,
     volume: data.regiment.volume || 0,
-    speed: data.regiment.speed || 0,
+    // A new DC pump starts at full speed: 0 % is outside the 1–100 range the schema accepts.
+    speed: data.regiment.speed === undefined ? 100 : data.regiment.speed,
     volume_per_second: data.regiment.volume_per_second || 0,
     month: data.regiment.schedule.month || '*',
     week: data.regiment.schedule.week || '*',
@@ -30,7 +31,9 @@ export const mapDoserPropsToValues = props => {
     hour: data.regiment.schedule.hour || '0',
     minute: data.regiment.schedule.minute || '0',
     second: data.regiment.schedule.second || '0',
-    type: data.type || '',
+    // The controller runs any type other than 'stepper' as a DC pump, so an unset type is one;
+    // starting from 'dcpump' keeps the form state in step with what the Type select shows.
+    type: data.type || 'dcpump',
     stepper: data.stepper || {}
   }
 }

@@ -141,6 +141,12 @@ describe('DoserValidation', () => {
       ])))
   })
 
+  it.each([0, 101, 50.5])('names the 1–100 %% range when a DC pump speed of %s is rejected', speed => {
+    expect.assertions(1)
+    return DoserSchema.validateAt('speed', { ...basicDoser, speed })
+      .catch(err => expect(err.message).toBe('speed_percent_required'))
+  })
+
   it('allows a stepper doser without dc pump duration and speed', () => {
     expect.assertions(1)
     const doser = {

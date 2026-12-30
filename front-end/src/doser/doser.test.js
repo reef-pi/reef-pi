@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import Main, { RawDoser, CalibrateAction } from './main'
 import 'isomorphic-fetch'
 import DoserSummary from './doser_summary'
+import DoserSchema from './doser_schema'
 import DoserForm, { mapDoserPropsToValues, submitDoserForm } from './doser_form'
 
 jest.mock('utils/confirm', () => ({
@@ -84,7 +85,7 @@ describe('Doser ui', () => {
       soft_start: 0,
       duration: 0,
       volume: 0,
-      speed: 0,
+      speed: 100,
       volume_per_second: 0,
       month: '*',
       week: '*',
@@ -92,7 +93,7 @@ describe('Doser ui', () => {
       hour: '0',
       minute: '0',
       second: '0',
-      type: '',
+      type: 'dcpump',
       stepper: {}
     })
 
@@ -173,6 +174,18 @@ describe('Doser ui', () => {
       type: 'stepper',
       stepper: { steps_per_ml: 20 }
     })
+  })
+
+  it('<DoserForm /> maps a doser saved without a type as the DC pump it runs as', () => {
+    expect(mapDoserPropsToValues({ doser: { name: 'legacy', regiment: { speed: 0, schedule: {} } } })).toMatchObject({
+      type: 'dcpump',
+      speed: 0
+    })
+  })
+
+  it('<DoserForm /> accepts the default Type and Speed of a new doser', () => {
+    const values = { ...mapDoserPropsToValues({}), name: 'alk', duration: 10 }
+    return expect(DoserSchema.isValid(values)).resolves.toBe(true)
   })
 
   it('<DoserForm /> falls back missing schedule fields', () => {
