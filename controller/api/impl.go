@@ -112,7 +112,7 @@ func toGenEquipment(e equipmentModule.Equipment) gen.Equipment {
 func (s *ReefPiServer) ListEquipment(_ context.Context, _ gen.ListEquipmentRequestObject) (gen.ListEquipmentResponseObject, error) {
 	eqs, err := s.equipment.List()
 	if err != nil {
-		return gen.ListEquipment401JSONResponse{Message: err.Error()}, nil
+		return gen.ListEquipment500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListEquipment200JSONResponse, len(eqs))
 	for i, e := range eqs {
@@ -159,7 +159,7 @@ func (s *ReefPiServer) GetEquipment(_ context.Context, request gen.GetEquipmentR
 		if isNotFound(err) {
 			return gen.GetEquipment404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetEquipment401JSONResponse{Message: err.Error()}, nil
+		return gen.GetEquipment500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetEquipment200JSONResponse(toGenEquipment(e)), nil
 }
@@ -170,7 +170,7 @@ func (s *ReefPiServer) UpdateEquipment(_ context.Context, request gen.UpdateEqui
 		if isNotFound(err) {
 			return gen.UpdateEquipment404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.UpdateEquipment401JSONResponse{Message: err.Error()}, nil
+		return gen.UpdateEquipment500JSONResponse{Message: err.Error()}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateEquipment400JSONResponse{Message: "missing request body"}, nil
@@ -207,7 +207,7 @@ func (s *ReefPiServer) DeleteEquipment(_ context.Context, request gen.DeleteEqui
 		if isNotFound(err) {
 			return gen.DeleteEquipment404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteEquipment401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteEquipment500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteEquipment200JSONResponse{Message: "deleted"}, nil
 }
@@ -281,11 +281,11 @@ func fromGenTimerJob(j gen.TimerJob) timerModule.Job {
 
 func (s *ReefPiServer) ListTimerJobs(_ context.Context, _ gen.ListTimerJobsRequestObject) (gen.ListTimerJobsResponseObject, error) {
 	if s.timer == nil {
-		return gen.ListTimerJobs401JSONResponse{Message: "timer subsystem not loaded"}, nil
+		return gen.ListTimerJobs503JSONResponse{Message: "timer subsystem not loaded"}, nil
 	}
 	jobs, err := s.timer.List()
 	if err != nil {
-		return gen.ListTimerJobs401JSONResponse{Message: err.Error()}, nil
+		return gen.ListTimerJobs500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListTimerJobs200JSONResponse, len(jobs))
 	for i, j := range jobs {
@@ -296,7 +296,7 @@ func (s *ReefPiServer) ListTimerJobs(_ context.Context, _ gen.ListTimerJobsReque
 
 func (s *ReefPiServer) CreateTimerJob(_ context.Context, request gen.CreateTimerJobRequestObject) (gen.CreateTimerJobResponseObject, error) {
 	if s.timer == nil {
-		return gen.CreateTimerJob401JSONResponse{Message: "timer subsystem not loaded"}, nil
+		return gen.CreateTimerJob503JSONResponse{Message: "timer subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateTimerJob400JSONResponse{Message: "missing request body"}, nil
@@ -319,21 +319,21 @@ func (s *ReefPiServer) CreateTimerJob(_ context.Context, request gen.CreateTimer
 
 func (s *ReefPiServer) GetTimerJob(_ context.Context, request gen.GetTimerJobRequestObject) (gen.GetTimerJobResponseObject, error) {
 	if s.timer == nil {
-		return gen.GetTimerJob401JSONResponse{Message: "timer subsystem not loaded"}, nil
+		return gen.GetTimerJob503JSONResponse{Message: "timer subsystem not loaded"}, nil
 	}
 	j, err := s.timer.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetTimerJob404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetTimerJob401JSONResponse{Message: err.Error()}, nil
+		return gen.GetTimerJob500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetTimerJob200JSONResponse(toGenTimerJob(j)), nil
 }
 
 func (s *ReefPiServer) UpdateTimerJob(_ context.Context, request gen.UpdateTimerJobRequestObject) (gen.UpdateTimerJobResponseObject, error) {
 	if s.timer == nil {
-		return gen.UpdateTimerJob401JSONResponse{Message: "timer subsystem not loaded"}, nil
+		return gen.UpdateTimerJob503JSONResponse{Message: "timer subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateTimerJob400JSONResponse{Message: "missing request body"}, nil
@@ -354,13 +354,13 @@ func (s *ReefPiServer) UpdateTimerJob(_ context.Context, request gen.UpdateTimer
 
 func (s *ReefPiServer) DeleteTimerJob(_ context.Context, request gen.DeleteTimerJobRequestObject) (gen.DeleteTimerJobResponseObject, error) {
 	if s.timer == nil {
-		return gen.DeleteTimerJob401JSONResponse{Message: "timer subsystem not loaded"}, nil
+		return gen.DeleteTimerJob503JSONResponse{Message: "timer subsystem not loaded"}, nil
 	}
 	if err := s.timer.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteTimerJob404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteTimerJob401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteTimerJob500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteTimerJob200JSONResponse{Message: "deleted"}, nil
 }
@@ -390,11 +390,11 @@ func toGenUsageStats(stats telemetry.StatsResponse) gen.UsageStats {
 
 func (s *ReefPiServer) ListJournalParameters(_ context.Context, _ gen.ListJournalParametersRequestObject) (gen.ListJournalParametersResponseObject, error) {
 	if s.journal == nil {
-		return gen.ListJournalParameters401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.ListJournalParameters503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	params, err := s.journal.List()
 	if err != nil {
-		return gen.ListJournalParameters401JSONResponse{Message: err.Error()}, nil
+		return gen.ListJournalParameters500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListJournalParameters200JSONResponse, len(params))
 	for i, p := range params {
@@ -405,7 +405,7 @@ func (s *ReefPiServer) ListJournalParameters(_ context.Context, _ gen.ListJourna
 
 func (s *ReefPiServer) CreateJournalParameter(_ context.Context, request gen.CreateJournalParameterRequestObject) (gen.CreateJournalParameterResponseObject, error) {
 	if s.journal == nil {
-		return gen.CreateJournalParameter401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.CreateJournalParameter503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateJournalParameter400JSONResponse{Message: "missing request body"}, nil
@@ -435,21 +435,21 @@ func (s *ReefPiServer) CreateJournalParameter(_ context.Context, request gen.Cre
 
 func (s *ReefPiServer) GetJournalParameter(_ context.Context, request gen.GetJournalParameterRequestObject) (gen.GetJournalParameterResponseObject, error) {
 	if s.journal == nil {
-		return gen.GetJournalParameter401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.GetJournalParameter503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	p, err := s.journal.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetJournalParameter404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetJournalParameter401JSONResponse{Message: err.Error()}, nil
+		return gen.GetJournalParameter500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetJournalParameter200JSONResponse(toGenJournalParameter(p)), nil
 }
 
 func (s *ReefPiServer) UpdateJournalParameter(_ context.Context, request gen.UpdateJournalParameterRequestObject) (gen.UpdateJournalParameterResponseObject, error) {
 	if s.journal == nil {
-		return gen.UpdateJournalParameter401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.UpdateJournalParameter503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateJournalParameter400JSONResponse{Message: "missing request body"}, nil
@@ -477,20 +477,20 @@ func (s *ReefPiServer) UpdateJournalParameter(_ context.Context, request gen.Upd
 
 func (s *ReefPiServer) DeleteJournalParameter(_ context.Context, request gen.DeleteJournalParameterRequestObject) (gen.DeleteJournalParameterResponseObject, error) {
 	if s.journal == nil {
-		return gen.DeleteJournalParameter401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.DeleteJournalParameter503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	if err := s.journal.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteJournalParameter404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteJournalParameter401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteJournalParameter500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteJournalParameter200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) RecordJournalEntry(_ context.Context, request gen.RecordJournalEntryRequestObject) (gen.RecordJournalEntryResponseObject, error) {
 	if s.journal == nil {
-		return gen.RecordJournalEntry401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.RecordJournalEntry503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.RecordJournalEntry400JSONResponse{Message: "missing request body"}, nil
@@ -514,14 +514,14 @@ func (s *ReefPiServer) RecordJournalEntry(_ context.Context, request gen.RecordJ
 
 func (s *ReefPiServer) GetJournalUsage(_ context.Context, request gen.GetJournalUsageRequestObject) (gen.GetJournalUsageResponseObject, error) {
 	if s.journal == nil {
-		return gen.GetJournalUsage401JSONResponse{Message: "journal subsystem not loaded"}, nil
+		return gen.GetJournalUsage503JSONResponse{Message: "journal subsystem not loaded"}, nil
 	}
 	stats, err := s.journal.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetJournalUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetJournalUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetJournalUsage500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetJournalUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -530,11 +530,11 @@ func (s *ReefPiServer) GetJournalUsage(_ context.Context, request gen.GetJournal
 
 func (s *ReefPiServer) ListMacros(_ context.Context, _ gen.ListMacrosRequestObject) (gen.ListMacrosResponseObject, error) {
 	if s.macro == nil {
-		return gen.ListMacros401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.ListMacros503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	macros, err := s.macro.List()
 	if err != nil {
-		return gen.ListMacros401JSONResponse{Message: err.Error()}, nil
+		return gen.ListMacros500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListMacros200JSONResponse, len(macros))
 	for i, m := range macros {
@@ -545,7 +545,7 @@ func (s *ReefPiServer) ListMacros(_ context.Context, _ gen.ListMacrosRequestObje
 
 func (s *ReefPiServer) CreateMacro(_ context.Context, request gen.CreateMacroRequestObject) (gen.CreateMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.CreateMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.CreateMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateMacro400JSONResponse{Message: "missing request body"}, nil
@@ -576,14 +576,14 @@ func (s *ReefPiServer) CreateMacro(_ context.Context, request gen.CreateMacroReq
 
 func (s *ReefPiServer) GetMacro(_ context.Context, request gen.GetMacroRequestObject) (gen.GetMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.GetMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.GetMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	m, err := s.macro.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetMacro404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.GetMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := toGenMacro(m)
 	snapshot := s.macro.Runtime(m.ID)
@@ -599,7 +599,7 @@ func (s *ReefPiServer) GetMacro(_ context.Context, request gen.GetMacroRequestOb
 
 func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroRequestObject) (gen.UpdateMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.UpdateMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.UpdateMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateMacro400JSONResponse{Message: "missing request body"}, nil
@@ -609,7 +609,7 @@ func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroReq
 		if isNotFound(err) {
 			return gen.UpdateMacro404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.UpdateMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.UpdateMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	existing.Name = request.Body.Name
 	if request.Body.Reversible != nil {
@@ -638,27 +638,27 @@ func (s *ReefPiServer) UpdateMacro(_ context.Context, request gen.UpdateMacroReq
 
 func (s *ReefPiServer) DeleteMacro(_ context.Context, request gen.DeleteMacroRequestObject) (gen.DeleteMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.DeleteMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.DeleteMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	if err := s.macro.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteMacro404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteMacro200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) RunMacro(_ context.Context, request gen.RunMacroRequestObject) (gen.RunMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.RunMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.RunMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	m, err := s.macro.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.RunMacro404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.RunMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.RunMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	if err := s.macro.Run(m, false); err != nil {
 		return gen.RunMacro500JSONResponse{Message: err.Error()}, nil
@@ -668,14 +668,14 @@ func (s *ReefPiServer) RunMacro(_ context.Context, request gen.RunMacroRequestOb
 
 func (s *ReefPiServer) RevertMacro(_ context.Context, request gen.RevertMacroRequestObject) (gen.RevertMacroResponseObject, error) {
 	if s.macro == nil {
-		return gen.RevertMacro401JSONResponse{Message: "macro subsystem not loaded"}, nil
+		return gen.RevertMacro503JSONResponse{Message: "macro subsystem not loaded"}, nil
 	}
 	m, err := s.macro.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.RevertMacro404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.RevertMacro401JSONResponse{Message: err.Error()}, nil
+		return gen.RevertMacro500JSONResponse{Message: err.Error()}, nil
 	}
 	if !m.Reversible {
 		return gen.RevertMacro400JSONResponse{Message: "macro is not reversible"}, nil
@@ -723,11 +723,11 @@ func toGenMacro(m macroModule.Macro) gen.Macro {
 
 func (s *ReefPiServer) ListLights(_ context.Context, _ gen.ListLightsRequestObject) (gen.ListLightsResponseObject, error) {
 	if s.lighting == nil {
-		return gen.ListLights401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.ListLights503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	lights, err := s.lighting.List()
 	if err != nil {
-		return gen.ListLights401JSONResponse{Message: err.Error()}, nil
+		return gen.ListLights500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListLights200JSONResponse, len(lights))
 	for i, l := range lights {
@@ -738,7 +738,7 @@ func (s *ReefPiServer) ListLights(_ context.Context, _ gen.ListLightsRequestObje
 
 func (s *ReefPiServer) CreateLight(_ context.Context, request gen.CreateLightRequestObject) (gen.CreateLightResponseObject, error) {
 	if s.lighting == nil {
-		return gen.CreateLight401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.CreateLight503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateLight400JSONResponse{Message: "missing request body"}, nil
@@ -761,21 +761,21 @@ func (s *ReefPiServer) CreateLight(_ context.Context, request gen.CreateLightReq
 
 func (s *ReefPiServer) GetLight(_ context.Context, request gen.GetLightRequestObject) (gen.GetLightResponseObject, error) {
 	if s.lighting == nil {
-		return gen.GetLight401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.GetLight503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	l, err := s.lighting.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetLight404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetLight401JSONResponse{Message: err.Error()}, nil
+		return gen.GetLight500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetLight200JSONResponse(toGenLight(l)), nil
 }
 
 func (s *ReefPiServer) UpdateLight(_ context.Context, request gen.UpdateLightRequestObject) (gen.UpdateLightResponseObject, error) {
 	if s.lighting == nil {
-		return gen.UpdateLight401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.UpdateLight503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateLight400JSONResponse{Message: "missing request body"}, nil
@@ -785,7 +785,7 @@ func (s *ReefPiServer) UpdateLight(_ context.Context, request gen.UpdateLightReq
 		if isNotFound(err) {
 			return gen.UpdateLight404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.UpdateLight401JSONResponse{Message: err.Error()}, nil
+		return gen.UpdateLight500JSONResponse{Message: err.Error()}, nil
 	}
 	updated := fromGenLight(*request.Body)
 	updated.ID = existing.ID
@@ -807,27 +807,27 @@ func (s *ReefPiServer) UpdateLight(_ context.Context, request gen.UpdateLightReq
 
 func (s *ReefPiServer) DeleteLight(_ context.Context, request gen.DeleteLightRequestObject) (gen.DeleteLightResponseObject, error) {
 	if s.lighting == nil {
-		return gen.DeleteLight401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.DeleteLight503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	if err := s.lighting.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteLight404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteLight401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteLight500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteLight200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) GetLightUsage(_ context.Context, request gen.GetLightUsageRequestObject) (gen.GetLightUsageResponseObject, error) {
 	if s.lighting == nil {
-		return gen.GetLightUsage401JSONResponse{Message: "lighting subsystem not loaded"}, nil
+		return gen.GetLightUsage503JSONResponse{Message: "lighting subsystem not loaded"}, nil
 	}
 	stats, err := s.lighting.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetLightUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetLightUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetLightUsage500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetLightUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -862,11 +862,11 @@ func fromGenLight(g gen.Light) lightingModule.Light {
 
 func (s *ReefPiServer) ListATOs(_ context.Context, _ gen.ListATOsRequestObject) (gen.ListATOsResponseObject, error) {
 	if s.ato == nil {
-		return gen.ListATOs401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.ListATOs503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	atos, err := s.ato.List()
 	if err != nil {
-		return gen.ListATOs401JSONResponse{Message: err.Error()}, nil
+		return gen.ListATOs500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListATOs200JSONResponse, len(atos))
 	for i, a := range atos {
@@ -877,7 +877,7 @@ func (s *ReefPiServer) ListATOs(_ context.Context, _ gen.ListATOsRequestObject) 
 
 func (s *ReefPiServer) CreateATO(_ context.Context, request gen.CreateATORequestObject) (gen.CreateATOResponseObject, error) {
 	if s.ato == nil {
-		return gen.CreateATO401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.CreateATO503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateATO400JSONResponse{Message: "missing request body"}, nil
@@ -900,21 +900,21 @@ func (s *ReefPiServer) CreateATO(_ context.Context, request gen.CreateATORequest
 
 func (s *ReefPiServer) GetATO(_ context.Context, request gen.GetATORequestObject) (gen.GetATOResponseObject, error) {
 	if s.ato == nil {
-		return gen.GetATO401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.GetATO503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	a, err := s.ato.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetATO404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetATO401JSONResponse{Message: err.Error()}, nil
+		return gen.GetATO500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetATO200JSONResponse(toGenATO(a)), nil
 }
 
 func (s *ReefPiServer) UpdateATO(_ context.Context, request gen.UpdateATORequestObject) (gen.UpdateATOResponseObject, error) {
 	if s.ato == nil {
-		return gen.UpdateATO401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.UpdateATO503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateATO400JSONResponse{Message: "missing request body"}, nil
@@ -947,26 +947,26 @@ func (s *ReefPiServer) UpdateATO(_ context.Context, request gen.UpdateATORequest
 
 func (s *ReefPiServer) DeleteATO(_ context.Context, request gen.DeleteATORequestObject) (gen.DeleteATOResponseObject, error) {
 	if s.ato == nil {
-		return gen.DeleteATO401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.DeleteATO503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	if err := s.ato.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteATO404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteATO401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteATO500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteATO200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) ResetATO(_ context.Context, request gen.ResetATORequestObject) (gen.ResetATOResponseObject, error) {
 	if s.ato == nil {
-		return gen.ResetATO401JSONResponse{Message: "ato subsystem not loaded"}, nil
+		return gen.ResetATO503JSONResponse{Message: "ato subsystem not loaded"}, nil
 	}
 	if err := s.ato.Reset(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.ResetATO404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.ResetATO401JSONResponse{Message: err.Error()}, nil
+		return gen.ResetATO500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ResetATO200JSONResponse{Message: "reset"}, nil
 }
@@ -1004,7 +1004,7 @@ func fromGenATO(a gen.ATO) atoModule.ATO {
 
 func (s *ReefPiServer) GetCameraConfig(_ context.Context, _ gen.GetCameraConfigRequestObject) (gen.GetCameraConfigResponseObject, error) {
 	if s.camera == nil {
-		return gen.GetCameraConfig401JSONResponse{Message: "camera subsystem not loaded"}, nil
+		return gen.GetCameraConfig503JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	conf := s.camera.GetConfig()
 	return gen.GetCameraConfig200JSONResponse(toGenCameraConfig(conf)), nil
@@ -1012,7 +1012,7 @@ func (s *ReefPiServer) GetCameraConfig(_ context.Context, _ gen.GetCameraConfigR
 
 func (s *ReefPiServer) UpdateCameraConfig(_ context.Context, request gen.UpdateCameraConfigRequestObject) (gen.UpdateCameraConfigResponseObject, error) {
 	if s.camera == nil {
-		return gen.UpdateCameraConfig401JSONResponse{Message: "camera subsystem not loaded"}, nil
+		return gen.UpdateCameraConfig503JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateCameraConfig400JSONResponse{Message: "missing request body"}, nil
@@ -1026,11 +1026,11 @@ func (s *ReefPiServer) UpdateCameraConfig(_ context.Context, request gen.UpdateC
 
 func (s *ReefPiServer) GetCameraLatest(_ context.Context, _ gen.GetCameraLatestRequestObject) (gen.GetCameraLatestResponseObject, error) {
 	if s.camera == nil {
-		return gen.GetCameraLatest401JSONResponse{Message: "camera subsystem not loaded"}, nil
+		return gen.GetCameraLatest503JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	data, err := s.camera.GetLatest()
 	if err != nil {
-		return gen.GetCameraLatest401JSONResponse{Message: err.Error()}, nil
+		return gen.GetCameraLatest500JSONResponse{Message: err.Error()}, nil
 	}
 	img := data["image"]
 	return gen.GetCameraLatest200JSONResponse{Message: img}, nil
@@ -1038,11 +1038,11 @@ func (s *ReefPiServer) GetCameraLatest(_ context.Context, _ gen.GetCameraLatestR
 
 func (s *ReefPiServer) ListCameraImages(_ context.Context, _ gen.ListCameraImagesRequestObject) (gen.ListCameraImagesResponseObject, error) {
 	if s.camera == nil {
-		return gen.ListCameraImages401JSONResponse{Message: "camera subsystem not loaded"}, nil
+		return gen.ListCameraImages503JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	items, err := s.camera.ListImages()
 	if err != nil {
-		return gen.ListCameraImages401JSONResponse{Message: err.Error()}, nil
+		return gen.ListCameraImages500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListCameraImages200JSONResponse, len(items))
 	for i, item := range items {
@@ -1053,11 +1053,11 @@ func (s *ReefPiServer) ListCameraImages(_ context.Context, _ gen.ListCameraImage
 
 func (s *ReefPiServer) CameraShoot(_ context.Context, _ gen.CameraShootRequestObject) (gen.CameraShootResponseObject, error) {
 	if s.camera == nil {
-		return gen.CameraShoot401JSONResponse{Message: "camera subsystem not loaded"}, nil
+		return gen.CameraShoot503JSONResponse{Message: "camera subsystem not loaded"}, nil
 	}
 	imgPath, err := s.camera.Capture()
 	if err != nil {
-		return gen.CameraShoot401JSONResponse{Message: err.Error()}, nil
+		return gen.CameraShoot500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.CameraShoot200JSONResponse{Message: imgPath}, nil
 }
@@ -1128,11 +1128,11 @@ func fromGenCameraConfig(c gen.CameraConfig) cameraModule.Config {
 
 func (s *ReefPiServer) ListDoserPumps(_ context.Context, _ gen.ListDoserPumpsRequestObject) (gen.ListDoserPumpsResponseObject, error) {
 	if s.doser == nil {
-		return gen.ListDoserPumps401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.ListDoserPumps503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	pumps, err := s.doser.List()
 	if err != nil {
-		return gen.ListDoserPumps401JSONResponse{Message: err.Error()}, nil
+		return gen.ListDoserPumps500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListDoserPumps200JSONResponse, len(pumps))
 	for i, p := range pumps {
@@ -1143,7 +1143,7 @@ func (s *ReefPiServer) ListDoserPumps(_ context.Context, _ gen.ListDoserPumpsReq
 
 func (s *ReefPiServer) CreateDoserPump(_ context.Context, request gen.CreateDoserPumpRequestObject) (gen.CreateDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.CreateDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.CreateDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateDoserPump400JSONResponse{Message: "missing request body"}, nil
@@ -1166,21 +1166,21 @@ func (s *ReefPiServer) CreateDoserPump(_ context.Context, request gen.CreateDose
 
 func (s *ReefPiServer) GetDoserPump(_ context.Context, request gen.GetDoserPumpRequestObject) (gen.GetDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.GetDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.GetDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	p, err := s.doser.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetDoserPump404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetDoserPump401JSONResponse{Message: err.Error()}, nil
+		return gen.GetDoserPump500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetDoserPump200JSONResponse(toGenPump(p)), nil
 }
 
 func (s *ReefPiServer) UpdateDoserPump(_ context.Context, request gen.UpdateDoserPumpRequestObject) (gen.UpdateDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.UpdateDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.UpdateDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateDoserPump400JSONResponse{Message: "missing request body"}, nil
@@ -1201,20 +1201,20 @@ func (s *ReefPiServer) UpdateDoserPump(_ context.Context, request gen.UpdateDose
 
 func (s *ReefPiServer) DeleteDoserPump(_ context.Context, request gen.DeleteDoserPumpRequestObject) (gen.DeleteDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.DeleteDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.DeleteDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	if err := s.doser.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteDoserPump404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteDoserPump401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteDoserPump500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteDoserPump200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) CalibrateDoserPump(_ context.Context, request gen.CalibrateDoserPumpRequestObject) (gen.CalibrateDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.CalibrateDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.CalibrateDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CalibrateDoserPump400JSONResponse{Message: "missing request body"}, nil
@@ -1237,7 +1237,7 @@ func (s *ReefPiServer) CalibrateDoserPump(_ context.Context, request gen.Calibra
 
 func (s *ReefPiServer) SaveDoserPumpCalibration(_ context.Context, request gen.SaveDoserPumpCalibrationRequestObject) (gen.SaveDoserPumpCalibrationResponseObject, error) {
 	if s.doser == nil {
-		return gen.SaveDoserPumpCalibration401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.SaveDoserPumpCalibration503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	cal := doserModule.CalibrationDetails{}
 	if request.Body != nil && request.Body.Duration != nil {
@@ -1254,7 +1254,7 @@ func (s *ReefPiServer) SaveDoserPumpCalibration(_ context.Context, request gen.S
 
 func (s *ReefPiServer) ScheduleDoserPump(_ context.Context, request gen.ScheduleDoserPumpRequestObject) (gen.ScheduleDoserPumpResponseObject, error) {
 	if s.doser == nil {
-		return gen.ScheduleDoserPump401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.ScheduleDoserPump503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.ScheduleDoserPump400JSONResponse{Message: "missing request body"}, nil
@@ -1277,14 +1277,14 @@ func (s *ReefPiServer) ScheduleDoserPump(_ context.Context, request gen.Schedule
 
 func (s *ReefPiServer) GetDoserPumpUsage(_ context.Context, request gen.GetDoserPumpUsageRequestObject) (gen.GetDoserPumpUsageResponseObject, error) {
 	if s.doser == nil {
-		return gen.GetDoserPumpUsage401JSONResponse{Message: "doser subsystem not loaded"}, nil
+		return gen.GetDoserPumpUsage503JSONResponse{Message: "doser subsystem not loaded"}, nil
 	}
 	stats, err := s.doser.Usage(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetDoserPumpUsage404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetDoserPumpUsage401JSONResponse{Message: err.Error()}, nil
+		return gen.GetDoserPumpUsage500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetDoserPumpUsage200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -1308,11 +1308,11 @@ func fromGenPump(p gen.DoserPump) doserModule.Pump {
 
 func (s *ReefPiServer) ListPhProbes(_ context.Context, _ gen.ListPhProbesRequestObject) (gen.ListPhProbesResponseObject, error) {
 	if s.ph == nil {
-		return gen.ListPhProbes401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.ListPhProbes503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	probes, err := s.ph.List()
 	if err != nil {
-		return gen.ListPhProbes401JSONResponse{Message: err.Error()}, nil
+		return gen.ListPhProbes500JSONResponse{Message: err.Error()}, nil
 	}
 	resp := make(gen.ListPhProbes200JSONResponse, len(probes))
 	for i, p := range probes {
@@ -1323,7 +1323,7 @@ func (s *ReefPiServer) ListPhProbes(_ context.Context, _ gen.ListPhProbesRequest
 
 func (s *ReefPiServer) CreatePhProbe(_ context.Context, request gen.CreatePhProbeRequestObject) (gen.CreatePhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.CreatePhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.CreatePhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreatePhProbe400JSONResponse{Message: "missing request body"}, nil
@@ -1346,21 +1346,21 @@ func (s *ReefPiServer) CreatePhProbe(_ context.Context, request gen.CreatePhProb
 
 func (s *ReefPiServer) GetPhProbe(_ context.Context, request gen.GetPhProbeRequestObject) (gen.GetPhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.GetPhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.GetPhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	p, err := s.ph.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetPhProbe404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetPhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.GetPhProbe500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetPhProbe200JSONResponse(toGenPhProbe(p)), nil
 }
 
 func (s *ReefPiServer) UpdatePhProbe(_ context.Context, request gen.UpdatePhProbeRequestObject) (gen.UpdatePhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.UpdatePhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.UpdatePhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdatePhProbe400JSONResponse{Message: "missing request body"}, nil
@@ -1370,7 +1370,7 @@ func (s *ReefPiServer) UpdatePhProbe(_ context.Context, request gen.UpdatePhProb
 		if isNotFound(err) {
 			return gen.UpdatePhProbe404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.UpdatePhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.UpdatePhProbe500JSONResponse{Message: err.Error()}, nil
 	}
 	probe := fromGenPhProbe(*request.Body)
 	probe.ID = existing.ID
@@ -1389,20 +1389,20 @@ func (s *ReefPiServer) UpdatePhProbe(_ context.Context, request gen.UpdatePhProb
 
 func (s *ReefPiServer) DeletePhProbe(_ context.Context, request gen.DeletePhProbeRequestObject) (gen.DeletePhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.DeletePhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.DeletePhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	if err := s.ph.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeletePhProbe404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeletePhProbe401JSONResponse{Message: err.Error()}, nil
+		return gen.DeletePhProbe500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeletePhProbe200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) CalibratePhProbe(_ context.Context, request gen.CalibratePhProbeRequestObject) (gen.CalibratePhProbeResponseObject, error) {
 	if s.ph == nil {
-		return gen.CalibratePhProbe401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.CalibratePhProbe503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	var ms []hal.Measurement
 	if request.Body != nil {
@@ -1416,7 +1416,7 @@ func (s *ReefPiServer) CalibratePhProbe(_ context.Context, request gen.Calibrate
 
 func (s *ReefPiServer) CalibratePhProbePoint(_ context.Context, request gen.CalibratePhProbePointRequestObject) (gen.CalibratePhProbePointResponseObject, error) {
 	if s.ph == nil {
-		return gen.CalibratePhProbePoint401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.CalibratePhProbePoint503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CalibratePhProbePoint400JSONResponse{Message: "missing request body"}, nil
@@ -1448,14 +1448,14 @@ func (s *ReefPiServer) ReadPhProbe(_ context.Context, request gen.ReadPhProbeReq
 
 func (s *ReefPiServer) GetPhReadings(_ context.Context, request gen.GetPhReadingsRequestObject) (gen.GetPhReadingsResponseObject, error) {
 	if s.ph == nil {
-		return gen.GetPhReadings401JSONResponse{Message: "ph subsystem not loaded"}, nil
+		return gen.GetPhReadings503JSONResponse{Message: "ph subsystem not loaded"}, nil
 	}
 	stats, err := s.ph.Readings(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetPhReadings404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetPhReadings401JSONResponse{Message: err.Error()}, nil
+		return gen.GetPhReadings500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetPhReadings200JSONResponse(toGenUsageStats(stats)), nil
 }
@@ -1479,11 +1479,11 @@ func fromGenPhProbe(p gen.PhProbe) phModule.Probe {
 
 func (s *ReefPiServer) ListTemperatureControllers(_ context.Context, _ gen.ListTemperatureControllersRequestObject) (gen.ListTemperatureControllersResponseObject, error) {
 	if s.temperature == nil {
-		return gen.ListTemperatureControllers401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.ListTemperatureControllers503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	tcs, err := s.temperature.List()
 	if err != nil {
-		return gen.ListTemperatureControllers401JSONResponse{Message: err.Error()}, nil
+		return gen.ListTemperatureControllers500JSONResponse{Message: err.Error()}, nil
 	}
 	points, err := s.temperature.CalibrationPoints()
 	if err != nil {
@@ -1498,7 +1498,7 @@ func (s *ReefPiServer) ListTemperatureControllers(_ context.Context, _ gen.ListT
 
 func (s *ReefPiServer) CreateTemperatureController(_ context.Context, request gen.CreateTemperatureControllerRequestObject) (gen.CreateTemperatureControllerResponseObject, error) {
 	if s.temperature == nil {
-		return gen.CreateTemperatureController401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.CreateTemperatureController503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.CreateTemperatureController400JSONResponse{Message: "missing request body"}, nil
@@ -1521,14 +1521,14 @@ func (s *ReefPiServer) CreateTemperatureController(_ context.Context, request ge
 
 func (s *ReefPiServer) GetTemperatureController(_ context.Context, request gen.GetTemperatureControllerRequestObject) (gen.GetTemperatureControllerResponseObject, error) {
 	if s.temperature == nil {
-		return gen.GetTemperatureController401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.GetTemperatureController503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	tc, err := s.temperature.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetTemperatureController404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetTemperatureController401JSONResponse{Message: err.Error()}, nil
+		return gen.GetTemperatureController500JSONResponse{Message: err.Error()}, nil
 	}
 	points, err := s.temperature.CalibrationPoints()
 	if err != nil {
@@ -1539,7 +1539,7 @@ func (s *ReefPiServer) GetTemperatureController(_ context.Context, request gen.G
 
 func (s *ReefPiServer) UpdateTemperatureController(_ context.Context, request gen.UpdateTemperatureControllerRequestObject) (gen.UpdateTemperatureControllerResponseObject, error) {
 	if s.temperature == nil {
-		return gen.UpdateTemperatureController401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.UpdateTemperatureController503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	if request.Body == nil {
 		return gen.UpdateTemperatureController400JSONResponse{Message: "missing request body"}, nil
@@ -1549,7 +1549,7 @@ func (s *ReefPiServer) UpdateTemperatureController(_ context.Context, request ge
 		if isNotFound(err) {
 			return gen.UpdateTemperatureController404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.UpdateTemperatureController401JSONResponse{Message: err.Error()}, nil
+		return gen.UpdateTemperatureController500JSONResponse{Message: err.Error()}, nil
 	}
 	tc := fromGenTC(*request.Body)
 	tc.ID = existing.ID
@@ -1568,35 +1568,35 @@ func (s *ReefPiServer) UpdateTemperatureController(_ context.Context, request ge
 
 func (s *ReefPiServer) DeleteTemperatureController(_ context.Context, request gen.DeleteTemperatureControllerRequestObject) (gen.DeleteTemperatureControllerResponseObject, error) {
 	if s.temperature == nil {
-		return gen.DeleteTemperatureController401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.DeleteTemperatureController503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	if err := s.temperature.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteTemperatureController404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteTemperatureController401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteTemperatureController500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteTemperatureController200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) ListTemperatureSensors(_ context.Context, _ gen.ListTemperatureSensorsRequestObject) (gen.ListTemperatureSensorsResponseObject, error) {
 	if s.temperature == nil {
-		return gen.ListTemperatureSensors401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.ListTemperatureSensors503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	sensors, err := s.temperature.Sensors()
 	if err != nil {
-		return gen.ListTemperatureSensors401JSONResponse{Message: err.Error()}, nil
+		return gen.ListTemperatureSensors500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ListTemperatureSensors200JSONResponse(sensors), nil
 }
 
 func (s *ReefPiServer) GetCurrentTemperature(_ context.Context, request gen.GetCurrentTemperatureRequestObject) (gen.GetCurrentTemperatureResponseObject, error) {
 	if s.temperature == nil {
-		return gen.GetCurrentTemperature401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.GetCurrentTemperature503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	v, err := s.temperature.CurrentReading(request.Id)
 	if err != nil {
-		return gen.GetCurrentTemperature401JSONResponse{Message: err.Error()}, nil
+		return gen.GetCurrentTemperature500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetCurrentTemperature200JSONResponse{Value: &v}, nil
 }
@@ -1618,7 +1618,7 @@ func (s *ReefPiServer) ReadTemperatureSensor(_ context.Context, request gen.Read
 
 func (s *ReefPiServer) CalibrateTemperatureSensor(_ context.Context, request gen.CalibrateTemperatureSensorRequestObject) (gen.CalibrateTemperatureSensorResponseObject, error) {
 	if s.temperature == nil {
-		return gen.CalibrateTemperatureSensor401JSONResponse{Message: "temperature subsystem not loaded"}, nil
+		return gen.CalibrateTemperatureSensor503JSONResponse{Message: "temperature subsystem not loaded"}, nil
 	}
 	if request.Body == nil || request.Body.Expected == nil || request.Body.Observed == nil {
 		return gen.CalibrateTemperatureSensor400JSONResponse{Message: "expected and observed temperature readings are required"}, nil
@@ -1675,7 +1675,7 @@ func fromGenTC(g gen.TemperatureController) *temperatureModule.TC {
 
 func (s *ReefPiServer) SystemPoweroff(_ context.Context, _ gen.SystemPoweroffRequestObject) (gen.SystemPoweroffResponseObject, error) {
 	if s.system == nil {
-		return gen.SystemPoweroff401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.SystemPoweroff503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	s.system.SystemPoweroff()
 	return gen.SystemPoweroff200JSONResponse{Message: "shutting down"}, nil
@@ -1683,7 +1683,7 @@ func (s *ReefPiServer) SystemPoweroff(_ context.Context, _ gen.SystemPoweroffReq
 
 func (s *ReefPiServer) SystemReboot(_ context.Context, _ gen.SystemRebootRequestObject) (gen.SystemRebootResponseObject, error) {
 	if s.system == nil {
-		return gen.SystemReboot401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.SystemReboot503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	s.system.SystemReboot()
 	return gen.SystemReboot200JSONResponse{Message: "rebooting"}, nil
@@ -1691,31 +1691,31 @@ func (s *ReefPiServer) SystemReboot(_ context.Context, _ gen.SystemRebootRequest
 
 func (s *ReefPiServer) SystemReload(_ context.Context, _ gen.SystemReloadRequestObject) (gen.SystemReloadResponseObject, error) {
 	if s.system == nil {
-		return gen.SystemReload401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.SystemReload503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	if err := s.system.SystemReload(); err != nil {
-		return gen.SystemReload401JSONResponse{Message: err.Error()}, nil
+		return gen.SystemReload500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.SystemReload200JSONResponse{Message: "reloaded"}, nil
 }
 
 func (s *ReefPiServer) SystemUpgrade(_ context.Context, _ gen.SystemUpgradeRequestObject) (gen.SystemUpgradeResponseObject, error) {
 	if s.system == nil {
-		return gen.SystemUpgrade401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.SystemUpgrade503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	if err := s.system.SystemUpgrade(""); err != nil {
-		return gen.SystemUpgrade401JSONResponse{Message: err.Error()}, nil
+		return gen.SystemUpgrade500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.SystemUpgrade200JSONResponse{Message: "upgrading"}, nil
 }
 
 func (s *ReefPiServer) GetDisplayState(_ context.Context, _ gen.GetDisplayStateRequestObject) (gen.GetDisplayStateResponseObject, error) {
 	if s.system == nil {
-		return gen.GetDisplayState401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.GetDisplayState503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	state, err := s.system.CurrentDisplayState()
 	if err != nil {
-		return gen.GetDisplayState401JSONResponse{Message: err.Error()}, nil
+		return gen.GetDisplayState500JSONResponse{Message: err.Error()}, nil
 	}
 	on := state.On
 	b := state.Brightness
@@ -1724,34 +1724,34 @@ func (s *ReefPiServer) GetDisplayState(_ context.Context, _ gen.GetDisplayStateR
 
 func (s *ReefPiServer) SetDisplayBrightness(_ context.Context, request gen.SetDisplayBrightnessRequestObject) (gen.SetDisplayBrightnessResponseObject, error) {
 	if s.system == nil {
-		return gen.SetDisplayBrightness401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.SetDisplayBrightness503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	var brightness int
 	if request.Body != nil && request.Body.Brightness != nil {
 		brightness = *request.Body.Brightness
 	}
 	if err := s.system.SetBrightnessPublic(brightness); err != nil {
-		return gen.SetDisplayBrightness401JSONResponse{Message: err.Error()}, nil
+		return gen.SetDisplayBrightness500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.SetDisplayBrightness200JSONResponse{Message: "ok"}, nil
 }
 
 func (s *ReefPiServer) EnableDisplay(_ context.Context, _ gen.EnableDisplayRequestObject) (gen.EnableDisplayResponseObject, error) {
 	if s.system == nil {
-		return gen.EnableDisplay401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.EnableDisplay503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	if err := s.system.EnableDisplayPublic(); err != nil {
-		return gen.EnableDisplay401JSONResponse{Message: err.Error()}, nil
+		return gen.EnableDisplay500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.EnableDisplay200JSONResponse{Message: "enabled"}, nil
 }
 
 func (s *ReefPiServer) DisableDisplay(_ context.Context, _ gen.DisableDisplayRequestObject) (gen.DisableDisplayResponseObject, error) {
 	if s.system == nil {
-		return gen.DisableDisplay401JSONResponse{Message: "system subsystem not loaded"}, nil
+		return gen.DisableDisplay503JSONResponse{Message: "system subsystem not loaded"}, nil
 	}
 	if err := s.system.DisableDisplayPublic(); err != nil {
-		return gen.DisableDisplay401JSONResponse{Message: err.Error()}, nil
+		return gen.DisableDisplay500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DisableDisplay200JSONResponse{Message: "disabled"}, nil
 }
@@ -1856,11 +1856,11 @@ func fromGenAnalogInput(g gen.AnalogInput) connectors.AnalogInput {
 
 func (s *ReefPiServer) ListDrivers(_ context.Context, _ gen.ListDriversRequestObject) (gen.ListDriversResponseObject, error) {
 	if s.drivers == nil {
-		return gen.ListDrivers401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.ListDrivers503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	ds, err := s.drivers.ListAll()
 	if err != nil {
-		return gen.ListDrivers401JSONResponse{Message: err.Error()}, nil
+		return gen.ListDrivers500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make([]gen.Driver, 0, len(ds))
 	for _, d := range ds {
@@ -1871,7 +1871,7 @@ func (s *ReefPiServer) ListDrivers(_ context.Context, _ gen.ListDriversRequestOb
 
 func (s *ReefPiServer) CreateDriver(_ context.Context, request gen.CreateDriverRequestObject) (gen.CreateDriverResponseObject, error) {
 	if s.drivers == nil {
-		return gen.CreateDriver401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.CreateDriver503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	d := fromGenDriver(*request.Body)
 	if err := s.drivers.Create(d); err != nil {
@@ -1882,11 +1882,11 @@ func (s *ReefPiServer) CreateDriver(_ context.Context, request gen.CreateDriverR
 
 func (s *ReefPiServer) ListDriverOptions(_ context.Context, _ gen.ListDriverOptionsRequestObject) (gen.ListDriverOptionsResponseObject, error) {
 	if s.drivers == nil {
-		return gen.ListDriverOptions401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.ListDriverOptions503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	opts, err := s.drivers.ListOptions()
 	if err != nil {
-		return gen.ListDriverOptions401JSONResponse{Message: err.Error()}, nil
+		return gen.ListDriverOptions500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make(gen.ListDriverOptions200JSONResponse)
 	for k, params := range opts {
@@ -1900,12 +1900,12 @@ func (s *ReefPiServer) ListDriverOptions(_ context.Context, _ gen.ListDriverOpti
 
 func (s *ReefPiServer) ValidateDriver(_ context.Context, request gen.ValidateDriverRequestObject) (gen.ValidateDriverResponseObject, error) {
 	if s.drivers == nil {
-		return gen.ValidateDriver401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.ValidateDriver503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	d := fromGenDriverValidation(*request.Body)
 	failures, err := s.drivers.ValidateParameters(d)
 	if err != nil {
-		return gen.ValidateDriver401JSONResponse{Message: err.Error()}, nil
+		return gen.ValidateDriver500JSONResponse{Message: err.Error()}, nil
 	}
 	// Check for name collisions
 	ds, err := s.drivers.List()
@@ -1931,21 +1931,21 @@ func (s *ReefPiServer) ValidateDriver(_ context.Context, request gen.ValidateDri
 
 func (s *ReefPiServer) GetDriver(_ context.Context, request gen.GetDriverRequestObject) (gen.GetDriverResponseObject, error) {
 	if s.drivers == nil {
-		return gen.GetDriver401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.GetDriver503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	d, err := s.drivers.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetDriver404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetDriver401JSONResponse{Message: err.Error()}, nil
+		return gen.GetDriver500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetDriver200JSONResponse(toGenDriver(d)), nil
 }
 
 func (s *ReefPiServer) UpdateDriver(_ context.Context, request gen.UpdateDriverRequestObject) (gen.UpdateDriverResponseObject, error) {
 	if s.drivers == nil {
-		return gen.UpdateDriver401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.UpdateDriver503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	d := fromGenDriver(*request.Body)
 	if err := s.drivers.Update(request.Id, d); err != nil {
@@ -1956,16 +1956,19 @@ func (s *ReefPiServer) UpdateDriver(_ context.Context, request gen.UpdateDriverR
 
 func (s *ReefPiServer) DeleteDriver(_ context.Context, request gen.DeleteDriverRequestObject) (gen.DeleteDriverResponseObject, error) {
 	if s.drivers == nil {
-		return gen.DeleteDriver401JSONResponse{Message: "drivers not loaded"}, nil
+		return gen.DeleteDriver503JSONResponse{Message: "drivers not loaded"}, nil
 	}
 	if err := s.drivers.Delete(request.Id); err != nil {
 		if errors.Is(err, drivers.ErrDriverShutdown) {
 			return gen.DeleteDriver500JSONResponse{Message: "Driver shutdown failed. The driver was not deleted."}, nil
 		}
+		if errors.Is(err, drivers.ErrReadOnly) {
+			return gen.DeleteDriver409JSONResponse{Message: "The rpi driver is built in and cannot be deleted."}, nil
+		}
 		if isNotFound(err) {
 			return gen.DeleteDriver404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteDriver401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteDriver500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteDriver200JSONResponse{Message: "deleted"}, nil
 }
@@ -1974,11 +1977,11 @@ func (s *ReefPiServer) DeleteDriver(_ context.Context, request gen.DeleteDriverR
 
 func (s *ReefPiServer) ListOutlets(_ context.Context, _ gen.ListOutletsRequestObject) (gen.ListOutletsResponseObject, error) {
 	if s.outlets == nil {
-		return gen.ListOutlets401JSONResponse{Message: "outlets not loaded"}, nil
+		return gen.ListOutlets503JSONResponse{Message: "outlets not loaded"}, nil
 	}
 	os, err := s.outlets.List()
 	if err != nil {
-		return gen.ListOutlets401JSONResponse{Message: err.Error()}, nil
+		return gen.ListOutlets500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make([]gen.Outlet, 0, len(os))
 	for _, o := range os {
@@ -1989,7 +1992,7 @@ func (s *ReefPiServer) ListOutlets(_ context.Context, _ gen.ListOutletsRequestOb
 
 func (s *ReefPiServer) CreateOutlet(_ context.Context, request gen.CreateOutletRequestObject) (gen.CreateOutletResponseObject, error) {
 	if s.outlets == nil {
-		return gen.CreateOutlet401JSONResponse{Message: "outlets not loaded"}, nil
+		return gen.CreateOutlet503JSONResponse{Message: "outlets not loaded"}, nil
 	}
 	o := fromGenOutlet(*request.Body)
 	if err := s.outlets.Create(o); err != nil {
@@ -2000,21 +2003,21 @@ func (s *ReefPiServer) CreateOutlet(_ context.Context, request gen.CreateOutletR
 
 func (s *ReefPiServer) GetOutlet(_ context.Context, request gen.GetOutletRequestObject) (gen.GetOutletResponseObject, error) {
 	if s.outlets == nil {
-		return gen.GetOutlet401JSONResponse{Message: "outlets not loaded"}, nil
+		return gen.GetOutlet503JSONResponse{Message: "outlets not loaded"}, nil
 	}
 	o, err := s.outlets.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetOutlet404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetOutlet401JSONResponse{Message: err.Error()}, nil
+		return gen.GetOutlet500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetOutlet200JSONResponse(toGenOutlet(o)), nil
 }
 
 func (s *ReefPiServer) UpdateOutlet(_ context.Context, request gen.UpdateOutletRequestObject) (gen.UpdateOutletResponseObject, error) {
 	if s.outlets == nil {
-		return gen.UpdateOutlet401JSONResponse{Message: "outlets not loaded"}, nil
+		return gen.UpdateOutlet503JSONResponse{Message: "outlets not loaded"}, nil
 	}
 	o := fromGenOutlet(*request.Body)
 	if err := s.outlets.Update(request.Id, o); err != nil {
@@ -2025,13 +2028,13 @@ func (s *ReefPiServer) UpdateOutlet(_ context.Context, request gen.UpdateOutletR
 
 func (s *ReefPiServer) DeleteOutlet(_ context.Context, request gen.DeleteOutletRequestObject) (gen.DeleteOutletResponseObject, error) {
 	if s.outlets == nil {
-		return gen.DeleteOutlet401JSONResponse{Message: "outlets not loaded"}, nil
+		return gen.DeleteOutlet503JSONResponse{Message: "outlets not loaded"}, nil
 	}
 	if err := s.outlets.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteOutlet404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteOutlet401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteOutlet500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteOutlet200JSONResponse{Message: "deleted"}, nil
 }
@@ -2040,11 +2043,11 @@ func (s *ReefPiServer) DeleteOutlet(_ context.Context, request gen.DeleteOutletR
 
 func (s *ReefPiServer) ListInlets(_ context.Context, _ gen.ListInletsRequestObject) (gen.ListInletsResponseObject, error) {
 	if s.inlets == nil {
-		return gen.ListInlets401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.ListInlets503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	is, err := s.inlets.List()
 	if err != nil {
-		return gen.ListInlets401JSONResponse{Message: err.Error()}, nil
+		return gen.ListInlets500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make([]gen.Inlet, 0, len(is))
 	for _, i := range is {
@@ -2055,7 +2058,7 @@ func (s *ReefPiServer) ListInlets(_ context.Context, _ gen.ListInletsRequestObje
 
 func (s *ReefPiServer) CreateInlet(_ context.Context, request gen.CreateInletRequestObject) (gen.CreateInletResponseObject, error) {
 	if s.inlets == nil {
-		return gen.CreateInlet401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.CreateInlet503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	i := fromGenInlet(*request.Body)
 	if err := s.inlets.Create(i); err != nil {
@@ -2066,21 +2069,21 @@ func (s *ReefPiServer) CreateInlet(_ context.Context, request gen.CreateInletReq
 
 func (s *ReefPiServer) GetInlet(_ context.Context, request gen.GetInletRequestObject) (gen.GetInletResponseObject, error) {
 	if s.inlets == nil {
-		return gen.GetInlet401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.GetInlet503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	i, err := s.inlets.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetInlet404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetInlet401JSONResponse{Message: err.Error()}, nil
+		return gen.GetInlet500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetInlet200JSONResponse(toGenInlet(i)), nil
 }
 
 func (s *ReefPiServer) UpdateInlet(_ context.Context, request gen.UpdateInletRequestObject) (gen.UpdateInletResponseObject, error) {
 	if s.inlets == nil {
-		return gen.UpdateInlet401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.UpdateInlet503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	i := fromGenInlet(*request.Body)
 	if err := s.inlets.Update(request.Id, i); err != nil {
@@ -2091,27 +2094,27 @@ func (s *ReefPiServer) UpdateInlet(_ context.Context, request gen.UpdateInletReq
 
 func (s *ReefPiServer) DeleteInlet(_ context.Context, request gen.DeleteInletRequestObject) (gen.DeleteInletResponseObject, error) {
 	if s.inlets == nil {
-		return gen.DeleteInlet401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.DeleteInlet503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	if err := s.inlets.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteInlet404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteInlet401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteInlet500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteInlet200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) ReadInlet(_ context.Context, request gen.ReadInletRequestObject) (gen.ReadInletResponseObject, error) {
 	if s.inlets == nil {
-		return gen.ReadInlet401JSONResponse{Message: "inlets not loaded"}, nil
+		return gen.ReadInlet503JSONResponse{Message: "inlets not loaded"}, nil
 	}
 	v, err := s.inlets.Read(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.ReadInlet404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.ReadInlet401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadInlet500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadInlet200JSONResponse(v), nil
 }
@@ -2120,11 +2123,11 @@ func (s *ReefPiServer) ReadInlet(_ context.Context, request gen.ReadInletRequest
 
 func (s *ReefPiServer) ListJacks(_ context.Context, _ gen.ListJacksRequestObject) (gen.ListJacksResponseObject, error) {
 	if s.jacks == nil {
-		return gen.ListJacks401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.ListJacks503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	js, err := s.jacks.List()
 	if err != nil {
-		return gen.ListJacks401JSONResponse{Message: err.Error()}, nil
+		return gen.ListJacks500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make([]gen.Jack, 0, len(js))
 	for _, j := range js {
@@ -2135,7 +2138,7 @@ func (s *ReefPiServer) ListJacks(_ context.Context, _ gen.ListJacksRequestObject
 
 func (s *ReefPiServer) CreateJack(_ context.Context, request gen.CreateJackRequestObject) (gen.CreateJackResponseObject, error) {
 	if s.jacks == nil {
-		return gen.CreateJack401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.CreateJack503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	j := fromGenJack(*request.Body)
 	if err := s.jacks.Create(j); err != nil {
@@ -2146,21 +2149,21 @@ func (s *ReefPiServer) CreateJack(_ context.Context, request gen.CreateJackReque
 
 func (s *ReefPiServer) GetJack(_ context.Context, request gen.GetJackRequestObject) (gen.GetJackResponseObject, error) {
 	if s.jacks == nil {
-		return gen.GetJack401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.GetJack503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	j, err := s.jacks.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetJack404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetJack401JSONResponse{Message: err.Error()}, nil
+		return gen.GetJack500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetJack200JSONResponse(toGenJack(j)), nil
 }
 
 func (s *ReefPiServer) UpdateJack(_ context.Context, request gen.UpdateJackRequestObject) (gen.UpdateJackResponseObject, error) {
 	if s.jacks == nil {
-		return gen.UpdateJack401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.UpdateJack503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	j := fromGenJack(*request.Body)
 	if err := s.jacks.Update(request.Id, j); err != nil {
@@ -2171,20 +2174,20 @@ func (s *ReefPiServer) UpdateJack(_ context.Context, request gen.UpdateJackReque
 
 func (s *ReefPiServer) DeleteJack(_ context.Context, request gen.DeleteJackRequestObject) (gen.DeleteJackResponseObject, error) {
 	if s.jacks == nil {
-		return gen.DeleteJack401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.DeleteJack503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	if err := s.jacks.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteJack404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteJack401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteJack500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteJack200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) ControlJack(_ context.Context, request gen.ControlJackRequestObject) (gen.ControlJackResponseObject, error) {
 	if s.jacks == nil {
-		return gen.ControlJack401JSONResponse{Message: "jacks not loaded"}, nil
+		return gen.ControlJack503JSONResponse{Message: "jacks not loaded"}, nil
 	}
 	pinValues := make(connectors.PinValues)
 	for k, v := range *request.Body {
@@ -2207,11 +2210,11 @@ func (s *ReefPiServer) ControlJack(_ context.Context, request gen.ControlJackReq
 
 func (s *ReefPiServer) ListAnalogInputs(_ context.Context, _ gen.ListAnalogInputsRequestObject) (gen.ListAnalogInputsResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.ListAnalogInputs401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.ListAnalogInputs503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	as, err := s.analogInputs.List()
 	if err != nil {
-		return gen.ListAnalogInputs401JSONResponse{Message: err.Error()}, nil
+		return gen.ListAnalogInputs500JSONResponse{Message: err.Error()}, nil
 	}
 	out := make([]gen.AnalogInput, 0, len(as))
 	for _, a := range as {
@@ -2222,7 +2225,7 @@ func (s *ReefPiServer) ListAnalogInputs(_ context.Context, _ gen.ListAnalogInput
 
 func (s *ReefPiServer) CreateAnalogInput(_ context.Context, request gen.CreateAnalogInputRequestObject) (gen.CreateAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.CreateAnalogInput401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.CreateAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	a := fromGenAnalogInput(*request.Body)
 	if err := s.analogInputs.Create(a); err != nil {
@@ -2233,21 +2236,21 @@ func (s *ReefPiServer) CreateAnalogInput(_ context.Context, request gen.CreateAn
 
 func (s *ReefPiServer) GetAnalogInput(_ context.Context, request gen.GetAnalogInputRequestObject) (gen.GetAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.GetAnalogInput401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.GetAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	a, err := s.analogInputs.Get(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.GetAnalogInput404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.GetAnalogInput401JSONResponse{Message: err.Error()}, nil
+		return gen.GetAnalogInput500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.GetAnalogInput200JSONResponse(toGenAnalogInput(a)), nil
 }
 
 func (s *ReefPiServer) UpdateAnalogInput(_ context.Context, request gen.UpdateAnalogInputRequestObject) (gen.UpdateAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.UpdateAnalogInput401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.UpdateAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	a := fromGenAnalogInput(*request.Body)
 	if err := s.analogInputs.Update(request.Id, a); err != nil {
@@ -2258,27 +2261,27 @@ func (s *ReefPiServer) UpdateAnalogInput(_ context.Context, request gen.UpdateAn
 
 func (s *ReefPiServer) DeleteAnalogInput(_ context.Context, request gen.DeleteAnalogInputRequestObject) (gen.DeleteAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.DeleteAnalogInput401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.DeleteAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	if err := s.analogInputs.Delete(request.Id); err != nil {
 		if isNotFound(err) {
 			return gen.DeleteAnalogInput404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.DeleteAnalogInput401JSONResponse{Message: err.Error()}, nil
+		return gen.DeleteAnalogInput500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.DeleteAnalogInput200JSONResponse{Message: "deleted"}, nil
 }
 
 func (s *ReefPiServer) ReadAnalogInput(_ context.Context, request gen.ReadAnalogInputRequestObject) (gen.ReadAnalogInputResponseObject, error) {
 	if s.analogInputs == nil {
-		return gen.ReadAnalogInput401JSONResponse{Message: "analog inputs not loaded"}, nil
+		return gen.ReadAnalogInput503JSONResponse{Message: "analog inputs not loaded"}, nil
 	}
 	v, err := s.analogInputs.Read(request.Id)
 	if err != nil {
 		if isNotFound(err) {
 			return gen.ReadAnalogInput404JSONResponse{Message: err.Error()}, nil
 		}
-		return gen.ReadAnalogInput401JSONResponse{Message: err.Error()}, nil
+		return gen.ReadAnalogInput500JSONResponse{Message: err.Error()}, nil
 	}
 	return gen.ReadAnalogInput200JSONResponse(v), nil
 }

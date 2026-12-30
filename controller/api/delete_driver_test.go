@@ -95,4 +95,15 @@ func TestDeleteDriverShutdownFailure(t *testing.T) {
 	if _, err := d.Get("1"); !errors.Is(err, storage.ErrDoesNotExist) {
 		t.Fatalf("driver after retry: %v", err)
 	}
+
+	// The built-in rpi driver cannot be deleted: a conflict, not an auth failure (#3558).
+	req := httptest.NewRequest(http.MethodDelete, "/api/drivers/rpi", nil)
+	for _, cookie := range cookies {
+		req.AddCookie(cookie)
+	}
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, req)
+	if w.Code != http.StatusConflict {
+		t.Errorf("delete rpi driver: %d %s", w.Code, w.Body.String())
+	}
 }

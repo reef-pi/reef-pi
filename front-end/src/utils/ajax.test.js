@@ -120,6 +120,15 @@ describe('Ajax', () => {
     })
   })
 
+  it('shows the message of JSON API errors', () => {
+    global.fetch.mockResolvedValue(response({ ok: false, status: 409, text: '{"message":"The rpi driver is built in and cannot be deleted."}\n' }))
+
+    return reduxDelete({ url: '/api/drivers/rpi', success })(dispatch).then(() => {
+      expect(showError).toHaveBeenCalledWith('The rpi driver is built in and cannot be deleted. | HTTP 409')
+      expect(dispatch).not.toHaveBeenCalled()
+    })
+  })
+
   it('calls failure callbacks for HTTP errors instead of showing an alert', () => {
     const failure = jest.fn()
     const res = response({ ok: false, status: 500 })
