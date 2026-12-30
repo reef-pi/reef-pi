@@ -18,6 +18,10 @@ type store struct {
 
 type Extractor func([]byte) (interface{}, error)
 
+// NewStore opens the bolt file as it is: it neither checks nor stamps the
+// schema version. Everything that reads or writes a reef-pi database uses Open
+// instead, so that a database without a version stamp always means one written
+// before versioning existed. NewStore is for tests that build such databases.
 func NewStore(fname string) (*store, error) {
 	db, err := bolt.Open(fname, 0600, &bolt.Options{Timeout: 3 * time.Second})
 	if err != nil {

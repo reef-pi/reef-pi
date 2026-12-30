@@ -16,7 +16,7 @@ func main() {
 	f, e := os.OpenFile("fixture.db", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	check(e)
 	check(f.Close())
-	db, e := storage.NewStore("fixture.db")
+	db, e := storage.Open("fixture.db")
 	check(e)
 	defer db.Close()
 	s := settings.DefaultSettings

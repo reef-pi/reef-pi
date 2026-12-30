@@ -130,7 +130,10 @@ func (cmd *dbCmd) Execute() error {
 	if _, err := os.Stat(cmd.sPath); os.IsNotExist(err) {
 		return fmt.Errorf("Database file does not exist. %w", err)
 	}
-	store, err := storage.NewStore(cmd.sPath)
+	store, err := storage.Open(cmd.sPath)
+	if errors.Is(err, storage.ErrSchemaTooNew) {
+		return err
+	}
 	if err != nil {
 		return fmt.Errorf("failed to open database; check if reef-pi is already running: %w", err)
 	}

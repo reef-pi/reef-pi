@@ -21,5 +21,5 @@ func TestDB() (Store, error) {
 			fmt.Println(err)
 		}
 	}
-	return NewStore(db)
+	return Open(db)
 }

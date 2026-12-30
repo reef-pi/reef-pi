@@ -1,8 +1,11 @@
 # Storage schema and migrations
 
 The database stores its schema version in the `schema` bucket, under the key
-`version`. `storage.Open`, which the daemon uses, brings every database to
-`LatestSchema()` before anything reads it:
+`version`. `storage.Open` brings every database to `LatestSchema()` before
+anything reads it. The daemon, `reef-pi db` and `reset-password` all open the
+database through it, so a database without a version stamp is always one
+written before versioning existed. (`NewStore` skips the check: it is only for
+tests that build such databases.)
 
 | Database | What `Open` does |
 |---|---|

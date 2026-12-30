@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -999,4 +1000,90 @@ func (r *recordingDBRepository) Create(string, []byte) error {
 func (r *recordingDBRepository) Update(string, string, []byte) error {
 	r.writes++
 	return nil
+}
+
+func storedSchema(t *testing.T, dbPath string) string {
+	t.Helper()
+	s, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	raw, err := s.RawGet(storage.MetaBucket, "version")
+	if err != nil {
+		return ""
+	}
+	return string(raw)
+}
+
+func TestDBCmdStampsNewDatabase(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "reef-pi.db")
+	if err := os.WriteFile(dbPath, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := &dbCmd{sPath: dbPath, args: []string{"buckets"}, output: filepath.Join(t.TempDir(), "out")}
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := storedSchema(t, dbPath); got != strconv.Itoa(storage.LatestSchema()) {
+		t.Fatalf("expected a database created by reef-pi db at schema v%d, got %q", storage.LatestSchema(), got)
+	}
+}
+
+func TestDBCmdRefusesNewerSchema(t *testing.T) {
+	dbPath, cleanup := setupTestDB(t)
+	defer cleanup()
+	s, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket(storage.MetaBucket); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RawUpdate(storage.MetaBucket, "version", []byte(strconv.Itoa(storage.LatestSchema()+1))); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	before, err := os.ReadFile(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inFile := filepath.Join(t.TempDir(), "input.json")
+	if err := os.WriteFile(inFile, []byte(`{"name":"test"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := &dbCmd{sPath: dbPath, args: []string{"create", "atos"}, input: inFile}
+	if err := cmd.Execute(); !errors.Is(err, storage.ErrSchemaTooNew) {
+		t.Fatalf("expected ErrSchemaTooNew, got %v", err)
+	}
+	after, err := os.ReadFile(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(before) != string(after) {
+		t.Fatal("expected a newer database to be left unchanged")
+	}
+}
+
+func TestResetPasswordMigratesUnversionedDatabase(t *testing.T) {
+	dbPath, cleanup := setupTestDB(t)
+	defer cleanup()
+	s, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket(daemon.Bucket); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+
+	resetPassword(dbPath, "reef", "secret")
+
+	if got := storedSchema(t, dbPath); got != strconv.Itoa(storage.LatestSchema()) {
+		t.Fatalf("expected reset-password to leave the database at schema v%d, got %q", storage.LatestSchema(), got)
+	}
 }

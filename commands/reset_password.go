@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -10,13 +11,17 @@ import (
 )
 
 func resetPassword(db, u, p string) {
-	store, err := storage.NewStore(db)
 	if u == "" {
 		fmt.Println("username cannot be empty")
 		os.Exit(1)
 	}
 	if p == "" {
 		fmt.Println("password cannot be empty")
+		os.Exit(1)
+	}
+	store, err := storage.Open(db)
+	if errors.Is(err, storage.ErrSchemaTooNew) {
+		fmt.Println("Failed to open database:", err)
 		os.Exit(1)
 	}
 	if err != nil {
