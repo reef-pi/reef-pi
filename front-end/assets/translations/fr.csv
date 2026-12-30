@@ -638,6 +638,7 @@ ph:warn_reset,
 signin:invalidcredentials,Nom d'utilisateur ou mot de passe invalide
 signin:password,Mot de passe
 signin:signin,Connexion
+signin:toomanyattempts,
 signin:username,Nom d'utilisateur
 status:details,Détails du système
 status:error_count,Erreurs : {{count}}

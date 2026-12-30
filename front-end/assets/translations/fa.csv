@@ -638,6 +638,7 @@ ph:warn_reset,
 signin:invalidcredentials,
 signin:password,
 signin:signin,
+signin:toomanyattempts,
 signin:username,
 status:details,جزئیات سیستم
 status:error_count,خطاها: {{count}}

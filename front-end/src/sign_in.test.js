@@ -54,6 +54,29 @@ describe('SignIn', () => {
     })
     expect(SignIn.refreshPage).toHaveBeenCalledTimes(1)
     expect(instance.state.invalidCredentials).toBe(true)
+    expect(instance.state.retryMinutes).toBe(null)
+
+    // Too many attempts: the server says how long to wait.
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: new Headers({ 'Retry-After': '900' })
+    })
+    await instance.handleLogin({
+      preventDefault: () => true
+    })
+    expect(instance.state.invalidCredentials).toBe(false)
+    expect(instance.state.retryMinutes).toBe(15)
+  })
+
+  it('rounds the retry delay up to whole minutes', () => {
+    const res = retryAfter => ({ headers: new Headers(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }) })
+    expect(SignIn.retryMinutes(res('5'))).toBe(1)
+    expect(SignIn.retryMinutes(res('61'))).toBe(2)
+    expect(SignIn.retryMinutes(res('900'))).toBe(15)
+    expect(SignIn.retryMinutes(res(undefined))).toBe(1)
+    expect(SignIn.retryMinutes(res('soon'))).toBe(1)
+    expect(SignIn.retryMinutes({})).toBe(1)
   })
 
   it('exercises sign-in statics', async () => {

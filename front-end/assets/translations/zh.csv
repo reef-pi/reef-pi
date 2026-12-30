@@ -638,6 +638,7 @@ ph:warn_reset,
 signin:invalidcredentials,认证无效
 signin:password,密码
 signin:signin,登录
+signin:toomanyattempts,
 signin:username,用户名
 status:details,系统详情
 status:error_count,错误：{{count}}
