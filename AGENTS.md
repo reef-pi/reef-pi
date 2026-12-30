@@ -15,3 +15,15 @@ Hard rules:
 - Before any implementation work: create a feature branch.
   Never commit implementation code directly to main.
   Use: git checkout -b <feature-name> before first commit.
+
+Persisted data (upgrades must keep users' databases working):
+- Never rename, remove or change the type of a JSON field that is stored
+  in the database (struct tags in controller/ and drivers config).
+- A new stored field must work when it is missing from old data: its zero
+  value must mean the old behaviour.
+- A change of stored shape needs code that reads the old shape too (or a
+  migration), plus a test that loads the old shape.
+- TestUpgradeFromReleasedDatabases (controller/daemon) loads databases
+  written by released versions; it runs in CI. If it fails, fix the code,
+  never the fixtures in controller/daemon/testdata/upgrade/.
+- When a version is released, record its fixture there (see its README.md).
