@@ -747,4 +747,5 @@ validation:last_full_moon_required,Das Datum des letzten Vollmonds ist erforderl
 validation:name_required,Ein Name ist erforderlich!
 validation:number_required,Das muss eine Zahl sein!
 validation:selection_required,Eine Auswahl ist erforderlich!
+validation:speed_percent_required,Geben Sie eine Geschwindigkeit von 1 bis 100 % ein
 validation:time_required,Eine Zeit im Format HH:mm:ss ist erforderlich!
