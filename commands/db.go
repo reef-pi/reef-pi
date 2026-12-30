@@ -24,13 +24,16 @@ type dbCmd struct {
 var _wrongArguments = errors.New("incorrect number of arguments at least action and module needs to be specified")
 
 const dbHelpText = `
-    Usage: reef-pi db [sub-command] [OPTIONS]
+    Usage: reef-pi db [OPTIONS] sub-command [bucket] [id] [OPTIONS]
 
     A command line tool to introspect and manipulate objects in reef-pi database. reef-pi
     controller must be stopped before using this tool. It is intended for diagnostic
     and troubleshooting purpose.
 
     valid sub-commands: buckets |  list | show | create | update | delete
+
+    Options may come before or after the sub-command. create and update read
+    the JSON from -input, or from standard input when it is piped.
 
     Example:
      List all buckets in the database:
@@ -64,14 +67,39 @@ func (d *dbCmd) FlagSet() *flag.FlagSet {
 	}
 	return fs
 }
+
+// NewDBCmd parses options wherever they appear: the flag package stops at the
+// first positional argument, so parsing resumes after each one.
 func NewDBCmd(args []string) (*dbCmd, error) {
 	cmd := &dbCmd{}
 	fs := cmd.FlagSet()
-	if err := fs.Parse(args); err != nil {
-		return nil, err
+	for {
+		if err := fs.Parse(args); err != nil {
+			return nil, err
+		}
+		args = fs.Args()
+		if len(args) == 0 {
+			break
+		}
+		if args[0] == "--" {
+			cmd.args = append(cmd.args, args[1:]...)
+			break
+		}
+		cmd.args = append(cmd.args, args[0])
+		args = args[1:]
 	}
-	cmd.args = fs.Args()
 	return cmd, nil
+}
+
+// dbArgs is the number of positional arguments, sub-command included, that
+// each sub-command takes.
+var dbArgs = map[string]int{
+	"buckets": 1,
+	"list":    2,
+	"show":    3,
+	"create":  2,
+	"update":  3,
+	"delete":  3,
 }
 
 func (d *dbCmd) Close() error {
@@ -88,6 +116,17 @@ func (cmd *dbCmd) Execute() error {
 			return nil
 		}
 	}
+	if len(cmd.args) < 1 {
+		return errors.New("please specify a sub command [show|list|create|update|delete|buckets]")
+	}
+	action := cmd.args[0]
+	want, ok := dbArgs[action]
+	if !ok {
+		return fmt.Errorf("unknown action:'%s'", action)
+	}
+	if len(cmd.args) > want {
+		return fmt.Errorf("unexpected arguments for %s: %s", action, strings.Join(cmd.args[want:], " "))
+	}
 	if _, err := os.Stat(cmd.sPath); os.IsNotExist(err) {
 		return fmt.Errorf("Database file does not exist. %w", err)
 	}
@@ -97,10 +136,6 @@ func (cmd *dbCmd) Execute() error {
 	}
 	cmd.repo = newDBRepository(store)
 
-	if len(cmd.args) < 1 {
-		return errors.New("please specify a sub command [show|list|create|update|delete|buckets]")
-	}
-	action := cmd.args[0]
 	switch action {
 	case "show":
 		if len(cmd.args) < 2 {
@@ -180,17 +215,35 @@ func (cmd *dbCmd) List() error {
 	return cmd.Output(data)
 }
 
+// Input reads the JSON to store, from -input or else from standard input. It
+// refuses an empty or malformed document, which would break listing the bucket.
 func (cmd *dbCmd) Input() ([]byte, error) {
+	var data []byte
 	switch cmd.input {
 	case "":
+		if fi, err := os.Stdin.Stat(); err == nil && fi.Mode()&os.ModeCharDevice != 0 {
+			return nil, errors.New("no input: pass -input <file> or pipe JSON to standard input")
+		}
 		buf := new(bytes.Buffer)
 		if _, err := io.Copy(buf, os.Stdin); err != nil {
 			return nil, fmt.Errorf("failed to read standard input. %w", err)
 		}
-		return buf.Bytes(), nil
+		data = buf.Bytes()
 	default:
-		return ioutil.ReadFile(cmd.input)
+		d, err := ioutil.ReadFile(cmd.input)
+		if err != nil {
+			return nil, err
+		}
+		data = d
 	}
+	data = bytes.TrimSpace(data)
+	if len(data) == 0 {
+		return nil, errors.New("input is empty")
+	}
+	if !json.Valid(data) {
+		return nil, errors.New("input is not valid JSON")
+	}
+	return data, nil
 }
 func (cmd *dbCmd) Create() error {
 	data, err := cmd.Input()
