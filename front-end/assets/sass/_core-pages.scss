@@ -1299,7 +1299,12 @@
 .reefpi-telemetry-section {
   gap: var(--reefpi-space-sm);
 
-  .reefpi-integration-section__header a {
+  // Its own line, so the 44px target does not stretch a sentence.
+  .reefpi-telemetry-settings-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--reefpi-tap-target-min);
     color: var(--reefpi-color-text);
     text-decoration: underline;
   }

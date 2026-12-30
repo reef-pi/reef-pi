@@ -277,10 +277,10 @@ class telemetry extends React.Component {
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
             <h2>{i18n.t('telemetry:main:prometheus-title', { defaultValue: 'Prometheus and retention' })}</h2>
-            <p>
-              <Link to='/configuration#prometheus'>{i18n.t('telemetry:main:prometheus-settings', { defaultValue: 'Prometheus settings' })}</Link>
-              {' '}{i18n.t('telemetry:main:prometheus-reload', { defaultValue: 'Save changes in Settings, then reload reef-pi from Admin to apply them.' })}
-            </p>
+            <p>{i18n.t('telemetry:main:prometheus-reload', { defaultValue: 'Save changes in Settings, then reload reef-pi from Admin to apply them.' })}</p>
+            <Link className='reefpi-telemetry-settings-link' to='/configuration#prometheus'>
+              {i18n.t('telemetry:main:prometheus-settings', { defaultValue: 'Prometheus settings' })}
+            </Link>
             <p>{i18n.t('telemetry:main:prometheus-description', { defaultValue: 'Set the number of recent and historical measurements retained for metrics.' })}</p>
           </div>
           <div className='reefpi-telemetry-limits'>
