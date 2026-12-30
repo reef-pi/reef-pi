@@ -5,6 +5,7 @@ assets/ui.js
 assets/ui.js.map
 reef-pi.db
 *.db
+!controller/daemon/testdata/upgrade/*.db
 *.deb
 dist
 vendor/

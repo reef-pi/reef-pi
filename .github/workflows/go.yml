@@ -7,6 +7,7 @@ on:
       - 'go.sum'
       - 'Makefile'
       - 'scripts/**'
+      - 'controller/daemon/testdata/upgrade/**'
       - '.github/workflows/*.yml'
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - 'go.sum'
       - 'Makefile'
       - 'scripts/**'
+      - 'controller/daemon/testdata/upgrade/**'
       - '.github/workflows/*.yml'
 
 permissions:
@@ -55,6 +57,19 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           file: coverage.txt
           format: golang
+
+  upgrade-compat:
+    name: Upgrade compatibility (released databases)
+    runs-on: ubuntu-latest
+    # Starts the current code on databases written by released versions
+    # (controller/daemon/testdata/upgrade) and reads every entity back.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.x'
+          check-latest: true
+      - run: go test -count=1 -run TestUpgradeFromReleasedDatabases ./controller/daemon
 
   race:
     name: Race / Stress Test
