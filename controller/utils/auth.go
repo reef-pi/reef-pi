@@ -79,12 +79,10 @@ func NewAuthWithHTTPS(b string, store storage.Store, https bool) (Auth, error) {
 			return nil, err
 		}
 	} else if !isBcryptHash(creds.Password) {
-		// Older databases may hold a plaintext password. Hash it once here
-		// instead of accepting plaintext comparisons at sign in.
-		log.Println("WARNING: Stored password is not hashed. Hashing it now.")
-		if err := a.credentialsManager.Update(creds); err != nil {
-			return nil, fmt.Errorf("hash stored password: %w", err)
-		}
+		// storage.Open hashes a plaintext password from reef-pi 6.0 and
+		// earlier (migration 2). Never compare against plain text: such a
+		// password simply does not sign in.
+		log.Println("WARNING: Stored password is not a bcrypt hash; sign in will fail until the password is reset")
 	}
 
 	keys, err := loadOrCreateSessionKeys(store, b)

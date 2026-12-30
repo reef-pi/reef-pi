@@ -1,13 +1,16 @@
 package storage
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"strconv"
+	"strings"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -36,6 +39,11 @@ var migrations = []Migration{
 		Version: 1,
 		Name:    "stamp schema version",
 		Up:      func(*bolt.Tx) error { return nil },
+	},
+	{
+		Version: 2,
+		Name:    "hash plaintext password",
+		Up:      hashPlaintextPassword,
 	},
 }
 
@@ -179,4 +187,37 @@ func OpenReadOnly(path string) (*store, error) {
 		return nil, err
 	}
 	return &store{db: db}, nil
+}
+
+// hashPlaintextPassword hashes the sign-in password that reef-pi 6.0 and
+// earlier stored in plain text. A password that is already a bcrypt hash is
+// left alone. The bucket, key and cost are written out here, not taken from the
+// auth code, so this migration keeps doing what it does when that code changes.
+func hashPlaintextPassword(tx *bolt.Tx) error {
+	b := tx.Bucket([]byte("reef-pi"))
+	if b == nil {
+		return nil
+	}
+	raw := b.Get([]byte("credentials"))
+	if raw == nil {
+		return nil
+	}
+	var creds map[string]any
+	if err := json.Unmarshal(raw, &creds); err != nil {
+		return fmt.Errorf("read credentials: %w", err)
+	}
+	password, ok := creds["password"].(string)
+	if !ok || password == "" || strings.HasPrefix(password, "$2") {
+		return nil
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+	creds["password"] = string(hash)
+	updated, err := json.Marshal(creds)
+	if err != nil {
+		return err
+	}
+	return b.Put([]byte("credentials"), updated)
 }
