@@ -66,7 +66,7 @@ func LatestSchema() int {
 
 // schemaVersion reads the stored version. A database with no buckets at all is
 // fresh. One with buckets but no version was written before versioning
-// existed (up to and including 7.0): version 0.
+// existed (7.0-rc1 and earlier): version 0.
 func schemaVersion(tx *bolt.Tx) (version int, fresh bool, err error) {
 	if b := tx.Bucket([]byte(MetaBucket)); b != nil {
 		if raw := b.Get([]byte(schemaVersionKey)); raw != nil {

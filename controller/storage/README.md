@@ -7,7 +7,7 @@ The database stores its schema version in the `schema` bucket, under the key
 | Database | What `Open` does |
 |---|---|
 | empty (new install) | stamps the latest version |
-| buckets but no version (written by 7.0 or earlier) | treats it as v0 and migrates it |
+| buckets but no version (written by 7.0-rc1 or earlier) | treats it as v0 and migrates it |
 | older version | copies it to `<db>.pre-v<latest>`, then runs the pending migrations |
 | current version | nothing |
 | newer version (after a rollback) | refuses to start and names the backups to restore |
@@ -16,6 +16,18 @@ All pending migrations and the new version stamp are written in one bolt
 transaction, so a failure or a power cut leaves the database unchanged. A
 database restore upload (`ValidateDatabaseFile`) is refused if it is newer than
 the running code. An older one is migrated on the next start.
+
+## Schema by release
+
+The schema version is not the reef-pi version: it only goes up when a
+migration is added. Keep this table up to date at every release, so whoever
+rolls back knows which `.pre-v*` backup an older release can read.
+
+| Release | Writes schema |
+|---|---|
+| 6.0 and earlier | v0 (no version stored) |
+| 7.0-rc1 | v0 (no version stored) |
+| 7.0 | v1 |
 
 ## Adding a migration
 
@@ -30,6 +42,7 @@ shape (a rename, a move, a change of unit or type, a bucket split).
    module's current struct. That struct will change again, and the migration
    has to keep doing exactly what it did.
 3. Handle missing buckets and fields: not every installation uses every module.
-4. Test it with JSON from before and after the migration (see
+4. Add the new version to the "Schema by release" table, for the release it will ship in.
+5. Test it with JSON from before and after the migration (see
    `TestMigrationRenamingAStoredField`). `TestUpgradeFromReleasedDatabases` in
    `controller/daemon` must still pass on every release fixture.
