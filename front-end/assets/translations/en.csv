@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,Delete {{name}} ?
 equipment:warn_delete,This action will delete equipment {{name}}
+error_boundary:body,"The rest of reef-pi keeps running. Reload the page, or open another page from the menu."
+error_boundary:details,Technical details
+error_boundary:reload,Reload page
+error_boundary:title,Oops! This page could not be shown
 fatal_error:connection_lost,Connection Lost
 fatal_error:fatal_error,Fatal Error
 fatal_error:message,Something went wrong and the UI cannot contact the server anymore. You may need to restart the webserver or do some troubleshooting.

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server'
 import ErrorBoundary from './error_boundary'
 import { mountClassComponent } from '../../test/class_component'
 
@@ -7,13 +8,19 @@ describe('ErrorBoundary', () => {
     expect(instance.render()).toBe('Child')
   })
 
-  it('renders error details after componentDidCatch', () => {
+  it('renders the page error card in the current design after componentDidCatch', () => {
     const instance = mountClassComponent(ErrorBoundary, { children: 'Child' })
-    instance.componentDidCatch(new Error('error'), { componentStack: 'stackTrace' })
-    const rendered = instance.render()
+    instance.componentDidCatch(new Error('boom'), { componentStack: 'stackTrace' })
+    const html = renderToStaticMarkup(instance.render())
 
-    expect(rendered.props.children[0].type).toBe('h2')
-    expect(rendered.props.children[1].type).toBe('details')
+    expect(html).toContain('reefpi-section-card')
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('Oops! This page could not be shown')
+    expect(html).toContain('Reload page')
+    expect(html).toContain('<details class="reefpi-page-error__details">')
+    expect(html).toContain('Error: boom')
+    expect(html).toContain('stackTrace')
+    expect(html).not.toContain('Something went wrong.')
   })
 
   it('resets state when the tab prop changes', () => {

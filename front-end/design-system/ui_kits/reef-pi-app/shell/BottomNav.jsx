@@ -193,7 +193,8 @@ export default function BottomNav ({
               ))}
             </nav>
 
-            <div className='reefpi-sidebar-foot'>
+            {/* A link in the footer (the error log) navigates inside the app: close the drawer with it. */}
+            <div className='reefpi-sidebar-foot' onClickCapture={e => { if (e.target.closest?.('a')) closeDrawer() }}>
               {footer ? footer(true) : null}
               <button
                 type='button'

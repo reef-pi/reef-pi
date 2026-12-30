@@ -84,7 +84,7 @@ function NewShellNav ({ capabilities, status, name }) {
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         onSignOut={handleSignOut}
-        footer={expanded => status(!expanded)}
+        footer={expanded => status(!expanded, navigate)}
       />
       <BottomNav
         primaryRoutes={routes.slice(0, 4)}
@@ -94,7 +94,7 @@ function NewShellNav ({ capabilities, status, name }) {
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         onSignOut={handleSignOut}
-        footer={() => status(false)}
+        footer={() => status(false, navigate)}
       />
     </>
   )
@@ -120,6 +120,12 @@ function PageHeader () {
   )
 }
 
+// Clears a caught page error when the route changes, so the menu leads out of a broken page.
+function PageErrorBoundary ({ children }) {
+  const { pathname } = useLocation()
+  return <ErrorBoundary tab={pathname}>{children}</ErrorBoundary>
+}
+
 export class RawMainPanel extends React.Component {
   constructor (props) {
     super(props)
@@ -131,9 +137,10 @@ export class RawMainPanel extends React.Component {
   }
 
   // Controller status shown in the navigation; compact in the collapsed rail.
-  renderStatus (compact) {
+  renderStatus (compact, navigate) {
     return (
       <Summary
+        onNavigate={navigate}
         fetch={this.props.fetchInfo}
         info={this.props.info}
         errors={this.props.errors}
@@ -157,11 +164,11 @@ export class RawMainPanel extends React.Component {
             {window.FEATURE_FLAGS?.alert_center ? null : <NotificationAlert />}
             <PageHeader />
             <div className='body-panel'>
-              <ErrorBoundary>
+              <PageErrorBoundary>
                 <Routes>
                   {mainPanelRouteElements}
                 </Routes>
-              </ErrorBoundary>
+              </PageErrorBoundary>
             </div>
           </main>
         </div>

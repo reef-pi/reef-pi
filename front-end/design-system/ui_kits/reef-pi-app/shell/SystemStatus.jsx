@@ -8,6 +8,8 @@ import PropTypes from 'prop-types'
  * with no errors it says exactly that, in a neutral tone.
  *
  * compact: the collapsed rail shows only the error link (count in its accessible name).
+ * onNavigate: when given, the error link opens the error log inside the app (no page reload);
+ * a modified or middle click still opens it the browser's way.
  */
 
 const DEFAULT_LABELS = {
@@ -32,16 +34,23 @@ export default function SystemStatus ({
   labels = {},
   errorsHref = '/configuration/errors',
   apiHref = '/assets/api.html',
-  docsHref = 'http://reef-pi.com'
+  docsHref = 'http://reef-pi.com',
+  onNavigate
 }) {
   const l = { ...DEFAULT_LABELS, ...labels }
   const tone = errorCount > 0 ? 'error' : 'neutral'
   const errorText = errorCount > 0 ? l.errorCount(errorCount) : l.noErrors
+  const openErrors = event => {
+    if (!onNavigate || event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    onNavigate(errorsHref)
+  }
 
   if (compact) {
     return (
       <section className='reefpi-status reefpi-status--compact' aria-label={l.title}>
-        <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} aria-label={errorText} title={errorText}>
+        <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={openErrors} aria-label={errorText} title={errorText}>
           <StatusIcon tone={tone} />
           {errorCount > 0 && <span className='reefpi-status-count' aria-hidden='true'>{errorCount > 99 ? '99+' : errorCount}</span>}
         </a>
@@ -52,7 +61,7 @@ export default function SystemStatus ({
 
   return (
     <section className='reefpi-status' aria-label={l.title}>
-      <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref}>
+      <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={openErrors}>
         <StatusIcon tone={tone} />
         <span>{errorText}</span>
       </a>
@@ -94,5 +103,6 @@ SystemStatus.propTypes = {
   labels: PropTypes.object,
   errorsHref: PropTypes.string,
   apiHref: PropTypes.string,
-  docsHref: PropTypes.string
+  docsHref: PropTypes.string,
+  onNavigate: PropTypes.func
 }
