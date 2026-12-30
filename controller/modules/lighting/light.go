@@ -51,17 +51,23 @@ func (c *Controller) List() ([]Light, error) {
 	return c.repo.List()
 }
 
-func (c *Controller) validate(l *Light) error {
+// validate checks a light before it is saved or started. previous is the
+// saved light, nil for a new one. A light that keeps its jack is not checked
+// against the others: reef-pi 6 let lights share one, and such lights must
+// still start and stay editable until they are moved.
+func (c *Controller) validate(l *Light, previous *Light) error {
 	if l.Name == "" {
 		return fmt.Errorf("Light name cannot be empty")
 	}
-	existing, err := c.List()
-	if err != nil {
-		return err
-	}
-	for _, e := range existing {
-		if e.ID != l.ID && e.Jack == l.Jack {
-			return fmt.Errorf("jack '%s' is already in use by light '%s'", l.Jack, e.Name)
+	if previous == nil || previous.Jack != l.Jack {
+		existing, err := c.List()
+		if err != nil {
+			return err
+		}
+		for _, e := range existing {
+			if e.ID != l.ID && e.Jack == l.Jack {
+				return fmt.Errorf("jack '%s' is already in use by light '%s'", l.Jack, e.Name)
+			}
 		}
 	}
 	j, err := c.jacks.Get(l.Jack)
@@ -123,6 +129,22 @@ func (c *Controller) stopLight(id string) {
 	}
 }
 
+// jackDriven reports whether an enabled light other than id uses jack, as
+// reef-pi 6 allowed. Its worker keeps setting the jack, so clearing it would
+// only blink it off until the next tick.
+func (c *Controller) jackDriven(jack, id string) bool {
+	lights, err := c.List()
+	if err != nil {
+		return false
+	}
+	for _, l := range lights {
+		if l.ID != id && l.Enable && l.Jack == jack {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Controller) clearLight(l Light) error {
 	values := make(map[int]float64)
 	for pin := range l.Channels {
@@ -134,7 +156,7 @@ func (c *Controller) clearLight(l Light) error {
 func (c *Controller) Create(l Light) error {
 	c.Lock()
 	defer c.Unlock()
-	if err := c.validate(&l); err != nil {
+	if err := c.validate(&l, nil); err != nil {
 		return err
 	}
 	var err error
@@ -153,15 +175,15 @@ func (c *Controller) Update(id string, l Light) error {
 	c.Lock()
 	defer c.Unlock()
 	l.ID = id
-	if err := c.validate(&l); err != nil {
-		return err
-	}
 	old, err := c.Get(id)
 	if err != nil {
 		return err
 	}
+	if err := c.validate(&l, &old); err != nil {
+		return err
+	}
 	c.stopLight(id)
-	if old.Enable && (!l.Enable || old.Jack != l.Jack) {
+	if old.Enable && (!l.Enable || old.Jack != l.Jack) && !c.jackDriven(old.Jack, id) {
 		if err := c.clearLight(old); err != nil {
 			c.startLight(old)
 			return err
@@ -187,7 +209,7 @@ func (c *Controller) Delete(id string) error {
 		return err
 	}
 	c.stopLight(id)
-	if old.Enable {
+	if old.Enable && !c.jackDriven(old.Jack, id) {
 		if err := c.clearLight(old); err != nil {
 			c.startLight(old)
 			return err

@@ -313,3 +313,74 @@ func TestRepeatedOnDoesNotRewriteTheDatabase(t *testing.T) {
 		t.Errorf("a real change should be saved once, found %d writes", repo.updates)
 	}
 }
+
+// reef-pi 6 let equipment share an outlet. Such equipment must stay editable,
+// and moving or deleting one must leave the outlet in the state of the
+// equipment still using it. Equipment can not be moved onto a used outlet.
+func TestEquipmentSharingAnOutletSavedByReefPi6(t *testing.T) {
+	c := newTestEquipmentController(t)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"})
+	createTestOutlet(t, c, connectors.Outlet{Name: "O2", Pin: 24, Driver: "rpi"})
+	createTestOutlet(t, c, connectors.Outlet{Name: "O3", Pin: 25, Driver: "rpi"})
+	isOn := func(outlet string) bool {
+		t.Helper()
+		pin, err := c.outlets.HalPin(outlet)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return pin.LastState()
+	}
+	// Saved without validation, as reef-pi 6 did.
+	for _, eq := range []Equipment{
+		{Name: "Return pump", Outlet: "1", On: true},
+		{Name: "Pump alias", Outlet: "1", On: true},
+	} {
+		if _, err := c.repo.Create(eq); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := c.On("1", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Update("2", Equipment{Name: "Pump (old)", Outlet: "1", On: true}); err != nil {
+		t.Error("saving equipment that shares its outlet:", err)
+	}
+	if err := c.Create(Equipment{Name: "Skimmer", Outlet: "1"}); err == nil {
+		t.Error("Create accepted an outlet other equipment uses")
+	}
+	if err := c.Create(Equipment{Name: "Heater", Outlet: "2"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Update("3", Equipment{Name: "Heater", Outlet: "1"}); err == nil {
+		t.Error("Update moved equipment onto an outlet other equipment uses")
+	}
+
+	if err := c.Update("2", Equipment{Name: "Pump (old)", Outlet: "3"}); err != nil {
+		t.Fatal(err)
+	}
+	if !isOn("1") {
+		t.Error("moving the alias switched off the outlet the return pump still uses")
+	}
+	if err := c.Update("2", Equipment{Name: "Pump (old)", Outlet: "1", On: true}); err == nil {
+		t.Error("Update moved equipment back onto an outlet other equipment uses")
+	}
+	if err := c.Delete("2"); err != nil {
+		t.Fatal(err)
+	}
+	if !isOn("1") {
+		t.Error("deleting the alias changed the return pump's outlet")
+	}
+	// Two left sharing one outlet: deleting one gives it the other's state.
+	if _, err := c.repo.Create(Equipment{Name: "Alias off", Outlet: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Delete("1"); err != nil {
+		t.Fatal(err)
+	}
+	if isOn("1") {
+		t.Error("outlet kept the deleted equipment's state instead of the remaining one's")
+	}
+	if err := c.Delete("4"); err != nil {
+		t.Fatal(err)
+	}
+}

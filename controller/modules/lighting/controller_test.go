@@ -303,3 +303,101 @@ func TestStartTwiceReplacesTheLightWorker(t *testing.T) {
 		t.Fatal("Start left the old light worker running next to the new one")
 	}
 }
+
+// reef-pi 6 let lights share a jack. Such lights must still start, switch
+// and save, and one must not clear the jack while another still drives it.
+// A light can not be moved onto a jack another light uses.
+func TestLightsSharingAJackSavedByReefPi6(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	c, err := New(Config{Interval: time.Hour}, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Stop()
+	if err := c.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.jacks.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	for _, j := range []connectors.Jack{
+		{Name: "PWM", Driver: "rpi", Pins: []int{0}},
+		{Name: "PWM2", Driver: "rpi", Pins: []int{1}},
+	} {
+		if err := c.jacks.Create(j); err != nil {
+			t.Fatal(err)
+		}
+	}
+	driver, err := con.DM().Drivers().PWMDriver("rpi")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin, err := driver.PWMChannel(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Saved without validation, as reef-pi 6 did.
+	for _, l := range []Light{
+		{Name: "Day", Jack: "1", Enable: true, Channels: map[int]*Channel{0: {Pin: 0, Name: "c", Manual: true, Value: 100, Max: 100}}},
+		{Name: "Moon", Jack: "1", Enable: true, Channels: map[int]*Channel{0: {Pin: 0, Name: "c", Manual: true, Value: 100, Max: 100}}},
+	} {
+		if _, err := c.repo.Create(l); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.Start()
+	c.Lock()
+	started := len(c.workers)
+	c.Unlock()
+	if started != 2 {
+		t.Fatalf("%d lights started at boot, want 2", started)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for !pin.LastState() && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if !pin.LastState() {
+		t.Fatal("expected the shared jack on")
+	}
+
+	if err := c.On("1", false); err != nil {
+		t.Fatal("switching off a light that shares its jack:", err)
+	}
+	if !pin.LastState() {
+		t.Error("disabling Day cleared the jack Moon still drives")
+	}
+	moon, err := c.Get("2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	moon.Name = "Moonlight"
+	if err := c.Update("2", moon); err != nil {
+		t.Error("saving a light that shares its jack:", err)
+	}
+	if err := c.Create(Light{Name: "Third", Jack: "1"}); err == nil {
+		t.Error("Create accepted a jack another light uses")
+	}
+	if err := c.Create(Light{Name: "Blue", Jack: "2"}); err != nil {
+		t.Fatal(err)
+	}
+	blue, err := c.Get("3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	blue.Jack = "1"
+	if err := c.Update("3", blue); err == nil {
+		t.Error("Update moved a light onto a jack another light uses")
+	}
+
+	// Day is disabled, so deleting Moon leaves nothing driving the jack.
+	if err := c.Delete("2"); err != nil {
+		t.Fatal(err)
+	}
+	if pin.LastState() {
+		t.Error("deleting the last enabled light left the jack on")
+	}
+}
