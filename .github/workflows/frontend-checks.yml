@@ -46,6 +46,8 @@ jobs:
         run: npm run contrast-check
       - name: bootstrap-class-check
         run: npm run bootstrap-class-check
+      - name: lint:no-bootstrap
+        run: npm run lint:no-bootstrap
       - name: standard
         run: make standard
       - name: jest

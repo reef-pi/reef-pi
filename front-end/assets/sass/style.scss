@@ -413,6 +413,13 @@ div.dropdown-menu {
   max-width: 100%;
 }
 
+// Latest reading under the health chart, one entry per series.
+.health-chart-latest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--reefpi-space-xs);
+}
+
 input[type=number].no-spinner::-webkit-inner-spin-button,
 input[type=number].no-spinner::-webkit-outer-spin-button {
   -webkit-appearance: none;

@@ -76,7 +76,7 @@ export class RawHealthChart extends React.Component {
           </LineChart>
         </ResponsiveContainer>
         {latest && (
-          <div className='d-flex flex-wrap gap-2'>
+          <div className='health-chart-latest'>
             <time dateTime={new Date(latest.ts).toISOString()}>{new Date(latest.ts).toLocaleString()}</time>
             {series.map(({ key, name, unit, dash }) => (
               <span key={key}>
