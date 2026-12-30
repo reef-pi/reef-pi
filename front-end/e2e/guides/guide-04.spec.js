@@ -52,7 +52,7 @@ test('Guide 4: Configuration & Testing', async ({ page, baseURL }, testInfo) => 
     await page.getByTestId('smoke-ato-submit').click()
     await expect(page.getByText(ATO.name, { exact: true })).toBeVisible()
     await page.getByText(ATO.name, { exact: true }).click()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
     const panel = page.locator('li.reefpi-list-item').filter({ hasText: ATO.name }).first()
     await panel.scrollIntoViewIfNeeded()
     await shot(page, testInfo, { guide: GUIDE, pageSlug: PAGE, index: 4, what: 'ato-expanded', locator: panel })

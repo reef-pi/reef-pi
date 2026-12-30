@@ -65,7 +65,7 @@ test.describe('doser and macro create, edit and delete round trips', () => {
     const doser = new DoserPage(page, navBar)
     await doser.open()
     await doser.expectStepperValidation()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
   })
 
   test('macros', async ({ page }) => {

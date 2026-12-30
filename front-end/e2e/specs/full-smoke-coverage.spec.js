@@ -13,7 +13,7 @@ async function expectSavedDashboardTypes (page, types) {
 }
 
 async function expectNoFatalError (page) {
-  await expect(page.getByText('Something went wrong')).toHaveCount(0)
+  await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
 }
 
 async function expectPageText (page, values) {

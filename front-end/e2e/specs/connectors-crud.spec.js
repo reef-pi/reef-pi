@@ -40,7 +40,7 @@ test('connectors can be created, renamed and deleted from the UI', async ({ page
 
     await connectors.remove('Smoke Outlet 2')
     await expect.poll(() => listNames(api, '/api/outlets')).not.toContain('Smoke Outlet 2')
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
   } finally {
     await api.dispose()
   }

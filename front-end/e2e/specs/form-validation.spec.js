@@ -25,7 +25,7 @@ test('submitting empty monitoring forms shows inline validation instead of crash
     await page.getByTestId(form.toggle).click()
     await page.getByTestId(form.submit).click()
     await expect(page.getByText('Name is required').first()).toBeVisible()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
   }
 })
 
