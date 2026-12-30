@@ -760,6 +760,22 @@ func TestValidation_MissingOutput(t *testing.T) {
 	}
 }
 
+// Drivers saved by reef-pi 6 hold only an address. ValidateParameters runs
+// when such a driver is edited, so it must accept a missing Output the same
+// way NewDriver does.
+func TestValidation_MissingOutputIsValid(t *testing.T) {
+	f := HttpDriverFactory()
+	for _, params := range []map[string]interface{}{
+		{"Address": "192.168.1.1"},
+		{"Address": "192.168.1.1", "Output": nil},
+		{"Address": "192.168.1.1", "Domain Or Address": "192.168.1.2"},
+	} {
+		if valid, failures := f.ValidateParameters(params); !valid {
+			t.Errorf("ValidateParameters(%v): unexpected failures %v", params, failures)
+		}
+	}
+}
+
 // mockErrorTasmotaServer creates a mock Tasmota server that returns errors
 func mockErrorTasmotaServer(t *testing.T, statusCode int) *httptest.Server {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

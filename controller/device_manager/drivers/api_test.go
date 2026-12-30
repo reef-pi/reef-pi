@@ -155,3 +155,38 @@ func TestDrivers_DeleteAllowsIDReuseAfterBucketReset(t *testing.T) {
 		t.Fatal("Expected driver create to succeed after delete and bucket reset. Error:", err)
 	}
 }
+
+// A Tasmota driver saved by reef-pi 6 holds only an address. It must load
+// and still be editable: saving it again from the UI sends the same config.
+func TestDrivers_UpdateTasmotaWithoutOutput(t *testing.T) {
+	d, s := newDrivers(t)
+	defer s.Close()
+
+	v6 := Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"address":"192.168.1.10"}`)}
+	if err := d.Create(v6); err != nil {
+		t.Fatal("Failed to create a driver without Output:", err)
+	}
+	ds, err := d.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := ""
+	for _, d1 := range ds {
+		if d1.Type == "tasmota-http" {
+			id = d1.ID
+		}
+	}
+	if id == "" {
+		t.Fatal("tasmota driver not listed")
+	}
+	if failures, err := d.ValidateParameters(v6); err != nil || len(failures) > 0 {
+		t.Error("Driver without Output failed validation:", failures, err)
+	}
+	legacy := Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"domain or address":"192.168.1.10","address":"192.168.1.11"}`)}
+	if err := d.Update(id, legacy); err != nil {
+		t.Error("Failed to update a driver without Output:", err)
+	}
+	if err := d.Update(id, Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"address":"192.168.1.10","output":""}`)}); err == nil {
+		t.Error("Update saved an empty Output")
+	}
+}

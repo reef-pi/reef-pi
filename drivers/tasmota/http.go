@@ -411,6 +411,9 @@ var once sync.Once
 const address = "Address"
 const output = "Output"
 
+// defaultOutput is the Output used when a driver has none configured.
+const defaultOutput = "1"
+
 func HttpDriverFactory() hal.DriverFactory {
 
 	once.Do(func() {
@@ -431,7 +434,7 @@ func HttpDriverFactory() hal.DriverFactory {
 					Name:    output,
 					Type:    hal.String,
 					Order:   1,
-					Default: "1",
+					Default: defaultOutput,
 				},
 			},
 		}
@@ -464,7 +467,10 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 		failures[address] = append(failures[address], failure)
 	}
 
-	if v, ok := parameters[output]; ok {
+	// A missing Output takes the same default NewDriver uses. Drivers saved
+	// before the parameter existed (reef-pi 6 and older) only hold an
+	// address, and must still validate so they can be edited and saved.
+	if v := parameters[output]; v != nil {
 		// Accept both string and integer for backward compatibility
 		outputConfig, ok := outputString(v)
 		if !ok {
@@ -475,9 +481,6 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 			failure := fmt.Sprint(output, " configuration is invalid: ", err.Error())
 			failures[output] = append(failures[output], failure)
 		}
-	} else {
-		failure := fmt.Sprint(output, " is a required parameter, but was not received.")
-		failures[output] = append(failures[output], failure)
 	}
 
 	return len(failures) == 0, failures
@@ -489,7 +492,7 @@ func (f *factory) Metadata() hal.Metadata {
 
 func (f *factory) NewDriver(parameters map[string]interface{}, hardwareResources interface{}) (hal.Driver, error) {
 	if parameters[output] == nil {
-		parameters[output] = "1"
+		parameters[output] = defaultOutput
 	}
 
 	// Convert output to string for consistent processing
