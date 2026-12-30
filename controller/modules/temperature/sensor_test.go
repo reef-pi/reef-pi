@@ -189,7 +189,7 @@ func TestProbeFileRetries(t *testing.T) {
 
 func TestProbeRequiresDeviceID(t *testing.T) {
 	c := &Controller{}
-	for _, id := range []string{"", ".", "..", "28-device/child", "devices/10-device"} {
+	for _, id := range []string{"", ".", "..", "28-", "28-..", "28-device/child", "28-device\\child", "devices/10-device", "28-dev ice"} {
 		if _, err := c.Read(&TC{Sensor: id}); err == nil || os.IsNotExist(err) {
 			t.Errorf("expected invalid ID %q to be rejected before opening a file, got %v", id, err)
 		}

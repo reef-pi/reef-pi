@@ -108,7 +108,7 @@ func (c *Controller) Setup() error {
 func (c *Controller) Capture() (string, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	imgDir, pathErr := filepath.Abs(c.config.ImageDirectory)
+	imgDir, pathErr := c.imageDir()
 	if pathErr != nil {
 		return "", pathErr
 	}
@@ -126,7 +126,7 @@ func (c *Controller) Capture() (string, error) {
 }
 
 func (c *Controller) uploadImage(imgName string) {
-	imgDir, pathErr := filepath.Abs(c.config.ImageDirectory)
+	imgDir, pathErr := c.imageDir()
 	if pathErr != nil {
 		log.Println("ERROR: Failed to compute absolute image path. Error:", pathErr)
 		return

@@ -15,8 +15,19 @@ type ImageItem struct {
 	Name string `json:"name"`
 }
 
-func (c *Controller) Process(name string) error {
+// imageDir is the configured image directory as a clean absolute path. The
+// owner chooses it in the camera settings; a relative one is taken from the
+// working directory, as before.
+func (c *Controller) imageDir() (string, error) {
 	d, err := filepath.Abs(c.config.ImageDirectory)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Clean("/" + d), nil
+}
+
+func (c *Controller) Process(name string) error {
+	d, err := c.imageDir()
 	if err != nil {
 		return err
 	}
@@ -31,11 +42,7 @@ func (c *Controller) Process(name string) error {
 		return err
 	}
 	m := thumbnail(img, 50)
-	dir, err := filepath.Abs(c.config.ImageDirectory)
-	if err != nil {
-		return err
-	}
-	thumbnailPath := filepath.Join(dir, "thumbnail-"+name)
+	thumbnailPath := filepath.Join(d, "thumbnail-"+name)
 	out, err := os.Create(thumbnailPath)
 	if err != nil {
 		return err
