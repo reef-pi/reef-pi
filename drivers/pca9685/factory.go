@@ -13,6 +13,10 @@ import (
 const addressParam = "Address"
 const freqParam = "Frequency"
 
+// minFrequency is the lowest PWM frequency the prescale register can hold:
+// below 24 Hz its value no longer fits in 8 bits.
+const minFrequency = 24
+
 type pcaFactory struct {
 	meta       hal.Metadata
 	parameters []hal.ConfigParameter
@@ -88,9 +92,8 @@ func (f *pcaFactory) ValidateParameters(parameters map[string]interface{}) (bool
 			failure := fmt.Sprint(freqParam, " is not a number. ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
-		// Below 24 Hz the prescale value no longer fits in its 8-bit register.
-		if val < 24 || val > 1500 {
-			failure := fmt.Sprint(freqParam, " is out of range (24 - 1500). ", v, " was received.")
+		if val < minFrequency || val > 1500 {
+			failure := fmt.Sprint(freqParam, " is out of range (", minFrequency, " - 1500). ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
 	} else {
@@ -101,7 +104,27 @@ func (f *pcaFactory) ValidateParameters(parameters map[string]interface{}) (bool
 	return len(failures) == 0, failures
 }
 
+// raiseLegacyFrequency raises a frequency between 1 and 23 Hz to
+// minFrequency. reef-pi 6 accepted such values and wrote a prescale that
+// overflowed its register, so the chip ran at some other frequency. Drivers
+// saved then must still load at boot; editing one still asks for a valid
+// frequency, because ValidateParameters rejects it.
+func raiseLegacyFrequency(parameters map[string]interface{}) map[string]interface{} {
+	v, ok := hal.ConvertToInt(parameters[freqParam])
+	if !ok || v <= 0 || v >= minFrequency {
+		return parameters
+	}
+	log.Printf("WARNING: pca9685 driver pwm frequency %d Hz is below the %d Hz minimum. Using %d Hz", v, minFrequency, minFrequency)
+	raised := make(map[string]interface{}, len(parameters))
+	for k, val := range parameters {
+		raised[k] = val
+	}
+	raised[freqParam] = minFrequency
+	return raised
+}
+
 func (f *pcaFactory) NewDriver(parameters map[string]interface{}, hardwareResources interface{}) (hal.Driver, error) {
+	parameters = raiseLegacyFrequency(parameters)
 	if valid, failures := f.ValidateParameters(parameters); !valid {
 		return nil, errors.New(hal.ToErrorString(failures))
 	}
