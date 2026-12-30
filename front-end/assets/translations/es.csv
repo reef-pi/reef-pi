@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,
 equipment:warn_delete,
+error_boundary:body,El resto de reef-pi sigue funcionando. Recarga la página o abre otra página desde el menú.
+error_boundary:details,Detalles técnicos
+error_boundary:reload,Recargar página
+error_boundary:title,¡Vaya! No se puede mostrar esta página
 fatal_error:connection_lost,Conexion Perdida
 fatal_error:fatal_error,Error Fatal
 fatal_error:message,Algo salió mal y la interfaz de usuario ya no puede contactar con el servidor. Es posible que deba reiniciar el servidor web o solucionar algunos problemas.

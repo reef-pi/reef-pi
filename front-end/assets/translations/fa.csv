@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,
 equipment:warn_delete,
+error_boundary:body,بقیه reef-pi همچنان کار می‌کند. صفحه را دوباره بارگذاری کنید یا صفحهٔ دیگری را از منو باز کنید.
+error_boundary:details,جزئیات فنی
+error_boundary:reload,بارگذاری دوبارهٔ صفحه
+error_boundary:title,اوه! این صفحه نمایش داده نشد
 fatal_error:connection_lost,
 fatal_error:fatal_error,
 fatal_error:message,

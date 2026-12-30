@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,{{name}} löschen?
 equipment:warn_delete,Wollen Sie das Gerät {{name}} wirklich löschen?
+error_boundary:body,reef-pi läuft weiter. Laden Sie die Seite neu oder öffnen Sie eine andere Seite im Menü.
+error_boundary:details,Technische Details
+error_boundary:reload,Seite neu laden
+error_boundary:title,Hoppla! Diese Seite kann nicht angezeigt werden
 fatal_error:connection_lost,Verbindung verloren
 fatal_error:fatal_error,Fataler Fehler
 fatal_error:message,Es ist ein Fehler aufgetreten. Der Server ist nicht erreichbar. Möglicherweise muss der Web-Server neu gestartet oder ein anderer Fehler gesucht werden.
