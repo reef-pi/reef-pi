@@ -12,6 +12,7 @@ import (
 	"github.com/reef-pi/reef-pi/controller/device_manager/drivers"
 	equipmentModule "github.com/reef-pi/reef-pi/controller/modules/equipment"
 	lightingModule "github.com/reef-pi/reef-pi/controller/modules/lighting"
+	temperatureModule "github.com/reef-pi/reef-pi/controller/modules/temperature"
 )
 
 func TestOutletReportsEquipmentUsingIt(t *testing.T) {
@@ -142,5 +143,56 @@ func TestJackReportsLightUsingIt(t *testing.T) {
 	}
 	if c, ok := del.(gen.DeleteJack409JSONResponse); !ok || !strings.Contains(c.Message, "Jack J1 is used by Refugium") {
 		t.Fatalf("delete jack in use: %T %v", del, del)
+	}
+}
+
+// A temperature controller can read an analog input instead of a 1-Wire
+// sensor. That input is in use too, and must not be deleted.
+func TestAnalogInputReportsTemperatureControllerUsingIt(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	if err := con.DM().Drivers().Create(drivers.Driver{Name: "pH Board", Type: "ph-board", Config: []byte(`{"address":64}`)}); err != nil {
+		t.Fatal(err)
+	}
+	ais := con.DM().AnalogInputs()
+	if err := ais.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := ais.Create(connectors.AnalogInput{Name: "A1", Pin: 0, Driver: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	tcs, err := temperatureModule.New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tcs.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := tcs.Create(&temperatureModule.TC{Name: "Tank", AnalogInput: "1", Period: time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	s := NewReefPiServer(ServerConfig{Temperature: tcs, AnalogInputs: ais})
+	ctx := context.Background()
+
+	listed, err := s.ListAnalogInputs(ctx, gen.ListAnalogInputsRequestObject{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, ok := listed.(gen.ListAnalogInputs200JSONResponse)
+	if !ok || len(list) != 1 || list[0].UsedBy == nil || len(*list[0].UsedBy) != 1 || (*list[0].UsedBy)[0] != "Tank" {
+		t.Fatalf("list analog inputs: %T %+v", listed, listed)
+	}
+	del, err := s.DeleteAnalogInput(ctx, gen.DeleteAnalogInputRequestObject{Id: "1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c, ok := del.(gen.DeleteAnalogInput409JSONResponse); !ok || !strings.Contains(c.Message, "Analog input A1 is used by Tank") {
+		t.Fatalf("delete analog input in use: %T %v", del, del)
+	}
+	if _, err := ais.Get("1"); err != nil {
+		t.Fatal("analog input in use was deleted:", err)
 	}
 }

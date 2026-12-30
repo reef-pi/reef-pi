@@ -13,8 +13,8 @@ type connectorUser interface {
 }
 
 // connectorUsers names the entities that use a connector: equipment on an
-// outlet, ATO controllers on an inlet, lights and dosers on a jack, pH probes on
-// an analog input. Only the modules that are loaded are asked.
+// outlet, ATO controllers on an inlet, lights and dosers on a jack, pH probes and
+// temperature controllers on an analog input. Only the modules that are loaded are asked.
 func (s *ReefPiServer) connectorUsers(bucket, id string) ([]string, error) {
 	var users []connectorUser
 	switch bucket {
@@ -36,6 +36,9 @@ func (s *ReefPiServer) connectorUsers(bucket, id string) ([]string, error) {
 	case storage.AnalogInputBucket:
 		if s.ph != nil {
 			users = append(users, s.ph)
+		}
+		if s.temperature != nil {
+			users = append(users, s.temperature)
 		}
 	default:
 		return nil, fmt.Errorf("unknown connector type: %s", bucket)

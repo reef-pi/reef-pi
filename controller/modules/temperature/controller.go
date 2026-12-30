@@ -156,8 +156,21 @@ func (c *Controller) On(id string, on bool) error {
 	return c.Update(id, tc)
 }
 
+// InUse names the temperature controllers that read the analog input id.
 func (c *Controller) InUse(depType, id string) ([]string, error) {
 	var deps []string
+	if depType != storage.AnalogInputBucket {
+		return deps, nil
+	}
+	tcs, err := c.List()
+	if err != nil {
+		return deps, err
+	}
+	for _, tc := range tcs {
+		if tc.AnalogInput == id {
+			deps = append(deps, tc.Name)
+		}
+	}
 	return deps, nil
 }
 
