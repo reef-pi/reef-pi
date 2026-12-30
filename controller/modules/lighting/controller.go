@@ -37,7 +37,7 @@ type Controller struct {
 }
 
 func New(conf Config, c controller.Controller) (*Controller, error) {
-	return &Controller{
+	l := &Controller{
 		Mutex:    sync.Mutex{},
 		c:        c,
 		repo:     newRepository(c.Store()),
@@ -45,7 +45,32 @@ func New(conf Config, c controller.Controller) (*Controller, error) {
 		config:   conf,
 		workers:  make(map[string]lightWorker),
 		statsMgr: c.Telemetry().NewStatsManager(UsageBucket),
-	}, nil
+	}
+	c.DM().OnDriverReload(l.driverReloaded)
+	return l, nil
+}
+
+// driverReloaded restarts the running lights on jacks of a rebuilt driver, so
+// they set their channels at once instead of at the next tick: the new driver
+// starts with every output off.
+func (c *Controller) driverReloaded(driverID string) {
+	c.Lock()
+	defer c.Unlock()
+	lights, err := c.List()
+	if err != nil {
+		log.Println("ERROR: light subsystem: cannot restore lights after driver", driverID, "was reloaded:", err)
+		return
+	}
+	for _, l := range lights {
+		if _, running := c.workers[l.ID]; !running {
+			continue
+		}
+		j, err := c.jacks.Get(l.Jack)
+		if err != nil || j.Driver != driverID {
+			continue
+		}
+		c.startLight(l)
+	}
 }
 
 func (c *Controller) Start() {

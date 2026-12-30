@@ -197,3 +197,80 @@ func TestUpdateStartsDriverThatFailedToLoad(t *testing.T) {
 		t.Errorf("driver got %d requests, want 1", got)
 	}
 }
+
+func TestUpdateKeepsDriverWhenOnlyNameChanges(t *testing.T) {
+	d, store := newDrivers(t)
+	defer store.Close()
+	server, _ := tasmotaServer(t)
+	reloads := 0
+	d.OnReload = func(string) { reloads++ }
+
+	id := createDriver(t, d, Driver{Name: "plug", Type: "tasmota-http", Config: tasmotaConfig(server)})
+	running := &closeFaultDriver{Driver: d.drivers[id]}
+	d.drivers[id] = running
+
+	// The stored driver holds its parameters as JSON numbers; the UI sends
+	// only the config. Both must count as the same parameters.
+	if err := d.Update(id, Driver{Name: "return pump", Type: "tasmota-http", Config: tasmotaConfig(server)}); err != nil {
+		t.Fatal(err)
+	}
+	if running.calls != 0 {
+		t.Errorf("driver was closed %d times for a name change, want 0", running.calls)
+	}
+	if d.drivers[id] != running {
+		t.Error("driver was rebuilt for a name change")
+	}
+	if reloads != 0 {
+		t.Errorf("OnReload ran %d times for a name change, want 0", reloads)
+	}
+	if got, _ := d.store.get(id); got.Name != "return pump" {
+		t.Errorf("saved name = %q, want %q", got.Name, "return pump")
+	}
+}
+
+func TestUpdateKeepsNumericParametersAsSame(t *testing.T) {
+	a := Driver{Parameters: map[string]interface{}{"Address": float64(64), "Frequency": float64(1000)}}
+	b := Driver{Config: []byte(`{"address":64,"frequency":1000}`)}
+	if !sameParameters(a, b) {
+		t.Error("stored and parsed parameters with the same values differ")
+	}
+	c := Driver{Config: []byte(`{"address":64,"frequency":1500}`)}
+	if sameParameters(a, c) {
+		t.Error("a new frequency counted as the same parameters")
+	}
+}
+
+func TestUpdateRunsOnReloadAfterRebuild(t *testing.T) {
+	d, store := newDrivers(t)
+	defer store.Close()
+	oldServer, _ := tasmotaServer(t)
+	newServer, _ := tasmotaServer(t)
+	var reloaded []string
+	d.OnReload = func(id string) {
+		// The new driver must already be in place when OnReload runs.
+		if _, err := d.DigitalOutputDriver(id); err != nil {
+			t.Error("OnReload ran before the new driver was registered:", err)
+		}
+		reloaded = append(reloaded, id)
+	}
+
+	id := createDriver(t, d, Driver{Name: "plug", Type: "tasmota-http", Config: tasmotaConfig(oldServer)})
+	if err := d.Update(id, Driver{Name: "plug", Type: "tasmota-http", Config: tasmotaConfig(newServer)}); err != nil {
+		t.Fatal(err)
+	}
+	if len(reloaded) != 1 || reloaded[0] != id {
+		t.Errorf("OnReload calls = %v, want [%s]", reloaded, id)
+	}
+
+	// A failed rebuild keeps the old driver: nothing to apply again.
+	f := &failingFactory{DriverFactory: driversMap["tasmota-http"]}
+	withFactory(t, "test-failing", f)
+	failing := createDriver(t, d, Driver{Name: "dev", Type: "test-failing", Config: []byte(`{}`)})
+	reloaded = nil
+	if err := d.Update(failing, Driver{Name: "dev", Type: "test-failing", Config: []byte(`{"fail":true}`)}); err == nil {
+		t.Fatal("expected the rebuild error")
+	}
+	if len(reloaded) != 0 {
+		t.Errorf("OnReload ran after a failed rebuild: %v", reloaded)
+	}
+}
