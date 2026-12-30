@@ -31,7 +31,7 @@ class ErrorBoundary extends React.Component {
     })
   }
 
-  reload () {
+  handleReload () {
     window.location.reload()
   }
 
@@ -47,7 +47,7 @@ class ErrorBoundary extends React.Component {
               {i18n.t('error_boundary:body', { defaultValue: 'The rest of reef-pi keeps running. Reload the page, or open another page from the menu.' })}
             </p>
             <div className='reefpi-page-error__actions'>
-              <Button variant='primary' onClick={this.reload}>
+              <Button variant='primary' onClick={this.handleReload}>
                 {i18n.t('error_boundary:reload', { defaultValue: 'Reload page' })}
               </Button>
             </div>

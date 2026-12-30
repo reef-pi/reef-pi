@@ -40,7 +40,7 @@ export default function SystemStatus ({
   const l = { ...DEFAULT_LABELS, ...labels }
   const tone = errorCount > 0 ? 'error' : 'neutral'
   const errorText = errorCount > 0 ? l.errorCount(errorCount) : l.noErrors
-  const openErrors = event => {
+  const handleErrorsClick = event => {
     if (!onNavigate || event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -50,7 +50,7 @@ export default function SystemStatus ({
   if (compact) {
     return (
       <section className='reefpi-status reefpi-status--compact' aria-label={l.title}>
-        <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={openErrors} aria-label={errorText} title={errorText}>
+        <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={handleErrorsClick} aria-label={errorText} title={errorText}>
           <StatusIcon tone={tone} />
           {errorCount > 0 && <span className='reefpi-status-count' aria-hidden='true'>{errorCount > 99 ? '99+' : errorCount}</span>}
         </a>
@@ -61,7 +61,7 @@ export default function SystemStatus ({
 
   return (
     <section className='reefpi-status' aria-label={l.title}>
-      <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={openErrors}>
+      <a className={`reefpi-status-errors reefpi-status-errors--${tone}`} href={errorsHref} onClick={handleErrorsClick}>
         <StatusIcon tone={tone} />
         <span>{errorText}</span>
       </a>
