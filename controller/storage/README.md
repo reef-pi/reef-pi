@@ -8,12 +8,14 @@ The database stores its schema version in the `schema` bucket, under the key
 |---|---|
 | empty (new install) | stamps the latest version |
 | buckets but no version (written by 7.0-rc1 or earlier) | treats it as v0 and migrates it |
-| older version | copies it to `<db>.pre-v<latest>`, then runs the pending migrations |
+| older version | runs the pending migrations |
 | current version | nothing |
-| newer version (after a rollback) | refuses to start and names the backups to restore |
+| newer version (after a rollback) | refuses to start |
 
 All pending migrations and the new version stamp are written in one bolt
-transaction, so a failure or a power cut leaves the database unchanged. A
+transaction, so a failure or a power cut leaves the database unchanged. No
+copy of the database is kept: to roll back to a release with an older schema,
+restore a backup downloaded from that release before upgrading. A
 database restore upload (`ValidateDatabaseFile`) is refused if it is newer than
 the running code. An older one is migrated on the next start.
 
@@ -21,7 +23,7 @@ the running code. An older one is migrated on the next start.
 
 The schema version is not the reef-pi version: it only goes up when a
 migration is added. Keep this table up to date at every release, so whoever
-rolls back knows which `.pre-v*` backup an older release can read.
+rolls back knows which releases can read their database.
 
 | Release | Writes schema |
 |---|---|

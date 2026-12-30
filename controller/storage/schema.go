@@ -4,10 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"os"
-	"path/filepath"
 	"strconv"
-	"strings"
 
 	bolt "go.etcd.io/bbolt"
 )
@@ -95,19 +92,13 @@ func stampSchema(tx *bolt.Tx, version int) error {
 	return b.Put([]byte(schemaVersionKey), []byte(strconv.Itoa(version)))
 }
 
-func tooNew(path string, found int) error {
-	hint := "upgrade reef-pi"
-	if path != "" {
-		if backups, _ := filepath.Glob(path + ".pre-v*"); len(backups) > 0 {
-			hint += ", or restore one of these backups: " + strings.Join(backups, ", ")
-		}
-	}
-	return fmt.Errorf("%w: found v%d, this reef-pi supports up to v%d; %s", ErrSchemaTooNew, found, LatestSchema(), hint)
+func tooNew(found int) error {
+	return fmt.Errorf("%w: found v%d, this reef-pi supports up to v%d; upgrade reef-pi", ErrSchemaTooNew, found, LatestSchema())
 }
 
-// Open opens the database at path and brings it to LatestSchema. Before it
-// changes an existing database it writes a copy to <path>.pre-v<latest>. It
-// refuses a database written by a newer reef-pi.
+// Open opens the database at path and brings it to LatestSchema. All pending
+// migrations and the version stamp run in one transaction, so a failure leaves
+// the database as it was. It refuses a database written by a newer reef-pi.
 func Open(path string) (*store, error) {
 	s, err := NewStore(path)
 	if err != nil {
@@ -134,16 +125,12 @@ func (s *store) migrate(ms []Migration) error {
 	case current == latest:
 		return nil
 	case current > latest:
-		return tooNew(s.Path(), current)
+		return tooNew(current)
 	case fresh:
 		return s.db.Update(func(tx *bolt.Tx) error { return stampSchema(tx, latest) })
 	}
 
-	backup, err := s.backupFile(fmt.Sprintf("%s.pre-v%d", s.Path(), latest))
-	if err != nil {
-		return fmt.Errorf("back up database before migrating: %w", err)
-	}
-	log.Printf("Database schema v%d is older than v%d. Backed up to %s", current, latest, backup)
+	log.Printf("Database schema v%d is older than v%d. Migrating", current, latest)
 	if err := s.db.Update(func(tx *bolt.Tx) error {
 		for _, m := range ms[current:] {
 			log.Printf("Running database migration %d: %s", m.Version, m.Name)
@@ -153,37 +140,8 @@ func (s *store) migrate(ms []Migration) error {
 		}
 		return stampSchema(tx, latest)
 	}); err != nil {
-		return fmt.Errorf("migrate database from v%d to v%d (left unchanged, backup at %s): %w", current, latest, backup, err)
+		return fmt.Errorf("migrate database from v%d to v%d (left unchanged): %w", current, latest, err)
 	}
 	log.Printf("Database migrated to schema v%d", latest)
 	return nil
-}
-
-// backupFile writes a consistent copy of the database to dst, through a
-// temporary file so a crash cannot leave a partial backup under that name.
-func (s *store) backupFile(dst string) (string, error) {
-	tmp := dst + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
-	if err != nil {
-		return "", err
-	}
-	if _, err := s.Backup(f); err != nil {
-		f.Close()
-		os.Remove(tmp)
-		return "", err
-	}
-	if err := f.Sync(); err != nil {
-		f.Close()
-		os.Remove(tmp)
-		return "", err
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(tmp)
-		return "", err
-	}
-	if err := os.Rename(tmp, dst); err != nil {
-		os.Remove(tmp)
-		return "", err
-	}
-	return dst, nil
 }

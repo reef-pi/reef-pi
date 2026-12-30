@@ -111,7 +111,7 @@ func TestMigrationsAreContiguous(t *testing.T) {
 	}
 }
 
-func TestOpenStampsFreshDatabaseWithoutBackup(t *testing.T) {
+func TestOpenStampsFreshDatabase(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "reef-pi.db")
 	if err := openAndClose(t, path); err != nil {
 		t.Fatal(err)
@@ -119,12 +119,9 @@ func TestOpenStampsFreshDatabaseWithoutBackup(t *testing.T) {
 	if v, ok := storedVersion(t, path); !ok || v != LatestSchema() {
 		t.Fatalf("expected fresh database at v%d, got v%d (stored: %v)", LatestSchema(), v, ok)
 	}
-	if backups, _ := filepath.Glob(path + ".pre-v*"); len(backups) != 0 {
-		t.Fatalf("expected no backup for a fresh database, got %v", backups)
-	}
 }
 
-func TestOpenMigratesLegacyDatabaseAfterBackup(t *testing.T) {
+func TestOpenMigratesLegacyDatabase(t *testing.T) {
 	ran := 0
 	withMigrations(t, []Migration{
 		{Version: 1, Name: "one", Up: func(*bolt.Tx) error { ran++; return nil }},
@@ -141,21 +138,8 @@ func TestOpenMigratesLegacyDatabaseAfterBackup(t *testing.T) {
 	if v, _ := storedVersion(t, path); v != 2 {
 		t.Fatalf("expected v2, got v%d", v)
 	}
-	// The backup is the database as it was: unversioned, with its data.
-	if _, ok := storedVersion(t, path+".pre-v2"); ok {
-		t.Fatal("expected the backup to be taken before the version stamp")
-	}
-	backup, err := NewStore(path + ".pre-v2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw, err := backup.RawGet(EquipmentBucket, "1")
-	backup.Close()
-	if err != nil || !strings.Contains(string(raw), `"name":"Heater"`) {
-		t.Fatalf("expected the backup to hold the equipment, got %s (%v)", raw, err)
-	}
-	if _, err := os.Stat(path + ".pre-v2.tmp"); !os.IsNotExist(err) {
-		t.Fatal("expected no temporary backup file to be left")
+	if files, _ := filepath.Glob(path + ".*"); len(files) != 0 {
+		t.Fatalf("expected no file besides the database, got %v", files)
 	}
 
 	if err := openAndClose(t, path); err != nil {
@@ -220,9 +204,6 @@ func TestOpenLeavesDatabaseUnchangedWhenMigrationFails(t *testing.T) {
 func TestOpenRefusesNewerSchema(t *testing.T) {
 	path := legacyDB(t)
 	stamp(t, path, LatestSchema()+1)
-	if err := os.WriteFile(path+".pre-v"+strconv.Itoa(LatestSchema()+1), []byte("backup"), 0600); err != nil {
-		t.Fatal(err)
-	}
 	before, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -231,9 +212,6 @@ func TestOpenRefusesNewerSchema(t *testing.T) {
 	err = openAndClose(t, path)
 	if !errors.Is(err, ErrSchemaTooNew) {
 		t.Fatalf("expected ErrSchemaTooNew, got %v", err)
-	}
-	if !strings.Contains(err.Error(), path+".pre-v") {
-		t.Fatalf("expected the error to name the backup to restore, got %v", err)
 	}
 	after, err := os.ReadFile(path)
 	if err != nil {

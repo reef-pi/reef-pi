@@ -66,7 +66,7 @@ func ValidateDatabaseFile(path string) error {
 			return err
 		}
 		if version > LatestSchema() {
-			return tooNew("", version)
+			return tooNew(version)
 		}
 		return nil
 	})
