@@ -102,7 +102,7 @@ export default class CalibrationWizard extends React.Component {
           <div className='ph-calibration-reading' aria-live='polite'>
             <span className='ph-calibration-reading__label'>{i18next.t('ph:current_reading')}</span>
             {hasReading(reading)
-              ? <span className='ph-calibration-reading__value'>{reading.toFixed(2)} <span className='ph-calibration-reading__unit'>pH</span></span>
+              ? <span className='ph-calibration-reading__value'>{reading.toFixed(2)} <span className='ph-calibration-reading__unit'>{probeUnit(this.props.probe)}</span></span>
               : <span className='ph-calibration-reading__waiting'>{i18next.t('ph:waiting_reading', { defaultValue: 'Waiting for a reading from the probe…' })}</span>}
           </div>
 
@@ -130,6 +130,13 @@ export default class CalibrationWizard extends React.Component {
       </Dialog>
     )
   }
+}
+
+// A probe can measure more than pH (ORP in mV, salinity, ...): show the unit set in its chart
+// settings, and pH only when none is set.
+export function probeUnit (probe) {
+  const unit = probe && probe.chart && typeof probe.chart.unit === 'string' ? probe.chart.unit.trim() : ''
+  return unit || 'pH'
 }
 
 function CheckIcon () {
