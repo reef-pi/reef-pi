@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import PropTypes from 'prop-types'
 import LightChannel from './channel'
 import { showError, showUpdateSuccessful } from 'utils/alert'
@@ -54,6 +55,7 @@ const EditLight = ({
 
   return (
     <form onSubmit={handleFormSubmit} id={'form-light-' + values.config.id} className='reefpi-lighting-form'>
+      <FocusFirstError />
       {!readOnly && (
         <section className='reefpi-section-card reefpi-lighting-fixture' aria-label={i18next.t('lighting:fixture_settings', { defaultValue: 'Light settings' })}>
           <div className='reefpi-controller-section__header'>

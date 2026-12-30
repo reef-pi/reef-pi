@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import PropTypes from 'prop-types'
 import { ErrorFor, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
@@ -55,6 +56,7 @@ const EditMacro = ({
 
   return (
     <form className='reefpi-controller-form' onSubmit={handleSubmit}>
+      <FocusFirstError />
       <div style={formGridStyle}>
         <FormField label={i18n.t('name')} error={ShowError('name', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='name' /> : undefined}>
           <Input

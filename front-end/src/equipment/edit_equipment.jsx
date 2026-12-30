@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import PropTypes from 'prop-types'
 import { ErrorMessage, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
@@ -66,6 +67,7 @@ const EditEquipment = ({
 
   return (
     <form onSubmit={handleSubmit}>
+      <FocusFirstError />
       <div style={formGridStyle}>
         <Field label={i18next.t('name')} error={fieldError('name', touched, errors)}>
           <Input

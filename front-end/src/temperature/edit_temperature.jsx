@@ -1,4 +1,5 @@
 import React from 'react'
+import FocusFirstError from '../ui_components/focus_first_error'
 import PropTypes from 'prop-types'
 import ColorPicker from '../ui_components/color_picker'
 import { NameFor, ErrorMessage, ShowError } from '../utils/validation_helper'
@@ -114,6 +115,7 @@ const EditTemperature = ({
 
   return (
     <form className='reefpi-controller-form' onSubmit={handleSubmit}>
+      <FocusFirstError />
       <div className='reefpi-controller-form__sections'>
         <section className='reefpi-section-card' aria-label={i18next.t('temperature:sensor_sampling', { defaultValue: 'Sensor & sampling' })}>
           <div className='reefpi-controller-section__header'>

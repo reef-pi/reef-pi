@@ -1,6 +1,7 @@
 import React from 'react'
 import Light from './light_form'
 import { showError } from 'utils/alert'
+import { revealAndFocus } from '../ui_components/focus_first_error'
 import { confirm } from 'utils/confirm'
 import { updateLight, fetchLights, fetchLightUsage, createLight, deleteLight } from 'redux/actions/lights'
 import EmptyState, { LightingIcon } from '../../design-system/ui_kits/reef-pi-app/shell/EmptyState'
@@ -107,12 +108,15 @@ class main extends React.Component {
   }
 
   handleAddLight () {
-    if (this.state.selectedJack === undefined) {
-      showError(i18n.t('validation:selection_required'))
-      return
-    }
+    // Check in screen order and take focus to the field that needs attention (#3544).
     if (this.state.lightName === '') {
       showError(i18n.t('validation:name_required'))
+      revealAndFocus(document.getElementById('lightName'))
+      return
+    }
+    if (this.state.selectedJack === undefined) {
+      showError(i18n.t('validation:selection_required'))
+      revealAndFocus(document.querySelector('[data-testid="smoke-light-jack"] button'))
       return
     }
     const jack = this.props.jacks[this.state.selectedJack]
