@@ -278,3 +278,85 @@ func TestValidateDatabaseFileChecksSchema(t *testing.T) {
 		t.Fatalf("expected a newer database to be rejected, got %v", err)
 	}
 }
+
+func TestNegativeSchemaVersionIsRefused(t *testing.T) {
+	path := legacyDB(t)
+	stamp(t, path, -1)
+	if err := openAndClose(t, path); err == nil || !strings.Contains(err.Error(), "invalid schema version") {
+		t.Fatalf("expected Open to refuse a negative version, got %v", err)
+	}
+	if err := ValidateDatabaseFile(path); err == nil || !strings.Contains(err.Error(), "invalid schema version") {
+		t.Fatalf("expected a restore upload with a negative version to be refused, got %v", err)
+	}
+}
+
+func TestValidateDatabaseFileDryRunsMigrations(t *testing.T) {
+	ran := 0
+	withMigrations(t, []Migration{
+		{Version: 1, Name: "changes data", Up: func(tx *bolt.Tx) error {
+			ran++
+			return tx.Bucket([]byte(EquipmentBucket)).Put([]byte("1"), []byte(`{"changed":true}`))
+		}},
+	})
+	path := legacyDB(t)
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateDatabaseFile(path); err != nil {
+		t.Fatalf("expected a migratable database to be accepted: %v", err)
+	}
+	if ran != 1 {
+		t.Fatalf("expected the pending migration to be tried once, ran %d", ran)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(before, after) {
+		t.Fatal("expected the dry run to leave the upload unchanged")
+	}
+	if _, ok := storedVersion(t, path); ok {
+		t.Fatal("expected no version stamp after a dry run")
+	}
+
+	withMigrations(t, []Migration{
+		{Version: 1, Name: "fails", Up: func(*bolt.Tx) error { return errors.New("bad record") }},
+	})
+	if err := ValidateDatabaseFile(path); err == nil || !strings.Contains(err.Error(), "bad record") {
+		t.Fatalf("expected a database whose migration fails to be refused, got %v", err)
+	}
+}
+
+func TestOpenReadOnlyLeavesAnySchema(t *testing.T) {
+	for name, version := range map[string]int{"unversioned": -2, "older": 0, "newer": LatestSchema() + 1} {
+		t.Run(name, func(t *testing.T) {
+			path := legacyDB(t)
+			if version >= 0 {
+				stamp(t, path, version)
+			}
+			before, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s, err := OpenReadOnly(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw, err := s.RawGet(EquipmentBucket, "1")
+			if err != nil || !strings.Contains(string(raw), "Heater") {
+				t.Fatalf("expected to read the equipment, got %s (%v)", raw, err)
+			}
+			if err := s.Close(); err != nil {
+				t.Fatal(err)
+			}
+			after, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(before, after) {
+				t.Fatal("expected a read-only open to leave the database unchanged")
+			}
+		})
+	}
+}

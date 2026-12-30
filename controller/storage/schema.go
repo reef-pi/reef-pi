@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"strconv"
+	"time"
 
 	bolt "go.etcd.io/bbolt"
 )
@@ -71,6 +72,9 @@ func schemaVersion(tx *bolt.Tx) (version int, fresh bool, err error) {
 			if err != nil {
 				return 0, false, fmt.Errorf("invalid schema version %q: %w", raw, err)
 			}
+			if v < 0 {
+				return 0, false, fmt.Errorf("invalid schema version %d", v)
+			}
 			return v, false, nil
 		}
 	}
@@ -131,17 +135,48 @@ func (s *store) migrate(ms []Migration) error {
 	}
 
 	log.Printf("Database schema v%d is older than v%d. Migrating", current, latest)
-	if err := s.db.Update(func(tx *bolt.Tx) error {
-		for _, m := range ms[current:] {
-			log.Printf("Running database migration %d: %s", m.Version, m.Name)
-			if err := m.Up(tx); err != nil {
-				return fmt.Errorf("migration %d (%s): %w", m.Version, m.Name, err)
-			}
-		}
-		return stampSchema(tx, latest)
-	}); err != nil {
+	if err := s.db.Update(func(tx *bolt.Tx) error { return runMigrations(tx, ms, current, log.Printf) }); err != nil {
 		return fmt.Errorf("migrate database from v%d to v%d (left unchanged): %w", current, latest, err)
 	}
 	log.Printf("Database migrated to schema v%d", latest)
 	return nil
+}
+
+// runMigrations runs ms[current:] and stamps the last version, all in tx.
+func runMigrations(tx *bolt.Tx, ms []Migration, current int, logf func(string, ...any)) error {
+	for _, m := range ms[current:] {
+		logf("Running database migration %d: %s", m.Version, m.Name)
+		if err := m.Up(tx); err != nil {
+			return fmt.Errorf("migration %d (%s): %w", m.Version, m.Name, err)
+		}
+	}
+	return stampSchema(tx, len(ms))
+}
+
+// errDryRun rolls back the transaction of a migration dry run.
+var errDryRun = errors.New("dry run")
+
+// OpenReadOnly opens the database for reading only: it neither migrates nor
+// stamps it, and it opens databases of any schema, so that a database written
+// by another reef-pi can still be inspected. It logs a warning when the schema
+// is not the one this reef-pi writes.
+func OpenReadOnly(path string) (*store, error) {
+	db, err := bolt.Open(path, 0600, &bolt.Options{ReadOnly: true, Timeout: 3 * time.Second})
+	if err != nil {
+		return nil, err
+	}
+	if err := db.View(func(tx *bolt.Tx) error {
+		version, _, err := schemaVersion(tx)
+		switch {
+		case err != nil:
+			log.Printf("WARNING: %v", err)
+		case version != LatestSchema():
+			log.Printf("WARNING: database schema is v%d, this reef-pi writes v%d", version, LatestSchema())
+		}
+		return nil
+	}); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return &store{db: db}, nil
 }

@@ -2,10 +2,13 @@
 
 The database stores its schema version in the `schema` bucket, under the key
 `version`. `storage.Open` brings every database to `LatestSchema()` before
-anything reads it. The daemon, `reef-pi db` and `reset-password` all open the
-database through it, so a database without a version stamp is always one
-written before versioning existed. (`NewStore` skips the check: it is only for
-tests that build such databases.)
+anything reads it. The daemon, `reset-password` and the writing actions of
+`reef-pi db` (`create`, `update`, `delete`) all open the database through it, so
+a database without a version stamp is always one written before versioning
+existed. The reading actions (`buckets`, `list`, `show`) use `OpenReadOnly`,
+which opens a database of any schema without changing it and warns when the
+schema differs. (`NewStore` skips the check: it is only for tests that build
+such databases.)
 
 | Database | What `Open` does |
 |---|---|
@@ -20,7 +23,10 @@ transaction, so a failure or a power cut leaves the database unchanged. No
 copy of the database is kept: to roll back to a release with an older schema,
 restore a backup downloaded from that release before upgrading. A
 database restore upload (`ValidateDatabaseFile`) is refused if it is newer than
-the running code. An older one is migrated on the next start.
+the running code, or if its stored version is not a valid one. For an older
+one, the pending migrations are run and rolled back before the upload is
+accepted, so one that would fail at the next start is refused instead. It is
+migrated for real on the next start.
 
 ## Schema by release
 

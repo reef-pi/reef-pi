@@ -2,6 +2,7 @@ package storage
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -54,14 +55,15 @@ func (s *store) Backup(w io.Writer) (int64, error) {
 
 // ValidateDatabaseFile reports whether path is a readable bbolt database that
 // contains the reef-pi bucket, with a schema this reef-pi can read. An older
-// schema is fine: it is migrated when reef-pi next starts.
+// schema is fine: its pending migrations are run and rolled back here, so one
+// that would fail at the next start is refused now. The file is left unchanged.
 func ValidateDatabaseFile(path string) error {
-	db, err := bolt.Open(path, 0600, &bolt.Options{ReadOnly: true, Timeout: time.Second})
+	db, err := bolt.Open(path, 0600, &bolt.Options{Timeout: time.Second})
 	if err != nil {
 		return fmt.Errorf("not a reef-pi database: %w", err)
 	}
 	defer db.Close()
-	return db.View(func(tx *bolt.Tx) error {
+	err = db.Update(func(tx *bolt.Tx) error {
 		if tx.Bucket([]byte(ReefPiBucket)) == nil {
 			return fmt.Errorf("not a reef-pi database: bucket %q is missing", ReefPiBucket)
 		}
@@ -72,8 +74,17 @@ func ValidateDatabaseFile(path string) error {
 		if version > LatestSchema() {
 			return tooNew(version)
 		}
-		return nil
+		if version < LatestSchema() {
+			if err := runMigrations(tx, migrations, version, func(string, ...any) {}); err != nil {
+				return fmt.Errorf("database cannot be migrated from v%d to v%d: %w", version, LatestSchema(), err)
+			}
+		}
+		return errDryRun
 	})
+	if errors.Is(err, errDryRun) {
+		return nil
+	}
+	return err
 }
 
 func (s *store) bucket(tx *bolt.Tx, name string) (*bolt.Bucket, error) {

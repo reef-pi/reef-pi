@@ -1021,9 +1021,15 @@ func TestDBCmdStampsNewDatabase(t *testing.T) {
 	if err := os.WriteFile(dbPath, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := &dbCmd{sPath: dbPath, args: []string{"buckets"}, output: filepath.Join(t.TempDir(), "out")}
-	if err := cmd.Execute(); err != nil {
+	inFile := filepath.Join(t.TempDir(), "input.json")
+	if err := os.WriteFile(inFile, []byte(`{"name":"test"}`), 0600); err != nil {
 		t.Fatal(err)
+	}
+	// The new database has no atos bucket, so the create itself fails, but
+	// opening it for writing has already stamped it.
+	cmd := &dbCmd{sPath: dbPath, args: []string{"create", "atos"}, input: inFile}
+	if err := cmd.Execute(); err == nil || errors.Is(err, storage.ErrSchemaTooNew) {
+		t.Fatalf("expected the create to fail on the missing bucket, got %v", err)
 	}
 	if err := cmd.Close(); err != nil {
 		t.Fatal(err)
@@ -1085,5 +1091,55 @@ func TestResetPasswordMigratesUnversionedDatabase(t *testing.T) {
 
 	if got := storedSchema(t, dbPath); got != strconv.Itoa(storage.LatestSchema()) {
 		t.Fatalf("expected reset-password to leave the database at schema v%d, got %q", storage.LatestSchema(), got)
+	}
+}
+
+func stampForTest(t *testing.T, dbPath, version string) {
+	t.Helper()
+	s, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket(storage.MetaBucket); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RawUpdate(storage.MetaBucket, "version", []byte(version)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDBCmdReadsWithoutChangingTheDatabase(t *testing.T) {
+	for name, version := range map[string]string{
+		"unversioned": "",
+		"newer":       strconv.Itoa(storage.LatestSchema() + 1),
+	} {
+		t.Run(name, func(t *testing.T) {
+			dbPath, cleanup := setupTestDB(t)
+			defer cleanup()
+			if version != "" {
+				stampForTest(t, dbPath, version)
+			}
+			before, err := os.ReadFile(dbPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, args := range [][]string{{"buckets"}, {"list", "atos"}} {
+				cmd := &dbCmd{sPath: dbPath, args: args, output: filepath.Join(t.TempDir(), "out")}
+				if err := cmd.Execute(); err != nil {
+					t.Fatalf("%v: %v", args, err)
+				}
+				if err := cmd.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			after, err := os.ReadFile(dbPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(before) != string(after) {
+				t.Fatal("expected reading to leave the database unchanged")
+			}
+		})
 	}
 }
