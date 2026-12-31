@@ -1,5 +1,5 @@
 import ReadingsChart, { RawReadingsChart } from './readings_chart'
-import { Area, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, ReferenceArea, Tooltip, XAxis, YAxis } from 'recharts'
 import 'isomorphic-fetch'
 
 const config = {
@@ -73,9 +73,41 @@ describe('Temperature ReadingsChart', () => {
       dataKey: 'value',
       stroke: '#ff0000',
       isAnimationActive: false,
-      fillOpacity: 1,
-      fill: 'url(#gradient)'
+      fill: 'none'
     })
+  })
+
+  const bandsOf = probe => {
+    const current = [{ time: 'Oct-01-00:01, 2023', value: 79 }]
+    const view = new RawReadingsChart({ config: probe, usage: { current } }).render()
+    return view.props.children[1].props.children.props.children[0]
+  }
+
+  it('draws no fill and no bands when the probe has no ranges', () => {
+    expect(bandsOf({ ...config, control: false })).toEqual([])
+  })
+
+  it('shows state with the threshold bands, not with the configured colour', () => {
+    const bands = bandsOf({ ...config, control: true, min: 76, max: 80, notify: { enable: true, min: 74, max: 82 } })
+    expect(bands.every(band => band.type === ReferenceArea)).toBe(true)
+    expect(bands.map(band => [band.props.y1, band.props.y2, band.props.fill])).toEqual([
+      [74, 76, 'var(--reefpi-color-band-warn)'],
+      [76, 80, 'var(--reefpi-color-band-safe)'],
+      [80, 82, 'var(--reefpi-color-band-warn)']
+    ])
+    expect(bands.every(band => band.props.ifOverflow === 'hidden')).toBe(true)
+    expect(bands.some(band => band.props.fill === config.chart.color)).toBe(false)
+  })
+
+  it('uses the alert range alone when the probe does not control', () => {
+    const bands = bandsOf({ ...config, control: false, notify: { enable: true, min: 74, max: 82 } })
+    expect(bands.map(band => [band.props.y1, band.props.y2, band.props.fill])).toEqual([
+      [74, 82, 'var(--reefpi-color-band-safe)']
+    ])
+  })
+
+  it('ignores a disabled alert range and an empty control range', () => {
+    expect(bandsOf({ ...config, control: true, min: 0, max: 0, notify: { enable: false, min: 74, max: 82 } })).toEqual([])
   })
 
   it('shows the last recorded day across midnight with a dated stale label', () => {
