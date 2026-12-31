@@ -524,18 +524,24 @@
   line-height: 1.5;
 }
 
-.reefpi-controller-form__actions {
-  position: sticky;
-  bottom: calc(var(--reefpi-mobile-nav-height, 0px) + var(--reefpi-space-sm));
-  z-index: 10;
+// The foot of every create and edit form (FormActions): Cancel and Save at
+// the right end of a row under a divider. It scrolls with the form, so it
+// never covers a field's message (#3542).
+.reefpi-form-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--reefpi-space-sm);
-  padding: var(--reefpi-space-sm);
-  border: 1px solid var(--reefpi-color-border);
-  border-radius: var(--reefpi-radius-md);
-  background: var(--reefpi-color-surface-elevated);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+}
+
+.reefpi-form-footer__start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reefpi-space-xs);
+  margin-right: auto;
 }
 
 .reefpi-controller-summary__sections {
@@ -965,10 +971,6 @@
   }
 
   .reefpi-save-bar {
-    justify-content: space-between;
-  }
-
-  .reefpi-controller-form__actions {
     justify-content: space-between;
   }
 

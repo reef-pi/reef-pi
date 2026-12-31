@@ -66,7 +66,7 @@ export class RawEquipmentMain extends React.Component {
   render () {
     const sorted = sortEquipment(this.props.equipment, this.state.sortMode)
     const newEquipmentForm = this.state.addEquipment
-      ? <EquipmentForm outlets={this.props.outlets} actionLabel={i18next.t('add')} onSubmit={this.handleAddEquipment} />
+      ? <EquipmentForm outlets={this.props.outlets} onSubmit={this.handleAddEquipment} />
       : null
 
     if (sorted.length === 0 && !this.state.addEquipment) {

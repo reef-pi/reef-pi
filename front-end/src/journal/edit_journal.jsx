@@ -5,8 +5,8 @@ import { ErrorFor, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import { Field } from 'formik'
 import i18next from 'i18next'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
+import FormActions from '../ui_components/form_actions'
 
 const formGridStyle = {
   display: 'grid',
@@ -66,26 +66,7 @@ const EditJournal = ({
       </div>
 
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          {onCancel && (
-            <Button
-              type='button'
-              variant='secondary'
-              onClick={onCancel}
-              data-testid='journal-cancel-btn'
-            >
-              {i18next.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit'
-            variant={dirty ? 'primary' : 'secondary'}
-            disabled={readOnly}
-            data-testid='journal-save-btn'
-          >
-            {i18next.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='journal-cancel-btn' submitTestId='journal-save-btn' disabled={readOnly} />
       )}
     </form>
   )

@@ -4,7 +4,8 @@ import PropTypes from 'prop-types'
 import { ErrorMessage, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import i18next from 'i18next'
-import { FaTrashAlt, FaSave } from 'react-icons/fa'
+import { FaTrashAlt } from 'react-icons/fa'
+import FormActions from '../ui_components/form_actions'
 import { SortByName } from 'utils/sort_by_name'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
@@ -24,10 +25,9 @@ const checkboxStyle = {
   width: '1.25rem'
 }
 
-const actionStyle = {
-  alignItems: 'center',
-  display: 'inline-flex',
-  gap: 'var(--reefpi-space-xs)'
+// The actions take a whole row of the field grid.
+const actionsCellStyle = {
+  gridColumn: '1 / -1'
 }
 
 const fieldError = (name, touched, errors) => ShowError(name, touched, errors) ? ErrorMessage(errors, name) : undefined
@@ -36,7 +36,6 @@ const EditEquipment = ({
   values,
   errors,
   touched,
-  actionLabel,
   handleBlur,
   outlets,
   submitForm,
@@ -122,11 +121,10 @@ const EditEquipment = ({
             onBlur={handleBlur}
           />
         </Field>
-        <div style={actionStyle}>
-          <Button type='submit' variant={dirty ? 'primary' : 'secondary'} id='add_equipment' data-testid='smoke-equipment-submit' icon={<FaSave />} style={{ textTransform: 'capitalize' }}>
-            {actionLabel}
-          </Button>
-          {deleteAction()}
+        <div style={actionsCellStyle}>
+          <FormActions submitId='add_equipment' submitTestId='smoke-equipment-submit'>
+            {deleteAction()}
+          </FormActions>
         </div>
       </div>
     </form>
@@ -134,7 +132,6 @@ const EditEquipment = ({
 }
 
 EditEquipment.propTypes = {
-  actionLabel: PropTypes.string.isRequired,
   values: PropTypes.object.isRequired,
   errors: PropTypes.object,
   touched: PropTypes.object,

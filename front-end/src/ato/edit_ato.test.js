@@ -4,6 +4,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import EditAto from './edit_ato'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
+import FormActions from '../ui_components/form_actions'
+
+const findByType = (node, type) => {
+  if (!node || typeof node !== 'object') return null
+  if (node.type === type) return node
+  for (const child of React.Children.toArray(node.props?.children)) {
+    const found = findByType(child, type)
+    if (found) return found
+  }
+  return null
+}
 
 const findFieldByName = (node, name) => {
   if (!node || typeof node !== 'object') {
@@ -90,11 +101,10 @@ describe('<EditAto />', () => {
   it('offers a cancel action outside read-only mode', () => {
     const onCancel = jest.fn()
     const element = renderComponent({ onCancel })
-    const cancel = findFieldByName(element, 'cancel')
+    const actions = findByType(element, FormActions)
 
-    expect(cancel).not.toBeNull()
-    cancel.props.onClick()
-    expect(onCancel).toHaveBeenCalled()
+    expect(actions.props.onCancel).toBe(onCancel)
+    expect(actions.props.submitTestId).toBe('smoke-ato-submit')
   })
 
   it('submits when valid', () => {

@@ -9,7 +9,7 @@ import BooleanSelect from '../ui_components/boolean_select'
 import Cron from '../ui_components/cron'
 import Target from './target'
 import i18n from 'utils/i18n'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
+import FormActions from '../ui_components/form_actions'
 
 const formGridStyle = {
   display: 'grid',
@@ -176,26 +176,7 @@ const EditTimer = ({
       </div>
 
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          {onCancel && (
-            <Button
-              type='button'
-              name='cancel'
-              data-testid='timer-cancel'
-              variant='secondary'
-              onClick={onCancel}
-            >
-              {i18n.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit' variant={dirty ? 'primary' : 'secondary'}
-            data-testid='smoke-timer-submit'
-            disabled={readOnly}
-          >
-            {i18n.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='timer-cancel' submitTestId='smoke-timer-submit' disabled={readOnly} />
       )}
 
     </form>
