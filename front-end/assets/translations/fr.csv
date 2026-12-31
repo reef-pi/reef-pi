@@ -150,10 +150,11 @@ configuration:about:controller_status,État du contrôleur
 configuration:about:copyright,Droits d'auteur
 configuration:about:current_time,Heure actuelle
 configuration:about:github,GitHub
+configuration:about:hardware,Matériel
 configuration:about:ip_address,Adresse IP
+configuration:about:ip_unknown,Introuvable. Vérifiez l'interface réseau dans Paramètres.
 configuration:about:modifications,
 configuration:about:product,Produit
-configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Statut
 configuration:about:uptime,Durée de fonctionnement
 configuration:about:version,Version

@@ -150,10 +150,11 @@ configuration:about:controller_status,Status do controlador
 configuration:about:copyright,Direitos autorais
 configuration:about:current_time,Hora Atual
 configuration:about:github,GitHub
+configuration:about:hardware,Hardware
 configuration:about:ip_address,Endereço IP
+configuration:about:ip_unknown,Não encontrado. Verifique a interface de rede em Configurações.
 configuration:about:modifications,Modificações
 configuration:about:product,Produto
-configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,Estado
 configuration:about:uptime,Uptime
 configuration:about:version,Versão

@@ -581,6 +581,10 @@
   overflow-wrap: anywhere;
 }
 
+.reefpi-about-unknown {
+  color: var(--reefpi-color-text-muted);
+}
+
 .reefpi-about-link {
   align-items: center;
   color: var(--reefpi-color-brand-dark);
