@@ -44,7 +44,7 @@ const DoserSchema = Yup.object().shape({
     .typeError(i18n.t('validation:number_required'))
     .when('type', {
       is: type => type !== 'stepper',
-      then: schema => schema.min(1, i18n.t('validation:integer_min_required')).max(100, i18n.t('validation:integer_max_required'))
+      then: schema => schema.integer(i18n.t('validation:speed_percent_required')).min(1, i18n.t('validation:speed_percent_required')).max(100, i18n.t('validation:speed_percent_required'))
     }),
   month: Yup.string()
     .when('continuous', { is: false, then: schema => schema.required(i18n.t('validation:cron_required')) }),

@@ -756,4 +756,5 @@ validation:last_full_moon_required,A Última lua cheia é obrigatória
 validation:name_required,nome é obrigatório
 validation:number_required,numero é obrigatória
 validation:selection_required,Selecção é obrigatória
+validation:speed_percent_required,Introduza uma velocidade de 1 a 100 %
 validation:time_required,Tempo é obrigatória
