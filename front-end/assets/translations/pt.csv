@@ -406,6 +406,8 @@ equipment:command_failed,Falha no comando
 equipment:command_pending,Comando pendente
 equipment:command_state_unknown,Estado do comando desconhecido
 equipment:commanded_off,Desligado por comando
+equipment:device_reports_off,O dispositivo indica desligado
+equipment:device_reports_on,O dispositivo indica ligado
 equipment:commanded_on,Ligado por comando
 equipment:no_equipment,Ainda não há equipamento
 equipment:no_equipment_body,"Adicione a sua primeira bomba, aquecedor ou skimmer."

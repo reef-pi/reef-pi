@@ -1,11 +1,11 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { FaEllipsisV } from 'react-icons/fa'
 import i18next from 'utils/i18n'
 import ToggleSwitch from '../../design-system/ui_kits/reef-pi-app/primitives/ToggleSwitch'
 import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
 import { useEquipmentToggle } from '../../design-system/ui_kits/reef-pi-app/hooks/useEquipmentToggle'
-import { controlEquipment } from './utils'
+import { controlEquipment, fetchEquipmentState, REPORTED_STATE_POLL_INTERVAL_MS } from './utils'
 
 const outletStyle = {
   color: 'var(--reefpi-color-text-muted)',
@@ -19,6 +19,48 @@ function commandStateLabel (state, on) {
   if (on === true) return i18next.t('equipment:commanded_on', { defaultValue: 'Commanded on' })
   if (on === false) return i18next.t('equipment:commanded_off', { defaultValue: 'Commanded off' })
   return i18next.t('equipment:command_state_unknown', { defaultValue: 'Command state unknown' })
+}
+
+// The state the equipment's device last reported, read again whenever the
+// wanted state changes and every minute, as reef-pi reads devices.
+function useReportedState (id, on) {
+  const [reported, setReported] = useState(null)
+  useEffect(() => {
+    let live = true
+    const load = () => fetchEquipmentState(id)
+      .then(state => { if (live) setReported(state ? state.reported : null) })
+      .catch(() => { if (live) setReported(null) })
+    load()
+    const timer = window.setInterval(load, REPORTED_STATE_POLL_INTERVAL_MS)
+    return () => {
+      live = false
+      window.clearInterval(timer)
+    }
+  }, [id, on])
+  return reported
+}
+
+// Only a device's own answer can disagree: a driver that cannot ask its device
+// reports what reef-pi wrote, and unknown says nothing.
+export function deviceDisagreement (reported, on) {
+  if (!reported || reported.source !== 'device') return null
+  if (reported.state !== 'on' && reported.state !== 'off') return null
+  if ((reported.state === 'on') === (on === true)) return null
+  return reported.state
+}
+
+function ReportedState ({ equipment }) {
+  const reported = useReportedState(equipment.id, equipment.on)
+  const state = deviceDisagreement(reported, equipment.on)
+  if (!state) return null
+  const label = state === 'on'
+    ? i18next.t('equipment:device_reports_on', { defaultValue: 'Device reports on' })
+    : i18next.t('equipment:device_reports_off', { defaultValue: 'Device reports off' })
+  return (
+    <span className='reefpi-equipment-reported' role='status' title={label} data-testid={`equipment-reported-${equipment.id}`}>
+      {label}
+    </span>
+  )
 }
 
 function PendingToggle ({ equipment, onStateChange }) {
@@ -38,6 +80,7 @@ function PendingToggle ({ equipment, onStateChange }) {
       <span className='reefpi-equipment-state' role='status' aria-live='polite'>
         {commandStateLabel(state, equipment.on)}
       </span>
+      {state === 'idle' || state === 'ok' ? <ReportedState equipment={equipment} /> : null}
       <ToggleSwitch
         label={equipment.name}
         state={state === 'idle' || state === 'ok'

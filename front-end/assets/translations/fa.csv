@@ -406,6 +406,8 @@ equipment:command_failed,دستور ناموفق بود
 equipment:command_pending,دستور در انتظار
 equipment:command_state_unknown,وضعیت دستور نامشخص
 equipment:commanded_off,خاموش شد
+equipment:device_reports_off,دستگاه خاموش گزارش می‌دهد
+equipment:device_reports_on,دستگاه روشن گزارش می‌دهد
 equipment:commanded_on,روشن شد
 equipment:no_equipment,هنوز تجهیزاتی وجود ندارد
 equipment:no_equipment_body,اولین پمپ، آبگرم‌کن یا اسکیمر خود را اضافه کنید.

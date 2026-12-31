@@ -406,6 +406,8 @@ equipment:command_failed,Échec de la commande
 equipment:command_pending,Commande en attente
 equipment:command_state_unknown,État de la commande inconnu
 equipment:commanded_off,Arrêt commandé
+equipment:device_reports_off,L'appareil indique éteint
+equipment:device_reports_on,L'appareil indique allumé
 equipment:commanded_on,Démarrage commandé
 equipment:no_equipment,Aucun équipement
 equipment:no_equipment_body,"Ajoutez votre première pompe, chauffeur ou skimmer."

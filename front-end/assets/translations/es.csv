@@ -406,6 +406,8 @@ equipment:command_failed,Comando fallido
 equipment:command_pending,Comando pendiente
 equipment:command_state_unknown,Estado del comando desconocido
 equipment:commanded_off,Apagado por comando
+equipment:device_reports_off,El dispositivo informa apagado
+equipment:device_reports_on,El dispositivo informa encendido
 equipment:commanded_on,Encendido por comando
 equipment:no_equipment,Aún no hay equipo
 equipment:no_equipment_body,"Añade tu primera bomba, calentador o skimmer."

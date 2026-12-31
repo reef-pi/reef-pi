@@ -406,6 +406,8 @@ equipment:command_failed,कमांड विफल
 equipment:command_pending,कमांड लंबित
 equipment:command_state_unknown,कमांड स्थिति अज्ञात
 equipment:commanded_off,बंद करने का आदेश दिया गया
+equipment:device_reports_off,डिवाइस बंद बताता है
+equipment:device_reports_on,डिवाइस चालू बताता है
 equipment:commanded_on,चालू करने का आदेश दिया गया
 equipment:no_equipment,अभी तक कोई उपकरण नहीं
 equipment:no_equipment_body,"अपना पहला पंप, हीटर या स्किमर जोड़ें।"

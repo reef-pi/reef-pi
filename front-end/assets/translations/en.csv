@@ -406,6 +406,8 @@ equipment:command_failed,Command failed
 equipment:command_pending,Command pending
 equipment:command_state_unknown,Command state unknown
 equipment:commanded_off,Commanded off
+equipment:device_reports_off,Device reports off
+equipment:device_reports_on,Device reports on
 equipment:commanded_on,Commanded on
 equipment:no_equipment,No equipment yet
 equipment:no_equipment_body,"Add your first pump, heater, or skimmer."

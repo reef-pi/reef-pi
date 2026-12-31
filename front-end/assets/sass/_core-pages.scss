@@ -399,6 +399,17 @@
   white-space: nowrap;
 }
 
+// The device reports another state than reef-pi wants: switched outside reef-pi.
+.reefpi-equipment-reported {
+  background: var(--reefpi-color-warn-bg);
+  border-radius: var(--reefpi-radius-sm);
+  color: var(--reefpi-color-warn);
+  font-size: var(--reefpi-font-size-label);
+  font-weight: 600;
+  padding: 0 var(--reefpi-space-xs);
+  white-space: nowrap;
+}
+
 .reefpi-setup-panel {
   display: grid;
   gap: var(--reefpi-space-md);

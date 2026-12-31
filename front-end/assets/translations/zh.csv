@@ -406,6 +406,8 @@ equipment:command_failed,命令失败
 equipment:command_pending,命令待处理
 equipment:command_state_unknown,命令状态未知
 equipment:commanded_off,已命令关闭
+equipment:device_reports_off,设备报告关闭
+equipment:device_reports_on,设备报告开启
 equipment:commanded_on,已命令开启
 equipment:no_equipment,暂无设备
 equipment:no_equipment_body,添加您的第一台泵、加热器或蛋白质分离器。
