@@ -629,3 +629,129 @@ func TestPCA9685FrequencyKeepsThePrescale(t *testing.T) {
 		}
 	}
 }
+
+func TestMigrationFixesTelemetryHistoryLimits(t *testing.T) {
+	for _, tc := range []struct{ name, before, after string }{
+		{
+			// As reef-pi 1.x saved it, before the limits existed.
+			name:   "limits missing",
+			before: `{"adafruitio":{"enable":false,"token":"","user":"","prefix":""},"notify":true,"throttle":10}`,
+			after:  `{"adafruitio":{"enable":false,"token":"","user":"","prefix":""},"notify":true,"throttle":10,"current_limit":1440,"historical_limit":720}`,
+		},
+		{
+			// Saved through the API with an empty or negative limit.
+			name:   "limits below 1",
+			before: `{"notify":false,"current_limit":0,"historical_limit":-5}`,
+			after:  `{"notify":false,"current_limit":1440,"historical_limit":720}`,
+		},
+		{
+			name:   "limits null",
+			before: `{"current_limit":null,"historical_limit":null}`,
+			after:  `{"current_limit":1440,"historical_limit":720}`,
+		},
+		{
+			name:   "one limit missing",
+			before: `{"current_limit":60}`,
+			after:  `{"current_limit":60,"historical_limit":720}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := legacyDB(t)
+			s, err := NewStore(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.RawUpdate(ReefPiBucket, "telemetry", []byte(tc.before)); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.RawUpdate(ReefPiBucket, "settings", []byte(`{"name":"reef-pi"}`)); err != nil {
+				t.Fatal(err)
+			}
+			s.Close()
+
+			s, err = Open(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			raw, err := s.RawGet(ReefPiBucket, "telemetry")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got, want map[string]any
+			if err := json.Unmarshal(raw, &got); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(tc.after), &want); err != nil {
+				t.Fatal(err)
+			}
+			if g, w := mustJSON(t, got), mustJSON(t, want); g != w {
+				t.Errorf("expected %s, got %s", w, g)
+			}
+			if raw, err := s.RawGet(ReefPiBucket, "settings"); err != nil || string(raw) != `{"name":"reef-pi"}` {
+				t.Errorf("expected the settings left alone, got %s (%v)", raw, err)
+			}
+		})
+	}
+}
+
+func TestMigrationLeavesTelemetryItCannotFix(t *testing.T) {
+	for name, stored := range map[string]string{
+		"custom limits": `{"notify":true,"current_limit":60,"historical_limit":48}`,
+		"text limits":   `{"current_limit":"60","historical_limit":"48"}`,
+		"not an object": `null`,
+		"broken":        `{"current_limit":`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := legacyDB(t)
+			s, err := NewStore(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.RawUpdate(ReefPiBucket, "telemetry", []byte(stored)); err != nil {
+				t.Fatal(err)
+			}
+			s.Close()
+
+			s, err = Open(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if raw, err := s.RawGet(ReefPiBucket, "telemetry"); err != nil || string(raw) != stored {
+				t.Errorf("expected it left as %s, got %s (%v)", stored, raw, err)
+			}
+		})
+	}
+}
+
+func TestTelemetryHistoryLimitsMigrationWithoutTelemetry(t *testing.T) {
+	path := legacyDB(t)
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if raw, _ := s.RawGet(ReefPiBucket, "telemetry"); raw != nil {
+		t.Errorf("expected no telemetry config created, got %s", raw)
+	}
+
+	empty := filepath.Join(t.TempDir(), "other.db")
+	s2, err := NewStore(empty)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s2.Close()
+	if err := s2.db.Update(fixTelemetryHistoryLimits); err != nil {
+		t.Errorf("expected a database without the reef-pi bucket to migrate, got %v", err)
+	}
+}
+
+func mustJSON(t *testing.T, v any) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
