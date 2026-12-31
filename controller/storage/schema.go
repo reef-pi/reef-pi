@@ -190,10 +190,12 @@ func OpenReadOnly(path string) (*store, error) {
 }
 
 // hashPlaintextPassword hashes the sign-in password that reef-pi 6.0 and
-// earlier stored in plain text, an empty one included (6.0 accepted it, and it
-// kept signing in). A password that is already a bcrypt hash is left alone.
-// Credentials it cannot read are left as they are: reef-pi replaces them with
-// the default credentials when it starts, as it always has. The bucket, key and cost are written out here, not taken from the
+// earlier stored in plain text. It reads the credentials as reef-pi always
+// has: a missing or null password, or null credentials, mean an empty one,
+// which 6.0 accepted and which kept signing in, so it is hashed too. A password
+// that is already a bcrypt hash is left alone. Credentials it cannot read are
+// left as they are: reef-pi replaces them with the default credentials when it
+// starts, as it always has. The bucket, key and cost are written out here, not taken from the
 // auth code, so this migration keeps doing what it does when that code changes.
 func hashPlaintextPassword(tx *bolt.Tx) error {
 	b := tx.Bucket([]byte("reef-pi"))
@@ -209,8 +211,18 @@ func hashPlaintextPassword(tx *bolt.Tx) error {
 		log.Printf("WARNING: stored credentials are not readable, left unchanged: %v", err)
 		return nil
 	}
-	password, ok := creds["password"].(string)
-	if !ok || strings.HasPrefix(password, "$2") {
+	if creds == nil {
+		creds = map[string]any{}
+	}
+	var password string
+	if v := creds["password"]; v != nil {
+		s, ok := v.(string)
+		if !ok {
+			return nil
+		}
+		password = s
+	}
+	if strings.HasPrefix(password, "$2") {
 		return nil
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), 14)

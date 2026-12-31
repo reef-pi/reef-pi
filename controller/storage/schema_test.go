@@ -403,6 +403,23 @@ func TestMigrationHashesPlaintextPassword(t *testing.T) {
 				}
 			},
 		},
+		"null credentials": {
+			stored: `null`,
+			check:  hashOfEmptyPassword,
+		},
+		"no password field": {
+			stored: `{"user":"reef-pi"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hashOfEmptyPassword(t, after)
+				if after["user"] != "reef-pi" {
+					t.Fatalf("expected the user name kept, got %v", after["user"])
+				}
+			},
+		},
+		"null password": {
+			stored: `{"user":"reef-pi","password":null}`,
+			check:  hashOfEmptyPassword,
+		},
 		"no credentials": {},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -466,5 +483,15 @@ func TestMigrationLeavesUnreadableCredentials(t *testing.T) {
 				t.Fatalf("expected the credentials left as %s, got %s (%v)", stored, raw, err)
 			}
 		})
+	}
+}
+
+// hashOfEmptyPassword checks that the credentials hold a bcrypt hash of the
+// empty password, which is what reef-pi 6.0 compared them with.
+func hashOfEmptyPassword(t *testing.T, after map[string]any) {
+	t.Helper()
+	hash, _ := after["password"].(string)
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte("")) != nil {
+		t.Fatalf("expected a bcrypt hash of the empty password, got %q", hash)
 	}
 }
