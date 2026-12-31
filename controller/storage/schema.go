@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"strconv"
-	"strings"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
@@ -222,10 +221,18 @@ func hashPlaintextPassword(tx *bolt.Tx) error {
 		}
 		password = s
 	}
-	if strings.HasPrefix(password, "$2") {
+	// A plaintext password may start with "$2" too: only a string bcrypt can
+	// parse is a hash.
+	if _, err := bcrypt.Cost([]byte(password)); err == nil {
 		return nil
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+	// bcrypt only compares the first 72 bytes and refuses to hash more, so a
+	// longer 6.0 password keeps signing in when only those are hashed.
+	key := []byte(password)
+	if len(key) > 72 {
+		key = key[:72]
+	}
+	hash, err := bcrypt.GenerateFromPassword(key, 14)
 	if err != nil {
 		return fmt.Errorf("hash password: %w", err)
 	}

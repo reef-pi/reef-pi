@@ -403,6 +403,24 @@ func TestMigrationHashesPlaintextPassword(t *testing.T) {
 				}
 			},
 		},
+		"plaintext that starts like a hash": {
+			stored: `{"user":"reef-pi","password":"$2cool4u"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte("$2cool4u")) != nil {
+					t.Fatalf("expected a bcrypt hash of the old password, got %q", hash)
+				}
+			},
+		},
+		"plaintext longer than 72 bytes": {
+			stored: `{"user":"reef-pi","password":"` + strings.Repeat("long passphrase ", 5) + `"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte(strings.Repeat("long passphrase ", 5))) != nil {
+					t.Fatalf("expected the whole old password to sign in, got %q", hash)
+				}
+			},
+		},
 		"null credentials": {
 			stored: `null`,
 			check:  hashOfEmptyPassword,

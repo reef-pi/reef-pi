@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/gorilla/sessions"
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
@@ -106,7 +107,8 @@ func NewAuthWithHTTPS(b string, store storage.Store, https bool) (Auth, error) {
 }
 
 func isBcryptHash(s string) bool {
-	return strings.HasPrefix(s, "$2")
+	_, err := bcrypt.Cost([]byte(s))
+	return err == nil
 }
 
 // loadOrCreateSessionKeys returns the cookie keys stored in bucket b, creating
