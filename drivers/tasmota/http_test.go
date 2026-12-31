@@ -187,7 +187,7 @@ func TestHttpDriver_AsDigitalOut(t *testing.T) {
 		t.Error("Expected write true in the digital output, error: ", err.Error())
 	}
 
-	if !p.LastState() {
+	if !reported(t, p) {
 		t.Error("Expected last state is true")
 	}
 
@@ -196,7 +196,7 @@ func TestHttpDriver_AsDigitalOut(t *testing.T) {
 		t.Error("Expected write false in the digital output, error: ", err.Error())
 	}
 
-	if p.LastState() {
+	if reported(t, p) {
 		t.Error("Expected last state is false")
 	}
 
@@ -255,7 +255,7 @@ func TestHttpDriver_AsPWMDriver(t *testing.T) {
 		t.Error("Expected to set 100 in the pwm output, error: ", err.Error())
 	}
 
-	if !p.LastState() {
+	if !reported(t, p) {
 		t.Error("Expected last state is true")
 	}
 
@@ -264,7 +264,7 @@ func TestHttpDriver_AsPWMDriver(t *testing.T) {
 		t.Error("Expected to set 0 in the pwm output, error: ", err.Error())
 	}
 
-	if p.LastState() {
+	if reported(t, p) {
 		t.Error("Expected last state is false")
 	}
 
@@ -451,7 +451,7 @@ func TestHttpDriver_MultiOutput_DiscreteOutputs(t *testing.T) {
 			t.Errorf("Pin %d: Failed to write true: %v", i, err)
 		}
 
-		state := pin.LastState()
+		state := reported(t, pin)
 		if !state {
 			t.Errorf("Pin %d: Expected LastState true, got false", i)
 		}
@@ -462,7 +462,7 @@ func TestHttpDriver_MultiOutput_DiscreteOutputs(t *testing.T) {
 			t.Errorf("Pin %d: Failed to write false: %v", i, err)
 		}
 
-		state = pin.LastState()
+		state = reported(t, pin)
 		if state {
 			t.Errorf("Pin %d: Expected LastState false, got true", i)
 		}
@@ -540,7 +540,7 @@ func TestHttpDriver_MultiOutput_Range(t *testing.T) {
 			t.Errorf("Pin %d: Failed to write: %v", i, err)
 		}
 
-		if !pin.LastState() {
+		if !reported(t, pin) {
 			t.Errorf("Pin %d: Expected state true, got false", i)
 		}
 	}
@@ -625,7 +625,7 @@ func TestHttpDriver_BackwardCompatibility_SingleIntegerOutput(t *testing.T) {
 		t.Fatal("Failed to write:", err)
 	}
 
-	if !pin.LastState() {
+	if !reported(t, pin) {
 		t.Error("Expected state true")
 	}
 }
@@ -945,10 +945,9 @@ func TestErrorScenario_MalformedJSON(t *testing.T) {
 		t.Fatal("Failed to get pin:", err)
 	}
 
-	// LastState should return false on malformed JSON
-	state := pin.LastState()
-	if state {
-		t.Error("Expected LastState to return false on malformed JSON")
+	// Malformed JSON is no answer, so LastState must not read it as off.
+	if _, err := pin.LastState(); err == nil {
+		t.Error("Expected LastState to fail on malformed JSON")
 	}
 }
 
@@ -994,7 +993,7 @@ func TestEdgeCase_MultipleOutputsConsistentState(t *testing.T) {
 			t.Fatalf("Failed to get pin %d: %v", i, err)
 		}
 
-		state := pin.LastState()
+		state := reported(t, pin)
 		if !state {
 			t.Errorf("Pin %d: Expected state true, got false", i)
 		}
@@ -1020,7 +1019,7 @@ func TestEdgeCase_MultipleOutputsConsistentState(t *testing.T) {
 			t.Fatalf("Failed to get pin %d: %v", i, err)
 		}
 
-		state := pin.LastState()
+		state := reported(t, pin)
 		if state {
 			t.Errorf("Pin %d: Expected state false, got true", i)
 		}
@@ -1121,7 +1120,7 @@ func TestHttpDriver_JSONNumberOutput(t *testing.T) {
 	if err := pin.Write(true); err != nil {
 		t.Fatal("Failed to write:", err)
 	}
-	if !pin.LastState() {
+	if !reported(t, pin) {
 		t.Error("Expected state true")
 	}
 
@@ -1228,10 +1227,10 @@ func TestHttpDriver_PWM_ChannelsAreIndependent(t *testing.T) {
 		t.Fatal("Failed to set channel 2:", err)
 	}
 
-	if ch1.LastState() {
+	if reported(t, ch1) {
 		t.Error("Expected channel 1 to be off")
 	}
-	if !ch2.LastState() {
+	if !reported(t, ch2) {
 		t.Error("Expected channel 2 to be on")
 	}
 }
@@ -1302,10 +1301,10 @@ func TestHttpDriver_ClosesResponseBodies(t *testing.T) {
 		call func(d hal.Driver)
 	}{
 		{"pin Write", func(d hal.Driver) { _ = pin(d).Write(true) }},
-		{"pin LastState", func(d hal.Driver) { pin(d).LastState() }},
+		{"pin LastState", func(d hal.Driver) { _, _ = pin(d).LastState() }},
 		{"channel Set", func(d hal.Driver) { _ = channel(d).Set(50) }},
 		{"channel Write", func(d hal.Driver) { _ = channel(d).Write(true) }},
-		{"channel LastState", func(d hal.Driver) { channel(d).LastState() }},
+		{"channel LastState", func(d hal.Driver) { _, _ = channel(d).LastState() }},
 	}
 	responses := []struct {
 		name   string
@@ -1469,5 +1468,68 @@ func TestHttpDriver_DefaultAddress(t *testing.T) {
 		if p.Name == address && p.Default != "192.168.1.4" {
 			t.Errorf("Expected default address 192.168.1.4, got %v", p.Default)
 		}
+	}
+}
+
+// reported returns the state the device reports, failing the test when it
+// does not answer.
+func reported(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if err != nil {
+		t.Fatal("LastState:", err)
+	}
+	return on
+}
+
+func TestPowerState(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		body    string
+		number  int
+		want    bool
+		wantErr bool
+	}{
+		{"numbered on", `{"POWER1":"ON"}`, 1, true, false},
+		{"numbered off", `{"POWER2":"OFF"}`, 2, false, false},
+		{"single output answers POWER", `{"POWER":"ON"}`, 1, true, false},
+		{"other output only", `{"POWER2":"ON"}`, 1, false, true},
+		{"unknown value", `{"POWER1":"TOGGLE"}`, 1, false, true},
+		{"no power state", `{"Command":"Unknown"}`, 1, false, true},
+		{"malformed", `{invalid`, 1, false, true},
+		{"all outputs on", `{"POWER1":"ON","POWER2":"ON"}`, 0, true, false},
+		{"all outputs off", `{"POWER1":"OFF","POWER2":"OFF"}`, 0, false, false},
+		{"outputs differ", `{"POWER1":"ON","POWER2":"OFF"}`, 0, false, true},
+		{"all of a single output", `{"POWER":"OFF"}`, 0, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := powerState([]byte(tc.body), tc.number)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
+			}
+			if got != tc.want {
+				t.Errorf("got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLastStateHTTPErrorIsNotOff(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "Error", http.StatusInternalServerError)
+	}))
+	defer server.Close()
+	d, err := HttpDriverFactory().NewDriver(map[string]interface{}{
+		"Address": server.URL[7:],
+		"Output":  "1",
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.(hal.DigitalOutputDriver).DigitalOutputPins()[0].LastState(); err == nil {
+		t.Error("expected an HTTP error to fail the pin's LastState")
+	}
+	if _, err := d.(hal.PWMDriver).PWMChannels()[0].LastState(); err == nil {
+		t.Error("expected an HTTP error to fail the channel's LastState")
 	}
 }

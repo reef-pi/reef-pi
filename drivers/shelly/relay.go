@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 type HTTPGetter func(string) (*http.Response, error)
@@ -30,10 +32,10 @@ func NewRelay(name, addr string, channel int, getter HTTPGetter) *Relay {
 	return &r
 }
 
-func (r *Relay) Close() error    { return nil }
-func (r *Relay) Number() int     { return r.channel }
-func (r *Relay) LastState() bool { return r.state }
-func (r *Relay) Name() string    { return r.name }
+func (r *Relay) Close() error             { return nil }
+func (r *Relay) Number() int              { return r.channel }
+func (r *Relay) LastState() (bool, error) { return r.state, hal.ErrStateNotReported }
+func (r *Relay) Name() string             { return r.name }
 
 func (r *Relay) Write(b bool) error {
 	action := "on"

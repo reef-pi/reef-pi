@@ -1,7 +1,6 @@
 package esphome
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -106,41 +105,62 @@ func TestSwitchPin_WriteHTTPError(t *testing.T) {
 	}
 }
 
-func TestSwitchPin_LastState(t *testing.T) {
-	entities := []entityState{{ID: "switch-light", State: "ON"}}
+// esphomeServer answers like ESPHome's web_server: its HTML page at /, and
+// one JSON object per entity at /<domain>/<id>.
+func esphomeServer(t *testing.T, entities map[string]string) string {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(entities)
+		if r.URL.Path == "/" {
+			w.Write([]byte(`<!DOCTYPE html><html><body>esphome</body></html>`))
+			return
+		}
+		body, ok := entities[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write([]byte(body))
 	}))
-	defer srv.Close()
+	t.Cleanup(srv.Close)
+	return strings.TrimPrefix(srv.URL, "http://")
+}
 
-	address := strings.TrimPrefix(srv.URL, "http://")
-	p := &switchPin{address: address, entityID: "light"}
-	if !p.LastState() {
-		t.Error("expected LastState to be true")
+func TestSwitchPin_LastState(t *testing.T) {
+	address := esphomeServer(t, map[string]string{
+		"/switch/light": `{"id":"switch-light","value":true,"state":"ON"}`,
+		"/switch/pump":  `{"id":"switch-pump","value":false,"state":"OFF"}`,
+	})
+	if !reported(t, &switchPin{address: address, entityID: "light"}) {
+		t.Error("expected light on")
+	}
+	if reported(t, &switchPin{address: address, entityID: "pump"}) {
+		t.Error("expected pump off")
 	}
 }
 
-func TestSwitchPin_LastStateErrorsReturnFalse(t *testing.T) {
+func TestSwitchPin_LastStateErrors(t *testing.T) {
+	address := esphomeServer(t, map[string]string{
+		"/switch/garbled": `not-json`,
+		"/switch/odd":     `{"id":"switch-odd","state":"MAYBE"}`,
+	})
+	for _, id := range []string{"garbled", "odd", "missing"} {
+		if _, err := (&switchPin{address: address, entityID: id}).LastState(); err == nil {
+			t.Errorf("%s: expected an error", id)
+		}
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`not-json`))
+		http.Error(w, "busy", http.StatusServiceUnavailable)
 	}))
 	defer srv.Close()
-
-	address := strings.TrimPrefix(srv.URL, "http://")
-	p := &switchPin{address: address, entityID: "light"}
-	if p.LastState() {
-		t.Fatal("expected invalid response to return false")
+	if _, err := (&switchPin{address: strings.TrimPrefix(srv.URL, "http://"), entityID: "light"}).LastState(); err == nil {
+		t.Error("expected a non-200 answer to fail")
 	}
 }
 
 func TestSensorPin_Value(t *testing.T) {
-	entities := []entityState{{ID: "sensor-temp", State: "", Value: new(23.5)}}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(entities)
-	}))
-	defer srv.Close()
-
-	address := strings.TrimPrefix(srv.URL, "http://")
+	address := esphomeServer(t, map[string]string{
+		"/sensor/temp": `{"id":"sensor-temp","value":23.5,"state":"23.5 °C"}`,
+	})
 	s := &sensorPin{address: address, entityID: "temp"}
 	v, err := s.Value()
 	if err != nil {
@@ -158,25 +178,19 @@ func TestSensorPin_Value(t *testing.T) {
 }
 
 func TestSensorPin_NullValue(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`[{"id":"sensor-temp","state":"nan","value":null}]`))
-	}))
-	defer srv.Close()
-
-	s := &sensorPin{address: strings.TrimPrefix(srv.URL, "http://"), entityID: "temp"}
+	address := esphomeServer(t, map[string]string{
+		"/sensor/temp": `{"id":"sensor-temp","state":"nan","value":null}`,
+	})
+	s := &sensorPin{address: address, entityID: "temp"}
 	if v, err := s.Value(); err == nil {
 		t.Fatalf("null value read as %f", v)
 	}
 }
 
 func TestSensorPin_Measure(t *testing.T) {
-	entities := []entityState{{ID: "temp", State: "", Value: new(23.5)}}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(entities)
-	}))
-	defer srv.Close()
-
-	address := strings.TrimPrefix(srv.URL, "http://")
+	address := esphomeServer(t, map[string]string{
+		"/sensor/temp": `{"id":"sensor-temp","value":23.5,"state":"23.5"}`,
+	})
 	s := &sensorPin{address: address, entityID: "temp"}
 
 	raw, err := s.Measure()
@@ -204,14 +218,45 @@ func TestSensorPin_Measure(t *testing.T) {
 	}
 }
 
-func TestFetchEntityStateErrors(t *testing.T) {
+// An id configured with its domain prefix, as ESPHome reports it, and an id
+// that needs escaping both reach the entity.
+func TestFetchEntityStateIDs(t *testing.T) {
+	var paths []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode([]entityState{{ID: "other", Value: new(1.0)}})
+		paths = append(paths, r.URL.EscapedPath())
+		w.Write([]byte(`{"id":"sensor-temp","value":21,"state":"21"}`))
 	}))
 	defer srv.Close()
-
 	address := strings.TrimPrefix(srv.URL, "http://")
-	if _, err := fetchEntityState(address, "missing"); err == nil {
+	for _, id := range []string{"sensor-temp", "temp", "tank temp"} {
+		if _, err := fetchEntityState(address, "sensor", id); err != nil {
+			t.Fatalf("%q: %v", id, err)
+		}
+	}
+	want := []string{"/sensor/temp", "/sensor/temp", "/sensor/tank%20temp"}
+	if strings.Join(paths, " ") != strings.Join(want, " ") {
+		t.Errorf("requested %v, want %v", paths, want)
+	}
+}
+
+func TestSwitchPin_WritePrefixedID(t *testing.T) {
+	var path string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+	}))
+	defer srv.Close()
+	p := &switchPin{address: strings.TrimPrefix(srv.URL, "http://"), entityID: "switch-light"}
+	if err := p.Write(true); err != nil {
+		t.Fatal(err)
+	}
+	if path != "/switch/light/turn_on" {
+		t.Errorf("wrote %s, want /switch/light/turn_on", path)
+	}
+}
+
+func TestFetchEntityStateErrors(t *testing.T) {
+	address := esphomeServer(t, map[string]string{})
+	if _, err := fetchEntityState(address, "sensor", "missing"); err == nil {
 		t.Fatal("expected missing entity to fail")
 	}
 }
@@ -304,4 +349,15 @@ func TestNewDriver_MissingParams(t *testing.T) {
 	if err == nil {
 		t.Error("expected error for missing parameters")
 	}
+}
+
+// reported returns the state the device reports, failing the test when it
+// does not answer.
+func reported(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if err != nil {
+		t.Fatal("LastState:", err)
+	}
+	return on
 }

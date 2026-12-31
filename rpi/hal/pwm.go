@@ -77,10 +77,10 @@ func (p *channel) apply(value float64) error {
 }
 
 func (ch *channel) Close() error { return nil }
-func (ch *channel) LastState() bool {
+func (ch *channel) LastState() (bool, error) {
 	ch.mu.Lock()
 	defer ch.mu.Unlock()
-	return ch.v == 100
+	return ch.v == 100, hal.ErrStateNotReported
 }
 
 func (ch *channel) Write(b bool) error {

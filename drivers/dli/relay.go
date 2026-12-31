@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 type Relay struct {
@@ -16,10 +18,10 @@ type Relay struct {
 	state   bool
 }
 
-func (r *Relay) Close() error    { return nil }
-func (r *Relay) Number() int     { return r.channel }
-func (r *Relay) LastState() bool { return r.state }
-func (r *Relay) Name() string    { return fmt.Sprintf("DLI-webpowerswitch-pro-%d", r.channel) }
+func (r *Relay) Close() error             { return nil }
+func (r *Relay) Number() int              { return r.channel }
+func (r *Relay) LastState() (bool, error) { return r.state, hal.ErrStateNotReported }
+func (r *Relay) Name() string             { return fmt.Sprintf("DLI-webpowerswitch-pro-%d", r.channel) }
 
 func (r *Relay) Write(state bool) error {
 	uri := fmt.Sprintf("http://%s/restapi/relay/outlets/%d/state/", r.config.addr, r.channel)

@@ -140,8 +140,8 @@ func (d *Driver) Off() error {
 	return nil
 }
 
-func (d *Driver) LastState() bool {
-	return d.state
+func (d *Driver) LastState() (bool, error) {
+	return d.state, hal.ErrStateNotReported
 }
 
 func (d *Driver) Close() error {

@@ -406,6 +406,8 @@ equipment:command_failed,Commando mislukt
 equipment:command_pending,Commando in afwachting
 equipment:command_state_unknown,Status van commando onbekend
 equipment:commanded_off,Uitgeschakeld via commando
+equipment:device_reports_off,Apparaat meldt uit
+equipment:device_reports_on,Apparaat meldt aan
 equipment:commanded_on,Ingeschakeld via commando
 equipment:no_equipment,Nog geen apparatuur
 equipment:no_equipment_body,"Voeg je eerste pomp, verwarming of skimmer toe."

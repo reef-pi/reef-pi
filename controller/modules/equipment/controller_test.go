@@ -2,12 +2,14 @@ package equipment
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
 	"github.com/reef-pi/reef-pi/controller"
 	"github.com/reef-pi/reef-pi/controller/device_manager/connectors"
 	"github.com/reef-pi/reef-pi/controller/storage"
+	"github.com/reef-pi/reef-pi/hal"
 )
 
 func newTestEquipmentController(t *testing.T) *Controller {
@@ -26,6 +28,7 @@ func newTestEquipmentController(t *testing.T) *Controller {
 	if err := c.Setup(); err != nil {
 		t.Fatal("Failed to setup equipment subsystem. Error:", err)
 	}
+	t.Cleanup(c.Stop)
 	return c
 }
 
@@ -255,7 +258,7 @@ func TestReleasedOutletIsSwitchedOff(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return pin.LastState()
+		return written(t, pin)
 	}
 	if err := c.Create(Equipment{Name: "Heater", Outlet: "1", On: true}); err != nil {
 		t.Fatal(err)
@@ -328,7 +331,7 @@ func TestEquipmentSharingAnOutletSavedByReefPi6(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return pin.LastState()
+		return written(t, pin)
 	}
 	// Saved without validation, as reef-pi 6 did.
 	for _, eq := range []Equipment{
@@ -383,4 +386,15 @@ func TestEquipmentSharingAnOutletSavedByReefPi6(t *testing.T) {
 	if err := c.Delete("4"); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// written returns the state a latch-only output last wrote. Such a driver
+// cannot ask the device, so LastState must say so.
+func written(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if !errors.Is(err, hal.ErrStateNotReported) {
+		t.Fatalf("LastState error = %v, want ErrStateNotReported", err)
+	}
+	return on
 }

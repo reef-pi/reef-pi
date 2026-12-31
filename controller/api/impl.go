@@ -164,6 +164,42 @@ func (s *ReefPiServer) GetEquipment(_ context.Context, request gen.GetEquipmentR
 	return gen.GetEquipment200JSONResponse(toGenEquipment(e)), nil
 }
 
+func (s *ReefPiServer) GetEquipmentState(_ context.Context, request gen.GetEquipmentStateRequestObject) (gen.GetEquipmentStateResponseObject, error) {
+	if s.equipment == nil {
+		return gen.GetEquipmentState503JSONResponse{Message: "equipment subsystem not loaded"}, nil
+	}
+	st, err := s.equipment.State(request.Id)
+	if err != nil {
+		if isNotFound(err) {
+			return gen.GetEquipmentState404JSONResponse{Message: err.Error()}, nil
+		}
+		return gen.GetEquipmentState500JSONResponse{Message: err.Error()}, nil
+	}
+	return gen.GetEquipmentState200JSONResponse{
+		EquipmentId: st.EquipmentID,
+		CommandedOn: st.CommandedOn,
+		Reported:    toGenSourceState(st.Reported),
+		Disagrees:   st.Disagrees,
+		Observed:    toGenSourceState(st.Observed),
+	}, nil
+}
+
+func toGenSourceState(rs equipmentModule.ReportedState) gen.SourceState {
+	g := gen.SourceState{
+		State:  gen.SourceStateState(rs.State),
+		Source: gen.SourceStateSource(rs.Source),
+	}
+	if !rs.SampledAt.IsZero() {
+		at := rs.SampledAt.UTC()
+		g.SampledAt = &at
+	}
+	if rs.Error != "" {
+		e := rs.Error
+		g.Error = &e
+	}
+	return g
+}
+
 func (s *ReefPiServer) UpdateEquipment(_ context.Context, request gen.UpdateEquipmentRequestObject) (gen.UpdateEquipmentResponseObject, error) {
 	existing, err := s.equipment.Get(request.Id)
 	if err != nil {

@@ -180,20 +180,20 @@ func TestWledChannel_LastState(t *testing.T) {
 	defer srv.Close()
 
 	ch := &wledChannel{address: addr}
-	if !ch.LastState() {
+	if !reported(t, ch) {
 		t.Error("expected LastState() = true")
 	}
 }
 
-func TestWledChannel_LastStateErrorsReturnFalse(t *testing.T) {
+func TestWledChannel_LastStateErrors(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`not-json`))
 	}))
 	defer srv.Close()
 
 	ch := &wledChannel{address: strings.TrimPrefix(srv.URL, "http://")}
-	if ch.LastState() {
-		t.Fatal("expected LastState false for invalid state response")
+	if _, err := ch.LastState(); err == nil {
+		t.Fatal("expected invalid state response to fail")
 	}
 }
 
@@ -268,4 +268,15 @@ func TestWledChannel_Set_clampsBrightness(t *testing.T) {
 	if state.Bri != 1 {
 		t.Fatalf("expected low positive brightness to clamp to 1, got %d", state.Bri)
 	}
+}
+
+// reported returns the state the device reports, failing the test when it
+// does not answer.
+func reported(t *testing.T, p interface{ LastState() (bool, error) }) bool {
+	t.Helper()
+	on, err := p.LastState()
+	if err != nil {
+		t.Fatal("LastState:", err)
+	}
+	return on
 }

@@ -31,6 +31,9 @@ const renderView = props => {
   return { container, root }
 }
 
+// Calls to the control endpoint; the row also reads the reported state.
+const controlCalls = () => global.fetch.mock.calls.filter(([url]) => url.endsWith('/control'))
+
 describe('<ViewEquipment />', () => {
   beforeEach(() => {
     window.FEATURE_FLAGS = {}
@@ -100,7 +103,7 @@ describe('<ViewEquipment />', () => {
     })
 
     // Only the control endpoint changes the outlet state; the update endpoint ignores `on`.
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(controlCalls()).toHaveLength(1)
     expect(fetch).toHaveBeenCalledWith('/api/equipment/1/control', expect.objectContaining({
       method: 'POST',
       credentials: 'same-origin',
@@ -155,9 +158,70 @@ describe('<ViewEquipment />', () => {
       await Promise.resolve()
     })
     expect(container.querySelector('[role="status"]').textContent).toBe('Command pending')
-    expect(global.fetch).toHaveBeenCalledTimes(5)
+    expect(controlCalls()).toHaveLength(5)
 
     act(() => root.unmount())
     jest.useRealTimers()
+  })
+
+  describe('state reported by the device', () => {
+    const stateResponse = (reported, disagrees) => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ equipment_id: '1', commanded_on: false, reported, disagrees, observed: { state: 'unknown', source: 'none' } })
+    })
+
+    const renderWithReported = async (reported, disagrees = false, props) => {
+      global.fetch = jest.fn(url => url.endsWith('/state') ? stateResponse(reported, disagrees) : Promise.resolve({ ok: true }))
+      let view
+      await act(async () => {
+        view = renderView(props)
+        await Promise.resolve()
+      })
+      await act(async () => { await Promise.resolve() })
+      return view
+    }
+
+    it('says what the device reports when the server says it disagrees', async () => {
+      const { container, root } = await renderWithReported({ state: 'on', source: 'device', sampled_at: '2026-12-31T08:00:00Z' }, true)
+      expect(global.fetch).toHaveBeenCalledWith('/api/equipment/1/state', { credentials: 'same-origin' })
+      const badge = container.querySelector('[data-testid="equipment-reported-1"]')
+      expect(badge).toBeTruthy()
+      expect(badge.textContent).toBe('Device reports on')
+      // The wanted state is still what the switch shows.
+      expect(container.querySelector('[role="status"]').textContent).toBe('Commanded off')
+      act(() => root.unmount())
+    })
+
+    it('shows nothing when the server says they agree, even if on differs', async () => {
+      // Equipment sharing an outlet: the outlet holds another equipment's state.
+      const { container, root } = await renderWithReported({ state: 'on', source: 'device' }, false)
+      expect(container.querySelector('[data-testid="equipment-reported-1"]')).toBeNull()
+      act(() => root.unmount())
+    })
+
+    it('shows nothing when the device agrees, cannot be asked, or is unknown', async () => {
+      for (const reported of [
+        { state: 'off', source: 'device' },
+        { state: 'on', source: 'driver_latch' },
+        { state: 'unknown', source: 'device', error: 'no route to host' },
+        { state: 'unknown', source: 'none' }
+      ]) {
+        const { container, root } = await renderWithReported(reported, reported.state === 'unknown')
+        expect(container.querySelector('[data-testid="equipment-reported-1"]')).toBeNull()
+        act(() => root.unmount())
+        document.body.innerHTML = ''
+      }
+    })
+
+    it('shows nothing when the state cannot be read', async () => {
+      global.fetch = jest.fn(url => url.endsWith('/state') ? Promise.resolve({ ok: false, status: 500 }) : Promise.resolve({ ok: true }))
+      let view
+      await act(async () => {
+        view = renderView()
+        await Promise.resolve()
+      })
+      expect(view.container.querySelector('[data-testid="equipment-reported-1"]')).toBeNull()
+      act(() => view.root.unmount())
+    })
   })
 })

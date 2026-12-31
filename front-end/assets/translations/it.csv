@@ -406,6 +406,8 @@ equipment:command_failed,Comando non riuscito
 equipment:command_pending,Comando in attesa
 equipment:command_state_unknown,Stato comando sconosciuto
 equipment:commanded_off,Spento su comando
+equipment:device_reports_off,Il dispositivo risulta spento
+equipment:device_reports_on,Il dispositivo risulta acceso
 equipment:commanded_on,Acceso su comando
 equipment:no_equipment,Nessuna attrezzatura
 equipment:no_equipment_body,"Aggiungi la tua prima pompa, riscaldatore o skimmer."

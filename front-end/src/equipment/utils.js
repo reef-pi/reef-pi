@@ -5,6 +5,8 @@ export const SORT_NAME_ZA = 'name_za'
 export const SORT_ON_FIRST = 'on_first'
 export const SORT_OFF_FIRST = 'off_first'
 export const EQUIPMENT_POLL_INTERVAL_MS = 10 * 1000
+// reef-pi reads the state devices report about once a minute.
+export const REPORTED_STATE_POLL_INTERVAL_MS = 60 * 1000
 
 export function sortEquipment (equipment = [], mode = SORT_NAME_AZ) {
   const copy = [...equipment]
@@ -43,4 +45,12 @@ export function controlEquipment (id, on) {
   }).then(r => {
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
   })
+}
+
+// The wanted, reported and observed state of equipment: GET /api/equipment/{id}/state.
+// Resolves to null when it cannot be read, so callers show nothing rather than guess.
+export function fetchEquipmentState (id) {
+  return Promise.resolve()
+    .then(() => fetch(`/api/equipment/${id}/state`, { credentials: 'same-origin' }))
+    .then(response => (response && response.ok ? response.json() : null))
 }

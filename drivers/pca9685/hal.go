@@ -41,7 +41,7 @@ func (c *pca9685Channel) Write(b bool) error {
 	return nil
 }
 
-func (c *pca9685Channel) LastState() bool { return c.v == 100 }
+func (c *pca9685Channel) LastState() (bool, error) { return c.v == 100, hal.ErrStateNotReported }
 
 type pca9685Driver struct {
 	hwDriver *PCA9685

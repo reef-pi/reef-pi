@@ -1,6 +1,10 @@
 package hal
 
-import "sync"
+import (
+	"sync"
+
+	"github.com/reef-pi/reef-pi/hal"
+)
 
 type DigitalPin interface {
 	SetDirection(bool) error
@@ -52,8 +56,8 @@ func (p *pin) Write(state bool) error {
 	return nil
 }
 
-func (p *pin) LastState() bool {
+func (p *pin) LastState() (bool, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return p.lastState
+	return p.lastState, hal.ErrStateNotReported
 }

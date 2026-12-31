@@ -406,6 +406,8 @@ equipment:command_failed,Befehl fehlgeschlagen
 equipment:command_pending,Befehl ausstehend
 equipment:command_state_unknown,Befehlsstatus unbekannt
 equipment:commanded_off,Ausschalten befohlen
+equipment:device_reports_off,Gerät meldet aus
+equipment:device_reports_on,Gerät meldet an
 equipment:commanded_on,Einschalten befohlen
 equipment:no_equipment,Noch keine Geräte
 equipment:no_equipment_body,"Fügen Sie Ihre erste Pumpe, Heizung oder Ihren ersten Skimmer hinzu."
