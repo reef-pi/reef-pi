@@ -424,20 +424,20 @@ fatal_error:connection_lost,Connection Lost
 fatal_error:fatal_error,Fatal Error
 fatal_error:message,Something went wrong and the UI cannot contact the server anymore. You may need to restart the webserver or do some troubleshooting.
 fatal_error:troubleshoot,Troubleshoot
-function:alert,alert
+function:alert,Alert
 function:ato,ATO
-function:camera,camera
-function:doser,doser
-function:equipment,equipment
-function:lightings,light
-function:macro,macro
+function:camera,Camera
+function:doser,Doser
+function:equipment,Equipment
+function:lightings,Light
+function:macro,Macro
 function:phprobes,pH probe
 function:pwm,PWM
-function:reminder,email reminder
-function:subsystem,subsystem
-function:temperature,temperature
-function:timers,timer
-function:wait,wait
+function:reminder,Email reminder
+function:subsystem,Subsystem
+function:temperature,Temperature
+function:timers,Timer
+function:wait,Wait
 health_chart:cpu_memory,CPU/Memory
 health_chart:load,Load (5 min)
 health_chart:memory,Memory
