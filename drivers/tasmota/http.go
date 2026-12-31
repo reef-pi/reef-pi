@@ -269,6 +269,12 @@ func (p *pinDriver) Write(b bool) error {
 	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
 
+var _ hal.DeviceStateReader = (*pinDriver)(nil)
+var _ hal.DeviceStateReader = (*channelDriver)(nil)
+
+// ReadsDeviceState marks that LastState asks the device (hal.DeviceStateReader).
+func (*pinDriver) ReadsDeviceState() {}
+
 func (p *pinDriver) LastState() (bool, error) {
 	const urlBase = "http://%s/cm?cmnd=Power%d"
 	uri := fmt.Sprintf(urlBase, p.driver.address, p.number)
@@ -353,6 +359,9 @@ func (c *channelDriver) Write(b bool) error {
 	}
 	return fmt.Errorf("HTTP Code:%d. Body:%v", resp.StatusCode, string(body))
 }
+
+// ReadsDeviceState marks that LastState asks the device (hal.DeviceStateReader).
+func (*channelDriver) ReadsDeviceState() {}
 
 func (c *channelDriver) LastState() (bool, error) {
 	const urlBase = "http://%s/cm?cmnd=Power%d"

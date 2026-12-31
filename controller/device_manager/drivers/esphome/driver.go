@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	neturl "net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -181,13 +183,20 @@ type entityState struct {
 	Value json.RawMessage `json:"value"`
 }
 
+// entityPath is the REST path of an entity: /<domain>/<object id>, escaped.
+// An id configured with its domain prefix, as ESPHome reports it
+// ("sensor-temp"), is accepted too.
+func entityPath(domain, entityID string) string {
+	return "/" + domain + "/" + neturl.PathEscape(strings.TrimPrefix(entityID, domain+"-"))
+}
+
 // fetchEntityState reads one entity from ESPHome's web_server REST API:
 // GET http://<address>/<domain>/<id>, where domain is "switch" or "sensor".
 // It answers with a single JSON object, such as
 // {"id":"switch-light","value":true,"state":"ON"}. The root path serves the
 // device's HTML page, not entity states.
 func fetchEntityState(address, domain, entityID string) (entityState, error) {
-	url := fmt.Sprintf("http://%s/%s/%s", address, domain, entityID)
+	url := fmt.Sprintf("http://%s%s", address, entityPath(domain, entityID))
 	resp, err := httpClient.Get(url)
 	if err != nil {
 		return entityState{}, fmt.Errorf("esphome: GET %s: %w", url, err)
@@ -222,6 +231,11 @@ func (p *switchPin) Number() int  { return 0 }
 func (p *switchPin) Close() error { return nil }
 
 // LastState asks the ESPHome device whether the switch is on.
+var _ hal.DeviceStateReader = (*switchPin)(nil)
+
+// ReadsDeviceState marks that LastState asks the device (hal.DeviceStateReader).
+func (*switchPin) ReadsDeviceState() {}
+
 func (p *switchPin) LastState() (bool, error) {
 	e, err := fetchEntityState(p.address, "switch", p.entityID)
 	if err != nil {
@@ -242,7 +256,7 @@ func (p *switchPin) Write(on bool) error {
 	if on {
 		action = "turn_on"
 	}
-	url := fmt.Sprintf("http://%s/switch/%s/%s", p.address, p.entityID, action)
+	url := fmt.Sprintf("http://%s%s/%s", p.address, entityPath("switch", p.entityID), action)
 	resp, err := httpClient.Post(url, "application/json", nil)
 	if err != nil {
 		return fmt.Errorf("esphome: POST %s: %w", url, err)

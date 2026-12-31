@@ -39,8 +39,9 @@ type Controller struct {
 	logError   func(id, msg string) error
 
 	// outletLocks holds a *sync.Mutex per outlet id. A write and a read of
-	// the same output never overlap: most drivers keep the state they last
-	// wrote in a field without a lock of their own.
+	// a driver's in-memory state never overlap: most drivers keep the state
+	// they last wrote in a field without a lock of their own. Reads that ask
+	// the device are not taken under it, so commands never wait on the network.
 	outletLocks sync.Map
 
 	// reportedMu guards the maps below, which the read loop, the commands
@@ -258,10 +259,16 @@ func (c *Controller) reportedState(outlet string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	defer c.lockOutlet(outlet)()
 	pin, err := c.outlets.HalPin(outlet)
 	if err != nil {
 		return false, err
+	}
+	// A pin that asks its device shares nothing with Write and may take
+	// seconds to answer: reading it under the outlet lock would hold up
+	// commands. A write that overlaps the read is caught by the generation.
+	// Other pins answer from memory at once, and must not race a write.
+	if _, asks := pin.(hal.DeviceStateReader); !asks {
+		defer c.lockOutlet(outlet)()
 	}
 	on, err := pin.LastState()
 	if err != nil && !errors.Is(err, hal.ErrStateNotReported) {

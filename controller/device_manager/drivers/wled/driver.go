@@ -172,6 +172,11 @@ func (c *wledChannel) setState(state wledState) error {
 }
 
 // LastState asks the WLED device whether it is on.
+var _ hal.DeviceStateReader = (*wledChannel)(nil)
+
+// ReadsDeviceState marks that LastState asks the device (hal.DeviceStateReader).
+func (*wledChannel) ReadsDeviceState() {}
+
 func (c *wledChannel) LastState() (bool, error) {
 	state, err := c.getState()
 	if err != nil {

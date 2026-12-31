@@ -31,6 +31,14 @@ type DigitalOutputPin interface {
 	LastState() (bool, error)
 }
 
+// DeviceStateReader marks an output pin whose LastState asks the device over
+// the network and keeps no state shared with Write, so a caller may read it
+// while a write runs. The pins of other drivers return a state they keep in
+// memory, and must not be read while Write runs.
+type DeviceStateReader interface {
+	ReadsDeviceState()
+}
+
 type DigitalOutputDriver interface {
 	Driver
 	DigitalOutputPins() []DigitalOutputPin

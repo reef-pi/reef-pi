@@ -19,6 +19,8 @@ type fakePlug struct {
 	mu      sync.Mutex
 	on      bool
 	offline bool
+	// readDelay slows state reads (not writes), as a far or busy device does.
+	readDelay time.Duration
 }
 
 func (p *fakePlug) set(on bool) {
@@ -34,6 +36,12 @@ func (p *fakePlug) setOffline(offline bool) {
 }
 
 func (p *fakePlug) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("cmnd") == "Power1" {
+		p.mu.Lock()
+		delay := p.readDelay
+		p.mu.Unlock()
+		time.Sleep(delay)
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.offline {
@@ -557,4 +565,31 @@ func TestReadAndWriteOfAnOutletDoNotOverlap(t *testing.T) {
 		}
 	}()
 	wg.Wait()
+}
+
+// A command never waits for a slow read of a device: reef-pi asks the device
+// outside the outlet lock, and the generation drops the overlapped answer.
+func TestCommandDoesNotWaitForASlowDeviceRead(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	plug.mu.Lock()
+	plug.readDelay = 2 * time.Second
+	plug.mu.Unlock()
+	read := make(chan struct{})
+	go func() {
+		defer close(read)
+		c.readReportedState()
+	}()
+	time.Sleep(100 * time.Millisecond) // the read is waiting on the plug
+	start := time.Now()
+	if err := c.On("1", false); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("a command waited %v for a device read", took)
+	}
+	<-read
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Errorf("the read the command overtook was kept: %+v", rs)
+	}
 }

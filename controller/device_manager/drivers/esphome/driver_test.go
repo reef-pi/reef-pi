@@ -218,6 +218,42 @@ func TestSensorPin_Measure(t *testing.T) {
 	}
 }
 
+// An id configured with its domain prefix, as ESPHome reports it, and an id
+// that needs escaping both reach the entity.
+func TestFetchEntityStateIDs(t *testing.T) {
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.EscapedPath())
+		w.Write([]byte(`{"id":"sensor-temp","value":21,"state":"21"}`))
+	}))
+	defer srv.Close()
+	address := strings.TrimPrefix(srv.URL, "http://")
+	for _, id := range []string{"sensor-temp", "temp", "tank temp"} {
+		if _, err := fetchEntityState(address, "sensor", id); err != nil {
+			t.Fatalf("%q: %v", id, err)
+		}
+	}
+	want := []string{"/sensor/temp", "/sensor/temp", "/sensor/tank%20temp"}
+	if strings.Join(paths, " ") != strings.Join(want, " ") {
+		t.Errorf("requested %v, want %v", paths, want)
+	}
+}
+
+func TestSwitchPin_WritePrefixedID(t *testing.T) {
+	var path string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+	}))
+	defer srv.Close()
+	p := &switchPin{address: strings.TrimPrefix(srv.URL, "http://"), entityID: "switch-light"}
+	if err := p.Write(true); err != nil {
+		t.Fatal(err)
+	}
+	if path != "/switch/light/turn_on" {
+		t.Errorf("wrote %s, want /switch/light/turn_on", path)
+	}
+}
+
 func TestFetchEntityStateErrors(t *testing.T) {
 	address := esphomeServer(t, map[string]string{})
 	if _, err := fetchEntityState(address, "sensor", "missing"); err == nil {
