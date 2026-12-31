@@ -277,10 +277,6 @@ class telemetry extends React.Component {
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
             <h2>{i18n.t('telemetry:main:prometheus-title', { defaultValue: 'Prometheus and retention' })}</h2>
-            <p>{i18n.t('telemetry:main:prometheus-reload', { defaultValue: 'Save changes in Settings, then reload reef-pi from Admin to apply them.' })}</p>
-            <Link className='reefpi-telemetry-settings-link' to='/configuration#prometheus'>
-              {i18n.t('telemetry:main:prometheus-settings', { defaultValue: 'Prometheus settings' })}
-            </Link>
             <p>{i18n.t('telemetry:main:prometheus-description', { defaultValue: 'Set the number of recent and historical measurements retained for metrics.' })}</p>
           </div>
           <div className='reefpi-telemetry-limits'>
@@ -301,6 +297,12 @@ class telemetry extends React.Component {
               />
             </FormField>
           </div>
+          <div className='reefpi-telemetry-note'>
+            <p>{i18n.t('telemetry:main:prometheus-reload', { defaultValue: 'Prometheus export is turned on in Settings. Save it there, then reload reef-pi from Admin to apply it.' })}</p>
+            <Link className='reefpi-telemetry-settings-link' to='/configuration#prometheus'>
+              {i18n.t('telemetry:main:prometheus-settings', { defaultValue: 'Prometheus settings' })}
+            </Link>
+          </div>
         </section>
         <section className='reefpi-section-card reefpi-telemetry-section'>
           <div className='reefpi-integration-section__header'>
@@ -318,7 +320,8 @@ class telemetry extends React.Component {
           </label>
           {this.notification()}
         </section>
-        <div className='reefpi-form-actions reefpi-telemetry-save'>
+        <div className='reefpi-telemetry-save'>
+          <p>{i18n.t('telemetry:main:save-scope', { defaultValue: 'Update saves Adafruit IO, MQTT, retention and email settings.' })}</p>
           {this.renderStatus('save')}
           <Button
             variant={this.state.updated ? 'primary' : 'secondary'}

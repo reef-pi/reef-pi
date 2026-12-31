@@ -107,6 +107,21 @@ describe('Telemetry UI', () => {
     expect(markup).toContain('updateTelemetry')
   })
 
+  it('<Main /> puts the Prometheus note after the retention fields and says what Update saves (#3553)', () => {
+    const markup = renderToStaticMarkup(<MemoryRouter>{makeMain().render()}</MemoryRouter>)
+    const limits = markup.indexOf('updatetLimit')
+    const note = markup.indexOf('reefpi-telemetry-note')
+    const link = markup.indexOf('href="/configuration#prometheus"')
+    expect(limits).toBeGreaterThan(-1)
+    expect(note).toBeGreaterThan(limits)
+    expect(link).toBeGreaterThan(note)
+
+    const save = markup.indexOf('reefpi-telemetry-save')
+    expect(save).toBeGreaterThan(markup.indexOf('enable-mailer'))
+    expect(markup.slice(save)).toContain('Update saves Adafruit IO, MQTT, retention and email settings.')
+    expect(markup.slice(save)).toContain('updateTelemetry')
+  })
+
   it('<Main /> updates telemetry config without mutating previous state', () => {
     const m = makeMain()
     const previousConfig = m.state.config
