@@ -112,8 +112,12 @@ const markConflicts = channels => {
 
 const selectedKey = channel => channel.kind + ':' + channel.id
 
-// Names of the equipment, ATO, lights, dosers or pH probes using the connector, as reported by the API.
+// Names of the equipment, ATO, lights, dosers, macros, pH probes or temperature
+// controllers using the connector, as reported by the API.
 export const usedBy = channel => channel.used_by || []
+
+// The API leaves used_by out when it cannot tell what uses the connector.
+export const usageUnknown = channel => !channel.placeholder && !Array.isArray(channel.used_by)
 
 // A connector in use cannot be deleted: the controller refuses it, so say why before asking.
 const inUseMessage = channels => channels
@@ -368,7 +372,7 @@ class connectors extends React.Component {
           (channel.pins || []).join(',')
         ].join(' ').toLowerCase()
         if (filter && !haystack.includes(filter)) return false
-        if (this.state.inUseOnly && usedBy(channel).length === 0) return false
+        if (this.state.inUseOnly && usedBy(channel).length === 0 && !usageUnknown(channel)) return false
         if (this.state.conflictsOnly && !channel.conflict) return false
         return true
       })
@@ -463,7 +467,11 @@ class connectors extends React.Component {
                     {usedBy(channel).length > 0 ? ' · ' + usedBy(channel).join(', ') : null}
                   </small>
                 </span>
-                {usedBy(channel).length > 0 ? <span className='connector-badge'>in use</span> : <span className='connector-badge available'>available</span>}
+                {usedBy(channel).length > 0
+                  ? <span className='connector-badge'>in use</span>
+                  : usageUnknown(channel)
+                    ? <span className='connector-badge warning' title='reef-pi could not tell what uses this connector'>use unknown</span>
+                    : <span className='connector-badge available'>available</span>}
                 {channel.conflict ? <span className='connector-badge warning'>conflict</span> : null}
               </button>
             </ListItem>

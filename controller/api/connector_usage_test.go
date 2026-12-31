@@ -200,7 +200,9 @@ func TestAnalogInputReportsTemperatureControllerUsingIt(t *testing.T) {
 
 // A module that cannot say what uses a connector is a server error, not an
 // authentication failure: the UI turns a 401 into "signed out".
-func TestConnectorUsageErrorIsAServerError(t *testing.T) {
+// When a module cannot tell what uses a connector, the connector is still
+// listed and fetched, with its use unknown, but it is not deleted.
+func TestConnectorUsageErrorLeavesUseUnknown(t *testing.T) {
 	con, err := controller.TestController()
 	if err != nil {
 		t.Fatal(err)
@@ -224,17 +226,60 @@ func TestConnectorUsageErrorIsAServerError(t *testing.T) {
 	s := NewReefPiServer(ServerConfig{Equipment: eqs, Outlets: outlets})
 	ctx := context.Background()
 
-	if r, _ := s.ListOutlets(ctx, gen.ListOutletsRequestObject{}); !isType[gen.ListOutlets500JSONResponse](r) {
-		t.Errorf("list outlets: got %T, want 500", r)
+	listed, _ := s.ListOutlets(ctx, gen.ListOutletsRequestObject{})
+	if list, ok := listed.(gen.ListOutlets200JSONResponse); !ok || len(list) != 1 || list[0].UsedBy != nil {
+		t.Errorf("list outlets: got %T %+v, want the outlet with no used_by", listed, listed)
 	}
-	if r, _ := s.GetOutlet(ctx, gen.GetOutletRequestObject{Id: "1"}); !isType[gen.GetOutlet500JSONResponse](r) {
-		t.Errorf("get outlet: got %T, want 500", r)
+	got, _ := s.GetOutlet(ctx, gen.GetOutletRequestObject{Id: "1"})
+	if o, ok := got.(gen.GetOutlet200JSONResponse); !ok || o.UsedBy != nil {
+		t.Errorf("get outlet: got %T %+v, want the outlet with no used_by", got, got)
 	}
 	if r, _ := s.DeleteOutlet(ctx, gen.DeleteOutletRequestObject{Id: "1"}); !isType[gen.DeleteOutlet500JSONResponse](r) {
 		t.Errorf("delete outlet: got %T, want 500", r)
 	}
 	if _, err := outlets.Get("1"); err != nil {
 		t.Errorf("expected the outlet kept when its usage is unknown: %v", err)
+	}
+}
+
+// An outlet or inlet that stores its own equipment refuses to be deleted, so it
+// is in use, and deleting it is a conflict, not a server error.
+func TestStoredEquipmentCountsAsUse(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	outlets := con.DM().Outlets()
+	if err := outlets.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := outlets.Create(connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi", Equipment: "3"}); err != nil {
+		t.Fatal(err)
+	}
+	inlets := con.DM().Inlets()
+	if err := inlets.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := inlets.Create(connectors.Inlet{Name: "I1", Pin: 16, Driver: "rpi", Equipment: "3"}); err != nil {
+		t.Fatal(err)
+	}
+	s := NewReefPiServer(ServerConfig{Outlets: outlets, Inlets: inlets})
+	ctx := context.Background()
+
+	listed, _ := s.ListOutlets(ctx, gen.ListOutletsRequestObject{})
+	if list, ok := listed.(gen.ListOutlets200JSONResponse); !ok || len(list) != 1 || list[0].UsedBy == nil || len(*list[0].UsedBy) != 1 {
+		t.Fatalf("list outlets: %T %+v", listed, listed)
+	}
+	if r, _ := s.DeleteOutlet(ctx, gen.DeleteOutletRequestObject{Id: "1"}); !isType[gen.DeleteOutlet409JSONResponse](r) {
+		t.Errorf("delete outlet: got %T, want 409", r)
+	}
+	gotIn, _ := s.GetInlet(ctx, gen.GetInletRequestObject{Id: "1"})
+	if i, ok := gotIn.(gen.GetInlet200JSONResponse); !ok || i.UsedBy == nil || len(*i.UsedBy) != 1 {
+		t.Fatalf("get inlet: %T %+v", gotIn, gotIn)
+	}
+	if r, _ := s.DeleteInlet(ctx, gen.DeleteInletRequestObject{Id: "1"}); !isType[gen.DeleteInlet409JSONResponse](r) {
+		t.Errorf("delete inlet: got %T, want 409", r)
 	}
 }
 

@@ -487,7 +487,7 @@ components:
         used_by:
           type: array
           readOnly: true
-          description: Names of what uses this connector (equipment, ATO, lights, dosers or pH probes). Computed on read; ignored on write.
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
           items:
             type: string
     Inlet:
@@ -512,7 +512,7 @@ components:
         used_by:
           type: array
           readOnly: true
-          description: Names of what uses this connector (equipment, ATO, lights, dosers or pH probes). Computed on read; ignored on write.
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
           items:
             type: string
     Jack:
@@ -537,7 +537,7 @@ components:
         used_by:
           type: array
           readOnly: true
-          description: Names of what uses this connector (equipment, ATO, lights, dosers or pH probes). Computed on read; ignored on write.
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
           items:
             type: string
     JackControlRequest:
@@ -564,7 +564,7 @@ components:
         used_by:
           type: array
           readOnly: true
-          description: Names of what uses this connector (equipment, ATO, lights, dosers or pH probes). Computed on read; ignored on write.
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
           items:
             type: string
 security:

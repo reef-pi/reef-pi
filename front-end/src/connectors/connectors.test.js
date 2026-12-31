@@ -377,6 +377,18 @@ describe('Connectors', () => {
       expect(screen.queryByTestId('smoke-connector-row-O2')).toBeNull()
     })
 
+    it('says the use is unknown when the API could not tell, and keeps it under In use', () => {
+      const p = props()
+      p.outlets = p.outlets.concat([{ id: 'out-3', name: 'O3', pin: 3, driver: 'rpi' }])
+      render(<RawConnectors {...p} />)
+      expect(within(screen.getByTestId('smoke-connector-row-O3')).getByText('use unknown')).toBeTruthy()
+      expect(within(screen.getByTestId('smoke-connector-row-O3')).queryByText('available')).toBeNull()
+
+      fireEvent.click(screen.getByLabelText('In use'))
+      expect(screen.getByTestId('smoke-connector-row-O3')).toBeTruthy()
+      expect(screen.queryByTestId('smoke-connector-row-O2')).toBeNull()
+    })
+
     it('does not delete a connector in use and says what uses it', async () => {
       const p = props()
       const component = new RawConnectors(p)
