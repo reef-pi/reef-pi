@@ -30,9 +30,11 @@ describe('<AddBar />', () => {
     act(() => root.unmount())
   })
 
-  it('keeps extra toolbar content beside the toggle', () => {
+  it('puts extra toolbar content before the toggle, which ends the toolbar', () => {
     const { container, root } = render({ children: <span id='x-sort' /> })
-    expect(container.firstChild.querySelector('#x-sort')).not.toBeNull()
+    const [sort, toggle] = container.firstChild.children
+    expect(sort.id).toBe('x-sort')
+    expect(toggle.id).toBe('add_x')
     act(() => root.unmount())
   })
 })
