@@ -1,7 +1,9 @@
 package telemetry
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -35,8 +37,30 @@ func (t *telemetry) GetConfig(w http.ResponseWriter, req *http.Request) {
 	utils.JSONGetResponse(fn, w, req)
 }
 
+// validateConfig rejects history limits below 1: a ring of 0 cannot hold
+// readings. Initialize replaces such values when it loads the config, so
+// saving one would store a value reef-pi does not use.
+func validateConfig(c TelemetryConfig) error {
+	if c.CurrentLimit < 1 {
+		return fmt.Errorf("current_limit must be at least 1, got %d", c.CurrentLimit)
+	}
+	if c.HistoricalLimit < 1 {
+		return fmt.Errorf("historical_limit must be at least 1, got %d", c.HistoricalLimit)
+	}
+	return nil
+}
+
 func (t *telemetry) UpdateConfig(w http.ResponseWriter, req *http.Request) {
+	defer req.Body.Close()
 	var c TelemetryConfig
+	if err := json.NewDecoder(req.Body).Decode(&c); err != nil {
+		utils.ErrorResponse(http.StatusBadRequest, err.Error(), w)
+		return
+	}
+	if err := validateConfig(c); err != nil {
+		utils.ErrorResponse(http.StatusBadRequest, err.Error(), w)
+		return
+	}
 
 	existingConfig, readErr := t.configRepository().get()
 	if readErr != nil {
@@ -46,25 +70,22 @@ func (t *telemetry) UpdateConfig(w http.ResponseWriter, req *http.Request) {
 		}
 	}
 
-	fn := func(_ string) error {
-		if readErr == nil {
-			if c.AdafruitIO.Token == AdafruitIOTokenStoredPlaceholder {
-				c.AdafruitIO.Token = existingConfig.AdafruitIO.Token
-			}
-			if c.Mailer.Password == PasswordStoredPlaceholder {
-				c.Mailer.Password = existingConfig.Mailer.Password
-			}
-			if c.MQTT.Password == PasswordStoredPlaceholder {
-				c.MQTT.Password = existingConfig.MQTT.Password
-			}
+	if readErr == nil {
+		if c.AdafruitIO.Token == AdafruitIOTokenStoredPlaceholder {
+			c.AdafruitIO.Token = existingConfig.AdafruitIO.Token
 		}
-		if err := t.configRepository().update(c); err != nil {
-			return err
+		if c.Mailer.Password == PasswordStoredPlaceholder {
+			c.Mailer.Password = existingConfig.Mailer.Password
 		}
-		t.applyConfig(c)
-		return nil
+		if c.MQTT.Password == PasswordStoredPlaceholder {
+			c.MQTT.Password = existingConfig.MQTT.Password
+		}
 	}
-	utils.JSONUpdateResponse(&c, fn, w, req)
+	if err := t.configRepository().update(c); err != nil {
+		utils.ErrorResponse(http.StatusInternalServerError, "Failed to update. Error: "+err.Error(), w)
+		return
+	}
+	t.applyConfig(c)
 }
 
 // SendTestMessage sends a test alert email. It answers with an error the UI
