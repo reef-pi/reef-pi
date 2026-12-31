@@ -478,3 +478,83 @@ func TestStopDuringStartKeepsTheLoopStopped(t *testing.T) {
 		t.Fatal("the read loop started after Stop")
 	}
 }
+
+// A sample from the outlet equipment used before a move says nothing about
+// the outlet it uses now.
+func TestMovedEquipmentDropsTheOldOutletsAnswer(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O2", Pin: 24, Driver: "rpi"})
+	plug.set(false)
+	c.readReportedState()
+	if err := c.Update("1", Equipment{Name: "Filter", Outlet: "2", On: true}); err != nil {
+		t.Fatal(err)
+	}
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Fatalf("reported = %+v after moving to another outlet, want unknown", rs)
+	}
+}
+
+// Disagrees follows the last write to the outlet, not the equipment's own on.
+func TestDisagreesFollowsTheOutletsLastWrite(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	if _, err := c.repo.Create(Equipment{Name: "Alias", Outlet: "1", On: false}); err != nil {
+		t.Fatal(err)
+	}
+	c.Start() // Filter on, then Alias off: the outlet was last written off
+	c.readReportedState()
+	st, err := c.State("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !st.CommandedOn || st.Reported.State != StateOff || st.Disagrees {
+		t.Fatalf("state = %+v, want commanded on, reported off, no disagreement", st)
+	}
+	plug.set(true) // switched on outside reef-pi
+	c.readReportedState()
+	if st, _ := c.State("1"); !st.Disagrees {
+		t.Fatalf("state = %+v, want a disagreement", st)
+	}
+}
+
+// Once Stop closed quit, a sweep stops before asking the next device.
+func TestSweepStopsWhenQuitIsClosed(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	quit := make(chan struct{})
+	close(quit)
+	c.readReportedStateUntil(quit)
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Fatalf("a stopped sweep still read the device: %+v", rs)
+	}
+}
+
+// A latch-only driver keeps its state in an unguarded field: reads and
+// writes of the same outlet must not overlap. Run with -race.
+func TestReadAndWriteOfAnOutletDoNotOverlap(t *testing.T) {
+	c := newTestEquipmentController(t)
+	withLoggedErrors(c)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"})
+	if err := c.Create(Equipment{Name: "Heater", Outlet: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 50; i++ {
+			c.readReportedState()
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 50; i++ {
+			if err := c.On("1", i%2 == 0); err != nil {
+				t.Error(err)
+				return
+			}
+		}
+	}()
+	wg.Wait()
+}

@@ -35,6 +35,10 @@ type EquipmentState struct {
 	EquipmentID string
 	CommandedOn bool
 	Reported    ReportedState
+	// Disagrees is true when the device itself reports another state than
+	// the one reef-pi last wrote to the equipment's outlet. That is not
+	// always CommandedOn: equipment saved by reef-pi 6 may share an outlet.
+	Disagrees bool
 	// Observed is reserved for an independent feedback signal, such as a flow
 	// or current sensor. None exists yet, so it is always unknown: a driver's
 	// answer is never taken for an observation.
@@ -58,14 +62,20 @@ func (c *Controller) State(id string) (EquipmentState, error) {
 	}
 	c.reportedMu.Lock()
 	reported, ok := c.reported[id]
+	written, wrote := c.written[eq.Outlet]
 	c.reportedMu.Unlock()
-	if !ok {
+	// A sample from the outlet the equipment used before a move says
+	// nothing about the one it uses now.
+	if !ok || reported.outlet != eq.Outlet {
 		reported = ReportedState{State: StateUnknown, Source: SourceNone}
 	}
+	disagrees := wrote && reported.Source == SourceDevice &&
+		reported.State != StateUnknown && reported.State != stateName(written)
 	return EquipmentState{
 		EquipmentID: eq.ID,
 		CommandedOn: eq.On,
 		Reported:    reported,
+		Disagrees:   disagrees,
 		Observed:    ReportedState{State: StateUnknown, Source: SourceNone},
 	}, nil
 }

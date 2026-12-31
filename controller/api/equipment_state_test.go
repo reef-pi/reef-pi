@@ -42,6 +42,9 @@ func TestGetEquipmentState(t *testing.T) {
 	if !ok {
 		t.Fatalf("get state: got %T", r)
 	}
+	if st.Disagrees {
+		t.Error("disagrees before any read")
+	}
 	if st.EquipmentId != "1" || !st.CommandedOn {
 		t.Errorf("got equipment %q commanded_on %v, want 1 and true", st.EquipmentId, st.CommandedOn)
 	}

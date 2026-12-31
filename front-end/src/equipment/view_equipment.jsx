@@ -21,15 +21,15 @@ function commandStateLabel (state, on) {
   return i18next.t('equipment:command_state_unknown', { defaultValue: 'Command state unknown' })
 }
 
-// The state the equipment's device last reported, read again whenever the
-// wanted state changes and every minute, as reef-pi reads devices.
-function useReportedState (id, on) {
-  const [reported, setReported] = useState(null)
+// The equipment's state from /api/equipment/{id}/state, read again whenever
+// the wanted state changes and every minute, as reef-pi reads devices.
+function useEquipmentState (id, on) {
+  const [state, setState] = useState(null)
   useEffect(() => {
     let live = true
     const load = () => fetchEquipmentState(id)
-      .then(state => { if (live) setReported(state ? state.reported : null) })
-      .catch(() => { if (live) setReported(null) })
+      .then(next => { if (live) setState(next) })
+      .catch(() => { if (live) setState(null) })
     load()
     const timer = window.setInterval(load, REPORTED_STATE_POLL_INTERVAL_MS)
     return () => {
@@ -37,21 +37,21 @@ function useReportedState (id, on) {
       window.clearInterval(timer)
     }
   }, [id, on])
-  return reported
+  return state
 }
 
-// Only a device's own answer can disagree: a driver that cannot ask its device
-// reports what reef-pi wrote, and unknown says nothing.
-export function deviceDisagreement (reported, on) {
-  if (!reported || reported.source !== 'device') return null
-  if (reported.state !== 'on' && reported.state !== 'off') return null
-  if ((reported.state === 'on') === (on === true)) return null
-  return reported.state
+// The state a device reports when the server says it disagrees with what
+// reef-pi last wrote to its outlet, or null. Only a device's own answer can
+// disagree; the server decides, since equipment saved by reef-pi 6 may share
+// an outlet and the outlet then holds another equipment's state.
+export function deviceDisagreement (state) {
+  if (!state || state.disagrees !== true || !state.reported) return null
+  if (state.reported.state !== 'on' && state.reported.state !== 'off') return null
+  return state.reported.state
 }
 
 function ReportedState ({ equipment }) {
-  const reported = useReportedState(equipment.id, equipment.on)
-  const state = deviceDisagreement(reported, equipment.on)
+  const state = deviceDisagreement(useEquipmentState(equipment.id, equipment.on))
   if (!state) return null
   const label = state === 'on'
     ? i18next.t('equipment:device_reports_on', { defaultValue: 'Device reports on' })

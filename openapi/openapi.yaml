@@ -82,6 +82,7 @@ components:
         - equipment_id
         - commanded_on
         - reported
+        - disagrees
         - observed
       properties:
         equipment_id:
@@ -91,6 +92,9 @@ components:
           description: The state reef-pi wants, the equipment's `on`.
         reported:
           $ref: '#/components/schemas/SourceState'
+        disagrees:
+          type: boolean
+          description: True when the device itself reports another state than the one reef-pi last wrote to the equipment's outlet (equipment saved by reef-pi 6 may share an outlet, so this is not always commanded_on). reef-pi logs it under Errors and does not switch it back.
         observed:
           $ref: '#/components/schemas/SourceState'
     EquipmentAction:

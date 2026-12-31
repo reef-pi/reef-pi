@@ -38,6 +38,11 @@ type Controller struct {
 	unreadable map[string]bool
 	logError   func(id, msg string) error
 
+	// outletLocks holds a *sync.Mutex per outlet id. A write and a read of
+	// the same output never overlap: most drivers keep the state they last
+	// wrote in a field without a lock of their own.
+	outletLocks sync.Map
+
 	// reportedMu guards the maps below, which the read loop, the commands
 	// and the API share. reported is keyed by equipment id; the others by
 	// outlet id, since equipment saved by reef-pi 6 may share an outlet.
@@ -195,7 +200,7 @@ func (c *Controller) watchReportedState() {
 			case <-quit:
 				return
 			case <-ticker.C:
-				c.readReportedState()
+				c.readReportedStateUntil(quit)
 			}
 		}
 	}()
@@ -207,13 +212,22 @@ func (c *Controller) watchReportedState() {
 // button, its own web UI or a power cut, is reported and logged under
 // Errors, and reef-pi applies its wanted state again at the next restart or
 // command, as it always has.
-func (c *Controller) readReportedState() {
+func (c *Controller) readReportedState() { c.readReportedStateUntil(nil) }
+
+// readReportedStateUntil is readReportedState, stopping between equipment
+// once quit is closed, so Stop does not wait for every offline device.
+func (c *Controller) readReportedStateUntil(quit <-chan struct{}) {
 	eqs, err := c.List()
 	if err != nil {
 		log.Println("ERROR: equipment: cannot list equipment to read device state:", err)
 		return
 	}
 	for _, eq := range eqs {
+		select {
+		case <-quit:
+			return
+		default:
+		}
 		gen := c.generationOf(eq.Outlet)
 		on, err := c.reportedState(eq.Outlet)
 		rs := ReportedState{State: stateName(on), Source: SourceDevice, SampledAt: time.Now(), outlet: eq.Outlet}
@@ -244,6 +258,7 @@ func (c *Controller) reportedState(outlet string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	defer c.lockOutlet(outlet)()
 	pin, err := c.outlets.HalPin(outlet)
 	if err != nil {
 		return false, err
@@ -332,10 +347,20 @@ func (c *Controller) endWrite(outlet string, on bool, ok bool) {
 
 // writeOutlet writes on to outlet, tracking the write for the read loop.
 func (c *Controller) writeOutlet(outlet string, on bool) error {
+	defer c.lockOutlet(outlet)()
 	c.beginWrite(outlet)
 	err := c.outlets.Configure(outlet, on)
 	c.endWrite(outlet, on, err == nil)
 	return err
+}
+
+// lockOutlet locks outlet's output against other reads and writes of it,
+// and returns the unlock.
+func (c *Controller) lockOutlet(outlet string) func() {
+	m, _ := c.outletLocks.LoadOrStore(outlet, &sync.Mutex{})
+	mu := m.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
 }
 
 // forgetEquipment drops the reported state of a deleted equipment.

@@ -165,13 +165,13 @@ describe('<ViewEquipment />', () => {
   })
 
   describe('state reported by the device', () => {
-    const stateResponse = reported => Promise.resolve({
+    const stateResponse = (reported, disagrees) => Promise.resolve({
       ok: true,
-      json: () => Promise.resolve({ equipment_id: '1', commanded_on: false, reported, observed: { state: 'unknown', source: 'none' } })
+      json: () => Promise.resolve({ equipment_id: '1', commanded_on: false, reported, disagrees, observed: { state: 'unknown', source: 'none' } })
     })
 
-    const renderWithReported = async (reported, props) => {
-      global.fetch = jest.fn(url => url.endsWith('/state') ? stateResponse(reported) : Promise.resolve({ ok: true }))
+    const renderWithReported = async (reported, disagrees = false, props) => {
+      global.fetch = jest.fn(url => url.endsWith('/state') ? stateResponse(reported, disagrees) : Promise.resolve({ ok: true }))
       let view
       await act(async () => {
         view = renderView(props)
@@ -181,14 +181,21 @@ describe('<ViewEquipment />', () => {
       return view
     }
 
-    it('says what the device reports when it disagrees with the wanted state', async () => {
-      const { container, root } = await renderWithReported({ state: 'on', source: 'device', sampled_at: '2026-12-31T08:00:00Z' })
+    it('says what the device reports when the server says it disagrees', async () => {
+      const { container, root } = await renderWithReported({ state: 'on', source: 'device', sampled_at: '2026-12-31T08:00:00Z' }, true)
       expect(global.fetch).toHaveBeenCalledWith('/api/equipment/1/state', { credentials: 'same-origin' })
       const badge = container.querySelector('[data-testid="equipment-reported-1"]')
       expect(badge).toBeTruthy()
       expect(badge.textContent).toBe('Device reports on')
       // The wanted state is still what the switch shows.
       expect(container.querySelector('[role="status"]').textContent).toBe('Commanded off')
+      act(() => root.unmount())
+    })
+
+    it('shows nothing when the server says they agree, even if on differs', async () => {
+      // Equipment sharing an outlet: the outlet holds another equipment's state.
+      const { container, root } = await renderWithReported({ state: 'on', source: 'device' }, false)
+      expect(container.querySelector('[data-testid="equipment-reported-1"]')).toBeNull()
       act(() => root.unmount())
     })
 
@@ -199,7 +206,7 @@ describe('<ViewEquipment />', () => {
         { state: 'unknown', source: 'device', error: 'no route to host' },
         { state: 'unknown', source: 'none' }
       ]) {
-        const { container, root } = await renderWithReported(reported)
+        const { container, root } = await renderWithReported(reported, reported.state === 'unknown')
         expect(container.querySelector('[data-testid="equipment-reported-1"]')).toBeNull()
         act(() => root.unmount())
         document.body.innerHTML = ''

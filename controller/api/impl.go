@@ -179,6 +179,7 @@ func (s *ReefPiServer) GetEquipmentState(_ context.Context, request gen.GetEquip
 		EquipmentId: st.EquipmentID,
 		CommandedOn: st.CommandedOn,
 		Reported:    toGenSourceState(st.Reported),
+		Disagrees:   st.Disagrees,
 		Observed:    toGenSourceState(st.Observed),
 	}, nil
 }
