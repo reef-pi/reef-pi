@@ -104,14 +104,20 @@ export default class Driver extends React.Component {
     )
   }
 
+  // The type is the title of the group the row sits in, so the row shows
+  // only the name and what depends on the driver.
   ui () {
+    const count = (this.props.dependencies || []).length
     return (
       <div className='reefpi-driver-summary'>
         <strong>{this.props.driver.name}</strong>
-        <span>{this.props.driver.type}</span>
         <small>
-          {(this.props.dependencies || []).length > 0
-            ? i18n.t('configuration:drivers:connector_count', { defaultValue: '{{count}} dependent connector', count: this.props.dependencies.length })
+          {count > 0
+            ? i18n.t('configuration:drivers:connector_count', {
+              count,
+              defaultValue_one: '{{count}} dependent connector',
+              defaultValue_other: '{{count}} dependent connectors'
+            })
             : i18n.t('configuration:drivers:no_connectors', { defaultValue: 'No dependent connectors' })}
         </small>
       </div>

@@ -131,9 +131,19 @@ describe('driver UI', () => {
               config: { address: 'bad address' }
             })
             expect(invalid.editUI().type).toBe(DriverForm)
-            expect(invalid.ui().props.children).toHaveLength(3)
+            expect(invalid.ui().props.children).toHaveLength(2)
           })
       })
+  })
+
+  it('<Driver /> counts dependent connectors in the plural and leaves the type to the group title (#3548)', () => {
+    const summary = dependencies => {
+      const row = new Driver({ driver: { id: '1', name: 'Sump PWM', type: 'pca9685' }, dependencies })
+      return row.ui().props.children.map(child => child.props.children)
+    }
+    expect(summary([{ kind: 'jack', name: 'J1' }])).toEqual(['Sump PWM', '1 dependent connector'])
+    expect(summary([{ kind: 'jack', name: 'J1' }, { kind: 'outlet', name: 'O1' }])).toEqual(['Sump PWM', '2 dependent connectors'])
+    expect(summary([])).toEqual(['Sump PWM', 'No dependent connectors'])
   })
 
   it('<Driver /> provisions from its actions menu', () => {

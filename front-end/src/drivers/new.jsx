@@ -63,7 +63,9 @@ export default class New extends React.Component {
 
   render () {
     return (
-      <AddBar id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()} />
+      <AddBar id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()}>
+        {this.props.children}
+      </AddBar>
     )
   }
 }
