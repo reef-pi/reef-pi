@@ -104,6 +104,7 @@ func (c *Controller) Delete(id string) error {
 	if err := c.repo.Delete(id); err != nil {
 		return err
 	}
+	c.forgetEquipment(id)
 	c.releaseOutlet(eq.Outlet)
 	return nil
 }

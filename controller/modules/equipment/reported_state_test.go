@@ -259,8 +259,11 @@ func TestAnswerOvertakenByWriteIsDropped(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
 	errs := withLoggedErrors(c)
 	plug.set(false)
-	writes := c.writes.Load()
+	gen := c.generationOf("1")
 	// A command reaches the plug after it answered "off".
+	if err := c.On("1", false); err != nil {
+		t.Fatal(err)
+	}
 	if err := c.On("1", true); err != nil {
 		t.Fatal(err)
 	}
@@ -268,7 +271,7 @@ func TestAnswerOvertakenByWriteIsDropped(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.record(eq, ReportedState{State: StateOff, Source: SourceDevice, SampledAt: time.Now()}, writes)
+	c.record(eq, ReportedState{State: StateOff, Source: SourceDevice, SampledAt: time.Now()}, gen)
 	if rs := reported(t, c); rs.State != StateUnknown {
 		t.Fatalf("an answer older than the last write was kept: %+v", rs)
 	}
@@ -277,17 +280,115 @@ func TestAnswerOvertakenByWriteIsDropped(t *testing.T) {
 	}
 }
 
-// Switching equipment drops what its device said before.
+// A read that starts while a write is still on its way is dropped too.
+func TestAnswerReadDuringWriteIsDropped(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	eq, err := c.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.beginWrite("1")
+	gen := c.generationOf("1")
+	c.endWrite("1", true, true)
+	c.record(eq, ReportedState{State: StateOff, Source: SourceDevice, SampledAt: time.Now()}, gen)
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Fatalf("an answer read while the write ran was kept: %+v", rs)
+	}
+}
+
+// Writing another equipment's output does not drop this one's answer.
+func TestWriteToOtherEquipmentKeepsAnswer(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	createTestOutlet(t, c, connectors.Outlet{Name: "O2", Pin: 24, Driver: "rpi"})
+	if err := c.Create(Equipment{Name: "Heater", Outlet: "2"}); err != nil {
+		t.Fatal(err)
+	}
+	plug.set(false)
+	gen := c.generationOf("1")
+	if err := c.On("2", true); err != nil {
+		t.Fatal(err)
+	}
+	eq, err := c.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.record(eq, ReportedState{State: StateOff, Source: SourceDevice, SampledAt: time.Now()}, gen)
+	if rs := reported(t, c); rs.State != StateOff {
+		t.Fatalf("a write to another equipment dropped this answer: %+v", rs)
+	}
+}
+
+// The answer is compared with what reef-pi last wrote, not with a list of
+// equipment read before a command changed it.
+func TestStaleListIsNotADisagreement(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
+	stale := Equipment{ID: "1", Name: "Filter", Outlet: "1", On: false}
+	c.record(stale, ReportedState{State: StateOn, Source: SourceDevice, SampledAt: time.Now()}, c.generationOf("1"))
+	if len(errs.all()) != 0 {
+		t.Errorf("a stale list was logged as a disagreement: %v", errs.all())
+	}
+}
+
+// Equipment reef-pi has not written since it started, for example when the
+// boot restore was skipped, is reported but never logged as a disagreement.
+func TestUnwrittenEquipmentIsNotADisagreement(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
+	c.reportedMu.Lock()
+	delete(c.written, "1")
+	c.reportedMu.Unlock()
+	plug.set(false)
+	c.readReportedState()
+	if rs := reported(t, c); rs.State != StateOff || rs.Source != SourceDevice {
+		t.Fatalf("reported = %+v, want off from the device", rs)
+	}
+	if len(errs.all()) != 0 {
+		t.Errorf("equipment reef-pi never wrote was logged: %v", errs.all())
+	}
+}
+
+// A command for another state drops the last answer until the next read.
 func TestCommandForgetsReportedState(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
 	withLoggedErrors(c)
-	plug.set(false)
 	c.readReportedState()
+	plug.set(false)
 	if err := c.On("1", false); err != nil {
 		t.Fatal(err)
 	}
 	if rs := reported(t, c); rs.State != StateUnknown || rs.Source != SourceNone {
 		t.Fatalf("reported = %+v after a command, want unknown until the next read", rs)
+	}
+}
+
+// A control loop repeating the same command keeps an answer that agrees with
+// it, and a disagreement that persists is logged only once.
+func TestRepeatedCommandKeepsAnswerAndLogsOnce(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
+	c.readReportedState()
+	for i := 0; i < 3; i++ {
+		if err := c.On("1", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if rs := reported(t, c); rs.State != StateOn {
+		t.Fatalf("a repeated command dropped an agreeing answer: %+v", rs)
+	}
+	// A device that ignores reef-pi keeps disagreeing across repeated
+	// commands: it is switched off again after each one.
+	for i := 0; i < 3; i++ {
+		plug.set(false)
+		c.readReportedState()
+		if err := c.On("1", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := len(errs.all()); n != 1 {
+		t.Errorf("a persisting disagreement was logged %d times, want 1: %v", n, errs.all())
 	}
 }
 
