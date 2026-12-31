@@ -169,7 +169,7 @@ async function collectObjectiveFindings (page, { requiredAnchors = [] } = {}) {
       ? `[data-testid="${el.getAttribute('data-testid')}"]`
       : el.id ? `#${el.id}` : el.tagName.toLowerCase()
 
-    if (document.body && document.body.innerText.includes('Something went wrong')) {
+    if (document.body && (document.body.innerText.includes('Something went wrong') || document.body.innerText.includes('This page could not be shown'))) {
       result.fatalText.push({ severity: 'error', message: 'Something went wrong is visible' })
     }
 

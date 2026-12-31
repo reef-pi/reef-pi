@@ -26,7 +26,7 @@ test('expanding ATO, pH and temperature panels shows the intended details withou
     await page.getByText(panel.title, { exact: true }).click()
     await expect(page.getByRole('heading', { name: panel.summary })).toBeVisible()
     await expect(page.locator('li form')).toHaveCount(0)
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
   }
 })
 

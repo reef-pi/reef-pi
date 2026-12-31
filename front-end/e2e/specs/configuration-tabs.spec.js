@@ -59,7 +59,7 @@ test.describe('configuration sub-tabs', () => {
       for (const text of subtab.texts) {
         await expect(page.locator('#main-panel')).toContainText(text)
       }
-      await expect(page.getByText('Something went wrong')).toHaveCount(0)
+      await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
       expect(problems).toEqual([])
     })
   }

@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,
 equipment:warn_delete,
+error_boundary:body,"reef-pi का बाकी हिस्सा चलता रहता है। पेज को फिर से लोड करें, या मेनू से कोई दूसरा पेज खोलें।"
+error_boundary:details,तकनीकी विवरण
+error_boundary:reload,पेज फिर से लोड करें
+error_boundary:title,उफ़! यह पेज नहीं दिखाया जा सका
 fatal_error:connection_lost,
 fatal_error:fatal_error,
 fatal_error:message,

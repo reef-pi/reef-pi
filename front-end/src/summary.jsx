@@ -26,6 +26,7 @@ export default class Summary extends React.Component {
         errorCount={this.props.errors.length}
         devMode={this.props.devMode}
         compact={this.props.compact}
+        onNavigate={this.props.onNavigate}
         labels={{
           title: i18n.t('status:title'),
           noErrors: i18n.t('status:no_errors'),
@@ -49,5 +50,6 @@ Summary.propTypes = {
   devMode: PropTypes.bool.isRequired,
   errors: PropTypes.array.isRequired,
   fetch: PropTypes.func.isRequired,
-  compact: PropTypes.bool
+  compact: PropTypes.bool,
+  onNavigate: PropTypes.func
 }

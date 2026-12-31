@@ -77,7 +77,7 @@ test.describe('sensor module create, edit and delete round trips', () => {
 
     // The panel renders its chart/gauge area with no readings yet.
     await page.getByText('Smoke Temp', { exact: true }).click()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
 
     await savePanelEdit(page, panel, 'Smoke Temp', async () => {
       await page.getByTestId('smoke-temperature-name').fill('Smoke Temp 2')
@@ -99,7 +99,7 @@ test.describe('sensor module create, edit and delete round trips', () => {
     const panel = `panel-ph-${created.id}`
 
     await page.getByText('Smoke pH', { exact: true }).click()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
 
     await savePanelEdit(page, panel, 'Smoke pH', async () => {
       await page.getByTestId('smoke-ph-name').fill('Smoke pH 2')
@@ -121,7 +121,7 @@ test.describe('sensor module create, edit and delete round trips', () => {
     const panel = `panel-ato-${created.id}`
 
     await page.getByText('Smoke ATO', { exact: true }).click()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
 
     await savePanelEdit(page, panel, 'Smoke ATO', async () => {
       await page.getByTestId('smoke-ato-name').fill('Smoke ATO 2')

@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,
 equipment:warn_delete,
+error_boundary:body,reef-pi 的其余部分仍在运行。请重新加载页面，或从菜单打开其他页面。
+error_boundary:details,技术详情
+error_boundary:reload,重新加载页面
+error_boundary:title,糟糕！无法显示此页面
 fatal_error:connection_lost,连接丢失
 fatal_error:fatal_error,致命错误
 fatal_error:message,无法连接服务器，你需要重启服务器或者排除故障。

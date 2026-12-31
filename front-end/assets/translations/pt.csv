@@ -416,6 +416,10 @@ equipment:sort_off_first,Off first
 equipment:sort_on_first,On first
 equipment:title_delete,Apagar
 equipment:warn_delete,Aviso Apagar
+error_boundary:body,O resto do reef-pi continua a funcionar. Recarregue a página ou abra outra página a partir do menu.
+error_boundary:details,Detalhes técnicos
+error_boundary:reload,Recarregar página
+error_boundary:title,Ups! Não foi possível mostrar esta página
 fatal_error:connection_lost,Ligação Perdida
 fatal_error:fatal_error,Fatal Error
 fatal_error:message,Algo correu mal pode favor renincie o servidor.

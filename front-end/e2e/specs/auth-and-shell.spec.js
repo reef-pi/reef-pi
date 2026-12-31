@@ -15,7 +15,7 @@ test('sign in loads the shell and enabled tabs', async ({ page }) => {
 
   await expect(navBar.tab('equipment')).toBeVisible()
   await expect(navBar.tab('configuration')).toBeVisible()
-  await expect(page.getByText('Something went wrong')).toHaveCount(0)
+  await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
 })
 
 test('sidebar tooltips anchor next to their trigger icons', async ({ page }) => {

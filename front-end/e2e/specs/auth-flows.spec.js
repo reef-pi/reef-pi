@@ -60,7 +60,7 @@ test.describe('sign-in and session handling', () => {
     await page.getByRole('button', { name: /^Alerts/ }).click()
     const alerts = page.getByRole('dialog', { name: 'Alert center' })
     await expect(alerts.getByText('Authentication failure').first()).toBeVisible()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText(/Something went wrong|This page could not be shown/)).toHaveCount(0)
   })
 })
 

@@ -82,6 +82,9 @@ test('render failures show the route error boundary instead of a blank page', as
   }))
   await page.goto('/')
 
-  await expect(page.getByText('Something went wrong.', { exact: true })).toBeVisible()
+  const pageError = page.getByRole('alert').filter({ hasText: 'Oops! This page could not be shown' })
+  await expect(pageError).toBeVisible()
+  await expect(pageError.getByRole('button', { name: 'Reload page' })).toBeVisible()
+  await expect(page.getByText('Something went wrong.', { exact: true })).toHaveCount(0)
   await expect(page.getByTestId('smoke-shell-root')).toBeVisible()
 })
