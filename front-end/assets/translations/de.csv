@@ -159,6 +159,7 @@ configuration:about:uptime,Letzter Neustart
 configuration:about:version,Version
 configuration:about:website,Web Site
 configuration:admin:account_description,Beenden Sie die aktuelle reef-pi-Sitzung auf diesem Gerät.
+configuration:admin:choose_file,Datei auswählen
 configuration:admin:db_export,DB Exportieren
 configuration:admin:db_import,DB Importieren
 configuration:admin:db_import_description,Ersetzen Sie die aktuelle Datenbank durch das ausgewählte Backup.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Datenbankimport angefordert
 configuration:admin:db_import_title,Aktuelle Datenbank ersetzen?
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Installieren
+configuration:admin:no_file,Keine Datei ausgewählt
 configuration:admin:poweroff,Ausschalten
 configuration:admin:poweroff_description,Schalten Sie den Host herunter. Für den Neustart ist möglicherweise physischer Zugriff erforderlich.
 configuration:admin:poweroff_failed,Controller konnte nicht heruntergefahren werden

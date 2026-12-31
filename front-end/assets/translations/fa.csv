@@ -159,6 +159,7 @@ configuration:about:uptime,پیکربندی:در باره: زمان فعلی
 configuration:about:version,پیکربندی:در باره: نسخه
 configuration:about:website,پیکربندی:در باره: سایت اینترنتی
 configuration:admin:account_description,جلسه فعلی reef-pi را روی این دستگاه پایان دهید.
+configuration:admin:choose_file,انتخاب فایل
 configuration:admin:db_export,
 configuration:admin:db_import,
 configuration:admin:db_import_description,پایگاه داده فعلی را با پشتیبان‌بندی انتخاب‌شده جایگزین کنید.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,درخواست وارد کردن پایگ�
 configuration:admin:db_import_title,پایگاه داده فعلی جایگزین شود؟
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,نصب
+configuration:admin:no_file,هیچ فایلی انتخاب نشده
 configuration:admin:poweroff,پیکربندی:مدیر: خاموش
 configuration:admin:poweroff_description,میزبان را خاموش کنید. برای راه‌اندازی مجدد ممکن است به دسترسی فیزیکی نیاز باشد.
 configuration:admin:poweroff_failed,امکان خاموش کردن کنترلر وجود ندارد

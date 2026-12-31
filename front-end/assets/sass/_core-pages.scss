@@ -86,11 +86,54 @@
   min-width: 0;
 }
 
-.reefpi-admin-file input[type='file'] {
-  width: 100%;
+// The native file input stays in the page, focusable and labelled, but is
+// drawn by the "Choose file" label next to it.
+.reefpi-admin-file__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// One row on wide screens, so the picker lines up with the buttons beside it;
+// a long file name is cut short (the full name is in its title).
+.reefpi-admin-file__picker {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+  min-width: 0;
+}
+
+.reefpi-admin-file__choose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--reefpi-tap-target-min);
-  color: var(--reefpi-color-text);
+  min-width: var(--reefpi-tap-target-min);
+  padding: 0 var(--reefpi-space-md);
+  border-radius: var(--reefpi-radius-sm);
   font-family: var(--reefpi-font-app);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.reefpi-admin-file:has(.reefpi-admin-file__input:focus-visible) .reefpi-admin-file__choose {
+  outline: 2px solid var(--reefpi-color-focus);
+  outline-offset: 2px;
+}
+
+.reefpi-admin-file__picker .reefpi-admin-file__selected {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .reefpi-admin-download {
@@ -862,6 +905,15 @@
   .reefpi-admin-database,
   .reefpi-admin-upgrade {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reefpi-admin-file__picker {
+    flex-wrap: wrap;
+  }
+
+  .reefpi-admin-file__picker .reefpi-admin-file__selected {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .reefpi-admin-actions,

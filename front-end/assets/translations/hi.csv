@@ -159,6 +159,7 @@ configuration:about:uptime,
 configuration:about:version,
 configuration:about:website,
 configuration:admin:account_description,इस डिवाइस पर वर्तमान reef-pi सत्र समाप्त करें।
+configuration:admin:choose_file,फ़ाइल चुनें
 configuration:admin:db_export,
 configuration:admin:db_import,
 configuration:admin:db_import_description,चुनी गई बैकअप से वर्तमान डेटाबेस को बदलें।
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,डेटाबेस इम्पोर�
 configuration:admin:db_import_title,वर्तमान डेटाबेस बदलें?
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,इंस्टॉल करें
+configuration:admin:no_file,कोई फ़ाइल नहीं चुनी गई
 configuration:admin:poweroff,
 configuration:admin:poweroff_description,होस्ट को शट डाउन करें। इसे फिर से शुरू करने के लिए भौतिक पहुंच की आवश्यकता हो सकती है।
 configuration:admin:poweroff_failed,कंट्रोलर को पावर ऑफ़ नहीं किया जा सका
