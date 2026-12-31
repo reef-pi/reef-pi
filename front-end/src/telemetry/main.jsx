@@ -66,7 +66,9 @@ class telemetry extends React.Component {
         ...this.state.config,
         [k]: e.target.value
       }
-      this.setState({ config: conf })
+      // updated keeps getDerivedStateFromProps from putting the stored
+      // value back on the next render.
+      this.setState({ config: conf, updated: true })
     }
   }
 

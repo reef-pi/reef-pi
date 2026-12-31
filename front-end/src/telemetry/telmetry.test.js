@@ -185,6 +185,16 @@ describe('Telemetry UI', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
+  it('<Main /> keeps a history limit typed in the form', () => {
+    const m = makeMain()
+    m.state = { ...m.state, ...Main.getDerivedStateFromProps({ config: m.props.config }, m.state) }
+
+    m.updateLimit('current_limit')({ target: { value: '42' } })
+
+    expect(m.state.updated).toBe(true)
+    expect(Main.getDerivedStateFromProps({ config: m.props.config }, m.state)).toBeNull()
+  })
+
   it('<Main /> rejects history limits below 1 before saving', () => {
     const cases = [
       [{ current_limit: '' }, 'Current limit must be a whole number of at least 1'],
