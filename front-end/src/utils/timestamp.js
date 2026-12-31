@@ -60,5 +60,10 @@ export const chartTickFormatter = samples => {
   return ts => multipleDays ? tickDate.format(ts) + ' ' + formatChartTime(ts) : formatChartTime(ts)
 }
 
+// One date format on every chart (#3594): axis ticks are "19:23", or
+// "Dec 30 19:23" across days (chartTickFormatter); a single moment, in a
+// tooltip or a legend, is "Dec 31, 2026 19:23".
+const eventDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+
 export const formatChartEvent = epoch =>
-  Number.isFinite(epoch) ? new Date(epoch).toLocaleDateString() + ' ' + formatChartTime(epoch) : '—'
+  Number.isFinite(epoch) ? eventDate.format(epoch) + ' ' + formatChartTime(epoch) : '—'

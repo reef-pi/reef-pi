@@ -46,7 +46,7 @@ describe('Temperature ControlChart', () => {
     const [, , , axis, tooltip] = chart.props.children
     const [first, second] = chart.props.data
     expect(axis.props.tickFormatter(first.ts)).not.toBe(axis.props.tickFormatter(second.ts))
-    expect(tooltip.props.labelFormatter(second.ts)).toBe(new Date(second.ts).toLocaleString())
+    expect(tooltip.props.labelFormatter(second.ts)).toBe('Jul 2, 2024 17:00')
   })
 
   it('explains empty historical data for an unused probe', () => {

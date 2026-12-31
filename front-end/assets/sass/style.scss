@@ -410,9 +410,33 @@ div.dropdown-menu {
 
 // Latest reading under the health chart, one entry per series.
 .health-chart-latest {
+  display: grid;
+  gap: var(--reefpi-space-xxs);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.health-chart-latest__time {
+  color: var(--reefpi-color-text-muted);
+}
+
+.health-chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--reefpi-space-xs);
+  gap: var(--reefpi-space-xs) var(--reefpi-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--reefpi-space-xxs);
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--reefpi-font-weight-semibold);
+  }
 }
 
 input[type=number].no-spinner::-webkit-inner-spin-button,

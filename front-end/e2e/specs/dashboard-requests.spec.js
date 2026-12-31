@@ -60,3 +60,12 @@ test('saved cells keep their own stale, failed and empty reading states', async 
   await expect(dashboard).toContainText('Nursery — No temperature readings yet')
   await expect(dashboard.locator(':scope > div')).toHaveCount(2)
 })
+
+test('the system chart legend lists each series apart, with the chart date format (#3594)', async ({ page }) => {
+  await page.route('**/api/dashboard', route => route.fulfill({ json: { row: 1, column: 1, width: 500, height: 240, grid_details: [[{ type: 'health', id: 'current' }]] } }))
+  await page.goto('/')
+  const latest = page.getByTestId('smoke-dashboard-v2').locator('.health-chart-latest')
+  await expect(latest.locator('time')).toHaveText(/^[A-Z][a-z]{2} \d{1,2}, \d{4} \d{2}:\d{2}$/)
+  await expect(latest.getByRole('listitem')).toHaveCount(3)
+  await expect(latest.getByRole('listitem').first()).toHaveText(/^Load \(5 min\)\s*\S+$/)
+})

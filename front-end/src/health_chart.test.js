@@ -81,7 +81,13 @@ describe('Health', () => {
     expect(new Set(lines.map(line => line.props.strokeDasharray)).size).toBe(3)
     const summary = rendered.props.children[2]
     expect(summary.props.children[0].props.dateTime).toBe(new Date(2024, 6, 1, 10, 10).toISOString())
-    expect(summary.props.children[1].map(item => item.props.children.at(-1))).toEqual(['2', '3%', '4°C'])
+    const items = summary.props.children[1].props.children
+    expect(items.map(item => item.props.children[2].props.children)).toEqual(['2', '3%', '4°C'])
+    // Each legend mark takes its line's colour (#3594).
+    expect(items.map(item => item.props.children[0].props.children.props.stroke)).toEqual([
+      'var(--reefpi-color-success)', 'var(--reefpi-color-warn)', 'var(--reefpi-color-error)'
+    ])
+    expect(summary.props.children[0].props.children).toBe('Jul 1, 2024 10:10')
     chart.state.compact = true
     const compact = chart.render().props.children[1].props.children
     expect(compact.props.children.slice(0, 3).every(axis => axis.props.hide)).toBe(true)

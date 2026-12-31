@@ -1,5 +1,5 @@
 import React from 'react'
-import { ParseTimestamp } from 'utils/timestamp'
+import { ParseTimestamp, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { Tooltip, ResponsiveContainer, ComposedChart, Line, YAxis, XAxis, Bar, ReferenceLine } from 'recharts'
 import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
@@ -40,9 +40,9 @@ export class RawControlChart extends React.Component {
     if (this.props.readings === undefined) {
       return <div />
     }
-    const metrics = [...this.props.readings.historical].sort((a, b) => {
-      return ParseTimestamp(a.time).getTime() - ParseTimestamp(b.time).getTime()
-    })
+    const metrics = this.props.readings.historical
+      .map(m => ({ ...m, ts: ParseTimestamp(m.time).getTime() }))
+      .sort((a, b) => a.ts - b.ts)
     let current = ''
     if (metrics.length >= 1) {
       current = metrics[metrics.length - 1].value
@@ -66,8 +66,9 @@ export class RawControlChart extends React.Component {
             />
             <YAxis yAxisId='right' orientation='right' />
             <ReferenceLine yAxisId='right' y={0} />
-            <XAxis dataKey='time' />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} minTickGap={16} />
             <Tooltip
+              labelFormatter={formatChartEvent}
               formatter={(value, name) => {
                 switch (name) {
                   case 'value':

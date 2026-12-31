@@ -1,5 +1,5 @@
 import React from 'react'
-import { ParseTimestamp, timestampToEpoch, formatChartTime, formatChartEvent } from 'utils/timestamp'
+import { ParseTimestamp, timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, BarChart, Bar, Label } from 'recharts'
 import { fetchATOUsage } from '../redux/actions/ato'
 import { connect } from 'react-redux'
@@ -61,7 +61,7 @@ export class RawATOChart extends React.Component {
                 style={{ textAnchor: 'middle' }}
               />
             </YAxis>
-            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} minTickGap={16} />
             <Tooltip labelFormatter={formatChartEvent} />
           </BarChart>
         </ResponsiveContainer>
