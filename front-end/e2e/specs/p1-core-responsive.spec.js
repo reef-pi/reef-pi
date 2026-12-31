@@ -172,3 +172,28 @@ test('UX regression: equipment actions identify their targets across layouts', a
   await expect(page.getByRole('group', { name: 'Saved equipment panel' }).getByRole('switch', { name: 'Return' })).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Return' })).toHaveCount(1)
 })
+
+test('UX regression: an equipment row keeps its name, switch and menu on one line on a phone (#3552)', async ({ page, baseURL }) => {
+  const api = await createSmokeApi(baseURL)
+  try {
+    await seedFullSmokeConfiguration(api, { fileDrivers: true })
+  } finally {
+    await api.dispose()
+  }
+  await page.goto('/equipment')
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    const name = page.getByText('Return', { exact: true })
+    const toggle = page.getByRole('switch', { name: 'Return', exact: true })
+    const menu = page.getByRole('button', { name: 'Equipment actions — Return' })
+    await expect(toggle).toBeVisible()
+    const [nameBox, toggleBox, menuBox] = await Promise.all([name.boundingBox(), toggle.boundingBox(), menu.boundingBox()])
+    // The switch and the menu sit beside the name, not on lines below it.
+    expect(toggleBox.x).toBeGreaterThan(nameBox.x + nameBox.width)
+    expect(menuBox.x).toBeGreaterThan(toggleBox.x + toggleBox.width - 1)
+    expect(toggleBox.y).toBeLessThan(nameBox.y + 60)
+    expect(menuBox.y).toBeLessThan(nameBox.y + 60)
+    const rowHeight = await page.getByTestId(/^equipment-row-/).first().evaluate(row => row.getBoundingClientRect().height)
+    expect(rowHeight).toBeLessThan(90)
+  }
+})

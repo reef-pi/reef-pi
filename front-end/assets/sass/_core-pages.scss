@@ -434,6 +434,7 @@
 }
 
 .reefpi-equipment-row__controls,
+.reefpi-equipment-row__status,
 .reefpi-equipment-state {
   display: inline-flex;
   align-items: center;
@@ -993,14 +994,34 @@
     justify-content: flex-start !important;
   }
 
+  // One line per equipment on a phone (#3552): name, outlet and state stacked
+  // on the left, the switch and the actions menu beside them on the right.
   .reefpi-equipment-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identity switch menu'
+      'status switch menu';
+    row-gap: var(--reefpi-space-xxs);
   }
 
-  .reefpi-equipment-row__controls,
-  .reefpi-equipment-state {
-    grid-column: 1 / span 2;
-    justify-content: space-between;
+  .reefpi-equipment-row__identity {
+    grid-area: identity;
+  }
+
+  .reefpi-equipment-row__controls {
+    display: contents;
+  }
+
+  .reefpi-equipment-row__status {
+    grid-area: status;
+    flex-wrap: wrap;
+  }
+
+  .reefpi-equipment-row__switch {
+    grid-area: switch;
+  }
+
+  .reefpi-equipment-row > .reefpi-menu {
+    grid-area: menu;
   }
 
   .reefpi-setup-panel li {
