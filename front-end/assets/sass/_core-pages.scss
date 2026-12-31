@@ -187,6 +187,11 @@
   min-width: 0;
 }
 
+// Add sits at the right end of the toolbar, alone or after other controls.
+.reefpi-page-toolbar > .reefpi-add-toggle {
+  margin-left: auto;
+}
+
 .reefpi-settings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
@@ -1251,10 +1256,6 @@
 .reefpi-integration-section__header p {
   max-width: 68ch;
   color: var(--reefpi-color-text-muted);
-}
-
-.reefpi-page-toolbar--actions-only {
-  justify-content: flex-end;
 }
 
 .reefpi-integration-section {

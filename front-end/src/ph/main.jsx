@@ -15,8 +15,8 @@ import { probeSamples } from 'utils/probe_samples'
 import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 import ControllerSummary from '../ui_components/controller_summary'
 
 function phSeries (readings) {
@@ -381,16 +381,11 @@ class ph extends React.Component {
     }
 
     return (
-      <div>
+      <div className='reefpi-core-page'>
         {calibrationModal}
+        <AddBar id='add_probe' testId='smoke-ph-add-toggle' open={this.state.addProbe} onClick={this.handleToggleAddProbeDiv} form={newProbe} />
         <List>
           <CollapsibleList>{this.probeList()}</CollapsibleList>
-          <ListItem>
-            <div>
-              <AddToggle id='add_probe' testId='smoke-ph-add-toggle' open={this.state.addProbe} onClick={this.handleToggleAddProbeDiv} />
-            </div>
-            {newProbe}
-          </ListItem>
         </List>
       </div>
     )

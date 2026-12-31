@@ -16,8 +16,8 @@ import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 import MacroSummary from './macro_summary'
 
 const isTrue = value => value === true || value === 'true'
@@ -227,15 +227,14 @@ export class RawMacroMain extends React.Component {
     }
 
     return (
-      <List>
-        <CollapsibleList>
-          {this.macroList()}
-        </CollapsibleList>
-        <ListItem>
-          <AddToggle id='add_macro' testId='smoke-macro-add-toggle' open={this.state.addMacro} onClick={this.handleToggleAddMacroDiv} />
-          {newMacro}
-        </ListItem>
-      </List>
+      <div className='reefpi-core-page'>
+        <AddBar id='add_macro' testId='smoke-macro-add-toggle' open={this.state.addMacro} onClick={this.handleToggleAddMacroDiv} form={newMacro} />
+        <List>
+          <CollapsibleList>
+            {this.macroList()}
+          </CollapsibleList>
+        </List>
+      </div>
     )
   }
 }

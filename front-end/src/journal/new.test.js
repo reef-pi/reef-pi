@@ -3,7 +3,11 @@ import JournalForm from './form'
 import fetchMock from 'fetch-mock'
 import 'isomorphic-fetch'
 
-const children = component => component.render().props.children
+// The toggle and the form, as the AddBar shows them.
+const children = component => {
+  const { open, onClick, form } = component.render().props
+  return [{ props: { open, onClick } }, form || undefined]
+}
 
 describe('<New />', () => {
   beforeEach(() => {

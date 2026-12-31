@@ -77,14 +77,12 @@ export class RawDriversMain extends React.Component {
     }, {})
     return (
       <div className='reefpi-view reefpi-core-page reefpi-integrations-page'>
-        <div className='reefpi-page-toolbar reefpi-page-toolbar--actions-only'>
-          <New
-            drivers={this.props.drivers}
-            hook={this.props.create}
-            driverOptions={this.props.driverOptions}
-            validate={this.validate}
-          />
-        </div>
+        <New
+          drivers={this.props.drivers}
+          hook={this.props.create}
+          driverOptions={this.props.driverOptions}
+          validate={this.validate}
+        />
         {Object.keys(groups).sort().map(type => (
           <section className='reefpi-integration-section' key={type}>
             <div className='reefpi-integration-section__header'>

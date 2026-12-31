@@ -1,6 +1,6 @@
 import React from 'react'
 import DriverForm from './driver_form'
-import AddToggle from '../ui_components/add_toggle'
+import AddBar from '../ui_components/add_bar'
 
 export default class New extends React.Component {
   constructor (props) {
@@ -63,10 +63,7 @@ export default class New extends React.Component {
 
   render () {
     return (
-      <div className='add-driver'>
-        <AddToggle id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} />
-        {this.ui()}
-      </div>
+      <AddBar id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()} />
     )
   }
 }

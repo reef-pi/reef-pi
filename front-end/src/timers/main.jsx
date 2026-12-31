@@ -8,8 +8,8 @@ import Collapsible from '../ui_components/collapsible'
 import CollapsibleList from '../ui_components/collapsible_list'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 import TimerSummary from './timer_summary'
 
 export class RawTimersMain extends React.Component {
@@ -131,7 +131,7 @@ export class RawTimersMain extends React.Component {
   }
 
   render () {
-    let nT = <div />
+    let nT = null
     if (this.state.addTimer) {
       nT = <TimerForm equipment={this.props.equipment} onSubmit={this.handleSubmit} macros={this.props.macros} />
     }
@@ -147,15 +147,12 @@ export class RawTimersMain extends React.Component {
     }
 
     return (
-      <List>
-        <CollapsibleList>{this.timerList()}</CollapsibleList>
-        <ListItem>
-          <div className='add-timer'>
-            <AddToggle id='add_timer' testId='smoke-timer-add-toggle' open={this.state.addTimer} onClick={this.handleToggleAddTimerDiv} />
-          </div>
-          {nT}
-        </ListItem>
-      </List>
+      <div className='reefpi-core-page'>
+        <AddBar id='add_timer' testId='smoke-timer-add-toggle' open={this.state.addTimer} onClick={this.handleToggleAddTimerDiv} form={nT} />
+        <List>
+          <CollapsibleList>{this.timerList()}</CollapsibleList>
+        </List>
+      </div>
     )
   }
 }

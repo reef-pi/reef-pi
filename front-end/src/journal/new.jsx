@@ -2,8 +2,7 @@ import React from 'react'
 import { createJournal } from 'redux/actions/journal'
 import JournalForm from './form'
 import { connect } from 'react-redux'
-import { ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import AddBar from '../ui_components/add_bar'
 
 export class RawNewJournal extends React.Component {
   constructor (props) {
@@ -51,10 +50,7 @@ export class RawNewJournal extends React.Component {
 
   render () {
     return (
-      <ListItem>
-        <AddToggle id='add_new_journal' testId='smoke-journal-add-toggle' open={this.state.add} onClick={this.handleToggle} />
-        {this.ui()}
-      </ListItem>
+      <AddBar id='add_new_journal' testId='smoke-journal-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()} />
     )
   }
 }

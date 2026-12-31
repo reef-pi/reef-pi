@@ -1,6 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AtoSummary, RawATOMain } from './main'
+import New from './new'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import 'isomorphic-fetch'
 
@@ -82,10 +83,10 @@ describe('ATO Main', () => {
   it('renders the add-new section', () => {
     const component = new RawATOMain(makeProps())
     const tree = component.render()
-    const list = tree.props.children
+    const [newATO, list] = tree.props.children
 
+    expect(newATO.type).toBe(New)
     expect(list.type).toBe(List)
-    expect(list.props.children).toHaveLength(2)
   })
 
   it('handleSubmit normalizes values and calls update (equipment control)', () => {
