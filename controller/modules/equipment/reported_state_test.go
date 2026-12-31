@@ -418,3 +418,63 @@ func TestStateOfMissingEquipment(t *testing.T) {
 		t.Fatal("expected an error for missing equipment")
 	}
 }
+
+// Equipment saved by reef-pi 6 may share an outlet. The device is compared
+// with the last write to the outlet, whichever equipment made it.
+func TestSharedOutletIsComparedWithItsLastWrite(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
+	// Saved without validation, as reef-pi 6 did: a second equipment, off, on the plug.
+	if _, err := c.repo.Create(Equipment{Name: "Alias", Outlet: "1", On: false}); err != nil {
+		t.Fatal(err)
+	}
+	c.Start() // writes Filter on, then Alias off: the plug ends off
+	c.readReportedState()
+	if len(errs.all()) != 0 {
+		t.Errorf("a write by equipment sharing the outlet was logged as a change outside reef-pi: %v", errs.all())
+	}
+}
+
+// Switching off an outlet that no equipment uses any more is tracked like
+// any other write, so an answer read before it is dropped.
+func TestReleasedOutletSwitchOffIsTracked(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	eq, err := c.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gen := c.generationOf("1")
+	c.switchOff("1")
+	c.record(eq, ReportedState{State: StateOn, Source: SourceDevice, SampledAt: time.Now()}, gen)
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Fatalf("an answer read before the switch-off was kept: %+v", rs)
+	}
+}
+
+// Stop waits for the read loop, so Start and Stop can repeat without two
+// loops running at once; run with -race.
+func TestStopWaitsForTheReadLoop(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	c.stateInterval = time.Millisecond
+	for i := 0; i < 5; i++ {
+		c.Start()
+		time.Sleep(5 * time.Millisecond)
+		c.Stop()
+	}
+}
+
+// A Stop that comes while Start is still restoring outputs keeps the read
+// loop from starting afterwards.
+func TestStopDuringStartKeepsTheLoopStopped(t *testing.T) {
+	c, _ := newPlugEquipment(t, false)
+	c.Stop()
+	c.watchReportedState() // what Start runs once its restore is done
+	c.commandMu.Lock()
+	running := c.quit != nil
+	c.commandMu.Unlock()
+	if running {
+		t.Fatal("the read loop started after Stop")
+	}
+}

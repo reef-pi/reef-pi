@@ -133,7 +133,7 @@ func (c *Controller) releaseOutlet(outlet string) {
 // switchOff turns off an outlet that no equipment controls any more. A failure
 // is only logged: the equipment change is already saved.
 func (c *Controller) switchOff(outlet string) {
-	if err := c.outlets.Configure(outlet, false); err != nil {
+	if err := c.writeOutlet(outlet, false); err != nil {
 		log.Println("ERROR: equipment: failed to switch off released outlet", outlet, "Error:", err)
 	}
 }

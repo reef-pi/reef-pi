@@ -174,16 +174,20 @@ var httpClient = &http.Client{Timeout: 5 * time.Second}
 
 // entityState matches the ESPHome native REST API entity response.
 type entityState struct {
-	ID    string   `json:"id"`
-	State string   `json:"state"` // "ON" or "OFF" for switches
-	Value *float64 `json:"value"` // numeric value for sensors; nil when unknown
+	ID    string `json:"id"`
+	State string `json:"state"` // "ON" or "OFF" for switches
+	// Value is a number for sensors (null when unknown) and a boolean for
+	// switches, so it is decoded by the pin that knows which one it reads.
+	Value json.RawMessage `json:"value"`
 }
 
-// fetchEntityState queries GET http://<address>/ and finds the entity by ID.
-// ESPHome returns a JSON array of all entities; we match by exact ID or by
-// the prefixed form "switch-<id>" / "sensor-<id>".
-func fetchEntityState(address, entityID string) (entityState, error) {
-	url := fmt.Sprintf("http://%s/", address)
+// fetchEntityState reads one entity from ESPHome's web_server REST API:
+// GET http://<address>/<domain>/<id>, where domain is "switch" or "sensor".
+// It answers with a single JSON object, such as
+// {"id":"switch-light","value":true,"state":"ON"}. The root path serves the
+// device's HTML page, not entity states.
+func fetchEntityState(address, domain, entityID string) (entityState, error) {
+	url := fmt.Sprintf("http://%s/%s/%s", address, domain, entityID)
 	resp, err := httpClient.Get(url)
 	if err != nil {
 		return entityState{}, fmt.Errorf("esphome: GET %s: %w", url, err)
@@ -193,18 +197,17 @@ func fetchEntityState(address, entityID string) (entityState, error) {
 	if err != nil {
 		return entityState{}, err
 	}
-	var entities []entityState
-	if err := json.Unmarshal(body, &entities); err != nil {
-		return entityState{}, fmt.Errorf("esphome: parse entities: %w", err)
+	if resp.StatusCode == http.StatusNotFound {
+		return entityState{}, fmt.Errorf("esphome: %s %q not found", domain, entityID)
 	}
-	for _, e := range entities {
-		if e.ID == entityID ||
-			e.ID == "switch-"+entityID ||
-			e.ID == "sensor-"+entityID {
-			return e, nil
-		}
+	if resp.StatusCode != http.StatusOK {
+		return entityState{}, fmt.Errorf("esphome: GET %s: HTTP %d: %s", url, resp.StatusCode, body)
 	}
-	return entityState{}, fmt.Errorf("esphome: entity %q not found", entityID)
+	var e entityState
+	if err := json.Unmarshal(body, &e); err != nil {
+		return entityState{}, fmt.Errorf("esphome: parse %s %q: %w", domain, entityID, err)
+	}
+	return e, nil
 }
 
 // switchPin controls an ESPHome switch entity.
@@ -220,7 +223,7 @@ func (p *switchPin) Close() error { return nil }
 
 // LastState asks the ESPHome device whether the switch is on.
 func (p *switchPin) LastState() (bool, error) {
-	e, err := fetchEntityState(p.address, p.entityID)
+	e, err := fetchEntityState(p.address, "switch", p.entityID)
 	if err != nil {
 		return false, err
 	}
@@ -266,14 +269,20 @@ func (s *sensorPin) Close() error { return nil }
 
 // Value returns the raw sensor reading.
 func (s *sensorPin) Value() (float64, error) {
-	e, err := fetchEntityState(s.address, s.entityID)
+	e, err := fetchEntityState(s.address, "sensor", s.entityID)
 	if err != nil {
 		return 0, err
 	}
-	if e.Value == nil {
+	var v *float64
+	if len(e.Value) > 0 {
+		if err := json.Unmarshal(e.Value, &v); err != nil {
+			return 0, fmt.Errorf("esphome: sensor %q value %s: %w", s.entityID, e.Value, err)
+		}
+	}
+	if v == nil {
 		return 0, fmt.Errorf("esphome: sensor %q has no value", s.entityID)
 	}
-	return *e.Value, nil
+	return *v, nil
 }
 
 // Calibrate stores calibration measurements for future use in Measure().

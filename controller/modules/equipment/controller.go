@@ -28,25 +28,31 @@ type Controller struct {
 	outlets   *connectors.Outlets
 
 	stateInterval time.Duration
-	quit          chan struct{}
+	// quit stops the read loop and done closes once it returned; stopped is
+	// set by Stop, so a Start still restoring outputs does not start it.
+	quit    chan struct{}
+	done    chan struct{}
+	stopped bool
 	// unreadable holds the equipment whose device did not answer the last
 	// time, so a device that stays offline is logged once, not every minute.
 	unreadable map[string]bool
 	logError   func(id, msg string) error
 
 	// reportedMu guards the maps below, which the read loop, the commands
-	// and the API share. All are keyed by equipment id.
+	// and the API share. reported is keyed by equipment id; the others by
+	// outlet id, since equipment saved by reef-pi 6 may share an outlet.
 	reportedMu sync.Mutex
 	reported   map[string]ReportedState
-	// disagrees holds the equipment whose device reports another state than
+	// disagrees holds the outlets whose device reports another state than
 	// the one reef-pi wrote, so each disagreement is logged once.
 	disagrees map[string]bool
-	// generation counts the writes to each equipment's output, before and
-	// after each one, so an answer a write may have overtaken is dropped.
+	// generation counts the writes to each outlet, before and after each
+	// one, so an answer a write may have overtaken is dropped.
 	generation map[string]uint64
-	// written is the state reef-pi last wrote to each equipment's output.
-	// Only equipment reef-pi has written since it started is compared with
-	// its device: before that, a difference says nothing about the device.
+	// written is the state reef-pi last wrote to each outlet, as equipment
+	// state (before Reverse). Only outlets reef-pi has written since it
+	// started are compared with their device: before that, a difference
+	// says nothing about the device.
 	written map[string]bool
 }
 
@@ -119,6 +125,9 @@ func (c *Controller) atoPumps() (map[string]bool, error) {
 }
 
 func (c *Controller) Start() {
+	c.commandMu.Lock()
+	c.stopped = false
+	c.commandMu.Unlock()
 	// Restore the saved state first, so the device's answer is compared
 	// with what reef-pi wrote, then read back what the devices report.
 	defer c.watchReportedState()
@@ -155,24 +164,30 @@ func (c *Controller) Start() {
 	log.Println("INFO: equipment subsystem: Finished syncing all equipment")
 }
 
+// Stop ends the read loop and waits for a sweep still running, so a Start
+// that follows never runs two loops at once.
 func (c *Controller) Stop() {
 	c.commandMu.Lock()
-	defer c.commandMu.Unlock()
-	if c.quit != nil {
-		close(c.quit)
-		c.quit = nil
+	c.stopped = true
+	quit, done := c.quit, c.done
+	c.quit, c.done = nil, nil
+	c.commandMu.Unlock()
+	if quit != nil {
+		close(quit)
+		<-done
 	}
 }
 
 func (c *Controller) watchReportedState() {
 	c.commandMu.Lock()
 	defer c.commandMu.Unlock()
-	if c.quit != nil {
+	if c.quit != nil || c.stopped {
 		return
 	}
-	quit := make(chan struct{})
-	c.quit = quit
+	quit, done := make(chan struct{}), make(chan struct{})
+	c.quit, c.done = quit, done
 	go func() {
+		defer close(done)
 		ticker := time.NewTicker(c.stateInterval)
 		defer ticker.Stop()
 		for {
@@ -199,9 +214,9 @@ func (c *Controller) readReportedState() {
 		return
 	}
 	for _, eq := range eqs {
-		gen := c.generationOf(eq.ID)
+		gen := c.generationOf(eq.Outlet)
 		on, err := c.reportedState(eq.Outlet)
-		rs := ReportedState{State: stateName(on), Source: SourceDevice, SampledAt: time.Now()}
+		rs := ReportedState{State: stateName(on), Source: SourceDevice, SampledAt: time.Now(), outlet: eq.Outlet}
 		switch {
 		case errors.Is(err, hal.ErrStateNotReported):
 			rs.Source = SourceDriverLatch
@@ -243,38 +258,39 @@ func (c *Controller) reportedState(outlet string) (bool, error) {
 	return on, err
 }
 
-func (c *Controller) generationOf(id string) uint64 {
+func (c *Controller) generationOf(outlet string) uint64 {
 	c.reportedMu.Lock()
 	defer c.reportedMu.Unlock()
-	return c.generation[id]
+	return c.generation[outlet]
 }
 
-// record keeps rs as eq's reported state, unless eq's output was written
+// record keeps rs as eq's reported state, unless eq's outlet was written
 // since gen was read: the answer may predate that write. When the device
-// itself reports another state than the one reef-pi last wrote, it logs it
-// under Errors once, until they agree again.
+// itself reports another state than the one reef-pi last wrote to the
+// outlet, it logs it under Errors once, until they agree again.
 func (c *Controller) record(eq Equipment, rs ReportedState, gen uint64) {
 	c.reportedMu.Lock()
 	defer c.reportedMu.Unlock()
-	if c.generation[eq.ID] != gen {
+	if c.generation[eq.Outlet] != gen {
 		return
 	}
+	rs.outlet = eq.Outlet
 	c.reported[eq.ID] = rs
 	if rs.Source != SourceDevice || rs.State == StateUnknown {
 		return
 	}
-	want, ok := c.written[eq.ID]
+	want, ok := c.written[eq.Outlet]
 	if !ok {
 		return
 	}
 	if rs.State == stateName(want) {
-		delete(c.disagrees, eq.ID)
+		delete(c.disagrees, eq.Outlet)
 		return
 	}
-	if c.disagrees[eq.ID] {
+	if c.disagrees[eq.Outlet] {
 		return
 	}
-	c.disagrees[eq.ID] = true
+	c.disagrees[eq.Outlet] = true
 	msg := fmt.Sprintf("%s is %s on its device, but reef-pi has it %s. It was switched outside reef-pi; reef-pi leaves it as it is until it is switched again or reef-pi restarts.", eq.Name, rs.State, stateName(want))
 	log.Println("WARNING: equipment:", msg)
 	if err := c.logError("equipment-"+eq.ID, msg); err != nil {
@@ -282,43 +298,51 @@ func (c *Controller) record(eq Equipment, rs ReportedState, gen uint64) {
 	}
 }
 
-// beginWrite marks that eq's output is about to be written, so an answer
-// read from here on is dropped.
-func (c *Controller) beginWrite(id string) {
+// beginWrite marks that outlet is about to be written, so an answer read
+// from here on is dropped.
+func (c *Controller) beginWrite(outlet string) {
 	c.reportedMu.Lock()
 	defer c.reportedMu.Unlock()
-	c.generation[id]++
+	c.generation[outlet]++
 }
 
-// endWrite marks that a write of on to eq's output finished, so an answer
-// read while it ran is dropped too. A last answer that agrees with a
-// successful write still holds, so a control loop repeating the same command
-// keeps it; any other is dropped until the next read. A disagreement already
-// logged is forgotten only when reef-pi writes another state.
-func (c *Controller) endWrite(id string, on bool, ok bool) {
+// endWrite marks that a write of on to outlet finished, so an answer read
+// while it ran is dropped too. A last answer that agrees with a successful
+// write still holds, so a control loop repeating the same command keeps it;
+// any other answer for that outlet is dropped until the next read. A
+// disagreement already logged is forgotten only when reef-pi writes another
+// state.
+func (c *Controller) endWrite(outlet string, on bool, ok bool) {
 	c.reportedMu.Lock()
 	defer c.reportedMu.Unlock()
-	c.generation[id]++
-	if rs, has := c.reported[id]; !ok || !has || rs.State != stateName(on) {
-		delete(c.reported, id)
+	c.generation[outlet]++
+	for id, rs := range c.reported {
+		if rs.outlet == outlet && (!ok || rs.State != stateName(on)) {
+			delete(c.reported, id)
+		}
 	}
 	if !ok {
 		return
 	}
-	if prev, has := c.written[id]; !has || prev != on {
-		delete(c.disagrees, id)
+	if prev, has := c.written[outlet]; !has || prev != on {
+		delete(c.disagrees, outlet)
 	}
-	c.written[id] = on
+	c.written[outlet] = on
 }
 
-// forgetEquipment drops what is known of a deleted equipment's output.
+// writeOutlet writes on to outlet, tracking the write for the read loop.
+func (c *Controller) writeOutlet(outlet string, on bool) error {
+	c.beginWrite(outlet)
+	err := c.outlets.Configure(outlet, on)
+	c.endWrite(outlet, on, err == nil)
+	return err
+}
+
+// forgetEquipment drops the reported state of a deleted equipment.
 func (c *Controller) forgetEquipment(id string) {
 	c.reportedMu.Lock()
 	defer c.reportedMu.Unlock()
 	delete(c.reported, id)
-	delete(c.disagrees, id)
-	delete(c.written, id)
-	c.generation[id]++
 }
 
 func (c *Controller) InUse(depType, id string) ([]string, error) {
@@ -359,12 +383,9 @@ func (c *Controller) On(id string, b bool) error {
 	return c.applyUpdate(previous, e)
 }
 func (c *Controller) updateOutlet(eq Equipment) error {
-	c.beginWrite(eq.ID)
-	if err := c.outlets.Configure(eq.Outlet, eq.On); err != nil {
-		c.endWrite(eq.ID, eq.On, false)
+	if err := c.writeOutlet(eq.Outlet, eq.On); err != nil {
 		return err
 	}
-	c.endWrite(eq.ID, eq.On, true)
 	c.emitState(eq)
 	return nil
 }

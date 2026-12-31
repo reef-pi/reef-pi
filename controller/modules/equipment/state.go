@@ -26,6 +26,7 @@ type ReportedState struct {
 	Source    string
 	SampledAt time.Time // zero when nothing was read
 	Error     string    // why the device could not be read, if it could not
+	outlet    string    // the outlet it was read from
 }
 
 // EquipmentState sets the state reef-pi wants for an equipment beside what
