@@ -35,6 +35,8 @@ type DeviceManager struct {
 	inletMonitorWG     sync.WaitGroup
 	inletMonitorOnce   sync.Once
 	inletStates        inletStatePublisher
+	reloadMu           sync.Mutex
+	reloadHandlers     []func(driverID string)
 }
 
 // Inlets expose synchronous reads only, so publish their state from a small
@@ -155,7 +157,26 @@ func New(s settings.Settings, store storage.Store, t telemetry.Telemetry) (*Devi
 			log.Println("device-manager: auto-provision failed for driver", id, ":", err)
 		}
 	}
+	drvrs.OnReload = dm.driverReloaded
 	return dm, nil
+}
+
+// OnDriverReload registers fn to run after a driver is rebuilt from new
+// parameters. A rebuilt driver starts with its outputs off, so a module that
+// drives outlets or jacks uses this to apply their state again.
+func (dm *DeviceManager) OnDriverReload(fn func(driverID string)) {
+	dm.reloadMu.Lock()
+	defer dm.reloadMu.Unlock()
+	dm.reloadHandlers = append(dm.reloadHandlers, fn)
+}
+
+func (dm *DeviceManager) driverReloaded(id string) {
+	dm.reloadMu.Lock()
+	handlers := append([]func(string){}, dm.reloadHandlers...)
+	dm.reloadMu.Unlock()
+	for _, fn := range handlers {
+		fn(id)
+	}
 }
 
 func (dm *DeviceManager) Setup() error {

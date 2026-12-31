@@ -23,11 +23,34 @@ type Controller struct {
 }
 
 func New(c controller.Controller) *Controller {
-	return &Controller{
+	e := &Controller{
 		telemetry: c.Telemetry(),
 		store:     c.Store(),
 		repo:      newRepository(c.Store()),
 		outlets:   c.DM().Outlets(),
+	}
+	c.DM().OnDriverReload(e.driverReloaded)
+	return e
+}
+
+// driverReloaded applies the saved state again to the equipment on outlets of
+// a rebuilt driver: the new driver starts with every output off.
+func (c *Controller) driverReloaded(driverID string) {
+	c.commandMu.Lock()
+	defer c.commandMu.Unlock()
+	eqs, err := c.List()
+	if err != nil {
+		log.Println("ERROR: equipment subsystem: cannot restore equipment after driver", driverID, "was reloaded:", err)
+		return
+	}
+	for _, eq := range eqs {
+		o, err := c.outlets.Get(eq.Outlet)
+		if err != nil || o.Driver != driverID {
+			continue
+		}
+		if err := c.updateOutlet(eq); err != nil {
+			log.Println("ERROR: equipment subsystem: failed to restore", eq.Name, "after driver", driverID, "was reloaded:", err)
+		}
 	}
 }
 

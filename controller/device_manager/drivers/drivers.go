@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"reflect"
 	"strings"
 	"sync"
 
@@ -30,6 +31,10 @@ type Drivers struct {
 	t             telemetry.Telemetry
 	isRaspberryPi bool
 	OnCreate      func(id string)
+	// OnReload runs after a driver was rebuilt from new parameters. The new
+	// driver starts with its outputs off, so whoever drives them must apply
+	// their state again.
+	OnReload func(id string)
 }
 
 func NewDrivers(s settings.Settings, bus i2c.Bus, store storage.Store, t telemetry.Telemetry) (*Drivers, error) {
@@ -197,11 +202,104 @@ func (d *Drivers) Update(id string, d1 Driver) error {
 	if len(failures) > 0 {
 		return errors.New(hal.ToErrorString(failures))
 	}
+	factory, err := AbstractFactory(d1.Type)
+	if err != nil {
+		return err
+	}
 	d1.ID = id
-	return d.store.update(id, d1)
+	d.RLock()
+	_, running := d.drivers[id]
+	d.RUnlock()
+	// Rebuilding closes the running driver, which sets its outputs off. A
+	// change that leaves the parameters alone (a new name) keeps it running.
+	if running && sameParameters(old, d1) {
+		return d.store.update(id, d1)
+	}
+	if err := d.reload(old, d1, factory); err != nil {
+		return err
+	}
+	if d.OnReload != nil {
+		d.OnReload(id)
+	}
+	return nil
 }
 
-// ErrDriverShutdown means deletion stopped because Close failed.
+// sameParameters reports whether two versions of a driver are built from the
+// same parameters. Stored parameters come back from JSON with float numbers
+// while parsed ones hold ints, so both go through the same JSON round trip.
+func sameParameters(a, b Driver) bool {
+	return reflect.DeepEqual(normalizedParameters(a), normalizedParameters(b))
+}
+
+func normalizedParameters(d1 Driver) map[string]interface{} {
+	raw, err := json.Marshal(driverParameters(d1))
+	if err != nil {
+		return nil
+	}
+	return parseParams(raw)
+}
+
+// driverParameters returns the parameters a driver is built from: the stored
+// ones, or those parsed from its config. Each call returns a new map, since
+// NewDriver may write to it.
+func driverParameters(d1 Driver) map[string]interface{} {
+	if d1.Parameters == nil {
+		return parseParams(d1.Config)
+	}
+	params := make(map[string]interface{}, len(d1.Parameters))
+	for k, v := range d1.Parameters {
+		params[k] = v
+	}
+	return params
+}
+
+// reload replaces the running driver old with one built from updated, then
+// saves updated. Connectors look drivers up on every use, so they pick up the
+// new driver at once. The running driver is closed first, as the new one may
+// need the same GPIO lines or bus handles. If the new driver cannot be built
+// or saved, the old one is rebuilt and nothing is saved.
+func (d *Drivers) reload(old, updated Driver, f hal.DriverFactory) error {
+	d.Lock()
+	defer d.Unlock()
+
+	running, wasRunning := d.drivers[old.ID]
+	if wasRunning {
+		if err := running.Close(); err != nil {
+			return fmt.Errorf("%w %s: %w", ErrDriverShutdown, old.ID, err)
+		}
+		delete(d.drivers, old.ID)
+	}
+	restore := func() {
+		if !wasRunning {
+			return
+		}
+		prev, err := f.NewDriver(driverParameters(old), d.bus)
+		if err != nil {
+			log.Println("driver-subsystem: failed to restore driver id:", old.ID, "Name:", old.Name, "Error:", err)
+			return
+		}
+		d.drivers[old.ID] = prev
+	}
+
+	r, err := f.NewDriver(driverParameters(updated), d.bus)
+	if err != nil {
+		restore()
+		return err
+	}
+	if err := d.store.update(updated.ID, updated); err != nil {
+		if cErr := r.Close(); cErr != nil {
+			log.Println("driver-subsystem: failed to close driver id:", updated.ID, "Error:", cErr)
+		}
+		restore()
+		return err
+	}
+	log.Println("driver-subsystem: reloaded driver id:", updated.ID, "Name:", updated.Name)
+	d.drivers[updated.ID] = r
+	return nil
+}
+
+// ErrDriverShutdown means deleting or updating a driver stopped because
+// Close failed.
 var ErrDriverShutdown = errors.New("failed to close driver")
 
 func (d *Drivers) Delete(id string) error {
