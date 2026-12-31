@@ -5,6 +5,7 @@ import { RawConnectors, mapDispatchToProps, mapStateToProps } from './main'
 import { RawInletSelector } from './inlet_selector'
 import { byCapability } from './driver_filter'
 import 'isomorphic-fetch'
+import { showError } from 'utils/alert'
 
 const stockDrivers = [
   { id: 'rpi', name: 'Rasoverry Pi', pinmap: { 'digital-output': [1, 2, 3, 4, 5], 'digital-input': [1, 2, 3], 'analog-input': [0, 1] } },
@@ -334,6 +335,82 @@ describe('Connectors', () => {
       expect(tid('smoke-connector-kind').value).toBe('jack')
       expect(tid('smoke-connector-driver').value).toBe('pca')
       expect(within(tid('smoke-connector-form')).getByDisplayValue('Jack')).toBeTruthy()
+    })
+  })
+
+  describe('connectors in use', () => {
+    const props = () => ({
+      drivers: stockDrivers,
+      outlets: [
+        { id: 'out-1', name: 'O1', pin: 1, driver: 'rpi', used_by: ['Return'] },
+        { id: 'out-2', name: 'O2', pin: 2, driver: 'rpi', used_by: [] }
+      ],
+      inlets: [],
+      jacks: [],
+      analog_inputs: [],
+      fetchDrivers: jest.fn(),
+      fetchOutlets: jest.fn(),
+      fetchInlets: jest.fn(),
+      fetchJacks: jest.fn(),
+      fetchAnalogInputs: jest.fn(),
+      deleteOutlet: jest.fn(),
+      deleteInlet: jest.fn(),
+      deleteJack: jest.fn(),
+      deleteAnalogInput: jest.fn()
+    })
+
+    beforeEach(() => {
+      window.localStorage.getItem = jest.fn(() => null)
+      window.localStorage.setItem = jest.fn()
+      showError.mockClear()
+    })
+
+    it('marks the connectors in use with what uses them, and filters on it', () => {
+      render(<RawConnectors {...props()} />)
+      const used = screen.getByTestId('smoke-connector-row-O1')
+      expect(within(used).getByText('in use')).toBeTruthy()
+      expect(used.textContent).toContain('Return')
+      expect(within(screen.getByTestId('smoke-connector-row-O2')).getByText('available')).toBeTruthy()
+
+      fireEvent.click(screen.getByLabelText('In use'))
+      expect(screen.getByTestId('smoke-connector-row-O1')).toBeTruthy()
+      expect(screen.queryByTestId('smoke-connector-row-O2')).toBeNull()
+    })
+
+    it('says the use is unknown when the API could not tell, and keeps it under In use', () => {
+      const p = props()
+      p.outlets = p.outlets.concat([{ id: 'out-3', name: 'O3', pin: 3, driver: 'rpi' }])
+      render(<RawConnectors {...p} />)
+      expect(within(screen.getByTestId('smoke-connector-row-O3')).getByText('use unknown')).toBeTruthy()
+      expect(within(screen.getByTestId('smoke-connector-row-O3')).queryByText('available')).toBeNull()
+
+      fireEvent.click(screen.getByLabelText('In use'))
+      expect(screen.getByTestId('smoke-connector-row-O3')).toBeTruthy()
+      expect(screen.queryByTestId('smoke-connector-row-O2')).toBeNull()
+    })
+
+    it('does not delete a connector in use and says what uses it', async () => {
+      const p = props()
+      const component = new RawConnectors(p)
+      patchSetState(component)
+      component.handleDeleteChannel({ id: 'out-1', kind: 'outlet', name: 'O1', used_by: ['Return'] })
+      component.toggleSelection({ id: 'out-1', kind: 'outlet', name: 'O1', used_by: ['Return'] })
+      component.toggleSelection({ id: 'out-2', kind: 'outlet', name: 'O2', used_by: [] })
+      component.handleBatchDelete()
+      await Promise.resolve()
+      expect(p.deleteOutlet).not.toHaveBeenCalled()
+      expect(showError).toHaveBeenCalledTimes(2)
+      expect(showError).toHaveBeenCalledWith('O1 is used by Return. Remove it there first.')
+    })
+
+    it('still deletes a connector nothing uses', async () => {
+      const p = props()
+      const component = new RawConnectors(p)
+      patchSetState(component)
+      component.handleDeleteChannel({ id: 'out-2', kind: 'outlet', name: 'O2', used_by: [] })
+      await Promise.resolve()
+      expect(showError).not.toHaveBeenCalled()
+      expect(p.deleteOutlet).toHaveBeenCalledWith('out-2')
     })
   })
 })

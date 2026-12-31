@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/reef-pi/reef-pi/controller"
+	"github.com/reef-pi/reef-pi/controller/storage"
 )
 
 type listErrorRepository struct {
@@ -341,5 +342,38 @@ func TestSubsystemStepCannotStopMacros(t *testing.T) {
 	step := Step{Type: "subsystem", Config: []byte(`{"id":"macro","on":false}`)}
 	if err := step.Run(c, false); err == nil {
 		t.Fatal("expected an error: stopping the macro subsystem from a macro never returns")
+	}
+}
+
+// A pwm step sets a jack directly, so the jack is in use.
+func TestMacroPWMStepUsesItsJack(t *testing.T) {
+	c, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Store().Close()
+	s, err := New(true, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	m := Macro{Name: "Feed", Steps: []Step{
+		{Type: "equipment", Config: []byte(`{"id":"2","on":false}`)},
+		{Type: "pwm", Config: []byte(`{"id":"2","value":30}`)},
+	}}
+	if err := s.Create(m); err != nil {
+		t.Fatal(err)
+	}
+	deps, err := s.InUse(storage.JackBucket, "2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(deps) != 1 || deps[0] != "Feed(step: 2)" {
+		t.Errorf("jack 2: got %v, want [Feed(step: 2)]", deps)
+	}
+	if deps, err := s.InUse(storage.JackBucket, "3"); err != nil || len(deps) != 0 {
+		t.Errorf("jack 3: got %v %v, want none", deps, err)
 	}
 }

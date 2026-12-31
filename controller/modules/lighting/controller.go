@@ -139,7 +139,7 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 		}
 		for _, l := range lights {
 			if l.Jack == id {
-				deps = append(deps, id)
+				deps = append(deps, l.Name)
 			}
 		}
 		return deps, nil

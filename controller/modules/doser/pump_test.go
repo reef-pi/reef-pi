@@ -107,7 +107,7 @@ func TestControllerCalibrationAndDependencyPaths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(deps) != 1 || deps[0] != "jack-1" {
+	if len(deps) != 1 || deps[0] != "pump-1" { // the doser that uses the jack, not the jack
 		t.Fatalf("unexpected jack dependencies: %v", deps)
 	}
 
@@ -667,5 +667,51 @@ func TestSaveCalibrationResultReschedulesPump(t *testing.T) {
 	}
 	if got := r.pump.Regiment.VolumePerSecond; got != 2.5 {
 		t.Fatalf("scheduled dose still uses %v ml/s, expected the calibrated 2.5", got)
+	}
+}
+
+// A stepper pump drives its DRV8825 through outlets, so those outlets are in use.
+func TestStepperPumpUsesItsOutlets(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	ctrl, err := New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctrl.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	p := Pump{
+		Name: "kalk",
+		Type: "stepper",
+		Stepper: &DRV8825{
+			StepPin: "out-step", DirectionPin: "out-dir", MSPinA: "out-ms-a", MSPinB: "out-ms-b", MSPinC: "out-ms-c",
+			SPR: 200, VPR: 1, Delay: 1,
+		},
+		Regiment: DosingRegiment{
+			Volume:   5,
+			Schedule: Schedule{Second: "0", Minute: "*", Hour: "*", Day: "*", Month: "*", Week: "*"},
+		},
+	}
+	if err := ctrl.Create(p); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"out-step", "out-dir", "out-ms-a", "out-ms-b", "out-ms-c"} {
+		deps, err := ctrl.InUse(storage.OutletBucket, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(deps) != 1 || deps[0] != "kalk" {
+			t.Errorf("outlet %s: got %v, want [kalk]", id, deps)
+		}
+	}
+	for _, id := range []string{"out-other", ""} {
+		deps, err := ctrl.InUse(storage.OutletBucket, id)
+		if err != nil || len(deps) != 0 {
+			t.Errorf("outlet %q: got %v %v, want none", id, deps, err)
+		}
 	}
 }

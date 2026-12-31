@@ -484,6 +484,12 @@ components:
           type: boolean
         driver:
           type: string
+        used_by:
+          type: array
+          readOnly: true
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
+          items:
+            type: string
     Inlet:
       type: object
       required:
@@ -503,6 +509,12 @@ components:
           type: boolean
         driver:
           type: string
+        used_by:
+          type: array
+          readOnly: true
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
+          items:
+            type: string
     Jack:
       type: object
       required:
@@ -522,6 +534,12 @@ components:
           type: string
         reverse:
           type: boolean
+        used_by:
+          type: array
+          readOnly: true
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
+          items:
+            type: string
     JackControlRequest:
       type: object
       description: Map of pin number to PWM value (0-100)
@@ -543,6 +561,12 @@ components:
           type: integer
         driver:
           type: string
+        used_by:
+          type: array
+          readOnly: true
+          description: Names of what uses this connector (equipment, ATO, lights, dosers, macros, pH probes or temperature controllers). Computed on read; ignored on write. Missing when reef-pi cannot tell what uses it.
+          items:
+            type: string
 security:
   - sessionAuth: []
   - bearerAuth: []
@@ -4093,6 +4117,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The connector is in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Not found
           content:
@@ -4280,6 +4310,12 @@ paths:
       responses:
         '200':
           description: Inlet deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The connector is in use
           content:
             application/json:
               schema:
@@ -4517,6 +4553,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The connector is in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Not found
           content:
@@ -4746,6 +4788,12 @@ paths:
       responses:
         '200':
           description: Analog input deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The connector is in use
           content:
             application/json:
               schema:

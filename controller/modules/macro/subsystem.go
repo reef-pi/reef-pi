@@ -145,6 +145,27 @@ func (s *Subsystem) InUse(depType, id string) ([]string, error) {
 			}
 		}
 		return deps, nil
+	case storage.JackBucket:
+		// pwm steps set a jack directly.
+		ms, err := s.List()
+		if err != nil {
+			return deps, err
+		}
+		for _, m := range ms {
+			for i, step := range m.Steps {
+				if step.Type != "pwm" {
+					continue
+				}
+				var p PWMStep
+				if err := json.Unmarshal(step.Config, &p); err != nil {
+					return deps, err
+				}
+				if p.ID == id {
+					deps = append(deps, fmt.Sprintf("%s(step: %d)", m.Name, i+1))
+				}
+			}
+		}
+		return deps, nil
 	default:
 		return deps, fmt.Errorf("unknown dep type:%s", depType)
 	}

@@ -3,6 +3,7 @@ import ConnectorForm, { kindsForDriver } from './connector_form'
 import i18n from 'utils/i18n'
 import { FaChevronDown, FaChevronUp, FaEllipsisVertical } from 'react-icons/fa6'
 import { confirm } from 'utils/confirm'
+import { showError } from 'utils/alert'
 import { connect } from 'react-redux'
 import { fetchDrivers } from 'redux/actions/drivers'
 import { fetchOutlets, deleteOutlet, updateOutlet, createOutlet } from 'redux/actions/outlets'
@@ -110,6 +111,19 @@ const markConflicts = channels => {
 }
 
 const selectedKey = channel => channel.kind + ':' + channel.id
+
+// Names of the equipment, ATO, lights, dosers, macros, pH probes or temperature
+// controllers using the connector, as reported by the API.
+export const usedBy = channel => channel.used_by || []
+
+// The API leaves used_by out when it cannot tell what uses the connector.
+export const usageUnknown = channel => !channel.placeholder && !Array.isArray(channel.used_by)
+
+// A connector in use cannot be deleted: the controller refuses it, so say why before asking.
+const inUseMessage = channels => channels
+  .filter(channel => usedBy(channel).length > 0)
+  .map(channel => channel.name + ' is used by ' + usedBy(channel).join(', '))
+  .join('. ')
 
 const channelDisplayName = channel => {
   if (!channel.placeholder) return channel.name
@@ -224,6 +238,11 @@ class connectors extends React.Component {
   handleBatchDelete () {
     const selected = this.selectedChannels()
     if (selected.length === 0) return
+    const inUse = inUseMessage(selected)
+    if (inUse) {
+      showError(inUse + '. Remove it there first.')
+      return
+    }
     const names = selected.map(channel => channel.name).join(', ')
     const message = <div><p>Delete {selected.length} connectors: {names}</p></div>
     confirm('Delete selected connectors?', { description: message }).then(() => {
@@ -295,6 +314,11 @@ class connectors extends React.Component {
   }
 
   handleDeleteChannel (channel) {
+    const inUse = inUseMessage([channel])
+    if (inUse) {
+      showError(inUse + '. Remove it there first.')
+      return
+    }
     const message = <div><p>Delete connector {channel.name}?</p></div>
     confirm('Delete connector?', { description: message }).then(() => {
       const deleteProp = CONNECTOR_KINDS[channel.kind].deleteProp
@@ -348,7 +372,7 @@ class connectors extends React.Component {
           (channel.pins || []).join(',')
         ].join(' ').toLowerCase()
         if (filter && !haystack.includes(filter)) return false
-        if (this.state.inUseOnly && !channel.equipment) return false
+        if (this.state.inUseOnly && usedBy(channel).length === 0 && !usageUnknown(channel)) return false
         if (this.state.conflictsOnly && !channel.conflict) return false
         return true
       })
@@ -438,9 +462,16 @@ class connectors extends React.Component {
                 <span className='connector-status-dot' />
                 <span className='connector-list-main'>
                   <strong>{channel.name}</strong>
-                  <small>{CONNECTOR_KINDS[channel.kind].label} - pin {(channel.pins || []).join(', ')}</small>
+                  <small>
+                    {CONNECTOR_KINDS[channel.kind].label} - pin {(channel.pins || []).join(', ')}
+                    {usedBy(channel).length > 0 ? ' · ' + usedBy(channel).join(', ') : null}
+                  </small>
                 </span>
-                {channel.equipment ? <span className='connector-badge'>in use</span> : <span className='connector-badge available'>available</span>}
+                {usedBy(channel).length > 0
+                  ? <span className='connector-badge'>in use</span>
+                  : usageUnknown(channel)
+                    ? <span className='connector-badge warning' title='reef-pi could not tell what uses this connector'>use unknown</span>
+                    : <span className='connector-badge available'>available</span>}
                 {channel.conflict ? <span className='connector-badge warning'>conflict</span> : null}
               </button>
             </ListItem>
@@ -463,7 +494,7 @@ class connectors extends React.Component {
               data-testid={'smoke-connector-cell-' + (channel.placeholder ? 'available-' : '') + channel.kind + '-' + (channel.pins || [])[0]}
               aria-pressed={channel.placeholder ? undefined : selected}
               onClick={() => this.handleChannelClick(channel)}
-              title={channel.placeholder ? 'Add ' + CONNECTOR_KINDS[channel.kind].label.toLowerCase() : channel.name}
+              title={channel.placeholder ? 'Add ' + CONNECTOR_KINDS[channel.kind].label.toLowerCase() : [channel.name].concat(usedBy(channel)).join(' · ')}
             >
               <span className='connector-cell-pin'>{channelDisplayName(channel)}</span>
               <span className='connector-status-dot' />

@@ -225,7 +225,26 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 		}
 		for _, d := range ds {
 			if d.Jack == id {
-				deps = append(deps, id)
+				deps = append(deps, d.Name)
+			}
+		}
+		return deps, nil
+	case storage.OutletBucket:
+		// A stepper pump drives its DRV8825 through outlets.
+		ds, err := c.List()
+		if err != nil {
+			return deps, err
+		}
+		for _, d := range ds {
+			if d.Type != "stepper" || d.Stepper == nil {
+				continue
+			}
+			st := d.Stepper
+			for _, pin := range []string{st.StepPin, st.DirectionPin, st.MSPinA, st.MSPinB, st.MSPinC} {
+				if pin != "" && pin == id {
+					deps = append(deps, d.Name)
+					break
+				}
 			}
 		}
 		return deps, nil
