@@ -324,11 +324,6 @@ input[type='radio'] + label {
   line-height: 1.35;
 }
 
-// Room between an open "Cancel" add-toggle and the form it reveals.
-.reefpi-add-toggle[aria-expanded='true'] {
-  margin-bottom: var(--reefpi-space-md);
-}
-
 // A labelled checkbox row: box + label on one line, full tap target.
 .reefpi-check {
   display: inline-flex;

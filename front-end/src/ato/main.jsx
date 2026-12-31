@@ -240,7 +240,7 @@ export class RawATOMain extends React.Component {
     )
 
     if (this.props.atos.length === 0 && this.state.add) {
-      return newATO
+      return <div className='reefpi-core-page'>{newATO}</div>
     }
 
     if (this.props.atos.length === 0) {
@@ -254,10 +254,10 @@ export class RawATOMain extends React.Component {
     }
 
     return (
-      <div>
+      <div className='reefpi-core-page'>
+        {newATO}
         <List>
           <CollapsibleList>{this.probeList()}</CollapsibleList>
-          {newATO}
         </List>
       </div>
     )

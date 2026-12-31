@@ -7,6 +7,7 @@ import { RawPhChart } from './chart'
 import { RawPhMain, phPoints } from './main'
 import CalibrationWizard from './calibration_wizard'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 import 'isomorphic-fetch'
 
 const mockStore = configureMockStore([])
@@ -531,7 +532,9 @@ describe('Ph ui', () => {
     }))
     const tree = component.render()
     expect(tree.type).toBe('div')
-    expect(tree.props.children[1].type).toBe(List)
+    expect(tree.props.children[1].type).toBe(AddBar)
+    expect(tree.props.children[1].props.open).toBe(false)
+    expect(tree.props.children[2].type).toBe(List)
   })
 
   it('<Main /> render includes add-probe input with minus when addProbe is true', () => {
@@ -544,8 +547,11 @@ describe('Ph ui', () => {
     component.state = { ...component.state, addProbe: true }
     const tree = component.render()
     expect(tree.type).toBe('div')
-    const ul = tree.props.children[1]
-    expect(ul.type).toBe(List)
+    const addBar = tree.props.children[1]
+    expect(addBar.type).toBe(AddBar)
+    expect(addBar.props.open).toBe(true)
+    expect(addBar.props.form.type).toBe(PhForm)
+    expect(tree.props.children[2].type).toBe(List)
   })
 
   it('<Main /> PhPrimitives renders sparkline and range selector with readings', () => {

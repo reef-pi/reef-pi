@@ -8,6 +8,7 @@ import MacroForm, { mapMacroPropsToValues, submitMacroForm } from './macro_form'
 import MacroSummary from './macro_summary'
 import Collapsible from '../ui_components/collapsible'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 
 jest.mock('utils/confirm', () => {
   return {
@@ -85,7 +86,9 @@ describe('Macro UI', () => {
       { ...macro, id: '2', name: 'Macro A' }
     ]
     const main = makeMain({ macros })
-    expect(main.render().type).toBe(List)
+    const [addBar, list] = main.render().props.children
+    expect(addBar.type).toBe(AddBar)
+    expect(list.type).toBe(List)
     expect(macros.map(item => item.name)).toEqual(['Macro B', 'Macro A'])
   })
 

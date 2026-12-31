@@ -225,9 +225,10 @@ describe('Timer ui', () => {
 
     const rendered = component.render()
     const addButton = findNodes(rendered, node => node.props && node.props.id === 'add_timer')[0]
-    const form = findNodes(rendered, node => node.type === TimerForm)[0]
+    const form = addButton.props.form
 
     expect(addButton.props.open).toBe(true)
+    expect(form.type).toBe(TimerForm)
     expect(form.props.onSubmit).toBe(component.handleSubmit)
     expect(form.props.equipment).toBe(component.props.equipment)
     expect(form.props.macros).toBe(component.props.macros)

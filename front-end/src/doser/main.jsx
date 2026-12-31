@@ -14,8 +14,8 @@ import { timestampToEpoch } from 'utils/timestamp'
 import RangeSelector from '../../design-system/ui_kits/reef-pi-app/primitives/RangeSelector'
 import Sparkline from '../../design-system/ui_kits/reef-pi-app/primitives/Sparkline'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
-import { List, ListItem } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import AddBar from '../ui_components/add_bar'
 
 const RANGE_MS = { '1h': 3600000, '6h': 21600000, '1d': 86400000, '7d': 604800000, '30d': 2592000000 }
 
@@ -242,16 +242,15 @@ export class RawDoser extends React.Component {
     }
 
     return (
-      <List>
-        <CollapsibleList>
-          {this.doserList()}
-        </CollapsibleList>
-        <ListItem>
-          <AddToggle id='add_doser' testId='smoke-doser-add-toggle' open={this.state.addDoser} onClick={this.handleToggleAddDoserDiv} />
-          {newDoser}
-        </ListItem>
+      <div className='reefpi-core-page'>
+        <AddBar id='add_doser' testId='smoke-doser-add-toggle' open={this.state.addDoser} onClick={this.handleToggleAddDoserDiv} form={newDoser} />
+        <List>
+          <CollapsibleList>
+            {this.doserList()}
+          </CollapsibleList>
+        </List>
         {this.calibrationDialog()}
-      </List>
+      </div>
     )
   }
 }

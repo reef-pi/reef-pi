@@ -78,7 +78,7 @@ export class RawJournalMain extends React.Component {
   render () {
     if (this.props.journals.length === 0) {
       if (this.state.showNewJournal) {
-        return <New initiallyExpanded />
+        return <div className='reefpi-core-page'><New initiallyExpanded /></div>
       }
       return (
         <EmptyState
@@ -91,10 +91,12 @@ export class RawJournalMain extends React.Component {
     }
 
     return (
-      <List data-testid='smoke-journal-list'>
-        <CollapsibleList>{this.list()}</CollapsibleList>
+      <div className='reefpi-core-page'>
         <New />
-      </List>
+        <List data-testid='smoke-journal-list'>
+          <CollapsibleList>{this.list()}</CollapsibleList>
+        </List>
+      </div>
     )
   }
 }

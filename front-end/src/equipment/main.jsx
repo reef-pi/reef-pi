@@ -9,7 +9,7 @@ import i18next from 'i18next'
 import EmptyState, { EquipmentIcon } from '../../design-system/ui_kits/reef-pi-app/shell/EmptyState'
 import { Field, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
-import AddToggle from '../ui_components/add_toggle'
+import AddBar from '../ui_components/add_bar'
 
 const sortOptions = [
   { value: SORT_NAME_AZ, label: 'equipment:sort_name_az' },
@@ -82,14 +82,14 @@ export class RawEquipmentMain extends React.Component {
 
     return (
       <div className='reefpi-core-page'>
-        <div className='reefpi-page-toolbar'>
-          <AddToggle
-            id='add_equipment'
-            testId='smoke-equipment-add-toggle'
-            label={i18next.t('equipment:add', { defaultValue: 'Add equipment' })}
-            open={this.state.addEquipment}
-            onClick={this.handleToggleAddEquipmentDiv}
-          />
+        <AddBar
+          id='add_equipment'
+          testId='smoke-equipment-add-toggle'
+          label={i18next.t('equipment:add', { defaultValue: 'Add equipment' })}
+          open={this.state.addEquipment}
+          onClick={this.handleToggleAddEquipmentDiv}
+          form={newEquipmentForm}
+        >
           <div style={sortStyle}>
             <Field id='equipment-sort' label={i18next.t('equipment:sort')}>
               <Select
@@ -100,8 +100,7 @@ export class RawEquipmentMain extends React.Component {
               />
             </Field>
           </div>
-        </div>
-        {newEquipmentForm && <section className='reefpi-section-card'>{newEquipmentForm}</section>}
+        </AddBar>
         <List density='roomy'>
           {sorted.map(item => {
             return (
