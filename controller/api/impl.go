@@ -1993,7 +1993,7 @@ func (s *ReefPiServer) ListOutlets(_ context.Context, _ gen.ListOutletsRequestOb
 		g := toGenOutlet(o)
 		users, err := s.connectorUsers(storage.OutletBucket, o.ID)
 		if err != nil {
-			return gen.ListOutlets401JSONResponse{Message: err.Error()}, nil
+			return gen.ListOutlets500JSONResponse{Message: err.Error()}, nil
 		}
 		g.UsedBy = &users
 		out = append(out, g)
@@ -2026,7 +2026,7 @@ func (s *ReefPiServer) GetOutlet(_ context.Context, request gen.GetOutletRequest
 	g := toGenOutlet(o)
 	users, err := s.connectorUsers(storage.OutletBucket, o.ID)
 	if err != nil {
-		return gen.GetOutlet401JSONResponse{Message: err.Error()}, nil
+		return gen.GetOutlet500JSONResponse{Message: err.Error()}, nil
 	}
 	g.UsedBy = &users
 	return gen.GetOutlet200JSONResponse(g), nil
@@ -2051,7 +2051,7 @@ func (s *ReefPiServer) DeleteOutlet(_ context.Context, request gen.DeleteOutletR
 	if c, err := s.outlets.Get(request.Id); err == nil {
 		users, err := s.connectorUsers(storage.OutletBucket, c.ID)
 		if err != nil {
-			return gen.DeleteOutlet401JSONResponse{Message: err.Error()}, nil
+			return gen.DeleteOutlet500JSONResponse{Message: err.Error()}, nil
 		}
 		if msg := connectorInUse("Outlet", c.Name, users); msg != "" {
 			return gen.DeleteOutlet409JSONResponse{Message: msg}, nil
@@ -2081,7 +2081,7 @@ func (s *ReefPiServer) ListInlets(_ context.Context, _ gen.ListInletsRequestObje
 		g := toGenInlet(i)
 		users, err := s.connectorUsers(storage.InletBucket, i.ID)
 		if err != nil {
-			return gen.ListInlets401JSONResponse{Message: err.Error()}, nil
+			return gen.ListInlets500JSONResponse{Message: err.Error()}, nil
 		}
 		g.UsedBy = &users
 		out = append(out, g)
@@ -2114,7 +2114,7 @@ func (s *ReefPiServer) GetInlet(_ context.Context, request gen.GetInletRequestOb
 	g := toGenInlet(i)
 	users, err := s.connectorUsers(storage.InletBucket, i.ID)
 	if err != nil {
-		return gen.GetInlet401JSONResponse{Message: err.Error()}, nil
+		return gen.GetInlet500JSONResponse{Message: err.Error()}, nil
 	}
 	g.UsedBy = &users
 	return gen.GetInlet200JSONResponse(g), nil
@@ -2139,7 +2139,7 @@ func (s *ReefPiServer) DeleteInlet(_ context.Context, request gen.DeleteInletReq
 	if c, err := s.inlets.Get(request.Id); err == nil {
 		users, err := s.connectorUsers(storage.InletBucket, c.ID)
 		if err != nil {
-			return gen.DeleteInlet401JSONResponse{Message: err.Error()}, nil
+			return gen.DeleteInlet500JSONResponse{Message: err.Error()}, nil
 		}
 		if msg := connectorInUse("Inlet", c.Name, users); msg != "" {
 			return gen.DeleteInlet409JSONResponse{Message: msg}, nil
@@ -2183,7 +2183,7 @@ func (s *ReefPiServer) ListJacks(_ context.Context, _ gen.ListJacksRequestObject
 		g := toGenJack(j)
 		users, err := s.connectorUsers(storage.JackBucket, j.ID)
 		if err != nil {
-			return gen.ListJacks401JSONResponse{Message: err.Error()}, nil
+			return gen.ListJacks500JSONResponse{Message: err.Error()}, nil
 		}
 		g.UsedBy = &users
 		out = append(out, g)
@@ -2216,7 +2216,7 @@ func (s *ReefPiServer) GetJack(_ context.Context, request gen.GetJackRequestObje
 	g := toGenJack(j)
 	users, err := s.connectorUsers(storage.JackBucket, j.ID)
 	if err != nil {
-		return gen.GetJack401JSONResponse{Message: err.Error()}, nil
+		return gen.GetJack500JSONResponse{Message: err.Error()}, nil
 	}
 	g.UsedBy = &users
 	return gen.GetJack200JSONResponse(g), nil
@@ -2241,7 +2241,7 @@ func (s *ReefPiServer) DeleteJack(_ context.Context, request gen.DeleteJackReque
 	if c, err := s.jacks.Get(request.Id); err == nil {
 		users, err := s.connectorUsers(storage.JackBucket, c.ID)
 		if err != nil {
-			return gen.DeleteJack401JSONResponse{Message: err.Error()}, nil
+			return gen.DeleteJack500JSONResponse{Message: err.Error()}, nil
 		}
 		if msg := connectorInUse("Jack", c.Name, users); msg != "" {
 			return gen.DeleteJack409JSONResponse{Message: msg}, nil
@@ -2292,7 +2292,7 @@ func (s *ReefPiServer) ListAnalogInputs(_ context.Context, _ gen.ListAnalogInput
 		g := toGenAnalogInput(a)
 		users, err := s.connectorUsers(storage.AnalogInputBucket, a.ID)
 		if err != nil {
-			return gen.ListAnalogInputs401JSONResponse{Message: err.Error()}, nil
+			return gen.ListAnalogInputs500JSONResponse{Message: err.Error()}, nil
 		}
 		g.UsedBy = &users
 		out = append(out, g)
@@ -2325,7 +2325,7 @@ func (s *ReefPiServer) GetAnalogInput(_ context.Context, request gen.GetAnalogIn
 	g := toGenAnalogInput(a)
 	users, err := s.connectorUsers(storage.AnalogInputBucket, a.ID)
 	if err != nil {
-		return gen.GetAnalogInput401JSONResponse{Message: err.Error()}, nil
+		return gen.GetAnalogInput500JSONResponse{Message: err.Error()}, nil
 	}
 	g.UsedBy = &users
 	return gen.GetAnalogInput200JSONResponse(g), nil
@@ -2350,7 +2350,7 @@ func (s *ReefPiServer) DeleteAnalogInput(_ context.Context, request gen.DeleteAn
 	if c, err := s.analogInputs.Get(request.Id); err == nil {
 		users, err := s.connectorUsers(storage.AnalogInputBucket, c.ID)
 		if err != nil {
-			return gen.DeleteAnalogInput401JSONResponse{Message: err.Error()}, nil
+			return gen.DeleteAnalogInput500JSONResponse{Message: err.Error()}, nil
 		}
 		if msg := connectorInUse("Analog input", c.Name, users); msg != "" {
 			return gen.DeleteAnalogInput409JSONResponse{Message: msg}, nil

@@ -13,6 +13,7 @@ import (
 	equipmentModule "github.com/reef-pi/reef-pi/controller/modules/equipment"
 	lightingModule "github.com/reef-pi/reef-pi/controller/modules/lighting"
 	temperatureModule "github.com/reef-pi/reef-pi/controller/modules/temperature"
+	"github.com/reef-pi/reef-pi/controller/storage"
 )
 
 func TestOutletReportsEquipmentUsingIt(t *testing.T) {
@@ -195,4 +196,49 @@ func TestAnalogInputReportsTemperatureControllerUsingIt(t *testing.T) {
 	if _, err := ais.Get("1"); err != nil {
 		t.Fatal("analog input in use was deleted:", err)
 	}
+}
+
+// A module that cannot say what uses a connector is a server error, not an
+// authentication failure: the UI turns a 401 into "signed out".
+func TestConnectorUsageErrorIsAServerError(t *testing.T) {
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer con.Store().Close()
+	outlets := con.DM().Outlets()
+	if err := outlets.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	if err := outlets.Create(connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"}); err != nil {
+		t.Fatal(err)
+	}
+	eqs := equipmentModule.New(con)
+	if err := eqs.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	// Without its bucket, the equipment module cannot list what uses an outlet.
+	if err := con.Store().DeleteBucket(storage.EquipmentBucket); err != nil {
+		t.Fatal(err)
+	}
+	s := NewReefPiServer(ServerConfig{Equipment: eqs, Outlets: outlets})
+	ctx := context.Background()
+
+	if r, _ := s.ListOutlets(ctx, gen.ListOutletsRequestObject{}); !isType[gen.ListOutlets500JSONResponse](r) {
+		t.Errorf("list outlets: got %T, want 500", r)
+	}
+	if r, _ := s.GetOutlet(ctx, gen.GetOutletRequestObject{Id: "1"}); !isType[gen.GetOutlet500JSONResponse](r) {
+		t.Errorf("get outlet: got %T, want 500", r)
+	}
+	if r, _ := s.DeleteOutlet(ctx, gen.DeleteOutletRequestObject{Id: "1"}); !isType[gen.DeleteOutlet500JSONResponse](r) {
+		t.Errorf("delete outlet: got %T, want 500", r)
+	}
+	if _, err := outlets.Get("1"); err != nil {
+		t.Errorf("expected the outlet kept when its usage is unknown: %v", err)
+	}
+}
+
+func isType[T any](v any) bool {
+	_, ok := v.(T)
+	return ok
 }
