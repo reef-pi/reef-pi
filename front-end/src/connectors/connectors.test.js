@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { RawConnectors, mapDispatchToProps, mapStateToProps } from './main'
+import { RawConnectors, mapDispatchToProps, mapStateToProps, groupCounts } from './main'
 import { RawInletSelector } from './inlet_selector'
 import { byCapability } from './driver_filter'
 import 'isomorphic-fetch'
@@ -97,7 +97,10 @@ describe('Connectors', () => {
     expect(html).toContain('connectors-shell')
     expect(html).toContain('Rasoverry Pi')
     expect(html).toContain('PCA9685')
-    expect(html).toContain('6 / 9 used')
+    // PCA9685 lists pins 0-4 as outputs and 0-3 as PWM: five pins, of which 0-2 have connectors.
+    expect(html).toContain('3 / 5 pins assigned')
+    // Raspberry Pi: outputs 1-5, inputs 1-3, analog 0-1 are six pins; the inlet and analog inputs take 1 and 0.
+    expect(html).toContain('2 / 6 pins assigned')
     expect(html).toContain('connector-channel-grid')
     expect(html).toContain('Moon')
     expect(html).toContain('J0')
@@ -335,6 +338,50 @@ describe('Connectors', () => {
       expect(tid('smoke-connector-kind').value).toBe('jack')
       expect(tid('smoke-connector-driver').value).toBe('pca')
       expect(within(tid('smoke-connector-form')).getByDisplayValue('Jack')).toBeTruthy()
+    })
+  })
+
+  describe('group counts', () => {
+    it('counts a pin listed under two capabilities once', () => {
+      // A Tasmota channel is both a digital output and a PWM channel.
+      const tasmota = { id: '1', name: 'CO2', pinmap: { 'digital-output': [0], pwm: [0] } }
+      const outlet = { id: 'o', kind: 'outlet', pins: [0], used_by: ['co2'] }
+      expect(groupCounts({ driver: tasmota, channels: [outlet] })).toEqual({ assigned: 1, total: 1, inUse: 1 })
+    })
+
+    it('counts assigned pins rather than connectors, and only connectors in use as in use', () => {
+      const pca = { id: '1', name: 'PCA9685', pinmap: { 'digital-output': [0, 1, 2, 3], pwm: [0, 1, 2, 3] } }
+      const channels = [
+        { id: 'j', kind: 'jack', pins: [0, 1], used_by: ['Kessil'] },
+        { id: 'o1', kind: 'outlet', pins: [2], used_by: [] },
+        { id: 'o2', kind: 'outlet', pins: [2] }
+      ]
+      expect(groupCounts({ driver: pca, channels })).toEqual({ assigned: 3, total: 4, inUse: 1 })
+    })
+
+    it('counts pins outside the pinmap that connectors use', () => {
+      const driver = { id: 'x', name: 'X', pinmap: { 'digital-output': [0] } }
+      expect(groupCounts({ driver, channels: [{ id: 'o', kind: 'outlet', pins: [5] }] })).toEqual({ assigned: 1, total: 2, inUse: 0 })
+      expect(groupCounts({ driver: undefined, channels: [] })).toEqual({ assigned: 0, total: 0, inUse: 0 })
+    })
+
+    it('shows assigned pins and connectors in use in the group header', () => {
+      const props = {
+        drivers: [{ id: '1', name: 'CO2', pinmap: { 'digital-output': [0], pwm: [0] } }],
+        outlets: [{ id: 'o', name: 'CO2', pin: 0, driver: '1', used_by: ['co2'] }],
+        inlets: [],
+        jacks: [],
+        analog_inputs: [],
+        fetchDrivers: jest.fn(),
+        fetchOutlets: jest.fn(),
+        fetchInlets: jest.fn(),
+        fetchJacks: jest.fn(),
+        fetchAnalogInputs: jest.fn()
+      }
+      render(<RawConnectors {...props} />)
+      const header = screen.getByRole('button', { name: /CO2/, expanded: true })
+      expect(header.textContent).toContain('1 / 1 pins assigned')
+      expect(header.textContent).toContain('1 in use')
     })
   })
 

@@ -38,9 +38,28 @@ const driverDisplayName = (driverMap, driverId) => {
   return (driverMap[driverId] || {}).name || driverId || 'Unassigned'
 }
 
-const pinCountForDriver = driver => {
+// Entries in the driver's pinmap, one per kind and pin: the cells of the channel grid.
+const pinmapEntryCount = driver => {
   if (!driver || !driver.pinmap) return 0
   return Object.keys(driver.pinmap).reduce((total, kind) => total + (driver.pinmap[kind] || []).length, 0)
+}
+
+// A driver lists a pin once per capability (a PCA9685 or Tasmota channel is both a digital
+// output and a PWM channel), but it is one pin. Pins are told apart by number alone, as
+// conflicts are: two connectors on the same pin of a driver clash whatever their kind.
+const driverPins = driver => {
+  const pins = new Set()
+  if (!driver || !driver.pinmap) return pins
+  Object.keys(driver.pinmap).forEach(kind => (driver.pinmap[kind] || []).forEach(pin => pins.add(pin)))
+  return pins
+}
+
+export const groupCounts = group => {
+  const assigned = new Set()
+  group.channels.forEach(channel => (channel.pins || []).forEach(pin => assigned.add(pin)))
+  const total = new Set([...driverPins(group.driver), ...assigned]).size
+  const inUse = group.channels.filter(channel => (channel.used_by || []).length > 0).length
+  return { assigned: assigned.size, total, inUse }
 }
 
 const pinmapKindToConnectorKind = kind => {
@@ -508,10 +527,9 @@ class connectors extends React.Component {
 
   renderGroup (group) {
     const open = this.state.openGroups[group.driverName] !== false
-    const used = group.channels.length
-    const total = Math.max(pinCountForDriver(group.driver), group.channels.length)
+    const counts = groupCounts(group)
     const driverName = String(group.driverName || group.driver.id || '').toLowerCase()
-    const highCount = total > 8 && driverName.includes('pca9685')
+    const highCount = Math.max(pinmapEntryCount(group.driver), group.channels.length) > 8 && driverName.includes('pca9685')
     const hasConflict = group.channels.some(channel => channel.conflict)
     return (
       <section className='connector-group' key={group.driverName}>
@@ -523,7 +541,8 @@ class connectors extends React.Component {
             onClick={() => this.toggleGroup(group.driverName)}
           >
             <span className='connector-group-title'>{group.driverName}</span>
-            <span className='connector-count-pill'>{used} / {total} used</span>
+            <span className='connector-count-pill'>{counts.assigned} / {counts.total} pins assigned</span>
+            <span className='connector-count-pill'>{counts.inUse} in use</span>
             {hasConflict ? <span className='connector-badge warning'>conflicts</span> : null}
             <span className='connector-group-caret' aria-hidden='true'>{open ? <FaChevronUp /> : <FaChevronDown />}</span>
           </button>

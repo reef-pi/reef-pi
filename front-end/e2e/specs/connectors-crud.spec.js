@@ -74,6 +74,13 @@ test('connectors in use say what uses them and cannot be deleted', async ({ page
     await expect(used).toContainText('Return')
     await expect(free).toContainText('available')
 
+    // The group header counts each pin once, whatever it can do, and counts the connectors in use.
+    // The Raspberry Pi has 26 GPIO pins (each an input and an output) and 2 PWM channels; I1-I3 and
+    // O1-O8 take 11 of them, and O1-O6 and I1 are in use.
+    const rpi = page.locator('.connector-group-toggle', { hasText: 'Raspberry Pi' })
+    await expect(rpi).toContainText('11 / 28 pins assigned')
+    await expect(rpi).toContainText('7 in use')
+
     // The In use filter keeps only connectors something uses.
     await page.getByLabel('In use').check()
     await expect(used).toBeVisible()
