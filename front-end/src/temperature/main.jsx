@@ -414,6 +414,7 @@ export class RawTemperatureMain extends React.Component {
           equipment={this.props.equipment}
           macros={this.props.macros}
           onSubmit={this.handleCreate}
+          onCancel={this.handleToggleAddProbeDiv}
         />
       )
     }

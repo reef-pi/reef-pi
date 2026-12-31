@@ -40,6 +40,7 @@ const EditEquipment = ({
   outlets,
   submitForm,
   onDelete,
+  onCancel,
   handleChange,
   isValid,
   dirty
@@ -122,7 +123,7 @@ const EditEquipment = ({
           />
         </Field>
         <div style={actionsCellStyle}>
-          <FormActions submitId='add_equipment' submitTestId='smoke-equipment-submit'>
+          <FormActions submitId='add_equipment' submitTestId='smoke-equipment-submit' onCancel={onCancel} cancelTestId='equipment-cancel'>
             {deleteAction()}
           </FormActions>
         </div>
@@ -139,6 +140,7 @@ EditEquipment.propTypes = {
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
   onDelete: PropTypes.func,
+  onCancel: PropTypes.func,
   handleChange: PropTypes.func
 }
 

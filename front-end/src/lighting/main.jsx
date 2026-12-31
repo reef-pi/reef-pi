@@ -301,7 +301,7 @@ class main extends React.Component {
           </span>
         </div>
         <div style={{ gridColumn: '1 / -1' }}>
-          <FormActions submitId='createLight' submitTestId='smoke-light-submit' onSubmit={this.handleAddLight} />
+          <FormActions submitId='createLight' submitTestId='smoke-light-submit' onSubmit={this.handleAddLight} onCancel={this.handleToggleAddLightDiv} cancelTestId='light-cancel' />
         </div>
       </div>
     )

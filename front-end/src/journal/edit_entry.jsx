@@ -19,7 +19,8 @@ const EditEntry = ({
   touched,
   submitForm,
   isValid,
-  dirty
+  dirty,
+  onCancel
 }) => {
   const handleSubmit = event => {
     event.preventDefault()
@@ -59,7 +60,7 @@ const EditEntry = ({
         </FormField>
       </div>
 
-      <FormActions submitTestId='journal-entry-save' />
+      <FormActions submitTestId='journal-entry-save' onCancel={onCancel} cancelTestId='journal-entry-cancel' />
     </form>
   )
 }
@@ -71,6 +72,7 @@ EditEntry.propTypes = {
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
   onDelete: PropTypes.func,
+  onCancel: PropTypes.func,
   handleChange: PropTypes.func
 }
 

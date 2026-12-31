@@ -3,7 +3,7 @@ import JournalSummary from './journal_summary'
 import EntryForm from './entry_form'
 import Chart from './chart'
 import i18next from 'i18next'
-import { FaPlus, FaXmark } from 'react-icons/fa6'
+import { FaPlus } from 'react-icons/fa6'
 import { fetchJournalUsage, recordJournal } from 'redux/actions/journal'
 import { useDispatch } from 'react-redux'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
@@ -23,11 +23,25 @@ const Journal = (props) => {
     toggle()
   }
 
-  let newEntry = <div />
+  // Add entry opens the form in its place; the form's Cancel, next to Save,
+  // closes it again.
+  let newEntry = (
+    <Button
+      id='add_entry'
+      type='button'
+      variant='primary'
+      aria-expanded={false}
+      icon={<FaPlus />}
+      onClick={toggle}
+    >
+      {i18next.t('journal:add_entry')}
+    </Button>
+  )
   if (addEntry) {
     newEntry = (
       <EntryForm
         onSubmit={handleRecord}
+        onCancel={toggle}
         readOnly={props.readOnly}
         expanded={props.expanded}
       />
@@ -41,16 +55,6 @@ const Journal = (props) => {
         <Chart journal_id={props.config.id} width={500} height={300} />
       </ListItem>
       <ListItem>
-        <Button
-          id='add_entry'
-          type='button'
-          variant={addEntry ? 'secondary' : 'primary'}
-          aria-expanded={addEntry}
-          icon={addEntry ? <FaXmark /> : <FaPlus />}
-          onClick={toggle}
-        >
-          {addEntry ? i18next.t('cancel') : i18next.t('journal:add_entry')}
-        </Button>
         {newEntry}
       </ListItem>
     </List>
