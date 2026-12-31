@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -595,11 +596,36 @@ func TestMigrationFixesLegacyPCA9685Frequency(t *testing.T) {
 	}
 }
 
-// Every frequency reef-pi 6 accepted below 24 Hz becomes one 7.0 accepts.
-func TestPCA9685RealFrequencyIsValid(t *testing.T) {
+// Every frequency reef-pi 6 accepted below 24 Hz becomes one 7.0 accepts, for
+// which 7.0 writes the prescale 6 wrote or, when no accepted frequency gives
+// that one, the nearest prescale it can write.
+func TestPCA9685FrequencyKeepsThePrescale(t *testing.T) {
+	// The prescale reef-pi 7.0 writes (drivers/pca9685/pca9685.go).
+	prescale7 := func(f int) int { return int(byte(math.Floor(float64(25000000/(4096*f))+0.5) - 1)) }
+	gap := func(a, b int) int {
+		if a > b {
+			return a - b
+		}
+		return b - a
+	}
 	for f := 1; f < 24; f++ {
-		if got := pca9685RealFrequency(f); got < 24 || got > 1500 {
+		old := (25000000/(4096*f) - 1) & 0xff
+		got := pca9685Frequency(f)
+		if got < 24 || got > 1500 {
 			t.Errorf("%d Hz: got %d Hz, outside 24 - 1500", f, got)
+			continue
+		}
+		for g := 24; g <= 1500; g++ {
+			if gap(prescale7(g), old) < gap(prescale7(got), old) {
+				t.Errorf("%d Hz: reef-pi 6 wrote prescale %d; %d Hz gives %d, nearer than %d for %d Hz", f, old, g, prescale7(g), prescale7(got), got)
+				break
+			}
+		}
+	}
+	// Spot checks: these prescales are reachable, so they are kept exactly.
+	for f, want := range map[int]int{10: 62, 20: 124, 22: 290, 23: 678} {
+		if got := pca9685Frequency(f); got != want {
+			t.Errorf("%d Hz: expected %d Hz, got %d", f, want, got)
 		}
 	}
 }
