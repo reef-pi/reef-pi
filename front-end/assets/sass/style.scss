@@ -539,6 +539,31 @@ textarea:focus,
   white-space: nowrap;
 }
 
+// Add sits at the end of the filters; the selection row below it.
+.connectors-add {
+  margin-left: auto;
+}
+
+// Shown only while connectors are selected (#3549): what can be done to them.
+.connectors-selection-row {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+}
+
+.connectors-selection-count {
+  font-weight: var(--reefpi-font-weight-semibold);
+}
+
+// A flex basis, since the select's own width is 100%.
+.connectors-selection-row .connectors-batch-driver {
+  flex: 0 1 14rem;
+}
+
 .connector-groups {
   display: grid;
   gap: var(--reefpi-space-md);
@@ -660,6 +685,7 @@ textarea:focus,
 
 .connector-list-main small {
   color: var(--reefpi-color-text-muted);
+  font-size: var(--reefpi-font-size-label);
 }
 
 .connector-channel-grid {
@@ -736,7 +762,9 @@ textarea:focus,
     position: static;
   }
 
-  .connectors-filter-row > * {
+  // Search on its own line, the two filters side by side, Add on the right.
+  .connectors-search,
+  .connectors-selection-row .connectors-batch-driver {
     flex: 1 1 100%;
   }
 
