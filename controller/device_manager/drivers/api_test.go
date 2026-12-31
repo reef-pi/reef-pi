@@ -156,15 +156,21 @@ func TestDrivers_DeleteAllowsIDReuseAfterBucketReset(t *testing.T) {
 	}
 }
 
-// A Tasmota driver saved by reef-pi 6 holds only an address. It must load
-// and still be editable: saving it again from the UI sends the same config.
-func TestDrivers_UpdateTasmotaWithoutOutput(t *testing.T) {
+// A Tasmota driver saved by reef-pi 6 holds only an address. Storage
+// migration 5 writes its Output, so the API no longer saves one without it.
+func TestDrivers_TasmotaRequiresOutput(t *testing.T) {
 	d, s := newDrivers(t)
 	defer s.Close()
 
 	v6 := Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"address":"192.168.1.10"}`)}
-	if err := d.Create(v6); err != nil {
-		t.Fatal("Failed to create a driver without Output:", err)
+	if err := d.Create(v6); err == nil {
+		t.Fatal("Created a driver without Output")
+	}
+	if failures, err := d.ValidateParameters(v6); err != nil || len(failures["Output"]) == 0 {
+		t.Error("Driver without Output passed validation:", failures, err)
+	}
+	if err := d.Create(Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"address":"192.168.1.10","output":"1"}`)}); err != nil {
+		t.Fatal("Failed to create a driver with Output:", err)
 	}
 	ds, err := d.List()
 	if err != nil {
@@ -179,12 +185,9 @@ func TestDrivers_UpdateTasmotaWithoutOutput(t *testing.T) {
 	if id == "" {
 		t.Fatal("tasmota driver not listed")
 	}
-	if failures, err := d.ValidateParameters(v6); err != nil || len(failures) > 0 {
-		t.Error("Driver without Output failed validation:", failures, err)
-	}
 	legacy := Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"domain or address":"192.168.1.10","address":"192.168.1.11"}`)}
-	if err := d.Update(id, legacy); err != nil {
-		t.Error("Failed to update a driver without Output:", err)
+	if err := d.Update(id, legacy); err == nil {
+		t.Error("Update saved a driver without Output")
 	}
 	if err := d.Update(id, Driver{Name: "fan", Type: "tasmota-http", Config: []byte(`{"address":"192.168.1.10","output":""}`)}); err == nil {
 		t.Error("Update saved an empty Output")

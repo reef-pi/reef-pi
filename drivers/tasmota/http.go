@@ -439,7 +439,7 @@ var once sync.Once
 const address = "Address"
 const output = "Output"
 
-// defaultOutput is the Output used when a driver has none configured.
+// defaultOutput is the Output the UI offers for a new driver.
 const defaultOutput = "1"
 
 func HttpDriverFactory() hal.DriverFactory {
@@ -495,11 +495,10 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 		failures[address] = append(failures[address], failure)
 	}
 
-	// A missing Output takes the same default NewDriver uses. Drivers saved
-	// before the parameter existed (reef-pi 6 and older) only hold an
-	// address, and must still validate so they can be edited and saved.
+	// Output is required. Drivers saved by reef-pi 6 and older hold only an
+	// address: storage migration 5 gave them the Output "1" they ran with.
+	// An integer is accepted too, as reef-pi 6 API clients may send one.
 	if v := parameters[output]; v != nil {
-		// Accept both string and integer for backward compatibility
 		outputConfig, ok := outputString(v)
 		if !ok {
 			failure := fmt.Sprint(output, " must be string or integer. ", v, " was received.")
@@ -509,6 +508,9 @@ func (f *factory) ValidateParameters(parameters map[string]interface{}) (bool, m
 			failure := fmt.Sprint(output, " configuration is invalid: ", err.Error())
 			failures[output] = append(failures[output], failure)
 		}
+	} else {
+		failure := fmt.Sprint(output, " is a required parameter, but was not received.")
+		failures[output] = append(failures[output], failure)
 	}
 
 	return len(failures) == 0, failures
@@ -519,22 +521,12 @@ func (f *factory) Metadata() hal.Metadata {
 }
 
 func (f *factory) NewDriver(parameters map[string]interface{}, hardwareResources interface{}) (hal.Driver, error) {
-	if parameters[output] == nil {
-		parameters[output] = defaultOutput
-	}
-
-	// Convert output to string for consistent processing
-	outputStr, ok := outputString(parameters[output])
-	if !ok {
-		return nil, fmt.Errorf("output must be int or string, got %T", parameters[output])
-	}
-	parameters[output] = outputStr
-
 	if valid, failures := f.ValidateParameters(parameters); !valid {
 		return nil, errors.New(hal.ToErrorString(failures))
 	}
 
-	// Parse output configuration
+	// Validated above: Output is a string or an integer and parses.
+	outputStr, _ := outputString(parameters[output])
 	outputs, err := parseOutputs(outputStr)
 	if err != nil {
 		return nil, fmt.Errorf("invalid output configuration: %v", err)

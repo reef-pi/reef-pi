@@ -130,7 +130,7 @@ func (f *failingFactory) NewDriver(p map[string]interface{}, r interface{}) (hal
 		return nil, errors.New("device not found")
 	}
 	f.built++
-	return f.DriverFactory.NewDriver(map[string]interface{}{"Address": "192.168.1.4"}, r)
+	return f.DriverFactory.NewDriver(map[string]interface{}{"Address": "192.168.1.4", "Output": "1"}, r)
 }
 
 func withFactory(t *testing.T, name string, f hal.DriverFactory) {
