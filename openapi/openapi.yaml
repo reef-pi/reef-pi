@@ -48,13 +48,51 @@ components:
         on:
           type: boolean
           readOnly: true
-          description: Current power state of the equipment
+          description: Power state reef-pi wants for the equipment (commanded state). It is restored at boot. A device switched outside reef-pi does not change it; see /api/equipment/{id}/state.
         stay_off_on_boot:
           type: boolean
           description: If true, equipment will not be powered on during boot sequence
         boot_delay:
           type: integer
           description: Seconds to wait after powering on during boot sequence
+    SourceState:
+      type: object
+      required:
+        - state
+        - source
+      properties:
+        state:
+          type: string
+          enum: ['on', 'off', unknown]
+        source:
+          type: string
+          enum: [device, driver_latch, none]
+          description: "device: the output's device answered (Tasmota, ESPHome, WLED). driver_latch: the driver cannot ask its device and gave the state it last wrote. none: nothing was read."
+        sampled_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was read. Missing when nothing was read.
+        error:
+          type: string
+          description: Why the device could not be read, when state is unknown for that reason.
+    EquipmentState:
+      type: object
+      required:
+        - equipment_id
+        - commanded_on
+        - reported
+        - observed
+      properties:
+        equipment_id:
+          type: string
+        commanded_on:
+          type: boolean
+          description: The state reef-pi wants, the equipment's `on`.
+        reported:
+          $ref: '#/components/schemas/SourceState'
+        observed:
+          $ref: '#/components/schemas/SourceState'
     EquipmentAction:
       type: object
       required:
@@ -777,6 +815,56 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/equipment/{id}/state:
+    get:
+      operationId: getEquipmentState
+      summary: Get the wanted, reported and observed state of equipment
+      description: >-
+        Returns the state reef-pi wants beside what the output's driver last
+        reported, read about once a minute. It never reads or writes hardware.
+        reef-pi does not switch equipment back when its device reports another
+        state; it logs the disagreement under Errors. `observed` is reserved
+        for an independent feedback signal and is always unknown for now.
+      tags:
+        - Equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Equipment ID
+      responses:
+        '200':
+          description: State of the equipment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipmentState'
+        '401':
+          description: Unauthorized - valid session required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Equipment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Equipment subsystem not loaded
           content:
             application/json:
               schema:

@@ -36,6 +36,15 @@ type Controller struct {
 	// unreadable holds the equipment whose device did not answer the last
 	// time, so a device that stays offline is logged once, not every minute.
 	unreadable map[string]bool
+	logError   func(id, msg string) error
+
+	// reportedMu guards reported and disagrees, which the read loop writes
+	// and the API reads.
+	reportedMu sync.Mutex
+	reported   map[string]ReportedState
+	// disagrees holds the equipment whose device reports another state than
+	// the one reef-pi wants, so each disagreement is logged once.
+	disagrees map[string]bool
 }
 
 func New(c controller.Controller) *Controller {
@@ -46,6 +55,9 @@ func New(c controller.Controller) *Controller {
 		outlets:       c.DM().Outlets(),
 		stateInterval: reportedStateInterval,
 		unreadable:    make(map[string]bool),
+		logError:      c.LogError,
+		reported:      make(map[string]ReportedState),
+		disagrees:     make(map[string]bool),
 	}
 	c.DM().OnDriverReload(e.driverReloaded)
 	return e
@@ -103,7 +115,7 @@ func (c *Controller) atoPumps() (map[string]bool, error) {
 
 func (c *Controller) Start() {
 	// Restore the saved state first, so the device's answer is compared
-	// with what reef-pi wrote, then follow changes made outside reef-pi.
+	// with what reef-pi wrote, then read back what the devices report.
 	defer c.watchReportedState()
 	pumps, err := c.atoPumps()
 	if err != nil {
@@ -163,18 +175,19 @@ func (c *Controller) watchReportedState() {
 			case <-quit:
 				return
 			case <-ticker.C:
-				c.adoptReportedState()
+				c.readReportedState()
 			}
 		}
 	}()
 }
 
-// adoptReportedState records the state a device reports when it was switched
-// outside reef-pi: by its button, its own web UI, or a power cut that only
-// reset the device. reef-pi does not switch it back. Only an answer from the
-// device counts: when the driver cannot ask, or the device does not answer,
-// the equipment keeps its saved state.
-func (c *Controller) adoptReportedState() {
+// readReportedState reads back the state of every equipment's output and
+// keeps it beside the state reef-pi wants. It never changes the wanted state
+// and never writes the output: a device switched outside reef-pi, by its
+// button, its own web UI or a power cut, is reported and logged under
+// Errors, and reef-pi applies its wanted state again at the next restart or
+// command, as it always has.
+func (c *Controller) readReportedState() {
 	eqs, err := c.List()
 	if err != nil {
 		log.Println("ERROR: equipment: cannot list equipment to read device state:", err)
@@ -183,25 +196,29 @@ func (c *Controller) adoptReportedState() {
 	for _, eq := range eqs {
 		writes := c.writes.Load()
 		on, err := c.reportedState(eq.Outlet)
-		if errors.Is(err, hal.ErrStateNotReported) {
-			continue
-		}
-		if err != nil {
+		rs := ReportedState{State: stateName(on), Source: SourceDevice, SampledAt: time.Now()}
+		switch {
+		case errors.Is(err, hal.ErrStateNotReported):
+			rs.Source = SourceDriverLatch
+		case err != nil:
 			if !c.unreadable[eq.ID] {
 				log.Println("WARNING: equipment: cannot read the state of", eq.Name, "from its device:", err)
 			}
 			c.unreadable[eq.ID] = true
-			continue
+			rs.State = StateUnknown
+			rs.Error = err.Error()
+		default:
+			if c.unreadable[eq.ID] {
+				log.Println("INFO: equipment: the device of", eq.Name, "answers again")
+				delete(c.unreadable, eq.ID)
+			}
 		}
-		if c.unreadable[eq.ID] {
-			log.Println("INFO: equipment: the device of", eq.Name, "answers again")
-			delete(c.unreadable, eq.ID)
-		}
-		c.adopt(eq.ID, on, writes)
+		c.record(eq, rs, writes)
 	}
 }
 
-// reportedState asks the outlet's device whether the equipment is on.
+// reportedState asks the outlet's driver whether the equipment is on. With
+// hal.ErrStateNotReported it still returns the state the driver last wrote.
 func (c *Controller) reportedState(outlet string) (bool, error) {
 	o, err := c.outlets.Get(outlet)
 	if err != nil {
@@ -212,38 +229,51 @@ func (c *Controller) reportedState(outlet string) (bool, error) {
 		return false, err
 	}
 	on, err := pin.LastState()
-	if err != nil {
+	if err != nil && !errors.Is(err, hal.ErrStateNotReported) {
 		return false, err
 	}
 	if o.Reverse {
 		on = !on
 	}
-	return on, nil
+	return on, err
 }
 
-// adopt saves on as the equipment's state, unless an outlet was written since
-// writes was read: the device may have answered before that write reached it.
-func (c *Controller) adopt(id string, on bool, writes uint64) {
-	c.commandMu.Lock()
-	defer c.commandMu.Unlock()
+// record keeps rs as eq's reported state, unless an outlet was written since
+// writes was read: the answer may predate that write. When the device itself
+// reports another state than eq wants, it logs it under Errors once, until
+// they agree again.
+func (c *Controller) record(eq Equipment, rs ReportedState, writes uint64) {
+	c.reportedMu.Lock()
+	defer c.reportedMu.Unlock()
 	if c.writes.Load() != writes {
 		return
 	}
-	eq, err := c.Get(id)
-	if err != nil || eq.On == on {
+	c.reported[eq.ID] = rs
+	if rs.Source != SourceDevice || rs.State == StateUnknown {
 		return
 	}
-	state := "off"
-	if on {
-		state = "on"
-	}
-	log.Println("INFO: equipment:", eq.Name, "was switched", state, "outside reef-pi. Recording it.")
-	eq.On = on
-	if err := c.repo.Update(id, eq); err != nil {
-		log.Println("ERROR: equipment: cannot record the state of", eq.Name, "reported by its device:", err)
+	if rs.State == stateName(eq.On) {
+		delete(c.disagrees, eq.ID)
 		return
 	}
-	c.emitState(eq)
+	if c.disagrees[eq.ID] {
+		return
+	}
+	c.disagrees[eq.ID] = true
+	msg := fmt.Sprintf("%s is %s on its device, but reef-pi has it %s. It was switched outside reef-pi; reef-pi leaves it as it is until it is switched again or reef-pi restarts.", eq.Name, rs.State, stateName(eq.On))
+	log.Println("WARNING: equipment:", msg)
+	if err := c.logError("equipment-"+eq.ID, msg); err != nil {
+		log.Println("ERROR: equipment: cannot log the state reported by", eq.Name, err)
+	}
+}
+
+// forgetReported drops the reported state of eq after reef-pi wrote its
+// output: the last answer no longer says anything about it.
+func (c *Controller) forgetReported(id string) {
+	c.reportedMu.Lock()
+	defer c.reportedMu.Unlock()
+	delete(c.reported, id)
+	delete(c.disagrees, id)
 }
 
 func (c *Controller) InUse(depType, id string) ([]string, error) {
@@ -285,6 +315,7 @@ func (c *Controller) On(id string, b bool) error {
 }
 func (c *Controller) updateOutlet(eq Equipment) error {
 	c.writes.Add(1)
+	defer c.forgetReported(eq.ID)
 	if err := c.outlets.Configure(eq.Outlet, eq.On); err != nil {
 		return err
 	}

@@ -113,99 +113,207 @@ func savedOn(t *testing.T, c *Controller) bool {
 	return eq.On
 }
 
-func TestAdoptStateSwitchedOutsideReefPi(t *testing.T) {
+// loggedErrors records what the controller logs under Errors.
+type loggedErrors struct {
+	mu   sync.Mutex
+	msgs []string
+}
+
+func (l *loggedErrors) log(id, msg string) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.msgs = append(l.msgs, id+": "+msg)
+	return nil
+}
+
+func (l *loggedErrors) all() []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]string(nil), l.msgs...)
+}
+
+func withLoggedErrors(c *Controller) *loggedErrors {
+	l := &loggedErrors{}
+	c.logError = l.log
+	return l
+}
+
+func reported(t *testing.T, c *Controller) ReportedState {
+	t.Helper()
+	st, err := c.State("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Observed.State != StateUnknown || st.Observed.Source != SourceNone {
+		t.Fatalf("observed = %+v: a driver's answer must never be an observation", st.Observed)
+	}
+	return st.Reported
+}
+
+// A plug switched outside reef-pi is reported beside the wanted state, logged
+// once under Errors, and neither the wanted state nor the plug is changed.
+func TestStateSwitchedOutsideReefPiIsReportedNotAdopted(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
-	outputs := &bootOutputs{}
-	c.telemetry = outputs
+	errs := withLoggedErrors(c)
+
+	c.readReportedState()
+	if rs := reported(t, c); rs.State != StateOn || rs.Source != SourceDevice || rs.SampledAt.IsZero() {
+		t.Fatalf("reported = %+v, want on from the device", rs)
+	}
+	if len(errs.all()) != 0 {
+		t.Fatalf("logged %v while the plug agreed", errs.all())
+	}
 
 	plug.set(false)
-	c.adoptReportedState()
-	if savedOn(t, c) {
-		t.Fatal("equipment still saved on after its plug was switched off")
+	c.readReportedState()
+	c.readReportedState()
+	if rs := reported(t, c); rs.State != StateOff || rs.Source != SourceDevice {
+		t.Fatalf("reported = %+v, want off from the device", rs)
 	}
-	if len(outputs.states) != 1 || outputs.states[0] != 0 {
-		t.Errorf("emitted states %v, want [0]", outputs.states)
-	}
-
-	plug.set(true)
-	c.adoptReportedState()
 	if !savedOn(t, c) {
-		t.Fatal("equipment still saved off after its plug was switched on")
+		t.Fatal("the device's answer changed the state reef-pi wants")
+	}
+	if st, _ := c.State("1"); !st.CommandedOn {
+		t.Error("commanded_on is off")
 	}
 	plug.mu.Lock()
-	defer plug.mu.Unlock()
-	if !plug.on {
-		t.Error("reef-pi switched the plug instead of recording its state")
+	on := plug.on
+	plug.mu.Unlock()
+	if on {
+		t.Error("reef-pi switched the plug back")
+	}
+	logged := errs.all()
+	if len(logged) != 1 || !strings.HasPrefix(logged[0], "equipment-1: Filter is off on its device, but reef-pi has it on.") {
+		t.Fatalf("logged %q, want one disagreement under equipment-1", logged)
+	}
+
+	// Agreeing again is not logged; a new disagreement is.
+	plug.set(true)
+	c.readReportedState()
+	plug.set(false)
+	c.readReportedState()
+	if n := len(errs.all()); n != 2 {
+		t.Errorf("logged %d disagreements, want 2", n)
 	}
 }
 
-func TestAdoptStateHonoursReverseOutlet(t *testing.T) {
+func TestReportedStateHonoursReverseOutlet(t *testing.T) {
 	c, plug := newPlugEquipment(t, true)
 	// A reversed outlet drives the plug off to switch the equipment on.
 	plug.set(true)
-	c.adoptReportedState()
-	if savedOn(t, c) {
-		t.Fatal("a reversed plug that is on must record the equipment as off")
+	c.readReportedState()
+	if rs := reported(t, c); rs.State != StateOff {
+		t.Fatalf("a reversed plug that is on reports the equipment %s, want off", rs.State)
 	}
 }
 
-func TestOfflineDeviceKeepsSavedState(t *testing.T) {
+func TestOfflineDeviceIsUnknown(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
 	plug.setOffline(true)
-	c.adoptReportedState()
+	c.readReportedState()
+	rs := reported(t, c)
+	if rs.State != StateUnknown || rs.Error == "" {
+		t.Fatalf("reported = %+v, want unknown with the read error", rs)
+	}
 	if !savedOn(t, c) {
-		t.Fatal("a device that does not answer was recorded as off")
+		t.Fatal("a device that does not answer changed the wanted state")
+	}
+	if len(errs.all()) != 0 {
+		t.Errorf("an offline device was logged as switched outside reef-pi: %v", errs.all())
 	}
 	if !c.unreadable["1"] {
 		t.Error("expected the offline device to be remembered as unreadable")
 	}
 	plug.setOffline(false)
-	c.adoptReportedState()
+	c.readReportedState()
 	if c.unreadable["1"] {
 		t.Error("expected the device to be readable again")
 	}
 }
 
-func TestLatchOnlyDriverKeepsSavedState(t *testing.T) {
+// A driver that cannot ask its device reports the state it last wrote, as
+// such, and never as a disagreement.
+func TestLatchOnlyDriverReportsWhatItWrote(t *testing.T) {
 	c := newTestEquipmentController(t)
+	errs := withLoggedErrors(c)
 	createTestOutlet(t, c, connectors.Outlet{Name: "O1", Pin: 23, Driver: "rpi"})
 	// Saved on without writing the pin, as after a driver is rebuilt: the
 	// pin remembers off, which says nothing about the relay.
 	if _, err := c.repo.Create(Equipment{Name: "Heater", Outlet: "1", On: true}); err != nil {
 		t.Fatal(err)
 	}
-	c.adoptReportedState()
+	c.readReportedState()
+	if rs := reported(t, c); rs.State != StateOff || rs.Source != SourceDriverLatch {
+		t.Fatalf("reported = %+v, want off from the driver latch", rs)
+	}
 	if !savedOn(t, c) {
-		t.Fatal("a driver that cannot ask its device changed the saved state")
+		t.Fatal("a driver that cannot ask its device changed the wanted state")
+	}
+	if len(errs.all()) != 0 {
+		t.Errorf("a driver latch was logged as a disagreement: %v", errs.all())
 	}
 }
 
-func TestAdoptSkipsAnswerOvertakenByWrite(t *testing.T) {
+func TestAnswerOvertakenByWriteIsDropped(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
+	errs := withLoggedErrors(c)
 	plug.set(false)
 	writes := c.writes.Load()
 	// A command reaches the plug after it answered "off".
 	if err := c.On("1", true); err != nil {
 		t.Fatal(err)
 	}
-	c.adopt("1", false, writes)
-	if !savedOn(t, c) {
-		t.Fatal("an answer older than the last write was recorded")
+	eq, err := c.Get("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.record(eq, ReportedState{State: StateOff, Source: SourceDevice, SampledAt: time.Now()}, writes)
+	if rs := reported(t, c); rs.State != StateUnknown {
+		t.Fatalf("an answer older than the last write was kept: %+v", rs)
+	}
+	if len(errs.all()) != 0 {
+		t.Errorf("an answer older than the last write was logged: %v", errs.all())
 	}
 }
 
-func TestStartFollowsReportedState(t *testing.T) {
+// Switching equipment drops what its device said before.
+func TestCommandForgetsReportedState(t *testing.T) {
 	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
+	plug.set(false)
+	c.readReportedState()
+	if err := c.On("1", false); err != nil {
+		t.Fatal(err)
+	}
+	if rs := reported(t, c); rs.State != StateUnknown || rs.Source != SourceNone {
+		t.Fatalf("reported = %+v after a command, want unknown until the next read", rs)
+	}
+}
+
+func TestStartReadsReportedState(t *testing.T) {
+	c, plug := newPlugEquipment(t, false)
+	withLoggedErrors(c)
 	c.stateInterval = 10 * time.Millisecond
 	c.Start()
 	plug.set(false)
 	deadline := time.Now().Add(5 * time.Second)
-	for savedOn(t, c) {
+	for reported(t, c).State != StateOff {
 		if time.Now().After(deadline) {
-			t.Fatal("equipment did not follow its plug")
+			t.Fatal("the plug's state was not read back")
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
+	if !savedOn(t, c) {
+		t.Error("the read loop changed the wanted state")
+	}
 	c.Stop()
 	c.Stop()
+}
+
+func TestStateOfMissingEquipment(t *testing.T) {
+	c := newTestEquipmentController(t)
+	if _, err := c.State("42"); err == nil {
+		t.Fatal("expected an error for missing equipment")
+	}
 }
