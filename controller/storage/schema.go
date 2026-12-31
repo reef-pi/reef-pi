@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	bolt "go.etcd.io/bbolt"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -36,6 +38,11 @@ var migrations = []Migration{
 		Version: 1,
 		Name:    "stamp schema version",
 		Up:      func(*bolt.Tx) error { return nil },
+	},
+	{
+		Version: 2,
+		Name:    "hash plaintext password",
+		Up:      hashPlaintextPassword,
 	},
 }
 
@@ -179,4 +186,60 @@ func OpenReadOnly(path string) (*store, error) {
 		return nil, err
 	}
 	return &store{db: db}, nil
+}
+
+// hashPlaintextPassword hashes the sign-in password that reef-pi 6.0 and
+// earlier stored in plain text. It reads the credentials as reef-pi always
+// has: a missing or null password, or null credentials, mean an empty one,
+// which 6.0 accepted and which kept signing in, so it is hashed too. A password
+// that is already a bcrypt hash is left alone. Credentials it cannot read are
+// left as they are: reef-pi replaces them with the default credentials when it
+// starts, as it always has. The bucket, key and cost are written out here, not taken from the
+// auth code, so this migration keeps doing what it does when that code changes.
+func hashPlaintextPassword(tx *bolt.Tx) error {
+	b := tx.Bucket([]byte("reef-pi"))
+	if b == nil {
+		return nil
+	}
+	raw := b.Get([]byte("credentials"))
+	if raw == nil {
+		return nil
+	}
+	var creds map[string]any
+	if err := json.Unmarshal(raw, &creds); err != nil {
+		log.Printf("WARNING: stored credentials are not readable, left unchanged: %v", err)
+		return nil
+	}
+	if creds == nil {
+		creds = map[string]any{}
+	}
+	var password string
+	if v := creds["password"]; v != nil {
+		s, ok := v.(string)
+		if !ok {
+			return nil
+		}
+		password = s
+	}
+	// A plaintext password may start with "$2" too: only a string bcrypt can
+	// parse is a hash.
+	if _, err := bcrypt.Cost([]byte(password)); err == nil {
+		return nil
+	}
+	// bcrypt only compares the first 72 bytes and refuses to hash more, so a
+	// longer 6.0 password keeps signing in when only those are hashed.
+	key := []byte(password)
+	if len(key) > 72 {
+		key = key[:72]
+	}
+	hash, err := bcrypt.GenerateFromPassword(key, 14)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+	creds["password"] = string(hash)
+	updated, err := json.Marshal(creds)
+	if err != nil {
+		return err
+	}
+	return b.Put([]byte("credentials"), updated)
 }

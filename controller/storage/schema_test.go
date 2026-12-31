@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	bolt "go.etcd.io/bbolt"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func withMigrations(t *testing.T, ms []Migration) {
@@ -358,5 +359,157 @@ func TestOpenReadOnlyLeavesAnySchema(t *testing.T) {
 				t.Fatal("expected a read-only open to leave the database unchanged")
 			}
 		})
+	}
+}
+
+func TestMigrationHashesPlaintextPassword(t *testing.T) {
+	hashed, err := bcrypt.GenerateFromPassword([]byte("secret"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, tc := range map[string]struct {
+		stored string // credentials JSON; empty: none stored
+		check  func(t *testing.T, after map[string]any)
+	}{
+		"plaintext from 6.0": {
+			stored: `{"user":"reef-pi","password":"reef-pi"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte("reef-pi")) != nil {
+					t.Fatalf("expected a bcrypt hash of the old password, got %q", hash)
+				}
+				if cost, _ := bcrypt.Cost([]byte(hash)); cost != 14 {
+					t.Fatalf("expected cost 14, got %d", cost)
+				}
+				if after["user"] != "reef-pi" {
+					t.Fatalf("expected the user name kept, got %v", after["user"])
+				}
+			},
+		},
+		"already hashed": {
+			stored: `{"user":"reef-pi","password":"` + string(hashed) + `"}`,
+			check: func(t *testing.T, after map[string]any) {
+				if after["password"] != string(hashed) {
+					t.Fatalf("expected the hash left alone, got %v", after["password"])
+				}
+			},
+		},
+		"empty password from 6.0": {
+			stored: `{"user":"reef-pi","password":""}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte("")) != nil {
+					t.Fatalf("expected a bcrypt hash of the empty password, got %q", hash)
+				}
+			},
+		},
+		"plaintext that starts like a hash": {
+			stored: `{"user":"reef-pi","password":"$2cool4u"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte("$2cool4u")) != nil {
+					t.Fatalf("expected a bcrypt hash of the old password, got %q", hash)
+				}
+			},
+		},
+		"plaintext longer than 72 bytes": {
+			stored: `{"user":"reef-pi","password":"` + strings.Repeat("long passphrase ", 5) + `"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte(strings.Repeat("long passphrase ", 5))) != nil {
+					t.Fatalf("expected the whole old password to sign in, got %q", hash)
+				}
+			},
+		},
+		"null credentials": {
+			stored: `null`,
+			check:  hashOfEmptyPassword,
+		},
+		"no password field": {
+			stored: `{"user":"reef-pi"}`,
+			check: func(t *testing.T, after map[string]any) {
+				hashOfEmptyPassword(t, after)
+				if after["user"] != "reef-pi" {
+					t.Fatalf("expected the user name kept, got %v", after["user"])
+				}
+			},
+		},
+		"null password": {
+			stored: `{"user":"reef-pi","password":null}`,
+			check:  hashOfEmptyPassword,
+		},
+		"no credentials": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := legacyDB(t)
+			if tc.stored != "" {
+				s, err := NewStore(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := s.RawUpdate(ReefPiBucket, "credentials", []byte(tc.stored)); err != nil {
+					t.Fatal(err)
+				}
+				s.Close()
+			}
+			s, err := Open(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			raw, err := s.RawGet(ReefPiBucket, "credentials")
+			if tc.stored == "" {
+				if err == nil && raw != nil {
+					t.Fatalf("expected no credentials to be created, got %s", raw)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			var after map[string]any
+			if err := json.Unmarshal(raw, &after); err != nil {
+				t.Fatal(err)
+			}
+			tc.check(t, after)
+		})
+	}
+}
+
+func TestMigrationLeavesUnreadableCredentials(t *testing.T) {
+	for _, stored := range []string{`"reef-pi"`, `[1,2]`, `{"user":"reef-pi","pass`} {
+		t.Run(stored, func(t *testing.T) {
+			path := legacyDB(t)
+			s, err := NewStore(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.RawUpdate(ReefPiBucket, "credentials", []byte(stored)); err != nil {
+				t.Fatal(err)
+			}
+			s.Close()
+			if err := ValidateDatabaseFile(path); err != nil {
+				t.Fatalf("expected the upload to be accepted, got %v", err)
+			}
+			s, err = Open(path)
+			if err != nil {
+				t.Fatalf("expected reef-pi to start, got %v", err)
+			}
+			defer s.Close()
+			raw, err := s.RawGet(ReefPiBucket, "credentials")
+			if err != nil || string(raw) != stored {
+				t.Fatalf("expected the credentials left as %s, got %s (%v)", stored, raw, err)
+			}
+		})
+	}
+}
+
+// hashOfEmptyPassword checks that the credentials hold a bcrypt hash of the
+// empty password, which is what reef-pi 6.0 compared them with.
+func hashOfEmptyPassword(t *testing.T, after map[string]any) {
+	t.Helper()
+	hash, _ := after["password"].(string)
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte("")) != nil {
+		t.Fatalf("expected a bcrypt hash of the empty password, got %q", hash)
 	}
 }

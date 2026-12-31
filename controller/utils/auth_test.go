@@ -13,7 +13,19 @@ import (
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
 
+// testAuthStore stores creds hashed, as reef-pi does, and returns an Auth on
+// them. testAuthStorePlaintext stores the password as given.
 func testAuthStore(t *testing.T, dbPath string, creds Credentials) (storage.Store, Auth) {
+	t.Helper()
+	return newTestAuthStore(t, dbPath, creds, true)
+}
+
+func testAuthStorePlaintext(t *testing.T, dbPath string, creds Credentials) (storage.Store, Auth) {
+	t.Helper()
+	return newTestAuthStore(t, dbPath, creds, false)
+}
+
+func newTestAuthStore(t *testing.T, dbPath string, creds Credentials, hash bool) (storage.Store, Auth) {
 	t.Helper()
 	os.Remove(dbPath)
 	store, err := storage.NewStore(dbPath)
@@ -25,7 +37,11 @@ func testAuthStore(t *testing.T, dbPath string, creds Credentials) (storage.Stor
 		os.Remove(dbPath)
 		t.Fatal(err)
 	}
-	if err := store.Update("reef-pi", "credentials", creds); err != nil {
+	save := func() error { return store.Update("reef-pi", "credentials", creds) }
+	if hash {
+		save = func() error { return NewCredentialsManager(store, "reef-pi").Update(creds) }
+	}
+	if err := save(); err != nil {
 		store.Close()
 		os.Remove(dbPath)
 		t.Fatal(err)
@@ -255,7 +271,9 @@ func TestAuth(t *testing.T) {
 		Password: "reef-pi",
 	}
 	store.CreateBucket("reef-pi")
-	store.Update("reef-pi", "credentials", creds)
+	if err := NewCredentialsManager(store, "reef-pi").Update(creds); err != nil {
+		t.Fatal(err)
+	}
 	r, err := NewAuth("reef-pi", store)
 	if err != nil {
 		t.Fatal(err)
@@ -363,21 +381,27 @@ func TestCookieSignedWithOldFixedKeyIsRejected(t *testing.T) {
 	}
 }
 
-func TestPlaintextPasswordIsHashedAndHashIsNotAPassword(t *testing.T) {
-	store, a := testAuthStore(t, "auth-plaintext-upgrade-test.db", Credentials{User: "reef-pi", Password: "reef-pi"})
+func TestPlaintextPasswordDoesNotSignInAndHashIsNotAPassword(t *testing.T) {
+	// storage.Open hashes a plaintext password (migration 2). One that is
+	// still in plain text, from a database opened without it, must not sign
+	// in: plaintext comparisons are never made.
+	store, a := testAuthStorePlaintext(t, "auth-plaintext-upgrade-test.db", Credentials{User: "reef-pi", Password: "reef-pi"})
 	defer func() { store.Close(); os.Remove("auth-plaintext-upgrade-test.db") }()
 
+	cm := a.(*auth).credentialsManager
+	if ok, _ := cm.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); ok {
+		t.Fatal("expected a plaintext stored password not to sign in")
+	}
+
+	if err := cm.Update(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil {
+		t.Fatal(err)
+	}
 	var stored Credentials
 	if err := store.Get("reef-pi", "credentials", &stored); err != nil {
 		t.Fatal(err)
 	}
-	if !isBcryptHash(stored.Password) {
-		t.Fatalf("expected the stored plaintext password to be hashed, got %q", stored.Password)
-	}
-
-	cm := a.(*auth).credentialsManager
 	if ok, err := cm.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
-		t.Fatalf("expected the original password to still work, got %v %v", ok, err)
+		t.Fatalf("expected the password to work once hashed, got %v %v", ok, err)
 	}
 	if ok, _ := cm.Validate(Credentials{User: "reef-pi", Password: stored.Password}); ok {
 		t.Fatal("expected the stored hash to be rejected as a password")
@@ -401,5 +425,30 @@ func TestUpdateCredentialsRejectsEmptyValues(t *testing.T) {
 	}
 	if ok, err := a.(*auth).credentialsManager.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
 		t.Fatal("expected the old credentials to remain after rejected updates")
+	}
+}
+
+func TestUnreadableCredentialsAreReplacedByDefaults(t *testing.T) {
+	// Migration 2 leaves credentials it cannot read as they are; NewAuth
+	// replaces them with the default credentials.
+	dbPath := "auth-unreadable-credentials-test.db"
+	os.Remove(dbPath)
+	store, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { store.Close(); os.Remove(dbPath) }()
+	if err := store.CreateBucket("reef-pi"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.RawUpdate("reef-pi", "credentials", []byte(`{"user":"reef-pi","pass`)); err != nil {
+		t.Fatal(err)
+	}
+	a, err := NewAuth("reef-pi", store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := a.(*auth).credentialsManager.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
+		t.Fatalf("expected the default credentials to sign in, got %v %v", ok, err)
 	}
 }

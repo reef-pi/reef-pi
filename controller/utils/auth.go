@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/gorilla/sessions"
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/reef-pi/reef-pi/controller/storage"
 )
@@ -79,12 +80,10 @@ func NewAuthWithHTTPS(b string, store storage.Store, https bool) (Auth, error) {
 			return nil, err
 		}
 	} else if !isBcryptHash(creds.Password) {
-		// Older databases may hold a plaintext password. Hash it once here
-		// instead of accepting plaintext comparisons at sign in.
-		log.Println("WARNING: Stored password is not hashed. Hashing it now.")
-		if err := a.credentialsManager.Update(creds); err != nil {
-			return nil, fmt.Errorf("hash stored password: %w", err)
-		}
+		// storage.Open hashes a plaintext password from reef-pi 6.0 and
+		// earlier (migration 2). Never compare against plain text: such a
+		// password simply does not sign in.
+		log.Println("WARNING: Stored password is not a bcrypt hash, so sign in will fail. Set it with: reef-pi reset-password")
 	}
 
 	keys, err := loadOrCreateSessionKeys(store, b)
@@ -108,7 +107,8 @@ func NewAuthWithHTTPS(b string, store storage.Store, https bool) (Auth, error) {
 }
 
 func isBcryptHash(s string) bool {
-	return strings.HasPrefix(s, "$2")
+	_, err := bcrypt.Cost([]byte(s))
+	return err == nil
 }
 
 // loadOrCreateSessionKeys returns the cookie keys stored in bucket b, creating
