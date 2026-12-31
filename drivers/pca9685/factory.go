@@ -104,27 +104,7 @@ func (f *pcaFactory) ValidateParameters(parameters map[string]interface{}) (bool
 	return len(failures) == 0, failures
 }
 
-// raiseLegacyFrequency raises a frequency between 1 and 23 Hz to
-// minFrequency. reef-pi 6 accepted such values and wrote a prescale that
-// overflowed its register, so the chip ran at some other frequency. Drivers
-// saved then must still load at boot; editing one still asks for a valid
-// frequency, because ValidateParameters rejects it.
-func raiseLegacyFrequency(parameters map[string]interface{}) map[string]interface{} {
-	v, ok := hal.ConvertToInt(parameters[freqParam])
-	if !ok || v <= 0 || v >= minFrequency {
-		return parameters
-	}
-	log.Printf("WARNING: pca9685 driver pwm frequency %d Hz is below the %d Hz minimum. Using %d Hz", v, minFrequency, minFrequency)
-	raised := make(map[string]interface{}, len(parameters))
-	for k, val := range parameters {
-		raised[k] = val
-	}
-	raised[freqParam] = minFrequency
-	return raised
-}
-
 func (f *pcaFactory) NewDriver(parameters map[string]interface{}, hardwareResources interface{}) (hal.Driver, error) {
-	parameters = raiseLegacyFrequency(parameters)
 	if valid, failures := f.ValidateParameters(parameters); !valid {
 		return nil, errors.New(hal.ToErrorString(failures))
 	}

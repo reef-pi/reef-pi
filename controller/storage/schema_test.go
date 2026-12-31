@@ -513,3 +513,93 @@ func hashOfEmptyPassword(t *testing.T, after map[string]any) {
 		t.Fatalf("expected a bcrypt hash of the empty password, got %q", hash)
 	}
 }
+
+func TestMigrationFixesLegacyPCA9685Frequency(t *testing.T) {
+	stored := map[string]string{
+		// As reef-pi 6 saved it through the UI.
+		"1": `{"id":"1","name":"lights","type":"pca9685","config":{"Address":64,"Frequency":10},"pinmap":null,"parameters":{"Address":64,"Frequency":10}}`,
+		// Through the API, lower-case keys and no parameters.
+		"2": `{"id":"2","name":"sump","type":"pca9685","config":{"address":65,"frequency":23},"parameters":null}`,
+		"3": `{"id":"3","name":"text","type":"pca9685","config":{"Address":66,"Frequency":"1"},"parameters":{"Address":66,"Frequency":"1"}}`,
+		"4": `{"id":"4","name":"valid","type":"pca9685","config":{"Address":67,"Frequency":24},"parameters":{"Address":67,"Frequency":24}}`,
+		"5": `{"id":"5","name":"fast","type":"pca9685","config":{"Address":68,"Frequency":1500},"parameters":{"Address":68,"Frequency":1500}}`,
+		"6": `{"id":"6","name":"other","type":"rpi","config":{"Frequency":10},"parameters":{"Frequency":10}}`,
+		"7": `{"id":"7","name":"broken","type":"pca9685","config":{"Frequency":`,
+		"8": `{"id":"8","name":"zero","type":"pca9685","config":{"Address":69,"Frequency":0},"parameters":{"Address":69,"Frequency":0}}`,
+	}
+	path := legacyDB(t)
+	s, err := NewStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket(DriverBucket); err != nil {
+		t.Fatal(err)
+	}
+	for id, v := range stored {
+		if err := s.RawUpdate(DriverBucket, id, []byte(v)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+
+	s, err = Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	read := func(id string) map[string]any {
+		t.Helper()
+		raw, err := s.RawGet(DriverBucket, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var d map[string]any
+		if err := json.Unmarshal(raw, &d); err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	param := func(d map[string]any, field, key string) any {
+		params, _ := d[field].(map[string]any)
+		return params[key]
+	}
+
+	lights := read("1")
+	for _, field := range []string{"config", "parameters"} {
+		if got := param(lights, field, "Frequency"); got != float64(62) {
+			t.Errorf("lights %s: expected the 62 Hz reef-pi 6 ran 10 Hz at, got %v", field, got)
+		}
+		if got := param(lights, field, "Address"); got != float64(64) {
+			t.Errorf("lights %s: expected the address kept, got %v", field, got)
+		}
+	}
+	if lights["name"] != "lights" {
+		t.Errorf("expected the name kept, got %v", lights["name"])
+	}
+	sump := read("2")
+	if got := param(sump, "config", "frequency"); got != float64(678) {
+		t.Errorf("sump: expected 678 Hz for 23 Hz, got %v", got)
+	}
+	if sump["parameters"] != nil {
+		t.Errorf("sump: expected no parameters created, got %v", sump["parameters"])
+	}
+	text := read("3")
+	if got := param(text, "parameters", "Frequency"); got != "28" {
+		t.Errorf("text: expected the string \"28\" for \"1\", got %#v", got)
+	}
+	for _, id := range []string{"4", "5", "6", "7", "8"} {
+		raw, err := s.RawGet(DriverBucket, id)
+		if err != nil || string(raw) != stored[id] {
+			t.Errorf("driver %s: expected it left as %s, got %s (%v)", id, stored[id], raw, err)
+		}
+	}
+}
+
+// Every frequency reef-pi 6 accepted below 24 Hz becomes one 7.0 accepts.
+func TestPCA9685RealFrequencyIsValid(t *testing.T) {
+	for f := 1; f < 24; f++ {
+		if got := pca9685RealFrequency(f); got < 24 || got > 1500 {
+			t.Errorf("%d Hz: got %d Hz, outside 24 - 1500", f, got)
+		}
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"strconv"
 	"time"
 
@@ -43,6 +44,11 @@ var migrations = []Migration{
 		Version: 2,
 		Name:    "hash plaintext password",
 		Up:      hashPlaintextPassword,
+	},
+	{
+		Version: 3,
+		Name:    "pca9685 frequency below 24 Hz",
+		Up:      fixLegacyPCA9685Frequency,
 	},
 }
 
@@ -242,4 +248,100 @@ func hashPlaintextPassword(tx *bolt.Tx) error {
 		return err
 	}
 	return b.Put([]byte("credentials"), updated)
+}
+
+// fixLegacyPCA9685Frequency rewrites the frequency of each PCA9685 driver
+// saved below 24 Hz. reef-pi 6 accepted 1 - 23 Hz, but their prescale does not
+// fit in the chip's 8-bit register: it wrapped, so the chip ran at some other
+// frequency (10 Hz ran at 62 Hz). 7.0 rejects these values, so such a driver no
+// longer loaded. The migration stores the frequency the chip really ran at, so
+// the lights keep behaving as they did and the driver shows the truth.
+// The driver keeps its settings in "config" and in "parameters", both fixed.
+// Values it cannot read are left alone. The driver math is written out here,
+// not taken from the driver, so this migration keeps doing what it does when
+// that code changes.
+func fixLegacyPCA9685Frequency(tx *bolt.Tx) error {
+	b := tx.Bucket([]byte("drivers"))
+	if b == nil {
+		return nil
+	}
+	updates := map[string][]byte{}
+	if err := b.ForEach(func(k, v []byte) error {
+		if v == nil {
+			return nil
+		}
+		var d map[string]any
+		if err := json.Unmarshal(v, &d); err != nil || d == nil {
+			return nil
+		}
+		if d["type"] != "pca9685" {
+			return nil
+		}
+		changed := false
+		for _, field := range []string{"config", "parameters"} {
+			if params, ok := d[field].(map[string]any); ok && fixFrequencyParam(params) {
+				changed = true
+			}
+		}
+		if !changed {
+			return nil
+		}
+		updated, err := json.Marshal(d)
+		if err != nil {
+			return err
+		}
+		log.Printf("pca9685 driver %q: frequency below 24 Hz replaced by the %v Hz it ran at", d["name"], frequencyOf(d))
+		updates[string(k)] = updated
+		return nil
+	}); err != nil {
+		return err
+	}
+	for k, v := range updates {
+		if err := b.Put([]byte(k), v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fixFrequencyParam replaces a frequency of 1 - 23 Hz in params, stored as a
+// number or as a numeric string, keeping its kind. It reports whether it did.
+func fixFrequencyParam(params map[string]any) bool {
+	changed := false
+	for _, key := range []string{"Frequency", "frequency"} {
+		switch v := params[key].(type) {
+		case float64:
+			if v == float64(int(v)) && v >= 1 && v < 24 {
+				params[key] = float64(pca9685RealFrequency(int(v)))
+				changed = true
+			}
+		case string:
+			if f, err := strconv.Atoi(v); err == nil && f >= 1 && f < 24 {
+				params[key] = strconv.Itoa(pca9685RealFrequency(f))
+				changed = true
+			}
+		}
+	}
+	return changed
+}
+
+// pca9685RealFrequency is the frequency a PCA9685 ran at when reef-pi 6 was
+// set to f Hz: it computed the prescale as 25 MHz / (4096 * f) - 1, in integer
+// division, and wrote it to an 8-bit register, which kept its low 8 bits.
+func pca9685RealFrequency(f int) int {
+	prescale := (25000000/(4096*f) - 1) & 0xff
+	return int(math.Round(25000000 / (4096 * float64(prescale+1))))
+}
+
+func frequencyOf(d map[string]any) any {
+	for _, field := range []string{"parameters", "config"} {
+		if params, ok := d[field].(map[string]any); ok {
+			for _, key := range []string{"Frequency", "frequency"} {
+				if v, ok := params[key]; ok {
+					return v
+				}
+			}
+		}
+	}
+	return nil
 }
