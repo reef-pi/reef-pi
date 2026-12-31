@@ -166,6 +166,11 @@ func (d *Drivers) Create(d1 Driver) error {
 	if d1.Parameters == nil {
 		d1.Parameters = parseParams(d1.Config)
 	}
+	// NewDriver may accept values saved by older releases so they still load
+	// at boot (pca9685 below 24 Hz). New drivers must meet the current rules.
+	if _, failures := factory.ValidateParameters(d1.Parameters); len(failures) > 0 {
+		return errors.New(hal.ToErrorString(failures))
+	}
 
 	d1, err = d.store.create(d1)
 	if err != nil {

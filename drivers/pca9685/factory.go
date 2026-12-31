@@ -13,6 +13,10 @@ import (
 const addressParam = "Address"
 const freqParam = "Frequency"
 
+// minFrequency is the lowest PWM frequency the prescale register can hold:
+// below 24 Hz its value no longer fits in 8 bits.
+const minFrequency = 24
+
 type pcaFactory struct {
 	meta       hal.Metadata
 	parameters []hal.ConfigParameter
@@ -88,9 +92,8 @@ func (f *pcaFactory) ValidateParameters(parameters map[string]interface{}) (bool
 			failure := fmt.Sprint(freqParam, " is not a number. ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
-		// Below 24 Hz the prescale value no longer fits in its 8-bit register.
-		if val < 24 || val > 1500 {
-			failure := fmt.Sprint(freqParam, " is out of range (24 - 1500). ", v, " was received.")
+		if val < minFrequency || val > 1500 {
+			failure := fmt.Sprint(freqParam, " is out of range (", minFrequency, " - 1500). ", v, " was received.")
 			failures[freqParam] = append(failures[freqParam], failure)
 		}
 	} else {

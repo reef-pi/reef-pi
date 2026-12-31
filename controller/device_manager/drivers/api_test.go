@@ -190,3 +190,37 @@ func TestDrivers_UpdateTasmotaWithoutOutput(t *testing.T) {
 		t.Error("Update saved an empty Output")
 	}
 }
+
+// reef-pi 6 accepted PCA9685 frequencies from 1 Hz. Stored ones are fixed by
+// a storage migration; new drivers and edits must not save them again.
+func TestDrivers_RejectPCA9685BelowMinimumFrequency(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.CreateBucket(storage.DriverBucket); err != nil {
+		t.Fatal(err)
+	}
+	d := TestDrivers(store)
+	if err := d.Create(Driver{Name: "new", Type: "pca9685", Config: []byte(`{"address":65,"frequency":10}`)}); err == nil {
+		t.Error("Create saved a frequency below 24 Hz")
+	}
+	lights := Driver{Name: "lights", Type: "pca9685", Config: []byte(`{"address":64,"frequency":62}`)}
+	if err := d.Create(lights); err != nil {
+		t.Fatal(err)
+	}
+	list, err := d.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var id string
+	for _, dr := range list {
+		if dr.Name == "lights" {
+			id = dr.ID
+		}
+	}
+	if err := d.Update(id, Driver{Name: "lights", Type: "pca9685", Config: []byte(`{"address":64,"frequency":10}`)}); err == nil {
+		t.Error("Update saved a frequency below 24 Hz")
+	}
+}
