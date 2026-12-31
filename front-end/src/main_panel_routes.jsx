@@ -30,7 +30,7 @@ export const mainPanelRoutes = [
   { key: 'lighting', path: '/lighting', element: page(Lighting), label: i18n.t('capabilities:lights') },
   { key: 'temperature', path: '/temperature', element: page(Temperature), label: i18n.t('capabilities:temperature') },
   { key: 'ato', path: '/ato', element: page(Ato), label: i18n.t('capabilities:ato') },
-  { key: 'ph', path: '/ph', element: page(Ph), label: i18n.t('capabilities:ph') },
+  { key: 'ph', path: '/ph', element: page(Ph), label: i18n.t('nav:ph', { defaultValue: 'pH & probes' }) },
   { key: 'doser', path: '/doser', element: page(Doser), label: i18n.t('capabilities:dosing_pumps') },
   { key: 'macro', path: '/macro', element: page(Macro), label: i18n.t('capabilities:macros') },
   { key: 'camera', path: '/camera', element: page(Camera), label: i18n.t('capabilities:camera') },

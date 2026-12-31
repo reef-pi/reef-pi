@@ -573,6 +573,7 @@ nav:main,Main navigation
 nav:more,More
 nav:observe,Observe
 nav:operate,Operate
+nav:ph,pH & probes
 nav:sign_out,Sign out
 nav:skip_to_content,Skip to main content
 nav:tagline,Aquarium controller
@@ -586,7 +587,7 @@ page:journal,Notes and manual measurements for your tank
 page:lighting,Light channels and their daily profiles
 page:macro,Multi-step routines you can run on demand
 page:manager,Other reef-pi controllers on your network
-page:ph,pH probes and their calibration
+page:ph,"pH, ORP and other analog probes, and their calibration"
 page:temperature,Temperature probes with heater and chiller control
 page:timers,Scheduled actions for equipment and macros
 ph:actions,Actions for {{name}}
@@ -604,7 +605,7 @@ ph:chart:usage,pH (hist.& usage)
 ph:chart_alerts,Chart & alerts
 ph:chart_color, Chart color
 ph:chart_range,Chart range
-ph:chart_unit, Chart unit
+ph:chart_unit,Unit
 ph:chart_ymax, Chart maximum
 ph:chart_ymin, Chart minimum
 ph:check_frequency,Check Frequency

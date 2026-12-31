@@ -1,6 +1,6 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import CalibrationWizard from './calibration_wizard'
+import CalibrationWizard, { probeUnit } from './calibration_wizard'
 import 'isomorphic-fetch'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -57,6 +57,19 @@ describe('<CalibrationWizard />', () => {
     expect(document.querySelector('.ph-calibration-reading').textContent).toContain('7.02')
     expect(document.querySelector('.ph-calibration-reading').textContent).toContain('pH')
     view.cleanup()
+  })
+
+  it('shows the probe\'s own unit for an ORP probe', () => {
+    const view = render(makeProps({ probe: { id: '1', name: 'Sump ORP', chart: { unit: 'mV' } }, currentReading: { 1: 352.4 } }))
+    expect(document.querySelector('.ph-calibration-reading__unit').textContent).toBe('mV')
+    view.cleanup()
+  })
+
+  it('falls back to pH when a probe has no unit', () => {
+    expect(probeUnit({})).toBe('pH')
+    expect(probeUnit({ chart: { unit: '  ' } })).toBe('pH')
+    expect(probeUnit({ chart: { unit: 'ppt' } })).toBe('ppt')
+    expect(probeUnit(undefined)).toBe('pH')
   })
 
   it('waits for a reading before a point can be stored, and never invents one', () => {
