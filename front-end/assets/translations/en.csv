@@ -159,6 +159,7 @@ configuration:about:uptime,Uptime
 configuration:about:version,Version
 configuration:about:website,Website
 configuration:admin:account_description,End the current reef-pi session on this device.
+configuration:admin:choose_file,Choose file
 configuration:admin:db_export,Download current database
 configuration:admin:db_import,Import database
 configuration:admin:db_import_description,Replace the current database with the selected backup.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Database import requested
 configuration:admin:db_import_title,Replace current database?
 configuration:admin:db_import_tokens_warn,"Credentials and API tokens are restored as they were in the backup, including tokens revoked since."
 configuration:admin:install,Install
+configuration:admin:no_file,No file selected
 configuration:admin:poweroff,Power off
 configuration:admin:poweroff_description,Shut down the host. Physical access may be required to start it again.
 configuration:admin:poweroff_failed,Could not power off controller

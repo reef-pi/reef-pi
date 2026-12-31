@@ -54,6 +54,16 @@ const actionCopy = key => ({
   }
 })[key]
 
+// The label that opens the hidden file input looks like a secondary Button.
+const chooseFileStyle = {
+  '--button-bg': 'var(--reefpi-color-surface-elevated)',
+  '--button-bg-hover': 'color-mix(in srgb, var(--reefpi-color-brand) 8%, var(--reefpi-color-surface-elevated))',
+  '--button-bg-active': 'color-mix(in srgb, var(--reefpi-color-brand) 16%, var(--reefpi-color-surface-elevated))',
+  '--button-border': 'var(--reefpi-color-border)',
+  '--button-border-hover': 'var(--reefpi-color-brand)',
+  '--button-fg': 'var(--reefpi-color-text)'
+}
+
 export class RawAdmin extends React.Component {
   constructor (props) {
     super(props)
@@ -128,16 +138,16 @@ export class RawAdmin extends React.Component {
   }
 
   handleInstall () {
-    if (!this.state.version) {
+    if (!(this.state.version || '').trim()) {
       showError(i18n.t('validation:entry_required'))
       return undefined
     }
     return this.runConfirmedAction({
       key: 'upgrade',
-      title: adminText('upgrade_title', 'Install reef-pi {{version}}?', { version: this.state.version }),
+      title: adminText('upgrade_title', 'Install reef-pi {{version}}?', { version: this.state.version.trim() }),
       description: adminText('upgrade_description', 'Install a reef-pi release by version. The controller service will restart.'),
       confirmLabel: adminText('install', 'Install'),
-      request: () => this.props.upgrade(this.state.version)
+      request: () => this.props.upgrade(this.state.version.trim())
     })
   }
 
@@ -263,15 +273,21 @@ export class RawAdmin extends React.Component {
             </a>
             <div className='reefpi-admin-file'>
               <FormField label={adminText('select_database', 'Select database backup')}>
-                <input type='file' id='dbImportFile' onChange={this.handleDBFileChange} />
+                <input type='file' id='dbImportFile' className='reefpi-admin-file__input' onChange={this.handleDBFileChange} />
               </FormField>
-              {this.state.dbFile && (
-                <p className='reefpi-admin-file__selected'>
-                  {adminText('selected_file', 'Selected: {{name}}', { name: this.state.dbFile.name })}
+              {/* The native picker is hidden but stays focusable; this label opens it. */}
+              <div className='reefpi-admin-file__picker'>
+                <label htmlFor='dbImportFile' className='reefpi-button reefpi-admin-file__choose' style={chooseFileStyle}>
+                  {adminText('choose_file', 'Choose file')}
+                </label>
+                <p className='reefpi-admin-file__selected' title={this.state.dbFile ? this.state.dbFile.name : undefined}>
+                  {this.state.dbFile
+                    ? adminText('selected_file', 'Selected: {{name}}', { name: this.state.dbFile.name })
+                    : adminText('no_file', 'No file selected')}
                 </p>
-              )}
+              </div>
             </div>
-            <Button variant='danger' disabled={busy} onClick={this.handleDBFileImport} type='button'>
+            <Button variant='danger' disabled={busy || this.state.dbFile === null} onClick={this.handleDBFileImport} type='button'>
               {this.buttonLabel('dbImport', adminText('db_import', 'Import database'))}
             </Button>
           </div>
@@ -286,7 +302,7 @@ export class RawAdmin extends React.Component {
             <FormField label={adminText('version', 'Version')}>
               <Input onChange={this.handleVersionChange} type='text' id='reef-pi-version' />
             </FormField>
-            <Button variant='danger' disabled={busy} onClick={this.handleInstall} type='button'>
+            <Button variant='danger' disabled={busy || !(this.state.version || '').trim()} onClick={this.handleInstall} type='button'>
               {this.buttonLabel('upgrade', adminText('install', 'Install'))}
             </Button>
           </div>

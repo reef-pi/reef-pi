@@ -159,6 +159,7 @@ configuration:about:uptime,Uptime
 configuration:about:version,Version
 configuration:about:website,Website
 configuration:admin:account_description,Finalice la sesión actual de reef-pi en este dispositivo.
+configuration:admin:choose_file,Elegir archivo
 configuration:admin:db_export,Descargue Base de Datos
 configuration:admin:db_import,Importar una Base de Datos
 configuration:admin:db_import_description,Reemplace la base de datos actual con la copia de seguridad seleccionada.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Solicitud de importación de base de datos
 configuration:admin:db_import_title,¿Reemplazar la base de datos actual?
 configuration:admin:db_import_tokens_warn,"Las credenciales y los tokens de API se restauran tal como estaban en la copia, incluidos los tokens revocados desde entonces."
 configuration:admin:install,Instalar
+configuration:admin:no_file,Ningún archivo seleccionado
 configuration:admin:poweroff,Apagar
 configuration:admin:poweroff_description,Apague el equipo. Puede ser necesario acceso físico para volver a encenderlo.
 configuration:admin:poweroff_failed,No se pudo apagar el controlador

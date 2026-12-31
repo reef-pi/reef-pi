@@ -159,6 +159,7 @@ configuration:about:uptime,Uptime
 configuration:about:version,Versão
 configuration:about:website,Site
 configuration:admin:account_description,Encerrar a sessão atual do reef-pi neste dispositivo.
+configuration:admin:choose_file,Escolher arquivo
 configuration:admin:db_export,Exportar DB
 configuration:admin:db_import,Importar DB
 configuration:admin:db_import_description,Substituir o banco de dados atual pelo backup selecionado.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Importação do banco de dados solicitada
 configuration:admin:db_import_title,Substituir banco de dados atual?
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Instalar
+configuration:admin:no_file,Nenhum arquivo selecionado
 configuration:admin:poweroff,Desligar
 configuration:admin:poweroff_description,Desligar o host. Pode ser necessário acesso físico para ligá-lo novamente.
 configuration:admin:poweroff_failed,Não foi possível desligar o controlador

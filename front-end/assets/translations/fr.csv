@@ -159,6 +159,7 @@ configuration:about:uptime,Durée de fonctionnement
 configuration:about:version,Version
 configuration:about:website,Site Web
 configuration:admin:account_description,Mettre fin à la session reef-pi actuelle sur cet appareil.
+configuration:admin:choose_file,Choisir un fichier
 configuration:admin:db_export,
 configuration:admin:db_import,
 configuration:admin:db_import_description,Remplacer la base de données actuelle par la sauvegarde sélectionnée.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Importation de la base de données demand�
 configuration:admin:db_import_title,Remplacer la base de données actuelle ?
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Installer
+configuration:admin:no_file,Aucun fichier sélectionné
 configuration:admin:poweroff,Arrêt
 configuration:admin:poweroff_description,Éteindre l'hôte. Un accès physique peut être nécessaire pour le redémarrer.
 configuration:admin:poweroff_failed,Impossible d'éteindre le contrôleur

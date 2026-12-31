@@ -159,6 +159,7 @@ configuration:about:uptime,运行时间
 configuration:about:version,版本
 configuration:about:website,网站
 configuration:admin:account_description,结束此设备上的当前 reef-pi 会话。
+configuration:admin:choose_file,选择文件
 configuration:admin:db_export,
 configuration:admin:db_import,
 configuration:admin:db_import_description,用选定的备份替换当前数据库。
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,已请求导入数据库
 configuration:admin:db_import_title,替换当前数据库？
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,安装
+configuration:admin:no_file,未选择文件
 configuration:admin:poweroff,关机
 configuration:admin:poweroff_description,关闭主机。重新启动可能需要物理访问权限。
 configuration:admin:poweroff_failed,无法关闭控制器

@@ -159,6 +159,7 @@ configuration:about:uptime,
 configuration:about:version,
 configuration:about:website,
 configuration:admin:account_description,Termina la sessione reef-pi corrente su questo dispositivo.
+configuration:admin:choose_file,Scegli file
 configuration:admin:db_export,
 configuration:admin:db_import,
 configuration:admin:db_import_description,Sostituisci il database corrente con il backup selezionato.
@@ -169,6 +170,7 @@ configuration:admin:db_import_success,Importazione database richiesta
 configuration:admin:db_import_title,Sostituire il database corrente?
 configuration:admin:db_import_tokens_warn,
 configuration:admin:install,Installa
+configuration:admin:no_file,Nessun file selezionato
 configuration:admin:poweroff,
 configuration:admin:poweroff_description,Spegni l'host. Potrebbe essere necessario l'accesso fisico per riavviarlo.
 configuration:admin:poweroff_failed,Impossibile spegnere il controller

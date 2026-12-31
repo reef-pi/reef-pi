@@ -196,6 +196,46 @@ describe('Admin DB import', () => {
     expect(screen.getByText('Selected: backup.db')).toBeTruthy()
   })
 
+  it('keeps Install disabled until a version is entered', () => {
+    render(<RawAdmin {...successfulProps()} />)
+    const install = screen.getByRole('button', { name: 'Install' })
+    expect(install.disabled).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Version'), { target: { value: '   ' } })
+    expect(install.disabled).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Version'), { target: { value: '7.0' } })
+    expect(install.disabled).toBe(false)
+  })
+
+  it('keeps Import database disabled until a backup is chosen', () => {
+    render(<RawAdmin {...successfulProps()} />)
+    const importButton = screen.getByRole('button', { name: 'Import database' })
+    expect(importButton.disabled).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Select database backup'), { target: { files: [new window.File(['reef-pi'], 'backup.db')] } })
+    expect(importButton.disabled).toBe(false)
+  })
+
+  it('draws the file picker with a Choose file label instead of the browser control', () => {
+    render(<RawAdmin {...successfulProps()} />)
+    // Both labels name the same hidden but focusable input.
+    const input = screen.getByLabelText('Choose file')
+    expect(input).toBe(screen.getByLabelText('Select database backup'))
+    expect(input.type).toBe('file')
+    expect(input.className).toContain('reefpi-admin-file__input')
+    expect(screen.getByText('No file selected')).toBeTruthy()
+  })
+
+  it('installs the version without surrounding spaces', () => {
+    const props = successfulProps()
+    confirm.mockReturnValue(Promise.resolve(true))
+    render(<RawAdmin {...props} />)
+    fireEvent.change(screen.getByLabelText('Version'), { target: { value: ' 7.0 ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }))
+    return waitFor(() => expect(props.upgrade).toHaveBeenCalledWith('7.0'))
+  })
+
   it('uses action-specific confirmations for consequential requests', async () => {
     const props = successfulProps()
     const component = new RawAdmin(props)
