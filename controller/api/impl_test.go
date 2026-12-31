@@ -300,3 +300,50 @@ func TestReadPhProbeErrors(t *testing.T) {
 	}
 	check("1", 503)
 }
+
+// Errors other than authentication used to answer 401, which the UI shows
+// as "Authentication failure" (#3558).
+func TestErrorsAreNotAuthenticationFailures(t *testing.T) {
+	ctx := context.Background()
+	none := NewReefPiServer(ServerConfig{})
+	if r, err := none.ListMacros(ctx, gen.ListMacrosRequestObject{}); err != nil {
+		t.Fatal(err)
+	} else if _, ok := r.(gen.ListMacros503JSONResponse); !ok {
+		t.Errorf("macros not loaded: %T", r)
+	}
+	if r, err := none.DeleteLight(ctx, gen.DeleteLightRequestObject{Id: "1"}); err != nil {
+		t.Fatal(err)
+	} else if _, ok := r.(gen.DeleteLight503JSONResponse); !ok {
+		t.Errorf("lighting not loaded: %T", r)
+	}
+	if r, err := none.ListDrivers(ctx, gen.ListDriversRequestObject{}); err != nil {
+		t.Fatal(err)
+	} else if _, ok := r.(gen.ListDrivers503JSONResponse); !ok {
+		t.Errorf("drivers not loaded: %T", r)
+	}
+
+	con, err := controller.TestController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	macros, err := macroModule.New(true, con)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := macros.Setup(); err != nil {
+		t.Fatal(err)
+	}
+	s := NewReefPiServer(ServerConfig{Macro: macros})
+	// A closed store fails every read with an error that is not "not found".
+	con.Store().Close()
+	if r, err := s.ListMacros(ctx, gen.ListMacrosRequestObject{}); err != nil {
+		t.Fatal(err)
+	} else if _, ok := r.(gen.ListMacros500JSONResponse); !ok {
+		t.Errorf("storage failure on list: %T", r)
+	}
+	if r, err := s.RunMacro(ctx, gen.RunMacroRequestObject{Id: "1"}); err != nil {
+		t.Fatal(err)
+	} else if _, ok := r.(gen.RunMacro500JSONResponse); !ok {
+		t.Errorf("storage failure on run: %T", r)
+	}
+}

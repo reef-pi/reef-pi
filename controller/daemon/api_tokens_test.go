@@ -128,9 +128,9 @@ func TestAPITokenFlowThroughServerHandler(t *testing.T) {
 			t.Fatalf("expected a token to read %s, got %d", path, rr.Code)
 		}
 	}
-	// The fixture loads no camera, and the camera handler then answers 401
+	// The fixture loads no camera, and the camera handler then answers 503
 	// itself: its message shows that auth let the request through.
-	if rr := send("GET", "/api/camera/config", "", bearer, nil); !strings.Contains(rr.Body.String(), "camera subsystem not loaded") {
+	if rr := send("GET", "/api/camera/config", "", bearer, nil); rr.Code != http.StatusServiceUnavailable || !strings.Contains(rr.Body.String(), "camera subsystem not loaded") {
 		t.Fatalf("expected a token to read the camera config, got %d: %s", rr.Code, rr.Body.String())
 	}
 	if sessionOnlyRoute(httptest.NewRequest("POST", "/api/driversx", nil)) {

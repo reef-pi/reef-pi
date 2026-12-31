@@ -185,7 +185,7 @@ func (d *Drivers) Create(d1 Driver) error {
 
 func (d *Drivers) Update(id string, d1 Driver) error {
 	if id == _rpi {
-		return fmt.Errorf("rpi driver is readonly")
+		return ErrReadOnly
 	}
 
 	old, err := d.store.get(id)
@@ -302,9 +302,12 @@ func (d *Drivers) reload(old, updated Driver, f hal.DriverFactory) error {
 // Close failed.
 var ErrDriverShutdown = errors.New("failed to close driver")
 
+// ErrReadOnly means the driver is built in and cannot be changed or deleted.
+var ErrReadOnly = errors.New("rpi driver is readonly")
+
 func (d *Drivers) Delete(id string) error {
 	if id == _rpi {
-		return fmt.Errorf("rpi driver is readonly")
+		return ErrReadOnly
 	}
 	d.Lock()
 	defer d.Unlock()

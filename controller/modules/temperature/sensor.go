@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -15,6 +16,11 @@ import (
 	"github.com/reef-pi/reef-pi/controller/utils"
 	"github.com/reef-pi/reef-pi/rpi/w1"
 )
+
+// sensorID matches a 1-Wire temperature sensor ID (family 28 or 10). It
+// allows no path separator or dot, so the ID can only name a directory
+// directly under the 1-Wire devices directory.
+var sensorID = regexp.MustCompile(`^(28|10)-[0-9A-Za-z_-]+$`)
 
 func (c *Controller) Read(tc *TC) (float64, error) {
 	if c.devMode {
@@ -33,10 +39,10 @@ func (c *Controller) Read(tc *TC) (float64, error) {
 		return utils.RoundToTwoDecimal(v), nil
 	}
 
-	sensor := filepath.Base(tc.Sensor)
-	if sensor != tc.Sensor || !(strings.HasPrefix(sensor, "28-") || strings.HasPrefix(sensor, "10-")) {
+	if !sensorID.MatchString(tc.Sensor) {
 		return -1, fmt.Errorf("invalid 1-Wire sensor ID")
 	}
+	sensor := tc.Sensor
 	log.Println("Reading temperature from device:", sensor)
 	// Prefer the temperature attribute (kernel 5.9+): it reports CRC errors
 	// directly and shares bulk conversions across sensors on the same bus.

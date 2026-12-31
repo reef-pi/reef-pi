@@ -31,6 +31,15 @@ function buildRequestOptions (params) {
   return options
 }
 
+// API errors are JSON ({"message": "..."}); show the message, not the JSON.
+function errorText (body) {
+  try {
+    const parsed = JSON.parse(body)
+    if (parsed && typeof parsed.message === 'string') return parsed.message
+  } catch (e) {}
+  return body
+}
+
 function handleErrorResponse (response, params) {
   if (response.status === 401) {
     showError('Authentication failure')
@@ -49,7 +58,7 @@ function handleErrorResponse (response, params) {
       console.warn(err)
       return handledError
     }
-    showError(err + ' | HTTP ' + response.status)
+    showError(errorText(err) + ' | HTTP ' + response.status)
     return handledError
   })
 }
