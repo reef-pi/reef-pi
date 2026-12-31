@@ -102,6 +102,8 @@ var dbArgs = map[string]int{
 	"delete":  3,
 }
 
+var readOnlyActions = map[string]bool{"buckets": true, "list": true, "show": true}
+
 func (d *dbCmd) Close() error {
 	if d.repo == nil {
 		return nil
@@ -130,7 +132,17 @@ func (cmd *dbCmd) Execute() error {
 	if _, err := os.Stat(cmd.sPath); os.IsNotExist(err) {
 		return fmt.Errorf("Database file does not exist. %w", err)
 	}
-	store, err := storage.NewStore(cmd.sPath)
+	// Reading leaves the database as it is, whatever its schema. Writing
+	// migrates it first, and refuses one from a newer reef-pi, so that data in
+	// the current shape never lands in a database stamped with another schema.
+	open := storage.Open
+	if readOnlyActions[action] {
+		open = storage.OpenReadOnly
+	}
+	store, err := open(cmd.sPath)
+	if errors.Is(err, storage.ErrSchemaTooNew) {
+		return err
+	}
 	if err != nil {
 		return fmt.Errorf("failed to open database; check if reef-pi is already running: %w", err)
 	}

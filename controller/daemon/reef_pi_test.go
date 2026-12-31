@@ -2,6 +2,7 @@ package daemon
 
 import (
 	"errors"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -95,7 +96,7 @@ func TestReefPi(t *testing.T) {
 	if err != nil {
 		t.Fatal("Failed to parse example config file. Error:", err)
 	}
-	conf.Database = "reef-pi.db"
+	conf.Database = filepath.Join(t.TempDir(), "reef-pi.db")
 	store, err := storage.NewStore(conf.Database)
 	defer store.Close()
 

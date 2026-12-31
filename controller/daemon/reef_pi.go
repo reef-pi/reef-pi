@@ -50,7 +50,7 @@ type ReefPi struct {
 }
 
 func New(version, database string) (*ReefPi, error) {
-	store, err := storage.NewStore(database)
+	store, err := storage.Open(database)
 	if err != nil {
 		log.Println("ERROR: Failed to create store. DB:", database)
 		return nil, fmt.Errorf("create store %q: %w", database, err)
