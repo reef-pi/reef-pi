@@ -427,3 +427,28 @@ func TestUpdateCredentialsRejectsEmptyValues(t *testing.T) {
 		t.Fatal("expected the old credentials to remain after rejected updates")
 	}
 }
+
+func TestUnreadableCredentialsAreReplacedByDefaults(t *testing.T) {
+	// Migration 2 leaves credentials it cannot read as they are; NewAuth
+	// replaces them with the default credentials.
+	dbPath := "auth-unreadable-credentials-test.db"
+	os.Remove(dbPath)
+	store, err := storage.NewStore(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { store.Close(); os.Remove(dbPath) }()
+	if err := store.CreateBucket("reef-pi"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.RawUpdate("reef-pi", "credentials", []byte(`{"user":"reef-pi","pass`)); err != nil {
+		t.Fatal(err)
+	}
+	a, err := NewAuth("reef-pi", store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := a.(*auth).credentialsManager.Validate(Credentials{User: "reef-pi", Password: "reef-pi"}); err != nil || !ok {
+		t.Fatalf("expected the default credentials to sign in, got %v %v", ok, err)
+	}
+}

@@ -82,7 +82,7 @@ func NewAuthWithHTTPS(b string, store storage.Store, https bool) (Auth, error) {
 		// storage.Open hashes a plaintext password from reef-pi 6.0 and
 		// earlier (migration 2). Never compare against plain text: such a
 		// password simply does not sign in.
-		log.Println("WARNING: Stored password is not a bcrypt hash; sign in will fail until the password is reset")
+		log.Println("WARNING: Stored password is not a bcrypt hash, so sign in will fail. Set it with: reef-pi reset-password")
 	}
 
 	keys, err := loadOrCreateSessionKeys(store, b)

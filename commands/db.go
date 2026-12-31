@@ -33,7 +33,10 @@ const dbHelpText = `
     valid sub-commands: buckets |  list | show | create | update | delete
 
     Options may come before or after the sub-command. create and update read
-    the JSON from -input, or from standard input when it is piped.
+    the JSON from -input, or from standard input when it is piped. They store
+    it as given: to change the sign-in password, use reef-pi reset-password,
+    which stores it hashed. A password written here in plain text does not
+    sign in.
 
     Example:
      List all buckets in the database:

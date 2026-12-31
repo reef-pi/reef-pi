@@ -394,6 +394,15 @@ func TestMigrationHashesPlaintextPassword(t *testing.T) {
 				}
 			},
 		},
+		"empty password from 6.0": {
+			stored: `{"user":"reef-pi","password":""}`,
+			check: func(t *testing.T, after map[string]any) {
+				hash, _ := after["password"].(string)
+				if bcrypt.CompareHashAndPassword([]byte(hash), []byte("")) != nil {
+					t.Fatalf("expected a bcrypt hash of the empty password, got %q", hash)
+				}
+			},
+		},
 		"no credentials": {},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -428,6 +437,34 @@ func TestMigrationHashesPlaintextPassword(t *testing.T) {
 				t.Fatal(err)
 			}
 			tc.check(t, after)
+		})
+	}
+}
+
+func TestMigrationLeavesUnreadableCredentials(t *testing.T) {
+	for _, stored := range []string{`"reef-pi"`, `[1,2]`, `{"user":"reef-pi","pass`} {
+		t.Run(stored, func(t *testing.T) {
+			path := legacyDB(t)
+			s, err := NewStore(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.RawUpdate(ReefPiBucket, "credentials", []byte(stored)); err != nil {
+				t.Fatal(err)
+			}
+			s.Close()
+			if err := ValidateDatabaseFile(path); err != nil {
+				t.Fatalf("expected the upload to be accepted, got %v", err)
+			}
+			s, err = Open(path)
+			if err != nil {
+				t.Fatalf("expected reef-pi to start, got %v", err)
+			}
+			defer s.Close()
+			raw, err := s.RawGet(ReefPiBucket, "credentials")
+			if err != nil || string(raw) != stored {
+				t.Fatalf("expected the credentials left as %s, got %s (%v)", stored, raw, err)
+			}
 		})
 	}
 }
