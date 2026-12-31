@@ -1,9 +1,11 @@
 import React from 'react'
-import { Tooltip, Area, YAxis, XAxis, AreaChart, ResponsiveContainer } from 'recharts'
+import { Tooltip, Area, YAxis, XAxis, AreaChart, ReferenceArea, ResponsiveContainer } from 'recharts'
 import { fetchTCUsage } from '../redux/actions/tcs'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import { timestampToEpoch } from 'utils/timestamp'
+import { configuredRange } from 'utils/configured_range'
+import { thresholdBands } from 'utils/threshold_bands'
 
 export class RawReadingsChart extends React.Component {
   componentDidMount () {
@@ -50,6 +52,13 @@ export class RawReadingsChart extends React.Component {
     const readings = samples.filter(r => r.ts > latest.ts - 86400000)
     const stale = Date.now() - latest.ts > (2 * (this.props.config.period || 60) + 60) * 1000
     const value = TwoDecimalParse(latest.value) + ' ' + unit
+    // The configured colour is only the line's: state is shown by the bands
+    // behind it, the same ranges the probe's gauge uses.
+    const probe = this.props.config
+    const bands = thresholdBands(
+      probe.control === false ? null : configuredRange(probe.min, probe.max),
+      probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
+    )
     const label = stale ? 'Last recorded ' + value + ' · ' + new Date(latest.ts).toLocaleString() : value
 
     return (
@@ -57,12 +66,17 @@ export class RawReadingsChart extends React.Component {
         <span className='h6'>{this.props.config.name} — {label}</span>
         <ResponsiveContainer height={this.props.height} width='100%'>
           <AreaChart data={readings}>
-            <defs>
-              <linearGradient id='gradient' x1='0' y1='0' x2='0' y2='1'>
-                <stop offset='5%' stopColor={c.color} stopOpacity={0.8} />
-                <stop offset='95%' stopColor={c.color} stopOpacity={0} />
-              </linearGradient>
-            </defs>
+            {bands.map(band => (
+              <ReferenceArea
+                key={band.key}
+                y1={band.y1}
+                y2={band.y2}
+                fill={band.color}
+                fillOpacity={1}
+                stroke='none'
+                ifOverflow='hidden'
+              />
+            ))}
             <YAxis dataKey='value' allowDecimals='false' domain={[c.ymin, c.ymax]} />
             <XAxis dataKey='time' />
             <Tooltip formatter={(value, name) => [TwoDecimalParse(value), unit]} />
@@ -72,8 +86,7 @@ export class RawReadingsChart extends React.Component {
               dataKey='value'
               stroke={c.color}
               isAnimationActive={false}
-              fillOpacity={1}
-              fill='url(#gradient)'
+              fill='none'
             />
           </AreaChart>
         </ResponsiveContainer>
