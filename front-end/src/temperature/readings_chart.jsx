@@ -46,7 +46,12 @@ export class RawReadingsChart extends React.Component {
       .sort((a, b) => a.ts - b.ts)
     const latest = samples[samples.length - 1]
     if (!latest) {
-      return <div className='reefpi-view'>{this.props.config.name} — No temperature readings yet</div>
+      return (
+        <div className='reefpi-view'>
+          <span className='h6'>{this.props.config.name}</span>
+          <p className='reefpi-dashboard-cell__empty'>No temperature readings yet</p>
+        </div>
+      )
     }
     // Keep the last recorded day visible when the probe is offline or midnight passes.
     const readings = samples.filter(r => r.ts > latest.ts - 86400000)

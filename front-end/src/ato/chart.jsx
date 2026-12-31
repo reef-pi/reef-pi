@@ -47,6 +47,16 @@ export class RawATOChart extends React.Component {
     const metrics = this.props.usage.historical.slice()
       .sort((a, b) => ParseTimestamp(a.time).getTime() - ParseTimestamp(b.time).getTime())
       .map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
+    // No usage: the title and a line saying so, not an empty chart's height
+    // of blank space (#3592).
+    if (metrics.length === 0) {
+      return (
+        <>
+          <span className='h6'>{this.props.config.name}</span>
+          <p className='reefpi-dashboard-cell__empty'>{i18next.t('ato:empty_usage', { defaultValue: 'No top-off usage yet. Usage appears after reef-pi commands the configured target.' })}</p>
+        </>
+      )
+    }
     return (
       <>
         <span className='h6'>{this.props.config.name}</span>
