@@ -325,6 +325,7 @@ cron:second,Seconde
 cron:week,Week
 dashboard:back_to_dashboard,Terug naar dashboard
 dashboard:blank_panel,
+dashboard:no_data,Nog geen gegevens
 dashboard:setup_ato,ATO instellen
 dashboard:setup_ato_description,Voeg een automatische top-off controller toe.
 dashboard:setup_equipment,Apparatuur toevoegen

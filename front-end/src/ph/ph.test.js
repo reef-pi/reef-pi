@@ -1,5 +1,6 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import ChartEmpty from 'ui_components/chart_empty'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import PhForm, { mapPhPropsToValues, phControlValue } from './ph_form'
@@ -406,7 +407,7 @@ describe('Ph ui', () => {
 
   it('<Chart />', () => {
     expect(new RawPhChart({ config: undefined, readings: { current: [] }, probe_id: '1', fetchProbeReadings: jest.fn() }).render().type).toBe('div')
-    expect(new RawPhChart({ config: { chart: {} }, readings: undefined, probe_id: '1', fetchProbeReadings: jest.fn() }).render().type).toBe('div')
+    expect(new RawPhChart({ config: { chart: {} }, readings: undefined, probe_id: '1', fetchProbeReadings: jest.fn() }).render().type).toBe(ChartEmpty)
 
     const fetchProbeReadings = jest.fn()
     const historical = [

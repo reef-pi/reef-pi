@@ -4,6 +4,7 @@ import { ResponsiveContainer, Tooltip, YAxis, XAxis, BarChart, Bar, Label } from
 import { fetchATOUsage } from '../redux/actions/ato'
 import { connect } from 'react-redux'
 import i18next from 'i18next'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawATOChart extends React.Component {
   constructor (props) {
@@ -51,10 +52,9 @@ export class RawATOChart extends React.Component {
     // of blank space (#3592).
     if (metrics.length === 0) {
       return (
-        <>
-          <span className='h6'>{this.props.config.name}</span>
-          <p className='reefpi-dashboard-cell__empty'>{i18next.t('ato:empty_usage', { defaultValue: 'No top-off usage yet. Usage appears after reef-pi commands the configured target.' })}</p>
-        </>
+        <ChartEmpty title={this.props.config.name}>
+          {i18next.t('ato:empty_usage', { defaultValue: 'No top-off usage yet. Usage appears after reef-pi commands the configured target.' })}
+        </ChartEmpty>
       )
     }
     return (

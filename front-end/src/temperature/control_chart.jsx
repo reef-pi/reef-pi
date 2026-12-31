@@ -6,6 +6,7 @@ import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import { PercentOf } from 'utils/percent_of'
 import i18next from 'i18next'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawControlChart extends React.Component {
   componentDidMount () {
@@ -42,7 +43,7 @@ export class RawControlChart extends React.Component {
       return <div />
     }
     if (!this.props.usage.historical?.length) {
-      return <div className='reefpi-view'>{this.props.config.name} — No temperature history yet</div>
+      return <ChartEmpty title={this.props.config.name}>No temperature history yet</ChartEmpty>
     }
     const usage = this.props.usage.historical
       .map(v => ({ ...v, cooler: v.cooler * -1 }))

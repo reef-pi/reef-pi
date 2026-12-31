@@ -1,4 +1,4 @@
-import { deleteAction, getAction, postAction, putAction } from './api'
+import { NO_USAGE, deleteAction, getAction, postAction, putAction } from './api'
 
 export const tcsLoaded = (s) => {
   return ({
@@ -44,7 +44,7 @@ export const fetchSensors = () => {
 }
 
 export const fetchTCUsage = (id) => {
-  return getAction(['tcs', id, 'usage'], tcUsageLoaded(id), { silent404: true })
+  return getAction(['tcs', id, 'usage'], tcUsageLoaded(id), { silent404: true, notFound: NO_USAGE })
 }
 
 export const readTC = (id) => {

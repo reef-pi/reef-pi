@@ -325,6 +325,7 @@ cron:second,秒
 cron:week,周
 dashboard:back_to_dashboard,回到面板
 dashboard:blank_panel,
+dashboard:no_data,暂无数据
 dashboard:setup_ato,设置 ATO
 dashboard:setup_ato_description,添加自动补水控制器。
 dashboard:setup_equipment,添加设备

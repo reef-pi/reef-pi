@@ -6,6 +6,7 @@ import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { configuredRange } from 'utils/configured_range'
 import { thresholdBands } from 'utils/threshold_bands'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawReadingsChart extends React.Component {
   componentDidMount () {
@@ -46,12 +47,7 @@ export class RawReadingsChart extends React.Component {
       .sort((a, b) => a.ts - b.ts)
     const latest = samples[samples.length - 1]
     if (!latest) {
-      return (
-        <div className='reefpi-view'>
-          <span className='h6'>{this.props.config.name}</span>
-          <p className='reefpi-dashboard-cell__empty'>No temperature readings yet</p>
-        </div>
-      )
+      return <ChartEmpty title={this.props.config.name}>No temperature readings yet</ChartEmpty>
     }
     // Keep the last recorded day visible when the probe is offline or midnight passes.
     const readings = samples.filter(r => r.ts > latest.ts - 86400000)

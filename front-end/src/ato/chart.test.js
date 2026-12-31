@@ -48,10 +48,9 @@ describe('ATO Chart', () => {
 
   it('shows the title and a line instead of an empty chart when there is no usage (#3592)', () => {
     const chart = new RawATOChart({ ato_id: '1', height: 200, config: atoConfig, usage: { historical: [] }, fetchATOUsage: jest.fn() })
-    const [title, empty] = chart.render().props.children
+    const empty = chart.render()
 
-    expect(title.props.children).toBe('Main ATO')
-    expect(empty.props.className).toBe('reefpi-dashboard-cell__empty')
+    expect(empty.props.title).toBe('Main ATO')
     expect(empty.props.children).toMatch(/^No top-off usage yet/)
   })
 

@@ -1,4 +1,5 @@
 import ControlChart, { RawControlChart } from './control_chart'
+import ChartEmpty from 'ui_components/chart_empty'
 import { Bar, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts'
 import 'isomorphic-fetch'
 
@@ -51,7 +52,8 @@ describe('Temperature ControlChart', () => {
 
   it('explains empty historical data for an unused probe', () => {
     const view = new RawControlChart({ config, usage: { historical: [] } }).render()
-    expect(view.props.children.join('')).toContain('Water — No temperature history yet')
+    expect(view.type).toBe(ChartEmpty)
+    expect(view.props).toMatchObject({ title: 'Water', children: 'No temperature history yet' })
   })
 
   it('renders sorted control usage and chart props without mutating data', () => {

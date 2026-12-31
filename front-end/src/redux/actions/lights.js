@@ -1,4 +1,4 @@
-import { deleteAction, getAction, postAction, putAction } from './api'
+import { NO_USAGE, deleteAction, getAction, postAction, putAction } from './api'
 
 export const lightsLoaded = (s) => {
   for (const i in s) {
@@ -54,5 +54,5 @@ export const deleteLight = (s) => {
 }
 
 export const fetchLightUsage = (id) => {
-  return getAction(['lights', id, 'usage'], lightUsageLoaded(id), { silent404: true })
+  return getAction(['lights', id, 'usage'], lightUsageLoaded(id), { silent404: true, notFound: NO_USAGE })
 }

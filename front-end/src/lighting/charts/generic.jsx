@@ -5,6 +5,7 @@ import { connect } from 'react-redux'
 import i18next from 'i18next'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawGenericLightChart extends React.Component {
   componentDidMount () {
@@ -48,6 +49,8 @@ export class RawGenericLightChart extends React.Component {
       .filter(sample => sample.ts > cutoff)
       .map(({ row, ts }) => ({ ...row, ...row.channels, ts }))
 
+    if (usage.length === 0) return <ChartEmpty title={l.name} />
+
     const lines = []
     Object.entries(l.channels).forEach(([k, ch]) => {
       lines.push(
@@ -66,7 +69,8 @@ export class RawGenericLightChart extends React.Component {
         <span className='h6'>{l.name}</span>
         <ResponsiveContainer height={this.props.height} width='100%'>
           <LineChart data={usage}>
-            <YAxis />
+            {/* Channels are percentages: a fixed 0–100 axis, not one fitted to a flat 0 (#3593). */}
+            <YAxis domain={[0, 100]} unit='%' />
             <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(usage)} minTickGap={16} />
             <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value)]} />
             {lines}

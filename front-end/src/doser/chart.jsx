@@ -4,6 +4,7 @@ import { fetchDoserUsage } from '../redux/actions/doser'
 import { ParseTimestamp, timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { connect } from 'react-redux'
 import i18n from 'utils/i18n'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawDoserChart extends React.Component {
   constructor (props) {
@@ -47,9 +48,11 @@ export class RawDoserChart extends React.Component {
     const metrics = this.props.usage.historical.slice()
       .sort((a, b) => ParseTimestamp(a.time) - ParseTimestamp(b.time))
       .map(m => ({ ...m, ts: timestampToEpoch(m.time) }))
+    const title = this.props.config.name + ' - ' + i18n.t('doser:doser_usage')
+    if (metrics.length === 0) return <ChartEmpty title={title} />
     return (
       <>
-        <span className='h6'>{this.props.config.name} - {i18n.t('doser:doser_usage')}</span>
+        <span className='h6'>{title}</span>
         <ResponsiveContainer height={this.props.height} width='100%'>
           <BarChart data={metrics} barSize={8}>
             <Bar dataKey='pump' fill='#33b5e5' isAnimationActive={false} />

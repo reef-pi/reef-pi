@@ -325,6 +325,7 @@ cron:second,
 cron:week,
 dashboard:back_to_dashboard,
 dashboard:blank_panel,
+dashboard:no_data,अभी कोई डेटा नहीं
 dashboard:setup_ato,ATO सेटअप करें
 dashboard:setup_ato_description,स्वचालित टॉप-ऑफ़ कंट्रोलर जोड़ें।
 dashboard:setup_equipment,उपकरण जोड़ें

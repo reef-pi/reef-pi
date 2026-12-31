@@ -1,4 +1,4 @@
-import { deleteAction, getAction, postAction, putAction } from './api'
+import { NO_USAGE, deleteAction, getAction, postAction, putAction } from './api'
 
 export const dosingPumpsLoaded = (s) => {
   return ({
@@ -59,7 +59,7 @@ export const saveDosingPumpCalibration = (id, s) => {
 }
 
 export const fetchDoserUsage = (id) => {
-  return getAction(['doser', 'pumps', id, 'usage'], doserUsageLoaded(id), { silent404: true })
+  return getAction(['doser', 'pumps', id, 'usage'], doserUsageLoaded(id), { silent404: true, notFound: NO_USAGE })
 }
 
 export const doserUsageLoaded = (id) => {
