@@ -663,10 +663,6 @@ textarea:focus,
   white-space: nowrap;
 }
 
-.connector-badge.available {
-  color: var(--reefpi-color-success-strong);
-}
-
 .connector-badge.warning {
   color: var(--reefpi-color-warn);
   background: var(--reefpi-color-warn-bg);
@@ -742,11 +738,14 @@ textarea:focus,
   border-color: var(--reefpi-color-warn);
 }
 
+// The dot marks a connector, not its health: reef-pi doesn't know whether
+// the device answers, so a green dot read as "healthy" even for a plug that
+// was offline (#3618). It stays neutral; only a conflict colours it.
 .connector-status-dot {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
-  background: var(--reefpi-color-success-strong);
+  background: var(--reefpi-color-border-strong);
 }
 
 .connector-conflict .connector-status-dot {

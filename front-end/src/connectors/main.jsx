@@ -59,7 +59,7 @@ export const groupCounts = group => {
   group.channels.forEach(channel => (channel.pins || []).forEach(pin => assigned.add(pin)))
   const total = new Set([...driverPins(group.driver), ...assigned]).size
   const inUse = group.channels.filter(channel => (channel.used_by || []).length > 0).length
-  return { assigned: assigned.size, total, inUse }
+  return { assigned: assigned.size, total, inUse, connectors: group.channels.length }
 }
 
 const pinmapKindToConnectorKind = kind => {
@@ -556,7 +556,10 @@ class connectors extends React.Component {
           >
             <span className='connector-group-title'>{group.driverName}</span>
             <span className='connector-count-pill'>{counts.assigned} / {counts.total} pins assigned</span>
-            <span className='connector-count-pill'>{counts.inUse} in use</span>
+            {/* When every connector is in use, each row already says so (#3618). */}
+            {counts.inUse < counts.connectors
+              ? <span className='connector-count-pill'>{counts.inUse} of {counts.connectors} connectors in use</span>
+              : null}
             {hasConflict ? <span className='connector-badge warning'>conflicts</span> : null}
             <span className='connector-group-caret' aria-hidden='true'>{open ? <FaChevronUp /> : <FaChevronDown />}</span>
           </button>

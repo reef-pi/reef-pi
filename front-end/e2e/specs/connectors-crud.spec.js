@@ -79,7 +79,7 @@ test('connectors in use say what uses them and cannot be deleted', async ({ page
     // O1-O8 take 11 of them, and O1-O6 and I1 are in use.
     const rpi = page.locator('.connector-group-toggle', { hasText: 'Raspberry Pi' })
     await expect(rpi).toContainText('11 / 28 pins assigned')
-    await expect(rpi).toContainText('7 in use')
+    await expect(rpi).toContainText('7 of 11 connectors in use')
 
     // The In use filter keeps only connectors something uses.
     await page.getByLabel('In use').check()
