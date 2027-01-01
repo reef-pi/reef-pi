@@ -5,7 +5,7 @@ const { ConfigurationPage } = require('../pages/configurationPage')
 
 // Ids come from configRoutes in front-end/src/configuration/main.jsx; 'nomatch' is the Settings index route.
 const subtabs = [
-  { key: 'nomatch', path: /\/configuration$/, texts: ['Name', 'Interface', 'Language', 'Enable cors'] },
+  { key: 'nomatch', path: /\/configuration$/, texts: ['Name', 'Interface', 'Language', 'Allow cross-origin requests (CORS)'] },
   { key: 'connectors', path: /\/configuration\/connectors$/, texts: ['Add connector', 'O1', 'O2'] },
   { key: 'telemetry', path: /\/configuration\/telemetry$/, texts: ['Adafruit.IO', 'MQTT', 'Email alerts'] },
   { key: 'authentication', path: /\/configuration\/authentication$/, texts: ['Credentials', 'Username', 'Password'] },

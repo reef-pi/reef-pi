@@ -41,7 +41,10 @@ function Swatch ({ theme }) {
 
 Swatch.propTypes = { theme: PropTypes.string.isRequired }
 
-export default function ThemePicker ({ onSessionOverride } = {}) {
+// `underTitle`: the picker sits under a heading that already says
+// "Appearance" (Settings' section title). The legend then stays for screen
+// readers only, instead of repeating it on screen (#3621).
+export default function ThemePicker ({ onSessionOverride, underTitle = false } = {}) {
   const { theme, setTheme } = useTheme()
 
   const handleChange = value => {
@@ -51,7 +54,7 @@ export default function ThemePicker ({ onSessionOverride } = {}) {
 
   return (
     <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0, fontFamily: 'var(--reefpi-font-app)' }}>
-      <legend className='reefpi-section-title' style={{ padding: 0 }}>
+      <legend className={underTitle ? 'reefpi-visually-hidden' : 'reefpi-section-title'} style={underTitle ? undefined : { padding: 0 }}>
         Appearance
       </legend>
 
@@ -109,5 +112,6 @@ export default function ThemePicker ({ onSessionOverride } = {}) {
 }
 
 ThemePicker.propTypes = {
-  onSessionOverride: PropTypes.func
+  onSessionOverride: PropTypes.func,
+  underTitle: PropTypes.bool
 }

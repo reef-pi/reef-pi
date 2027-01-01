@@ -25,6 +25,15 @@ const configRouteElements = configRoutes.map(route => (
   <Route key={route.key} index={route.index} path={route.path} element={route.element} />
 ))
 
+// Which edges of the tab strip have more tabs past them, so the CSS fades
+// that edge (#3621): at 390 px the tabs are twice as wide as the strip.
+export function markOverflow (tabs) {
+  const end = tabs.scrollWidth - tabs.clientWidth
+  const left = Math.abs(tabs.scrollLeft)
+  tabs.toggleAttribute('data-more-start', left > 1)
+  tabs.toggleAttribute('data-more-end', end - left > 1)
+}
+
 function SettingsTabs ({ children }) {
   const strip = React.useRef(null)
   const { pathname } = useLocation()
@@ -32,13 +41,16 @@ function SettingsTabs ({ children }) {
     const tabs = strip.current
     const reveal = () => {
       const current = tabs.querySelector('[aria-current="page"]')
-      if (!current) return
+      if (!current) return markOverflow(tabs)
       const bounds = tabs.getBoundingClientRect()
       const tab = current.getBoundingClientRect()
       if (tab.left < bounds.left || tab.right > bounds.right) {
         tabs.scrollLeft += tab.left - bounds.left - (bounds.width - tab.width) / 2
       }
+      markOverflow(tabs)
     }
+    const onScroll = () => markOverflow(tabs)
+    tabs.addEventListener('scroll', onScroll, { passive: true })
     // Back navigation may restore a previous horizontal offset after commit.
     const frame = window.requestAnimationFrame(reveal)
     const observer = new window.ResizeObserver(reveal)
@@ -49,6 +61,7 @@ function SettingsTabs ({ children }) {
       window.cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('resize', reveal)
+      tabs.removeEventListener('scroll', onScroll)
     }
   }, [pathname])
   return <ul ref={strip} className='conf-nav nav nav-tabs'>{children}</ul>

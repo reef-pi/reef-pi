@@ -1018,3 +1018,29 @@ describe('Configuration ui', () => {
     expect(deleteError).toHaveBeenCalledWith('camera-capture')
   })
 })
+
+describe('configuration tab strip overflow (#3621)', () => {
+  const strip = (scrollWidth, clientWidth, scrollLeft) => {
+    const tabs = document.createElement('ul')
+    Object.defineProperty(tabs, 'scrollWidth', { value: scrollWidth })
+    Object.defineProperty(tabs, 'clientWidth', { value: clientWidth })
+    Object.defineProperty(tabs, 'scrollLeft', { value: scrollLeft })
+    return tabs
+  }
+
+  it('marks each edge that has more tabs past it', () => {
+    const { markOverflow } = require('./main')
+    let tabs = strip(788, 350, 0)
+    markOverflow(tabs)
+    expect([tabs.hasAttribute('data-more-start'), tabs.hasAttribute('data-more-end')]).toEqual([false, true])
+    tabs = strip(788, 350, 200)
+    markOverflow(tabs)
+    expect([tabs.hasAttribute('data-more-start'), tabs.hasAttribute('data-more-end')]).toEqual([true, true])
+    tabs = strip(788, 350, 438)
+    markOverflow(tabs)
+    expect([tabs.hasAttribute('data-more-start'), tabs.hasAttribute('data-more-end')]).toEqual([true, false])
+    tabs = strip(700, 1100, 0)
+    markOverflow(tabs)
+    expect([tabs.hasAttribute('data-more-start'), tabs.hasAttribute('data-more-end')]).toEqual([false, false])
+  })
+})

@@ -127,7 +127,7 @@ capabilities:ato,补水器
 capabilities:camera,摄像头
 capabilities:configuration,配置
 capabilities:dashboard,面板
-capabilities:dev_mode,开发模式
+capabilities:dev_mode,开发者模式
 capabilities:doser,滴定
 capabilities:dosing_pumps,滴定泵
 capabilities:equipment,设备
@@ -285,7 +285,7 @@ configuration:settings:address,日志
 configuration:settings:alert_health_check,健康检查警告
 configuration:settings:brightness,
 configuration:settings:capabilities,功能
-configuration:settings:cors,
+configuration:settings:cors,允许跨域请求 (CORS)
 configuration:settings:display,显示
 configuration:settings:i2c_bus,
 configuration:settings:interface,接口
@@ -303,7 +303,7 @@ configuration:settings:prometheus,启用监控
 configuration:settings:report_enable,Enable periodic status reports
 configuration:settings:report_schedule,Report schedule (cron)
 configuration:settings:report_schedule_help,"Standard 5-field cron expression, e.g. ""0 8 * * *"" for daily at 8am"
-configuration:settings:rpi_pwm_freq,树莓派整流器
+configuration:settings:rpi_pwm_freq,树莓派 PWM 频率 (Hz)
 configuration:settings:use_https,使用HTTPS
 configuration:tab:about,关于
 configuration:tab:admin,管理
