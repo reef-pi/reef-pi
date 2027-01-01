@@ -160,7 +160,9 @@ class errors extends React.Component {
           <div className='reefpi-page-toolbar'>
             <div className='reefpi-error-heading'>
               <h2 id='configuration-errors-title' className='reefpi-section-title'>{title}</h2>
-              <p>{i18n.t('configuration:errors:count', { defaultValue: '{{count}} errors recorded', count: errorItems.length })}</p>
+              {errorItems.length > 0 && (
+                <p>{i18n.t('configuration:errors:count', { defaultValue: '{{count}} errors recorded', count: errorItems.length })}</p>
+              )}
             </div>
             {errorItems.length > 0 && (
               <Button
