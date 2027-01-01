@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import { FaArrowLeft, FaGear } from 'react-icons/fa6'
 import { fetchDashboard } from 'redux/actions/dashboard'
@@ -34,15 +34,26 @@ export function DashboardAction () {
   )
 }
 
+const inventoryOf = state => ({
+  loaded: state.loaded,
+  lights: state.lights,
+  tcs: state.tcs,
+  phprobes: state.phprobes,
+  atos: state.atos,
+  dosers: state.dosers,
+  journals: state.journals
+})
+
 function DashboardGrid () {
   const dispatch = useDispatch()
   const config = useSelector(state => state.dashboard)
   const stats = useStats(config)
+  const inventory = useSelector(inventoryOf, shallowEqual)
   useEffect(() => { dispatch(fetchDashboard()) }, [dispatch])
 
   return (
     <section aria-label={i18n.t('capabilities:dashboard')} data-testid='smoke-dashboard-v2' style={{ display: 'grid', gap: 'var(--reefpi-space-md)', gridTemplateColumns: 'minmax(0, 1fr)' }}>
-      <SavedCharts config={config} stats={stats} />
+      <SavedCharts config={config} stats={stats} inventory={inventory} />
     </section>
   )
 }
