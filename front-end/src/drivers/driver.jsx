@@ -38,7 +38,7 @@ export default class Driver extends React.Component {
         )}
       </div>
     )
-    confirm(i18n.t('configuration:drivers:title_delete', { name: driver.name }), { description: message }).then(
+    confirm(i18n.t('configuration:drivers:title_delete', { name: driver.name }), { description: message, destructive: true }).then(
       function () {
         this.props.remove(driver.id)
       }.bind(this)

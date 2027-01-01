@@ -280,7 +280,7 @@ class main extends React.Component {
         </p>
       </div>
     )
-    confirm(i18n.t('lighting:title_delete', { name: light.name }), { description: message }).then(
+    confirm(i18n.t('lighting:title_delete', { name: light.name }), { description: message, destructive: true }).then(
       function () {
         this.props.deleteLight(light.id)
       }.bind(this)

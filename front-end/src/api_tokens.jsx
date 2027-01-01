@@ -101,7 +101,7 @@ export class apiTokens extends React.Component {
     )
     return confirm(
       i18n.t('configuration:authentication:tokens_revoke_title', { name: token.name }),
-      { description, confirmLabel: i18n.t('configuration:authentication:tokens_revoke') }
+      { description, destructive: true, confirmLabel: i18n.t('configuration:authentication:tokens_revoke') }
     ).then(
       () => this.props.deleteToken(token.id),
       () => {}

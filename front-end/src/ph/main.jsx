@@ -327,7 +327,7 @@ class ph extends React.Component {
         </p>
       </div>
     )
-    confirm(i18next.t('delete'), { description: message }).then(
+    confirm(i18next.t('delete'), { description: message, destructive: true }).then(
       function () {
         this.props.delete(probe.id)
       }.bind(this)

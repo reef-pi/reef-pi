@@ -60,7 +60,7 @@ A small, disciplined aquarium controller system. Single green brand. Manrope on 
 - Start from the live app kit; clone a page file in `ui_kits/reef-pi-app/` and modify.
 - Build lists with the `List` primitive (`primitives/List.jsx`), not tables.
 - For a data panel, use `.grid-cell` (black border, 10px radius) — don't reinvent card chrome.
-- Destructive actions always confirm with the `Confirm` component; the title is `Delete {Thing} ?` and the body is `This action will delete {kind} {Thing}.`
+- Destructive actions always confirm with the `Confirm` component; the title is `Delete {Thing} ?` and the body is `This action will delete {kind} {Thing}.` Pass `destructive: true` to `confirm()`: the confirm button becomes a danger "Delete" (or the given `confirmLabel`), never a primary "Ok".
 - Field errors go under the field through `Field`'s `error` prop. Page-level errors and notices go to the alert center through `front-end/src/utils/alert.js` (`showError`, `showInfo`, `showWarning`, `showSuccess`). Errors open with the literal word **Oops!**.
 
 ## File map

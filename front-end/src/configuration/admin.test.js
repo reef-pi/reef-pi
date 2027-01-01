@@ -251,17 +251,20 @@ describe('Admin DB import', () => {
     await component.handleReboot()
     expect(confirm).toHaveBeenLastCalledWith('Reboot controller?', {
       description: 'Restart the host operating system. Control will be unavailable while it restarts.',
-      confirmLabel: 'Reboot'
+      confirmLabel: 'Reboot',
+      destructive: true
     })
     await component.handlePowerOff()
     expect(confirm).toHaveBeenLastCalledWith('Power off controller?', {
       description: 'Shut down the host. Physical access may be required to start it again.',
-      confirmLabel: 'Power off'
+      confirmLabel: 'Power off',
+      destructive: true
     })
     await component.handleDBFileImport()
     expect(confirm).toHaveBeenLastCalledWith('Replace current database?', {
       description: 'Replace the current database with the selected backup. Credentials and API tokens are restored as they were in the backup, including tokens revoked since.',
-      confirmLabel: 'Import database'
+      confirmLabel: 'Import database',
+      destructive: true
     })
     await component.handleInstall()
     expect(confirm).toHaveBeenLastCalledWith('Install reef-pi 5.0.0?', {

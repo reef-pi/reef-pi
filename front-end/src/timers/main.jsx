@@ -86,7 +86,7 @@ export class RawTimersMain extends React.Component {
       </div>
     )
 
-    confirm(i18n.t('timers:title_delete', { name: timer.name }), { description: message }).then(
+    confirm(i18n.t('timers:title_delete', { name: timer.name }), { description: message, destructive: true }).then(
       function () {
         this.props.delete(timer.id)
       }.bind(this)

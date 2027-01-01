@@ -130,8 +130,8 @@ export class RawAdmin extends React.Component {
     )
   }
 
-  runConfirmedAction ({ key, title, description, confirmLabel, request }) {
-    return confirm(title, { description, confirmLabel }).then(
+  runConfirmedAction ({ key, title, description, confirmLabel, destructive, request }) {
+    return confirm(title, destructive ? { description, confirmLabel, destructive } : { description, confirmLabel }).then(
       confirmed => confirmed === false ? undefined : this.runAction(key, request),
       () => undefined
     )
@@ -171,6 +171,7 @@ export class RawAdmin extends React.Component {
       title: adminText('db_import_title', 'Replace current database?'),
       description: adminText('db_import_description', 'Replace the current database with the selected backup.') + ' ' + tokensRestoredWarning(),
       confirmLabel: adminText('db_import', 'Import database'),
+      destructive: true,
       request: () => this.props.dbImport(formData)
     })
   }
@@ -195,6 +196,7 @@ export class RawAdmin extends React.Component {
       title: adminText('poweroff_title', 'Power off controller?'),
       description: adminText('poweroff_description', 'Shut down the host. Physical access may be required to start it again.'),
       confirmLabel: adminText('poweroff', 'Power off'),
+      destructive: true,
       request: this.props.powerOff
     })
   }
@@ -205,6 +207,7 @@ export class RawAdmin extends React.Component {
       title: adminText('reboot_title', 'Reboot controller?'),
       description: adminText('reboot_description', 'Restart the host operating system. Control will be unavailable while it restarts.'),
       confirmLabel: adminText('reboot', 'Reboot'),
+      destructive: true,
       request: this.props.reboot
     })
   }

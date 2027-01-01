@@ -265,7 +265,7 @@ class connectors extends React.Component {
     }
     const names = selected.map(channel => channel.name).join(', ')
     const message = <div><p>Delete {selected.length} connectors: {names}</p></div>
-    confirm('Delete selected connectors?', { description: message }).then(() => {
+    confirm('Delete selected connectors?', { description: message, destructive: true }).then(() => {
       selected.forEach(channel => {
         const deleteProp = CONNECTOR_KINDS[channel.kind].deleteProp
         this.props[deleteProp](channel.id)
@@ -344,7 +344,7 @@ class connectors extends React.Component {
       return
     }
     const message = <div><p>Delete connector {channel.name}?</p></div>
-    confirm('Delete connector?', { description: message }).then(() => {
+    confirm('Delete connector?', { description: message, destructive: true }).then(() => {
       const deleteProp = CONNECTOR_KINDS[channel.kind].deleteProp
       this.props[deleteProp](channel.id)
       const selected = { ...this.state.selected }

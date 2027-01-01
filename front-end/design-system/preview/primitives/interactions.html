@@ -13,6 +13,7 @@
     .card { width: auto; min-height: 0; flex-direction: column; border: 1px solid var(--reefpi-color-border); border-radius: var(--reefpi-radius-md); background: var(--reefpi-color-surface-elevated); }
     .card-header { color: var(--reefpi-color-text); font-weight: 600; }
     .action { align-items: center; background: var(--reefpi-color-surface-elevated); border: 1px solid var(--reefpi-color-border); border-radius: var(--reefpi-radius-sm); color: var(--reefpi-color-text); cursor: pointer; display: inline-flex; font-family: var(--reefpi-font-app); font-weight: 600; justify-content: center; min-height: var(--reefpi-tap-target-min); min-width: var(--reefpi-tap-target-min); padding: 0 var(--reefpi-space-md); }
+    .action--danger { background: var(--reefpi-color-error); border-color: var(--reefpi-color-error); color: var(--reefpi-color-on-error); }
     .panel { border: 1px solid var(--reefpi-color-border); border-radius: var(--reefpi-radius-md); background: var(--reefpi-color-surface-elevated); color: var(--reefpi-color-text); padding: var(--reefpi-space-md); }
     .row { display: flex; flex-wrap: wrap; gap: var(--reefpi-space-sm); align-items: center; }
     .dialog-preview { max-width: 24rem; display: grid; gap: var(--reefpi-space-md); }
@@ -34,7 +35,7 @@
       <div class="panel dialog-preview" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
         <h2 id="dialog-title" style="font-size:1.25rem;margin:0">Delete Skimmer ?</h2>
         <div>This action will delete equipment Skimmer.</div>
-        <div class="row" style="justify-content:flex-end"><button class="action">Cancel</button><button class="action">Confirm</button></div>
+        <div class="row" style="justify-content:flex-end"><button class="action">Cancel</button><button class="action action--danger">Delete</button></div>
       </div>
     </section>
     <section class="card">
