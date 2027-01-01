@@ -313,10 +313,25 @@ describe('Connectors', () => {
       expect(screen.queryByTestId('smoke-connector-form')).toBeNull()
     })
 
+    it('shows the selection actions only while connectors are selected (#3549)', () => {
+      const props = baseProps()
+      render(<RawConnectors {...props} />)
+      expect(screen.queryByRole('group', { name: 'Selected connectors' })).toBeNull()
+      expect(screen.queryByTestId('smoke-connector-delete')).toBeNull()
+      fireEvent.click(tid('smoke-connector-row-Return Pump'))
+      expect(screen.getByRole('group', { name: 'Selected connectors' })).toBeTruthy()
+      expect(screen.getByText('1 selected')).toBeTruthy()
+      expect(tid('smoke-connector-edit')).toBeTruthy()
+      expect(tid('smoke-connector-delete').textContent).toContain('Delete 1')
+      fireEvent.click(tid('smoke-connector-clear'))
+      expect(screen.queryByRole('group', { name: 'Selected connectors' })).toBeNull()
+      expect(tid('smoke-connector-row-Return Pump').getAttribute('aria-pressed')).toBe('false')
+    })
+
     it('edits the selected connector and keeps its equipment link', () => {
       const props = baseProps()
       render(<RawConnectors {...props} />)
-      expect(tid('smoke-connector-edit').disabled).toBe(true)
+      expect(screen.queryByTestId('smoke-connector-edit')).toBeNull()
       fireEvent.click(tid('smoke-connector-row-Return Pump'))
       fireEvent.click(tid('smoke-connector-edit'))
       expect(tid('smoke-connector-kind').disabled).toBe(true)
