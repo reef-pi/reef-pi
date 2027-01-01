@@ -33,7 +33,7 @@ async function expectValidationVisible (page) {
   if (await bell.isVisible() && await bell.getAttribute('aria-expanded') === 'false') {
     await bell.click()
   }
-  await expect(page.getByText(/Failed to create|cannot be empty|is required|select one entry|HTTP 500/i).first()).toBeVisible()
+  await expect(page.getByText(/Failed to create|cannot be empty|is required|select an option|HTTP 500/i).first()).toBeVisible()
   await dismissAlertCenter(page)
   await expectNoFatalError(page)
 }
