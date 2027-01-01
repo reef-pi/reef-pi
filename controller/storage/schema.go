@@ -50,6 +50,11 @@ var migrations = []Migration{
 		Name:    "pca9685 frequency below 24 Hz",
 		Up:      fixLegacyPCA9685Frequency,
 	},
+	{
+		Version: 4,
+		Name:    "telemetry history limits below 1",
+		Up:      fixTelemetryHistoryLimits,
+	},
 }
 
 func init() {
@@ -363,4 +368,58 @@ func frequencyOf(d map[string]any) any {
 		}
 	}
 	return nil
+}
+
+// fixTelemetryHistoryLimits writes the default history limits into the
+// telemetry config where they are missing, null or below 1. reef-pi 1.x saved
+// the config without them, and the API accepts any number, so such a config
+// loads them as 0 or less: telemetry.Initialize has always replaced those at
+// load time, because a stats ring cannot hold fewer than one reading. Storing
+// the defaults makes the database say what reef-pi runs with. A limit of 1 or
+// more is kept. Values it cannot read (not a number) are left alone, as is a
+// config that is not a JSON object. The bucket, key and limits are written out
+// here, not taken from the telemetry code, so this migration keeps doing what
+// it does when that code changes.
+func fixTelemetryHistoryLimits(tx *bolt.Tx) error {
+	b := tx.Bucket([]byte("reef-pi"))
+	if b == nil {
+		return nil
+	}
+	raw := b.Get([]byte("telemetry"))
+	if raw == nil {
+		return nil
+	}
+	var c map[string]any
+	if err := json.Unmarshal(raw, &c); err != nil || c == nil {
+		return nil
+	}
+	changed := false
+	for _, limit := range []struct {
+		key   string
+		value float64
+	}{
+		{"current_limit", 24 * 60},
+		{"historical_limit", 24 * 30},
+	} {
+		switch v := c[limit.key].(type) {
+		case nil:
+		case float64:
+			if v >= 1 {
+				continue
+			}
+		default:
+			continue
+		}
+		log.Printf("telemetry: %s %v replaced by the default %v", limit.key, c[limit.key], limit.value)
+		c[limit.key] = limit.value
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	updated, err := json.Marshal(c)
+	if err != nil {
+		return err
+	}
+	return b.Put([]byte("telemetry"), updated)
 }

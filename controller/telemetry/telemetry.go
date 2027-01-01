@@ -111,7 +111,8 @@ func Initialize(name, bucket string, store storage.Store, logError ErrorLogger, 
 		repo.update(c)
 	}
 	c.Prometheus = prom
-	// for upgrades, this value will be 0. Remove in 3.0
+	// Storage migration 4 stores the defaults for limits below 1, but the API
+	// still accepts any number, and a stats ring needs at least one reading.
 	if c.HistoricalLimit < 1 {
 		c.HistoricalLimit = HistoricalLimit
 	}
