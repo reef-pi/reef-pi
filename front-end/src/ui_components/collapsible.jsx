@@ -21,6 +21,10 @@ class Collapsible extends React.Component {
     document.getElementById(this.editTriggerId())?.focus()
   }
 
+  regionId () {
+    return 'collapsible-body-' + this.props.name
+  }
+
   editTriggerId () {
     return (this.props.overflowActions ? 'actions-' : 'edit-') + this.props.name
   }
@@ -119,23 +123,30 @@ class Collapsible extends React.Component {
         data-controller-row={this.props.separateEdit ? 'true' : undefined}
         trailing={trailing}
         footer={expanded
-          ? visibleElements.map(element => (
-            element === form
-              ? cloneElement(element, { readOnly, onCancel: handleCancel, onSubmit: handleSubmit })
-              : element
-          ))
+          ? (
+            <div id={this.regionId()}>
+              {visibleElements.map(element => (
+                element === form
+                  ? cloneElement(element, { readOnly, onCancel: handleCancel, onSubmit: handleSubmit })
+                  : element
+              ))}
+            </div>
+            )
           : null}
       >
-        <div
+        <button
+          type='button'
           className='collapsible-title'
-          style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-xs)', cursor: 'pointer', minWidth: 0, minHeight: 'var(--reefpi-tap-target-min)' }}
+          aria-expanded={expanded ? 'true' : 'false'}
+          aria-controls={expanded ? this.regionId() : undefined}
+          style={{ display: 'flex', alignItems: 'center', gap: 'var(--reefpi-space-xs)', cursor: 'pointer', minWidth: 0, minHeight: 'var(--reefpi-tap-target-min)', width: '100%', padding: 0, margin: 0, border: 0, background: 'none', color: 'inherit', font: 'inherit', textAlign: 'left' }}
           onClick={() => onToggle(name)}
         >
           <span aria-hidden='true' style={{ display: 'inline-flex', color: 'var(--reefpi-color-text-muted)' }}>
             {expanded ? <FaAngleUp /> : <FaAngleDown />}
           </span>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 }}>{this.props.title}</span>
-        </div>
+        </button>
       </ListItem>
     )
   }
