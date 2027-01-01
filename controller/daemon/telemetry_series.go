@@ -6,8 +6,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/go-chi/chi/v5"
-
 	"github.com/reef-pi/reef-pi/controller"
 	phModule "github.com/reef-pi/reef-pi/controller/modules/ph"
 	temperatureModule "github.com/reef-pi/reef-pi/controller/modules/temperature"
@@ -123,7 +121,7 @@ func (r *ReefPi) phStats() (telemetry.StatsResponse, bool) {
 // run time, not a level), or a missing probe answers with an empty series, which the tiles render
 // as their no-data state.
 func (r *ReefPi) telemetrySeries(w http.ResponseWriter, req *http.Request) {
-	metric := chi.URLParam(req, "metric")
+	metric := utils.URLParam(req, "metric")
 	if metric == "" {
 		utils.ErrorResponse(http.StatusBadRequest, "metric is required", w)
 		return
