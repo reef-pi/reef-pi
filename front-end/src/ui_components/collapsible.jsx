@@ -81,6 +81,7 @@ class Collapsible extends React.Component {
         buttonLabel={<span aria-hidden='true'><FaEllipsisV /></span>}
         items={[
           { label: i18next.t('edit'), onSelect: this.handleEdit },
+          ...(this.props.menuItems || []),
           { label: i18next.t('delete'), onSelect: this.handleDelete }
         ]}
       />
@@ -150,6 +151,8 @@ Collapsible.propTypes = {
   disableEdit: PropTypes.bool,
   separateEdit: PropTypes.bool,
   overflowActions: PropTypes.bool,
+  // Extra overflow-menu actions, shown between Edit and Delete: [{ label, onSelect }].
+  menuItems: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.node, onSelect: PropTypes.func })),
   switchLabel: PropTypes.string,
   actionsLabel: PropTypes.string,
   onToggle: PropTypes.func,

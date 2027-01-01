@@ -78,7 +78,7 @@ test('temperature and ATO separate readable summaries from edit forms', async ({
   await expect(page.getByRole('heading', { name: 'Sensor & timing' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Safety & alerts' })).toBeVisible()
   await expect(page.locator('li form')).toHaveCount(0)
-  await expectMinTapTarget(page.getByRole('button', { name: 'Reset usage' }))
+  await expectMinTapTarget(page.getByRole('button', { name: 'Actions for Biocube29 ATO' }))
   await expectMinTapTarget(page.getByRole('switch'))
 })
 
