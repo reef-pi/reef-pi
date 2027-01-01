@@ -156,7 +156,7 @@ configuration:about:ip_unknown,Introuvable. Vérifiez l'interface réseau dans P
 configuration:about:modifications,
 configuration:about:product,Produit
 configuration:about:status,Statut
-configuration:about:uptime,Durée de fonctionnement
+configuration:about:uptime,Démarré
 configuration:about:version,Version
 configuration:about:website,Site Web
 configuration:admin:account_description,Mettre fin à la session reef-pi actuelle sur cet appareil.

@@ -56,7 +56,7 @@ class about extends React.Component {
         title: aboutText('controller_status', 'Controller status'),
         items: [
           { label: aboutText('current_time', 'Current time'), value: info.current_time },
-          { label: aboutText('uptime', 'Uptime'), value: info.uptime },
+          { label: aboutText('uptime', 'Started'), value: info.uptime },
           { label: aboutText('ip_address', 'IP address'), value: ipAddress(info.ip) },
           // The Pi's model on a Pi, else the operating system reef-pi runs on.
           { label: aboutText('hardware', 'Hardware'), value: info.model }
