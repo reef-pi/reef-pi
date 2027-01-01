@@ -6,6 +6,7 @@ import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import ChartEmpty from 'ui_components/chart_empty'
+import { chartDomain } from 'utils/chart_domain'
 
 class chart extends React.Component {
   componentDidMount () {
@@ -73,7 +74,7 @@ class chart extends React.Component {
             <Line dataKey='value' stroke={c.color} isAnimationActive={false} dot={false} />
             <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} />
             <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value), c.unit]} />
-            <YAxis dataKey='value' domain={[c.ymin, c.ymax]} />
+            <YAxis dataKey='value' domain={chartDomain(c)} />
             {showMin && (
               <ReferenceLine
                 y={notify.min}
