@@ -109,7 +109,9 @@ function PageHeader () {
   return (
     <header className='page-header' data-testid='smoke-page-header'>
       <div className='page-header-text'>
-        {!dashboard && <h1 className='page-title'>{route?.label}</h1>}
+        {/* The dashboard's heading is for assistive tech only: its cells carry
+            their own titles (#3459, #3592). */}
+        <h1 className={'page-title' + (dashboard ? ' reefpi-visually-hidden' : '')}>{route?.label}</h1>
         {description && <p className='page-description'>{description}</p>}
       </div>
       <div className='page-header-actions'>

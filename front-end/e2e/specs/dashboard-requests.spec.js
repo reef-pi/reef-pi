@@ -55,9 +55,13 @@ test('saved cells keep their own stale, failed and empty reading states', async 
   await page.goto('/')
   const dashboard = page.getByTestId('smoke-dashboard-v2')
   await expect(dashboard).toContainText('Planted tank — Last recorded')
-  await expect(dashboard).toContainText('Water pH — History unavailable')
-  await expect(dashboard).toContainText('Reservoir')
-  await expect(dashboard).toContainText('Nursery — No temperature readings yet')
+  // Each cell is framed and titled; an empty or failed one says so below its title (#3592).
+  const cells = dashboard.getByTestId('dashboard-cell')
+  await expect(cells).toHaveCount(4)
+  await expect(cells.locator('.h6')).toHaveText([/^Planted tank — Last recorded/, 'Water pH', 'Reservoir', 'Nursery'])
+  await expect(cells.nth(1).locator('.reefpi-dashboard-cell__empty')).toHaveText(/^History unavailable/)
+  await expect(cells.nth(2).locator('.reefpi-dashboard-cell__empty')).toHaveText(/^No top-off usage yet/)
+  await expect(cells.nth(3).locator('.reefpi-dashboard-cell__empty')).toHaveText('No temperature readings yet')
   await expect(dashboard.locator(':scope > div')).toHaveCount(2)
 })
 

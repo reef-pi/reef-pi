@@ -46,6 +46,13 @@ function chartFor (cell, size, stats) {
   }
 }
 
+// Every dashboard cell sits in a frame, so cells don't run together (#3592).
+// A stat panel draws its own frame.
+function Frame ({ type, children }) {
+  if (type === 'stat') return children
+  return <section className='reefpi-dashboard-cell' data-testid='dashboard-cell'>{children}</section>
+}
+
 export default function SavedCharts ({ config, stats = { snapshots: {}, now: 0 } }) {
   if (!Array.isArray(config?.grid_details)) return null
   const size = { width: config.width || 500, height: config.height || 300 }
@@ -57,7 +64,11 @@ export default function SavedCharts ({ config, stats = { snapshots: {}, now: 0 }
       <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--reefpi-space-md)' }}>
         {charts.map((chart, j) => (
           <div key={j} style={{ flex: `1 1 ${size.width}px`, minWidth: 0, maxWidth: '100%' }}>
-            {chart && <ErrorBoundary key={row[j].type + ':' + row[j].id}>{chart}</ErrorBoundary>}
+            {chart && (
+              <Frame type={row[j].type}>
+                <ErrorBoundary key={row[j].type + ':' + row[j].id}>{chart}</ErrorBoundary>
+              </Frame>
+            )}
           </div>
         ))}
       </div>

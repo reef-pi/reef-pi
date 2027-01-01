@@ -339,12 +339,16 @@ for (const populated of [false, true]) {
     await loaded
     const dashboard = page.getByTestId('smoke-dashboard-v2')
     await expect(dashboard).toBeAttached()
-    await expect(page.locator('main h1')).toHaveCount(0)
+    // One level-one heading for assistive tech, hidden on screen (#3459, #3592).
+    const heading = page.getByRole('heading', { name: 'Dashboard', level: 1 })
+    await expect(page.locator('main h1')).toHaveCount(1)
+    await expect(heading).toBeAttached()
+    expect(await heading.evaluate(node => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
     await expect(page.getByRole('region', { name: 'Dashboard', exact: true })).toBeAttached()
     await expect(page.getByTestId('smoke-tab-dashboard')).toHaveAccessibleName('Dashboard')
     await expect(page.locator('.page-description')).toHaveCount(0)
     await expect(dashboard.getByRole('switch')).toHaveCount(populated ? 1 : 0)
-    await expect(dashboard).toHaveText(populated ? 'Planted filter' : '')
+    await expect(dashboard).toHaveText(populated ? /^Equipment\s*Planted filter$/ : '')
     await expect(dashboard.locator('.reefpi-system-strip, [data-testid^="dashboard-tile-"], [data-testid="dashboard-setup"]')).toHaveCount(0)
     await page.getByRole('button', { name: 'Configure', exact: true }).click()
     const cell = page.locator('.grid-cell').getByRole('button').first()
@@ -354,10 +358,10 @@ for (const populated of [false, true]) {
     await expect.poll(() => grid.grid_details[0][0].type).toBe(populated ? blank.type : panel.type)
     await expect(page.getByTestId('smoke-dashboard-save')).toBeEnabled()
     await page.getByRole('button', { name: 'Back to dashboard' }).click()
-    await expect(dashboard).toHaveText(populated ? '' : 'Planted filter')
+    await expect(dashboard).toHaveText(populated ? '' : /^Equipment\s*Planted filter$/)
     const reloaded = page.waitForResponse('**/api/dashboard')
     await page.reload()
     await reloaded
-    await expect(dashboard).toHaveText(populated ? '' : 'Planted filter')
+    await expect(dashboard).toHaveText(populated ? '' : /^Equipment\s*Planted filter$/)
   })
 }
