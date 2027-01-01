@@ -6,7 +6,7 @@
 ## F1 · CSS Foundation (prerequisite for all F2+)
 - [x] #2913 Inject design system token CSS + no-flash theme script into `home.html` + `entry.js`
 
-## F2 · Shell (flag: `new_shell`)
+## F2 · Shell (flag `new_shell`, retired)
 - [x] #2914 Replace Bootstrap top navbar with `Sidebar` + `BottomNav` in `main_panel.jsx`
 
 ## F3 · Sign-in page
@@ -15,13 +15,13 @@
 ## F4 · Theme system
 - [x] #2916 Wire `useTheme` hook + `ThemePicker` into `configuration/settings` appearance section
 
-## F5 · Equipment — toggle states (flag: `pending_states`)
+## F5 · Equipment — toggle states (flag `pending_states`, retired)
 - [x] #2917 Replace `react-toggle-switch` with `ToggleSwitch` + `useEquipmentToggle` in `view_equipment.jsx` + `ctrl_panel.jsx`
 
 ## F6 · Alert center (flag: `alert_center`)
 - [x] #2918 Bridge Redux `alerts` → `useAlertsStore`; replace `NotificationAlert` with `AlertCenter` slide-over + bell
 
-## F7 · Dashboard v2 wire-up (flag: `dashboard_v2`)
+## F7 · Dashboard v2 wire-up (flag `dashboard_v2`, retired)
 - [x] #2919 Wire `DashboardV2` into `dashboard/main.jsx` with live API data (temp, pH, ATO, equipment, health)
 
 ## F8 · Temperature module — monitoring primitives

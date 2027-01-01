@@ -4,12 +4,14 @@ This package is the operating manual for a Claude Code (or any coding agent) to 
 
 ## How an agent should use this folder
 
-1. **Read `STRATEGY.md`** — seven epics, sequencing, rollout flags.
-2. **Read this file** — operating rules, definition of done, file conventions.
-3. **Pick the next unchecked issue** in `BACKLOG.md` (top → bottom).
+Read in the order the root `CLAUDE.md` gives: `../SKILL.md`, then this file, then `STRATEGY.md`, then `BACKLOG.md`.
+
+1. **Read this file** — operating rules, definition of done, file conventions.
+2. **Read `STRATEGY.md`** — seven epics, sequencing, rollout flags.
+3. **Pick the next unchecked issue** in `BACKLOG.md` (top → bottom). Every row in `BACKLOG.md` and `INTEGRATION_BACKLOG.md` is now done, so new work comes from open GitHub issues; the steps below still apply to them.
 4. **Open the matching `issue-NN-*.md`** — every issue is self-contained: API, visual spec, acceptance checklist, dependencies.
 5. **Run the `prompts/<issue-id>.md`** as the system prompt for the implementation pass.
-6. **On completion**: tick the box in `BACKLOG.md`, commit with `git commit -m "[claude design] <issue title>"`, push, and open a PR linking the parent epic.
+6. **On completion**: tick the box in `BACKLOG.md` (if the work has a row), commit with `git commit -m "[claude design] <issue title>"`, push, and open a PR linking the parent epic or the GitHub issue.
 
 ## Definition of done (every issue)
 
@@ -18,8 +20,8 @@ This package is the operating manual for a Claude Code (or any coding agent) to 
 - [ ] No new fonts introduced beyond Manrope + JetBrains Mono.
 - [ ] Tap targets ≥ 44px on every interactive element.
 - [ ] Light + dark + actinic themes render without obvious regressions (manual screenshot in PR).
-- [ ] Storybook entry added for any new primitive.
-- [ ] Commit message and PR title prefixed `[claude design]`.
+- [ ] Preview card in `preview/primitives/` added for any new primitive (the repo has no Storybook).
+- [ ] Commit message and PR title prefixed `[claude design]` (`[Codex design]` for Codex, see root `AGENTS.md`).
 
 ## File conventions
 
@@ -30,7 +32,7 @@ This package is the operating manual for a Claude Code (or any coding agent) to 
 | `ui_kits/reef-pi-app/hooks/*.js` | Shared hooks (`useTimeSeries`, `useAckMutation`). |
 | `ui_kits/reef-pi-app/<route>/*.jsx` | Route-specific components. |
 | `preview/*.html` | Design-system review cards. Self-contained. |
-| `preview/primitives/*.html` | Storybook entries. Self-contained. |
+| `preview/primitives/*.html` | Primitive preview cards (this repo's stand-in for Storybook). Self-contained. |
 | `scripts/*.mjs` | CI scripts (e.g. contrast audit). |
 
 ## Sequencing (TL;DR)
