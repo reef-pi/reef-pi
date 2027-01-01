@@ -30,7 +30,7 @@
     "isomorphic-fetch": "3.0.0",
     "jest": "30.4.2",
     "jest-date-mock": "1.0.8",
-    "jest-environment-jsdom": "30.4.1",
+    "jest-environment-jsdom": "30.5.2",
     "lodash.debounce": "4.0.8",
     "lodash.mapvalues": "4.6.0",
     "marked": "^13.0.1",
