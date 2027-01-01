@@ -29,7 +29,7 @@ export default class New extends React.Component {
 
   ui () {
     if (this.state.add) {
-      return (<DriverForm onSubmit={this.handleAdd} driverOptions={this.props.driverOptions} />)
+      return (<DriverForm onSubmit={this.handleAdd} onCancel={this.handleToggle} driverOptions={this.props.driverOptions} />)
     }
   }
 

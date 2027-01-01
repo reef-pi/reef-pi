@@ -22,6 +22,7 @@ import { DEFAULT_CHANNEL_COLOR } from './main'
 import Percent from '../ui_components/percent'
 import * as Alert from 'utils/alert'
 import 'isomorphic-fetch'
+import FormActions from '../ui_components/form_actions'
 
 const wrapFormik = (component, initialValues = {}) => renderToStaticMarkup(
   <Formik initialValues={initialValues} onSubmit={() => {}}>
@@ -303,7 +304,7 @@ describe('Lighting ui', () => {
     expect(html).toContain('form-light-1')
     expect(html).toContain('reefpi-lighting-form')
     expect(html).toContain('reefpi-lighting-fixture')
-    expect(html).toContain('reefpi-controller-form__actions')
+    expect(html).toContain('reefpi-form-footer')
   })
 
   it('<LightForm /> maps legacy auto profiles to interval profiles', () => {
@@ -387,13 +388,10 @@ describe('Lighting ui', () => {
       handleBlur: jest.fn(),
       handleChange: jest.fn()
     })
-    const cancel = findNode(form, node => node.props?.['data-testid'] === 'lighting-cancel')
+    const actions = findNode(form, node => node.type === FormActions)
 
-    expect(cancel).toBeTruthy()
-    expect(cancel.props.type).toBe('button')
-    expect(cancel.props.variant).toBe('secondary')
-    cancel.props.onClick()
-    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(actions.props.onCancel).toBe(onCancel)
+    expect(actions.props.cancelTestId).toBe('lighting-cancel')
     expect(submitForm).not.toHaveBeenCalled()
   })
 

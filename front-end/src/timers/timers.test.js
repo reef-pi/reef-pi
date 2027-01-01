@@ -230,6 +230,7 @@ describe('Timer ui', () => {
     expect(addButton.props.open).toBe(true)
     expect(form.type).toBe(TimerForm)
     expect(form.props.onSubmit).toBe(component.handleSubmit)
+    expect(form.props.onCancel).toBe(component.handleToggleAddTimerDiv)
     expect(form.props.equipment).toBe(component.props.equipment)
     expect(form.props.macros).toBe(component.props.macros)
   })

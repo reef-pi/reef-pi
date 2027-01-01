@@ -34,6 +34,7 @@ export class RawNewJournal extends React.Component {
     return (
       <JournalForm
         onSubmit={this.handleSubmit}
+        onCancel={this.handleToggle}
       />
     )
   }

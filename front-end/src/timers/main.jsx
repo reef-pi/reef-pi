@@ -133,7 +133,7 @@ export class RawTimersMain extends React.Component {
   render () {
     let nT = null
     if (this.state.addTimer) {
-      nT = <TimerForm equipment={this.props.equipment} onSubmit={this.handleSubmit} macros={this.props.macros} />
+      nT = <TimerForm equipment={this.props.equipment} onSubmit={this.handleSubmit} onCancel={this.handleToggleAddTimerDiv} macros={this.props.macros} />
     }
     if (this.props.timers.length === 0 && !this.state.addTimer) {
       return (

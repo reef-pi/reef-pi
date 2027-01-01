@@ -227,7 +227,7 @@ export class RawDoser extends React.Component {
   render () {
     let newDoser = null
     if (this.state.addDoser) {
-      newDoser = <DoserForm onSubmit={this.handleCreateDoser} jacks={this.props.jacks} outlets={this.props.outlets} />
+      newDoser = <DoserForm onSubmit={this.handleCreateDoser} onCancel={this.handleToggleAddDoserDiv} jacks={this.props.jacks} outlets={this.props.outlets} />
     }
 
     if (this.props.dosers.length === 0 && !this.state.addDoser) {

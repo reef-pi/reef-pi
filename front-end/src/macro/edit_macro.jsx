@@ -10,6 +10,7 @@ import SelectType from './select_type'
 import BooleanSelect from '../ui_components/boolean_select'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
+import FormActions from '../ui_components/form_actions'
 
 const formGridStyle = {
   display: 'grid',
@@ -170,26 +171,7 @@ const EditMacro = ({
       />
 
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          {onCancel && (
-            <Button
-              type='button'
-              variant='secondary'
-              data-testid='macro-cancel'
-              onClick={onCancel}
-            >
-              {i18n.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit'
-            variant={dirty ? 'primary' : 'secondary'}
-            data-testid='smoke-macro-submit'
-            disabled={readOnly}
-          >
-            {i18n.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='macro-cancel' submitTestId='smoke-macro-submit' disabled={readOnly} />
       )}
     </form>
   )

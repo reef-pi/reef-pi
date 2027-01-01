@@ -7,7 +7,7 @@ import classNames from 'classnames'
 import { Field } from 'formik'
 import { ErrorFor, ShowError } from '../utils/validation_helper'
 import i18next from 'i18next'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
+import FormActions from '../ui_components/form_actions'
 
 const EditLight = ({
   values,
@@ -103,24 +103,7 @@ const EditLight = ({
 
       <div className='reefpi-lighting-form__channels'>{channels()}</div>
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          <Button
-            type='button'
-            variant='secondary'
-            data-testid='lighting-cancel'
-            onClick={onCancel}
-          >
-            {i18next.t('cancel', { defaultValue: 'Cancel' })}
-          </Button>
-          <Button
-            type='submit'
-            disabled={readOnly}
-            id={'save-light-' + config.id}
-            variant={dirty ? 'primary' : 'secondary'}
-          >
-            {i18next.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='lighting-cancel' submitId={'save-light-' + config.id} disabled={readOnly} />
       )}
     </form>
   )

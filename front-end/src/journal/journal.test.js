@@ -31,13 +31,26 @@ jest.mock('./entry_form', () => {
   const React = require('react')
   return function MockEntryForm (props) {
     return React.createElement(
-      'button',
-      {
-        type: 'button',
-        'data-testid': 'entry-form-submit',
-        onClick: () => props.onSubmit({ value: '8.2', comment: 'daily check' })
-      },
-      'entry-form'
+      'div',
+      null,
+      React.createElement(
+        'button',
+        {
+          type: 'button',
+          'data-testid': 'entry-form-cancel',
+          onClick: props.onCancel
+        },
+        'cancel'
+      ),
+      React.createElement(
+        'button',
+        {
+          type: 'button',
+          'data-testid': 'entry-form-submit',
+          onClick: () => props.onSubmit({ value: '8.2', comment: 'daily check' })
+        },
+        'entry-form'
+      )
     )
   }
 })
@@ -92,9 +105,24 @@ describe('<Journal />', () => {
       addEntryButton.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
-    expect(addEntryButton.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelector('[data-testid="entry-form-submit"]')).toBeDefined()
+    expect(container.querySelector('#add_entry')).toBeNull()
+    expect(container.querySelector('[data-testid="entry-form-submit"]')).not.toBeNull()
 
+    unmount()
+  })
+
+  it('closes the entry form from its Cancel and brings Add Entry back', () => {
+    const { container, unmount } = renderJournal()
+
+    act(() => {
+      container.querySelector('#add_entry').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    act(() => {
+      container.querySelector('[data-testid="entry-form-cancel"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(container.querySelector('[data-testid="entry-form-submit"]')).toBeNull()
+    expect(container.querySelector('#add_entry')).not.toBeNull()
     unmount()
   })
 

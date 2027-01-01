@@ -78,7 +78,7 @@ export default class Equipment extends React.Component {
       <ListItem>
         {this.state.readOnly === true
           ? <ViewEquipment equipment={this.props.equipment} outletName={this.selectedOutlet().name} onEdit={this.handleToggleEdit} onDelete={this.handleDelete} onStateChange={this.handleStateChange} />
-          : <EquipmentForm equipment={this.props.equipment} outlets={this.props.outlets} actionLabel={i18next.t('save')} onSubmit={this.handleSubmit} onUpdate={this.handleUpdate} onDelete={this.handleDelete} />}
+          : <EquipmentForm equipment={this.props.equipment} outlets={this.props.outlets} onSubmit={this.handleSubmit} onUpdate={this.handleUpdate} onDelete={this.handleDelete} />}
       </ListItem>
     )
   }

@@ -4,7 +4,7 @@ import { ErrorFor, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import { Field } from 'formik'
 import i18next from 'i18next'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
+import FormActions from '../ui_components/form_actions'
 import { Field as FormField, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
 const formGridStyle = {
@@ -19,7 +19,8 @@ const EditEntry = ({
   touched,
   submitForm,
   isValid,
-  dirty
+  dirty,
+  onCancel
 }) => {
   const handleSubmit = event => {
     event.preventDefault()
@@ -59,14 +60,7 @@ const EditEntry = ({
         </FormField>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--reefpi-space-xxs)' }}>
-        <Button
-          type='submit'
-          variant={dirty ? 'primary' : 'secondary'}
-        >
-          {i18next.t('journal:add_entry')}
-        </Button>
-      </div>
+      <FormActions submitTestId='journal-entry-save' onCancel={onCancel} cancelTestId='journal-entry-cancel' />
     </form>
   )
 }
@@ -78,6 +72,7 @@ EditEntry.propTypes = {
   handleBlur: PropTypes.func.isRequired,
   submitForm: PropTypes.func.isRequired,
   onDelete: PropTypes.func,
+  onCancel: PropTypes.func,
   handleChange: PropTypes.func
 }
 

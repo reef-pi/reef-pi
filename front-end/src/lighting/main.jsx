@@ -18,6 +18,7 @@ import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
 import AddBar from '../ui_components/add_bar'
+import FormActions from '../ui_components/form_actions'
 
 export const DEFAULT_CHANNEL_COLOR = '#000000'
 
@@ -299,15 +300,8 @@ class main extends React.Component {
             </Menu>
           </span>
         </div>
-        <div>
-          <Button
-            id='createLight'
-            data-testid='smoke-light-submit'
-            onClick={this.handleAddLight}
-            variant='primary'
-          >
-            {i18n.t('add')}
-          </Button>
+        <div style={{ gridColumn: '1 / -1' }}>
+          <FormActions submitId='createLight' submitTestId='smoke-light-submit' onSubmit={this.handleAddLight} onCancel={this.handleToggleAddLightDiv} cancelTestId='light-cancel' />
         </div>
       </div>
     )
