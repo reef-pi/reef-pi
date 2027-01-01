@@ -410,9 +410,33 @@ div.dropdown-menu {
 
 // Latest reading under the health chart, one entry per series.
 .health-chart-latest {
+  display: grid;
+  gap: var(--reefpi-space-xxs);
+  font-size: var(--reefpi-font-size-label);
+}
+
+.health-chart-latest__time {
+  color: var(--reefpi-color-text-muted);
+}
+
+.health-chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--reefpi-space-xs);
+  gap: var(--reefpi-space-xs) var(--reefpi-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--reefpi-space-xxs);
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--reefpi-font-weight-semibold);
+  }
 }
 
 input[type=number].no-spinner::-webkit-inner-spin-button,
@@ -539,6 +563,31 @@ textarea:focus,
   white-space: nowrap;
 }
 
+// Add sits at the end of the filters; the selection row below it.
+.connectors-add {
+  margin-left: auto;
+}
+
+// Shown only while connectors are selected (#3549): what can be done to them.
+.connectors-selection-row {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--reefpi-space-sm);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+}
+
+.connectors-selection-count {
+  font-weight: var(--reefpi-font-weight-semibold);
+}
+
+// A flex basis, since the select's own width is 100%.
+.connectors-selection-row .connectors-batch-driver {
+  flex: 0 1 14rem;
+}
+
 .connector-groups {
   display: grid;
   gap: var(--reefpi-space-md);
@@ -660,6 +709,7 @@ textarea:focus,
 
 .connector-list-main small {
   color: var(--reefpi-color-text-muted);
+  font-size: var(--reefpi-font-size-label);
 }
 
 .connector-channel-grid {
@@ -736,7 +786,9 @@ textarea:focus,
     position: static;
   }
 
-  .connectors-filter-row > * {
+  // Search on its own line, the two filters side by side, Add on the right.
+  .connectors-search,
+  .connectors-selection-row .connectors-batch-driver {
     flex: 1 1 100%;
   }
 

@@ -7,8 +7,8 @@ import { showError, showUpdateSuccessful } from 'utils/alert'
 import Cron from '../ui_components/cron'
 import EditStepper from './edit_stepper'
 import EditDcPump from './edit_dcpump'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
+import FormActions from '../ui_components/form_actions'
 
 const formGridStyle = {
   display: 'grid',
@@ -141,27 +141,7 @@ const EditDoser = ({
       )}
 
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          {onCancel && (
-            <Button
-              type='button'
-              name='cancel'
-              data-testid='doser-cancel'
-              variant='secondary'
-              onClick={onCancel}
-            >
-              {i18next.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit'
-            variant={dirty ? 'primary' : 'secondary'}
-            data-testid='smoke-doser-submit'
-            disabled={readOnly}
-          >
-            {i18next.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='doser-cancel' submitTestId='smoke-doser-submit' disabled={readOnly} />
       )}
     </form>
   )

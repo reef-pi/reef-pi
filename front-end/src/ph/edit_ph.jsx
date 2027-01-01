@@ -4,11 +4,11 @@ import ColorPicker from '../ui_components/color_picker'
 import PropTypes from 'prop-types'
 import { NameFor, ErrorMessage, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import BooleanFormSelect from '../ui_components/boolean_form_select'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import Chart from './chart'
 import i18next from 'i18next'
+import FormActions from '../ui_components/form_actions'
 
 const gridStyle = {
   display: 'grid',
@@ -424,27 +424,7 @@ const EditPh = ({
       </div>
 
       {!readOnly && (
-        <div className='reefpi-controller-form__actions'>
-          {onCancel && (
-            <Button
-              type='button'
-              name='cancel'
-              data-testid='ph-cancel'
-              variant='secondary'
-              onClick={onCancel}
-            >
-              {i18next.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit'
-            data-testid='smoke-ph-submit'
-            variant={dirty ? 'primary' : 'secondary'}
-            disabled={readOnly}
-          >
-            {i18next.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='ph-cancel' submitTestId='smoke-ph-submit' disabled={readOnly} />
       )}
       {chart()}
     </form>

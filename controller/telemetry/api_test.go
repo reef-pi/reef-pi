@@ -188,3 +188,61 @@ func TestConfigAPIRedactsAndPreservesSecrets(t *testing.T) {
 		t.Fatalf("expected stored MQTT password to be preserved, got %q", saved.MQTT.Password)
 	}
 }
+
+func TestUpdateConfigRejectsHistoryLimitsBelowOne(t *testing.T) {
+	store, err := storage.TestDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	store.CreateBucket("telemetry")
+	if err := store.Update("telemetry", DBKey, DefaultTelemetryConfig); err != nil {
+		t.Fatal(err)
+	}
+	tele := TestTelemetry(store)
+
+	cases := map[string]func(*TelemetryConfig){
+		"current zero":        func(c *TelemetryConfig) { c.CurrentLimit = 0 },
+		"current negative":    func(c *TelemetryConfig) { c.CurrentLimit = -5 },
+		"historical zero":     func(c *TelemetryConfig) { c.HistoricalLimit = 0 },
+		"historical negative": func(c *TelemetryConfig) { c.HistoricalLimit = -1 },
+	}
+	for name, change := range cases {
+		t.Run(name, func(t *testing.T) {
+			c := DefaultTelemetryConfig
+			change(&c)
+			body := new(bytes.Buffer)
+			if err := json.NewEncoder(body).Encode(c); err != nil {
+				t.Fatal(err)
+			}
+			w := httptest.NewRecorder()
+			tele.UpdateConfig(w, httptest.NewRequest(http.MethodPost, "/api/telemetry", body))
+			if w.Code != http.StatusBadRequest {
+				t.Fatalf("expected status 400, got %d: %s", w.Code, w.Body.String())
+			}
+			var saved TelemetryConfig
+			if err := store.Get("telemetry", DBKey, &saved); err != nil {
+				t.Fatal(err)
+			}
+			if saved.CurrentLimit != DefaultTelemetryConfig.CurrentLimit || saved.HistoricalLimit != DefaultTelemetryConfig.HistoricalLimit {
+				t.Fatalf("expected stored limits unchanged, got %d/%d", saved.CurrentLimit, saved.HistoricalLimit)
+			}
+		})
+	}
+
+	t.Run("a limit missing from the request", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		tele.UpdateConfig(w, httptest.NewRequest(http.MethodPost, "/api/telemetry", bytes.NewBufferString(`{"historical_limit":720}`)))
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected status 400, got %d: %s", w.Code, w.Body.String())
+		}
+	})
+
+	t.Run("a malformed body", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		tele.UpdateConfig(w, httptest.NewRequest(http.MethodPost, "/api/telemetry", bytes.NewBufferString(`{`)))
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected status 400, got %d: %s", w.Code, w.Body.String())
+		}
+	})
+}

@@ -150,10 +150,11 @@ configuration:about:controller_status,कंट्रोलर स्थित�
 configuration:about:copyright,कॉपीराइट
 configuration:about:current_time,
 configuration:about:github,GitHub
+configuration:about:hardware,हार्डवेयर
 configuration:about:ip_address,IP पता
+configuration:about:ip_unknown,नहीं मिला। सेटिंग्स में नेटवर्क इंटरफ़ेस जाँचें।
 configuration:about:modifications,
 configuration:about:product,उत्पाद
-configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,
 configuration:about:uptime,
 configuration:about:version,

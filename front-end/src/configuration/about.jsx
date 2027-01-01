@@ -6,6 +6,17 @@ import ControllerSummary from '../ui_components/controller_summary'
 
 const aboutText = (key, defaultValue) => i18n.t('configuration:about:' + key, { defaultValue })
 
+// The controller answers "unknown" when its network interface has no IPv4
+// address; say where to look instead of showing the bare word.
+const ipAddress = ip => {
+  if (ip !== 'unknown') return ip
+  return (
+    <span className='reefpi-about-unknown'>
+      {aboutText('ip_unknown', 'Not found. Check the network interface in Settings.')}
+    </span>
+  )
+}
+
 class about extends React.Component {
   constructor (props) {
     super(props)
@@ -46,8 +57,9 @@ class about extends React.Component {
         items: [
           { label: aboutText('current_time', 'Current time'), value: info.current_time },
           { label: aboutText('uptime', 'Uptime'), value: info.uptime },
-          { label: aboutText('ip_address', 'IP address'), value: info.ip },
-          { label: aboutText('raspberry_pi', 'Raspberry Pi'), value: info.model }
+          { label: aboutText('ip_address', 'IP address'), value: ipAddress(info.ip) },
+          // The Pi's model on a Pi, else the operating system reef-pi runs on.
+          { label: aboutText('hardware', 'Hardware'), value: info.model }
         ]
       }
     ]

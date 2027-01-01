@@ -213,7 +213,7 @@ export class RawMacroMain extends React.Component {
   render () {
     let newMacro = null
     if (this.state.addMacro) {
-      newMacro = <MacroForm onSubmit={this.handleCreateMacro} />
+      newMacro = <MacroForm onSubmit={this.handleCreateMacro} onCancel={this.handleToggleAddMacroDiv} />
     }
 
     if (this.props.macros.length === 0 && !this.state.addMacro) {

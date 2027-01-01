@@ -150,10 +150,11 @@ configuration:about:controller_status,وضعیت کنترلر
 configuration:about:copyright,کپی‌رایت
 configuration:about:current_time,پیکربندی:در باره:
 configuration:about:github,GitHub
+configuration:about:hardware,سخت‌افزار
 configuration:about:ip_address,آدرس IP
+configuration:about:ip_unknown,یافت نشد. رابط شبکه را در تنظیمات بررسی کنید.
 configuration:about:modifications,
 configuration:about:product,محصول
-configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,پیکربندی:در باره: وضعیت
 configuration:about:uptime,پیکربندی:در باره: زمان فعلی
 configuration:about:version,پیکربندی:در باره: نسخه

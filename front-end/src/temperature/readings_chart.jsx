@@ -3,7 +3,7 @@ import { Tooltip, Area, YAxis, XAxis, AreaChart, ReferenceArea, ResponsiveContai
 import { fetchTCUsage } from '../redux/actions/tcs'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
-import { timestampToEpoch } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { configuredRange } from 'utils/configured_range'
 import { thresholdBands } from 'utils/threshold_bands'
 
@@ -46,7 +46,12 @@ export class RawReadingsChart extends React.Component {
       .sort((a, b) => a.ts - b.ts)
     const latest = samples[samples.length - 1]
     if (!latest) {
-      return <div className='reefpi-view'>{this.props.config.name} — No temperature readings yet</div>
+      return (
+        <div className='reefpi-view'>
+          <span className='h6'>{this.props.config.name}</span>
+          <p className='reefpi-dashboard-cell__empty'>No temperature readings yet</p>
+        </div>
+      )
     }
     // Keep the last recorded day visible when the probe is offline or midnight passes.
     const readings = samples.filter(r => r.ts > latest.ts - 86400000)
@@ -59,7 +64,7 @@ export class RawReadingsChart extends React.Component {
       probe.control === false ? null : configuredRange(probe.min, probe.max),
       probe.notify?.enable ? configuredRange(probe.notify.min, probe.notify.max) : null
     )
-    const label = stale ? 'Last recorded ' + value + ' · ' + new Date(latest.ts).toLocaleString() : value
+    const label = stale ? 'Last recorded ' + value + ' · ' + formatChartEvent(latest.ts) : value
 
     return (
       <div className='reefpi-view'>
@@ -78,8 +83,8 @@ export class RawReadingsChart extends React.Component {
               />
             ))}
             <YAxis dataKey='value' allowDecimals='false' domain={[c.ymin, c.ymax]} />
-            <XAxis dataKey='time' />
-            <Tooltip formatter={(value, name) => [TwoDecimalParse(value), unit]} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(readings)} minTickGap={16} />
+            <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value), unit]} />
             <Area
               dot={readings.length === 1}
               type='linear'

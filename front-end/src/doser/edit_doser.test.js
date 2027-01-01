@@ -2,6 +2,7 @@ import EditDoser from './edit_doser'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
 import Cron from '../ui_components/cron'
+import FormActions from '../ui_components/form_actions'
 
 const findAll = (node, predicate, acc = []) => {
   if (!node || typeof node !== 'object') {
@@ -120,11 +121,10 @@ describe('<EditPh />', () => {
     const onCancel = jest.fn()
     const props = { values: { type: 'dcpump' }, jacks, doser, errors: {}, touched: {}, handleBlur: fn, handleChange: fn, submitForm: fn, setFieldValue: fn }
     const tree = EditDoser({ ...props, onCancel })
-    const cancel = findAll(tree, node => node.props?.['data-testid'] === 'doser-cancel')
-    expect(cancel).toHaveLength(1)
-    cancel[0].props.onClick()
-    expect(onCancel).toHaveBeenCalled()
-    expect(findAll(tree, node => node.props?.className === 'reefpi-controller-form__actions')).toHaveLength(1)
-    expect(findAll(EditDoser(props), node => node.props?.['data-testid'] === 'doser-cancel')).toHaveLength(0)
+    const actions = findAll(tree, node => node.type === FormActions)
+    expect(actions).toHaveLength(1)
+    expect(actions[0].props.onCancel).toBe(onCancel)
+    expect(actions[0].props.cancelTestId).toBe('doser-cancel')
+    expect(findAll(EditDoser(props), node => node.type === FormActions)[0].props.onCancel).toBeUndefined()
   })
 })

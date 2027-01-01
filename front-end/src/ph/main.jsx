@@ -347,6 +347,7 @@ class ph extends React.Component {
         <PhForm
           analogInputs={this.props.ais}
           onSubmit={this.handleCreateProbe}
+          onCancel={this.handleToggleAddProbeDiv}
           macros={this.props.macros}
           equipment={this.props.equipment}
         />

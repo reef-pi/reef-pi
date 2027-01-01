@@ -64,7 +64,7 @@ describe('Temperature ReadingsChart', () => {
     expect(yAxis.type).toBe(YAxis)
     expect(yAxis.props).toMatchObject({ dataKey: 'value', allowDecimals: 'false', domain: [70, 90] })
     expect(xAxis.type).toBe(XAxis)
-    expect(xAxis.props.dataKey).toBe('time')
+    expect(xAxis.props).toMatchObject({ dataKey: 'ts', type: 'number', scale: 'time' })
     expect(tooltip.type).toBe(Tooltip)
     expect(tooltip.props.formatter(78.123)).toEqual(['78.12', '°F'])
     expect(area.type).toBe(Area)
@@ -127,7 +127,9 @@ describe('Temperature ReadingsChart', () => {
     const view = new RawReadingsChart({ config, usage: { current } }).render()
     expect(view.props.children[1].props.children.props.children[4].props.dot).toBe(true)
     const empty = new RawReadingsChart({ config, usage: { current: [] } }).render()
-    expect(empty.props.children.join('')).toContain('No temperature readings yet')
+    const [title, line] = empty.props.children
+    expect(title.props.className).toBe('h6')
+    expect(line.props.children).toBe('No temperature readings yet')
   })
 
   it('skips fetch on mount when entity is not in store (deleted)', () => {

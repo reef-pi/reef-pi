@@ -38,7 +38,7 @@ rolls back knows which releases can read their database.
 |---|---|
 | 6.0 and earlier | v0 (no version stored) |
 | 7.0-rc1 | v0 (no version stored) |
-| 7.0 | v3 |
+| 7.0 | v4 |
 
 ## Adding a migration
 

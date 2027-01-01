@@ -7,6 +7,7 @@ import EditTemperature from './edit_temperature'
 import ReadingsChart from './readings_chart'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
+import FormActions from '../ui_components/form_actions'
 
 const collectElements = (node, predicate, matches = []) => {
   if (!React.isValidElement(node)) {
@@ -90,11 +91,10 @@ describe('<EditTemperature />', () => {
   it('offers a cancel action outside read-only mode', () => {
     const onCancel = jest.fn()
     const element = renderComponent({ onCancel })
-    const cancel = findFirst(element, child => child.props['data-testid'] === 'temperature-cancel')
+    const actions = findFirst(element, child => child.type === FormActions)
 
-    expect(cancel).toBeTruthy()
-    cancel.props.onClick()
-    expect(onCancel).toHaveBeenCalled()
+    expect(actions.props.onCancel).toBe(onCancel)
+    expect(actions.props.cancelTestId).toBe('temperature-cancel')
   })
 
   it('should not show charts when showChart is false', () => {

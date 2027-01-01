@@ -150,10 +150,11 @@ configuration:about:controller_status,控制器状态
 configuration:about:copyright,版权
 configuration:about:current_time,当前时间
 configuration:about:github,GitHub
+configuration:about:hardware,硬件
 configuration:about:ip_address,IP 地址
+configuration:about:ip_unknown,未找到。请在设置中检查网络接口。
 configuration:about:modifications,
 configuration:about:product,产品
-configuration:about:raspberry_pi,Raspberry Pi
 configuration:about:status,状态
 configuration:about:uptime,运行时间
 configuration:about:version,版本

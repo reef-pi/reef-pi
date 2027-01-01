@@ -434,6 +434,7 @@
 }
 
 .reefpi-equipment-row__controls,
+.reefpi-equipment-row__status,
 .reefpi-equipment-state {
   display: inline-flex;
   align-items: center;
@@ -524,18 +525,24 @@
   line-height: 1.5;
 }
 
-.reefpi-controller-form__actions {
-  position: sticky;
-  bottom: calc(var(--reefpi-mobile-nav-height, 0px) + var(--reefpi-space-sm));
-  z-index: 10;
+// The foot of every create and edit form (FormActions): Cancel and Save at
+// the right end of a row under a divider. It scrolls with the form, so it
+// never covers a field's message (#3542).
+.reefpi-form-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--reefpi-space-sm);
-  padding: var(--reefpi-space-sm);
-  border: 1px solid var(--reefpi-color-border);
-  border-radius: var(--reefpi-radius-md);
-  background: var(--reefpi-color-surface-elevated);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+}
+
+.reefpi-form-footer__start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reefpi-space-xs);
+  margin-right: auto;
 }
 
 .reefpi-controller-summary__sections {
@@ -579,6 +586,10 @@
   color: var(--reefpi-color-text);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.reefpi-about-unknown {
+  color: var(--reefpi-color-text-muted);
 }
 
 .reefpi-about-link {
@@ -968,10 +979,6 @@
     justify-content: space-between;
   }
 
-  .reefpi-controller-form__actions {
-    justify-content: space-between;
-  }
-
   .reefpi-controller-summary__sections {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -993,14 +1000,32 @@
     justify-content: flex-start !important;
   }
 
+  // One line per equipment on a phone (#3552): name, outlet and state stacked
+  // on the left, the switch and the actions menu beside them on the right.
   .reefpi-equipment-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'identity switch menu' 'status switch menu';
+    row-gap: var(--reefpi-space-xxs);
   }
 
-  .reefpi-equipment-row__controls,
-  .reefpi-equipment-state {
-    grid-column: 1 / span 2;
-    justify-content: space-between;
+  .reefpi-equipment-row__identity {
+    grid-area: identity;
+  }
+
+  .reefpi-equipment-row__controls {
+    display: contents;
+  }
+
+  .reefpi-equipment-row__status {
+    grid-area: status;
+    flex-wrap: wrap;
+  }
+
+  .reefpi-equipment-row__switch {
+    grid-area: switch;
+  }
+
+  .reefpi-equipment-row > .reefpi-menu {
+    grid-area: menu;
   }
 
   .reefpi-setup-panel li {
@@ -1271,27 +1296,28 @@
 
 .reefpi-driver-summary {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) minmax(6rem, auto) minmax(10rem, auto);
+  grid-template-columns: minmax(8rem, 1fr) minmax(10rem, auto);
   align-items: center;
   gap: var(--reefpi-space-sm);
   min-width: 0;
 }
 
 .reefpi-driver-summary strong,
-.reefpi-driver-summary span,
 .reefpi-driver-summary small {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.reefpi-driver-summary span,
 .reefpi-driver-summary small {
   color: var(--reefpi-color-text-muted);
 }
 
-.reefpi-driver-summary span {
-  font-family: var(--reefpi-font-mono);
-  font-size: var(--reefpi-font-size-label);
+// The page's one line of help, beside its Add button.
+.reefpi-integrations-intro {
+  flex: 1 1 20rem;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--reefpi-color-text-muted);
 }
 
 .reefpi-driver-dependencies ul {
@@ -1363,11 +1389,28 @@
 .reefpi-telemetry-section {
   gap: var(--reefpi-space-sm);
 
-  // Its own line, so the 44px target does not stretch a sentence.
+  // Prometheus is set in Settings, not here: a note of its own at the foot
+  // of the card, after the retention fields this page does save (#3553).
+  .reefpi-telemetry-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--reefpi-space-xs) var(--reefpi-space-md);
+    padding-top: var(--reefpi-space-sm);
+    border-top: 1px solid var(--reefpi-color-border);
+
+    p {
+      flex: 1 1 20rem;
+      margin: 0;
+      color: var(--reefpi-color-text-muted);
+    }
+  }
+
+  // Its own element, so the 44px target does not stretch a sentence.
   .reefpi-telemetry-settings-link {
     display: inline-flex;
     align-items: center;
-    justify-self: start;
     min-height: var(--reefpi-tap-target-min);
     color: var(--reefpi-color-text);
     text-decoration: underline;
@@ -1395,14 +1438,22 @@
   margin-top: var(--reefpi-space-sm);
 }
 
+// Update saves the whole page, so it sits after the last card in a row of
+// its own that says so. It scrolls with the page: it never covers a card.
 .reefpi-telemetry-save {
-  position: sticky;
-  bottom: calc(var(--reefpi-mobile-nav-height, 0px) + var(--reefpi-space-sm));
-  z-index: 10;
-  padding: var(--reefpi-space-sm);
-  border: 1px solid var(--reefpi-color-border);
-  border-radius: var(--reefpi-radius-md);
-  background: var(--reefpi-color-surface-elevated);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--reefpi-space-sm);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+
+  p {
+    flex: 1 1 20rem;
+    margin: 0;
+    color: var(--reefpi-color-text-muted);
+  }
 }
 
 .reefpi-request-status--pending {

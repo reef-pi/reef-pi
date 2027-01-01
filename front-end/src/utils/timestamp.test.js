@@ -92,3 +92,15 @@ describe('teleTimeToISO', () => {
     expect(teleTimeToISO(undefined)).toBeNull()
   })
 })
+
+describe('one chart date format (#3594)', () => {
+  it('writes a moment as "Mon D, YYYY HH:mm" and ticks as HH:mm, or with the date across days', () => {
+    const { formatChartEvent, chartTickFormatter } = require('./timestamp')
+    const a = new Date(2026, 11, 30, 20, 33).getTime()
+    const b = new Date(2026, 11, 31, 19, 23).getTime()
+    expect(formatChartEvent(b)).toBe('Dec 31, 2026 19:23')
+    expect(formatChartEvent(undefined)).toBe('—')
+    expect(chartTickFormatter([{ ts: b }])(b)).toBe('19:23')
+    expect(chartTickFormatter([{ ts: a }, { ts: b }])(a)).toBe('Dec 30 20:33')
+  })
+})

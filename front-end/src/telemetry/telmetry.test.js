@@ -107,6 +107,21 @@ describe('Telemetry UI', () => {
     expect(markup).toContain('updateTelemetry')
   })
 
+  it('<Main /> puts the Prometheus note after the retention fields and says what Update saves (#3553)', () => {
+    const markup = renderToStaticMarkup(<MemoryRouter>{makeMain().render()}</MemoryRouter>)
+    const limits = markup.indexOf('updatetLimit')
+    const note = markup.indexOf('reefpi-telemetry-note')
+    const link = markup.indexOf('href="/configuration#prometheus"')
+    expect(limits).toBeGreaterThan(-1)
+    expect(note).toBeGreaterThan(limits)
+    expect(link).toBeGreaterThan(note)
+
+    const save = markup.indexOf('reefpi-telemetry-save')
+    expect(save).toBeGreaterThan(markup.indexOf('enable-mailer'))
+    expect(markup.slice(save)).toContain('Update saves Adafruit IO, MQTT, retention and email settings.')
+    expect(markup.slice(save)).toContain('updateTelemetry')
+  })
+
   it('<Main /> updates telemetry config without mutating previous state', () => {
     const m = makeMain()
     const previousConfig = m.state.config
@@ -183,6 +198,36 @@ describe('Telemetry UI', () => {
     expect(Alert.showError).toHaveBeenCalledWith('Please set a valid mail sender (From)')
     expect(Alert.showError).toHaveBeenCalledWith('Please set a valid mail recipient (To)')
     expect(update).not.toHaveBeenCalled()
+  })
+
+  it('<Main /> keeps a history limit typed in the form', () => {
+    const m = makeMain()
+    m.state = { ...m.state, ...Main.getDerivedStateFromProps({ config: m.props.config }, m.state) }
+
+    m.updateLimit('current_limit')({ target: { value: '42' } })
+
+    expect(m.state.updated).toBe(true)
+    expect(Main.getDerivedStateFromProps({ config: m.props.config }, m.state)).toBeNull()
+  })
+
+  it('<Main /> rejects history limits below 1 before saving', () => {
+    const cases = [
+      [{ current_limit: '' }, 'Current limit must be a whole number of at least 1'],
+      [{ current_limit: '0' }, 'Current limit must be a whole number of at least 1'],
+      [{ current_limit: '12abc' }, 'Current limit must be a whole number of at least 1'],
+      [{ historical_limit: '-3' }, 'Historical limit must be a whole number of at least 1'],
+      [{ historical_limit: '1.5' }, 'Historical limit must be a whole number of at least 1']
+    ]
+    cases.forEach(([limits, message]) => {
+      const update = jest.fn()
+      const m = makeMain({ update })
+      m.state.config = { ...m.props.config, notify: false, ...limits }
+
+      m.handleSave()
+
+      expect(Alert.showError).toHaveBeenCalledWith(message)
+      expect(update).not.toHaveBeenCalled()
+    })
   })
 
   it('<Main /> renders notification controls and sends test messages', async () => {

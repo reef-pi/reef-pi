@@ -196,7 +196,7 @@ describe('<EditMacro />', () => {
       dirty: true,
       isValid: true
     })
-    const actions = container.querySelector('.reefpi-controller-form__actions')
+    const actions = container.querySelector('.reefpi-form-footer')
     const cancel = container.querySelector('[data-testid="macro-cancel"]')
     const save = container.querySelector('[data-testid="smoke-macro-submit"]')
 

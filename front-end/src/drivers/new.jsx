@@ -29,7 +29,7 @@ export default class New extends React.Component {
 
   ui () {
     if (this.state.add) {
-      return (<DriverForm onSubmit={this.handleAdd} driverOptions={this.props.driverOptions} />)
+      return (<DriverForm onSubmit={this.handleAdd} onCancel={this.handleToggle} driverOptions={this.props.driverOptions} />)
     }
   }
 
@@ -63,7 +63,9 @@ export default class New extends React.Component {
 
   render () {
     return (
-      <AddBar id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()} />
+      <AddBar id='add_new_driver' testId='smoke-driver-add-toggle' open={this.state.add} onClick={this.handleToggle} form={this.ui()}>
+        {this.props.children}
+      </AddBar>
     )
   }
 }

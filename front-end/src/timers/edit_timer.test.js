@@ -2,6 +2,7 @@ import React from 'react'
 import EditTimer from './edit_timer'
 import 'isomorphic-fetch'
 import * as Alert from '../utils/alert'
+import FormActions from '../ui_components/form_actions'
 
 const findAll = (node, predicate, acc = []) => {
   if (!node || typeof node !== 'object') {
@@ -203,13 +204,11 @@ describe('<EditTimer />', () => {
       touched: {},
       readOnly: false
     })
-    const actions = findAll(form, node => node.props?.className === 'reefpi-controller-form__actions')
+    const actions = findAll(form, node => node.type === FormActions)
 
     expect(actions).toHaveLength(1)
-    const cancel = findAll(actions[0], node => node.props?.['data-testid'] === 'timer-cancel')[0]
-    const save = findAll(actions[0], node => node.props?.['data-testid'] === 'smoke-timer-submit')[0]
-    expect(cancel).toBeDefined()
-    expect(cancel.props.onClick).toBe(onCancel)
-    expect(save).toBeDefined()
+    expect(actions[0].props.onCancel).toBe(onCancel)
+    expect(actions[0].props.cancelTestId).toBe('timer-cancel')
+    expect(actions[0].props.submitTestId).toBe('smoke-timer-submit')
   })
 })

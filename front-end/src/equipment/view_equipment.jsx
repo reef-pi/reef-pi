@@ -77,18 +77,22 @@ function PendingToggle ({ equipment, onStateChange }) {
 
   return (
     <div className='reefpi-equipment-row__controls'>
-      <span className='reefpi-equipment-state' role='status' aria-live='polite'>
-        {commandStateLabel(state, equipment.on)}
+      <span className='reefpi-equipment-row__status'>
+        <span className='reefpi-equipment-state' role='status' aria-live='polite'>
+          {commandStateLabel(state, equipment.on)}
+        </span>
+        {state === 'idle' || state === 'ok' ? <ReportedState equipment={equipment} /> : null}
       </span>
-      {state === 'idle' || state === 'ok' ? <ReportedState equipment={equipment} /> : null}
-      <ToggleSwitch
-        label={equipment.name}
-        state={state === 'idle' || state === 'ok'
-          ? (equipment.on === true ? 'on' : 'off')
-          : state}
-        onRequestChange={next => mutate(next)}
-        onRetry={retry}
-      />
+      <span className='reefpi-equipment-row__switch'>
+        <ToggleSwitch
+          label={equipment.name}
+          state={state === 'idle' || state === 'ok'
+            ? (equipment.on === true ? 'on' : 'off')
+            : state}
+          onRequestChange={next => mutate(next)}
+          onRetry={retry}
+        />
+      </span>
     </div>
   )
 }

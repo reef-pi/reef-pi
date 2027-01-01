@@ -1,11 +1,11 @@
 import React from 'react'
 import FocusFirstError from '../ui_components/focus_first_error'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import PropTypes from 'prop-types'
 import { ErrorFor, ShowError } from '../utils/validation_helper'
 import { showError, showUpdateSuccessful } from 'utils/alert'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import i18n from 'utils/i18n'
+import FormActions from '../ui_components/form_actions'
 
 const EditDriver = ({
   values,
@@ -128,21 +128,7 @@ const EditDriver = ({
       )}
       {driverConfig()}
       {!readOnly && (
-        <div className='reefpi-form-actions'>
-          {onCancel && (
-            <Button type='button' variant='secondary' onClick={onCancel}>
-              {i18n.t('cancel')}
-            </Button>
-          )}
-          <Button
-            type='submit'
-            data-testid='smoke-driver-submit'
-            variant={dirty ? 'primary' : 'secondary'}
-            disabled={readOnly}
-          >
-            {i18n.t('save')}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} cancelTestId='driver-cancel' submitTestId='smoke-driver-submit' disabled={readOnly} />
       )}
     </form>
   )

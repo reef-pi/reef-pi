@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react'
+import i18next from 'i18next'
 import { fetchEquipment } from '../redux/actions/equipment'
 import { connect } from 'react-redux'
 import ToggleSwitch from '../../design-system/ui_kits/reef-pi-app/primitives/ToggleSwitch'
@@ -61,6 +62,7 @@ export class RawEquipmentCtrlPanel extends React.Component {
 
     return (
       <div role='group' aria-label='Saved equipment panel' style={panelStyle}>
+        <span className='h6' style={{ gridColumn: '1 / -1' }}>{i18next.t('capabilities:equipment', { defaultValue: 'Equipment' })}</span>
         {sortEquipment(this.props.equipment)
           .map(item => (
             <label style={itemStyle} key={'eq-' + item.id}>

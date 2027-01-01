@@ -187,6 +187,7 @@ class connectors extends React.Component {
     this.handleBatchDelete = this.handleBatchDelete.bind(this)
     this.handleBatchDriverChange = this.handleBatchDriverChange.bind(this)
     this.handleBatchMove = this.handleBatchMove.bind(this)
+    this.handleClearSelection = this.handleClearSelection.bind(this)
     this.openCreate = this.openCreate.bind(this)
     this.handleOpenEdit = this.handleOpenEdit.bind(this)
     this.handleEditChannel = this.handleEditChannel.bind(this)
@@ -271,6 +272,10 @@ class connectors extends React.Component {
       })
       this.setState({ selected: {} })
     })
+  }
+
+  handleClearSelection () {
+    this.setState({ selected: {}, batchDriver: '' })
   }
 
   handleBatchMove () {
@@ -434,20 +439,29 @@ class connectors extends React.Component {
           <input type='checkbox' checked={this.state.conflictsOnly} onChange={this.handleConflictsOnlyToggle} />
           <span>Conflicts</span>
         </label>
-        <Select
-          className='connectors-batch-driver'
-          disabled={selectedCount === 0}
-          value={this.state.batchDriver}
-          onChange={this.handleBatchDriverChange}
-          aria-label='Move selected to driver'
-        >
-          <option value=''>Move to driver</option>
-          {batchDrivers.map(driver => <option key={driver.id} value={driver.id}>{driver.name}</option>)}
-        </Select>
-        <Button variant='secondary' disabled={selectedCount === 0 || !this.state.batchDriver} onClick={this.handleBatchMove}>Move</Button>
-        <Button variant='secondary' data-testid='smoke-connector-edit' disabled={selectedCount !== 1} onClick={this.handleOpenEdit}>Edit</Button>
-        <Button variant='danger' data-testid='smoke-connector-delete' disabled={selectedCount === 0} onClick={this.handleBatchDelete}>Delete {selectedCount || ''}</Button>
-        <Button variant='primary' data-testid='smoke-connector-add' onClick={() => this.openCreate()}>Add connector</Button>
+        <Button variant='primary' className='connectors-add' data-testid='smoke-connector-add' onClick={() => this.openCreate()}>Add connector</Button>
+        {selectedCount > 0
+          ? (
+            <div className='connectors-selection-row' role='group' aria-label='Selected connectors'>
+              <span className='connectors-selection-count' role='status'>{selectedCount} selected</span>
+              <Select
+                className='connectors-batch-driver'
+                value={this.state.batchDriver}
+                onChange={this.handleBatchDriverChange}
+                aria-label='Move selected to driver'
+              >
+                <option value=''>Move to driver</option>
+                {batchDrivers.map(driver => <option key={driver.id} value={driver.id}>{driver.name}</option>)}
+              </Select>
+              <Button variant='secondary' disabled={!this.state.batchDriver} onClick={this.handleBatchMove}>Move</Button>
+              {selectedCount === 1
+                ? <Button variant='secondary' data-testid='smoke-connector-edit' onClick={this.handleOpenEdit}>Edit</Button>
+                : null}
+              <Button variant='danger' data-testid='smoke-connector-delete' onClick={this.handleBatchDelete}>Delete {selectedCount}</Button>
+              <Button variant='ghost' data-testid='smoke-connector-clear' onClick={this.handleClearSelection}>Clear</Button>
+            </div>
+            )
+          : null}
       </div>
     )
   }

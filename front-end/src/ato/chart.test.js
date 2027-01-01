@@ -39,11 +39,20 @@ describe('ATO Chart', () => {
     expect(xAxis.props).toMatchObject({ dataKey: 'ts', type: 'number', scale: 'time', domain: ['auto', 'auto'] })
     expect(tooltip.type).toBe(Tooltip)
     const event = new Date(2024, 6, 1, 10, 5)
-    expect(tooltip.props.labelFormatter(event.getTime())).toBe(event.toLocaleDateString() + ' 10:05')
+    expect(tooltip.props.labelFormatter(event.getTime())).toBe('Jul 1, 2024 10:05')
     expect(bar.props.unit).toBe(' s')
     expect(usage.historical.map(item => item.time)).toEqual(['Jul-01-10:10, 2024', 'Jul-01-10:00, 2024'])
     expect(usage.historical[0].ts).toBeUndefined()
     expect(Chart).toBeDefined()
+  })
+
+  it('shows the title and a line instead of an empty chart when there is no usage (#3592)', () => {
+    const chart = new RawATOChart({ ato_id: '1', height: 200, config: atoConfig, usage: { historical: [] }, fetchATOUsage: jest.fn() })
+    const [title, empty] = chart.render().props.children
+
+    expect(title.props.children).toBe('Main ATO')
+    expect(empty.props.className).toBe('reefpi-dashboard-cell__empty')
+    expect(empty.props.children).toMatch(/^No top-off usage yet/)
   })
 
   it('renders empty div when usage is missing', () => {

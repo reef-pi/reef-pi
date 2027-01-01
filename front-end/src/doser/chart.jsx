@@ -1,7 +1,7 @@
 import React from 'react'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, BarChart, Bar } from 'recharts'
 import { fetchDoserUsage } from '../redux/actions/doser'
-import { ParseTimestamp, timestampToEpoch, formatChartTime } from 'utils/timestamp'
+import { ParseTimestamp, timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { connect } from 'react-redux'
 import i18n from 'utils/i18n'
 
@@ -54,8 +54,8 @@ export class RawDoserChart extends React.Component {
           <BarChart data={metrics} barSize={8}>
             <Bar dataKey='pump' fill='#33b5e5' isAnimationActive={false} />
             <YAxis label={i18n.t('sec')} />
-            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={formatChartTime} />
-            <Tooltip />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} minTickGap={16} />
+            <Tooltip labelFormatter={formatChartEvent} />
           </BarChart>
         </ResponsiveContainer>
       </>

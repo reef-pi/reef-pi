@@ -21,12 +21,29 @@ describe('<AddBar />', () => {
     act(() => root.unmount())
   })
 
-  it('shows the form in a card right after the toolbar while open', () => {
+  it('swaps the toggle for the form, in a card, while open', () => {
     const { container, root } = render({ open: true })
-    const card = container.children[1]
+    expect(container.querySelector('#add_x')).toBeNull()
+    expect(container.children).toHaveLength(1)
+    const card = container.firstChild
     expect(card.tagName).toBe('SECTION')
     expect(card.classList).toContain('reefpi-section-card')
     expect(card.querySelector('#x-form')).not.toBeNull()
+    act(() => root.unmount())
+  })
+
+  it('keeps the toolbar for extra content while the form is open', () => {
+    const { container, root } = render({ open: true, children: <span id='x-sort' /> })
+    const [toolbar, card] = container.children
+    expect(toolbar.querySelector('#x-sort')).not.toBeNull()
+    expect(toolbar.querySelector('#add_x')).toBeNull()
+    expect(card.querySelector('#x-form')).not.toBeNull()
+    act(() => root.unmount())
+  })
+
+  it('shows the toggle when open has no form to show', () => {
+    const { container, root } = render({ open: true, form: null })
+    expect(container.querySelector('#add_x')).not.toBeNull()
     act(() => root.unmount())
   })
 
