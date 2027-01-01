@@ -1292,27 +1292,28 @@
 
 .reefpi-driver-summary {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) minmax(6rem, auto) minmax(10rem, auto);
+  grid-template-columns: minmax(8rem, 1fr) minmax(10rem, auto);
   align-items: center;
   gap: var(--reefpi-space-sm);
   min-width: 0;
 }
 
 .reefpi-driver-summary strong,
-.reefpi-driver-summary span,
 .reefpi-driver-summary small {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.reefpi-driver-summary span,
 .reefpi-driver-summary small {
   color: var(--reefpi-color-text-muted);
 }
 
-.reefpi-driver-summary span {
-  font-family: var(--reefpi-font-mono);
-  font-size: var(--reefpi-font-size-label);
+// The page's one line of help, beside its Add button.
+.reefpi-integrations-intro {
+  flex: 1 1 20rem;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--reefpi-color-text-muted);
 }
 
 .reefpi-driver-dependencies ul {
