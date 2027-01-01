@@ -1365,11 +1365,28 @@
 .reefpi-telemetry-section {
   gap: var(--reefpi-space-sm);
 
-  // Its own line, so the 44px target does not stretch a sentence.
+  // Prometheus is set in Settings, not here: a note of its own at the foot
+  // of the card, after the retention fields this page does save (#3553).
+  .reefpi-telemetry-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--reefpi-space-xs) var(--reefpi-space-md);
+    padding-top: var(--reefpi-space-sm);
+    border-top: 1px solid var(--reefpi-color-border);
+
+    p {
+      flex: 1 1 20rem;
+      margin: 0;
+      color: var(--reefpi-color-text-muted);
+    }
+  }
+
+  // Its own element, so the 44px target does not stretch a sentence.
   .reefpi-telemetry-settings-link {
     display: inline-flex;
     align-items: center;
-    justify-self: start;
     min-height: var(--reefpi-tap-target-min);
     color: var(--reefpi-color-text);
     text-decoration: underline;
@@ -1397,14 +1414,22 @@
   margin-top: var(--reefpi-space-sm);
 }
 
+// Update saves the whole page, so it sits after the last card in a row of
+// its own that says so. It scrolls with the page: it never covers a card.
 .reefpi-telemetry-save {
-  position: sticky;
-  bottom: calc(var(--reefpi-mobile-nav-height, 0px) + var(--reefpi-space-sm));
-  z-index: 10;
-  padding: var(--reefpi-space-sm);
-  border: 1px solid var(--reefpi-color-border);
-  border-radius: var(--reefpi-radius-md);
-  background: var(--reefpi-color-surface-elevated);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--reefpi-space-sm);
+  padding-top: var(--reefpi-space-sm);
+  border-top: 1px solid var(--reefpi-color-border);
+
+  p {
+    flex: 1 1 20rem;
+    margin: 0;
+    color: var(--reefpi-color-text-muted);
+  }
 }
 
 .reefpi-request-status--pending {
