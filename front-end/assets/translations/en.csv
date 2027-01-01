@@ -749,16 +749,16 @@ validation:a_must_be_greater_than_b,{{a}} must be greater than {{b}}
 validation:a_must_be_less_than_b,{{a}} must be less than {{b}}
 validation:a_must_differ_from_b,{{a}} and {{b}} must be different
 validation:comma_separated_numbers,Use only comma separated numbers
-validation:cron_nojoker_required,An integer or a range (e.g. 1-5) is required!
-validation:cron_required,"An integer, a range (e.g. 1-5) or * is required!"
-validation:date_required,A date is required!
-validation:entry_required,This may not be empty
+validation:cron_nojoker_required,Enter a whole number or a range (e.g. 1-5)
+validation:cron_required,"Enter a whole number, a range (e.g. 1-5) or *"
+validation:date_required,Enter a date
+validation:entry_required,This field is required
 validation:error,The settings cannot be saved due to validation errors.  Please correct the errors and try again.
-validation:integer_max_required,An integer number <= ${max} is required!
-validation:integer_min_required,An integer number >= ${min} is required!
-validation:last_full_moon_required,The date of last full moon is required!
+validation:integer_max_required,Enter a whole number no more than ${max}
+validation:integer_min_required,Enter a whole number of at least ${min}
+validation:last_full_moon_required,Enter the date of the last full moon
 validation:name_required,Name is required
-validation:number_required,A number is required
-validation:selection_required,Select one entry
+validation:number_required,Enter a number
+validation:selection_required,Select an option
 validation:speed_percent_required,Enter a speed from 1 to 100 %
 validation:time_required,Enter a time as HH:mm:ss

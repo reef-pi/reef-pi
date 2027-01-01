@@ -59,6 +59,9 @@ describe('Validation Helper', () => {
 
     const html = renderToStaticMarkup(<v.ErrorFor name='field1' touched={touched} errors={errors} />)
     expect(html).toContain('some error')
+    // Same look as the Form primitive's field error, announced as an alert (#3543).
+    expect(html).toContain('reefpi-field-error')
+    expect(html).toContain('role="alert"')
   })
 
   it('<ErrorFor /> without error', () => {

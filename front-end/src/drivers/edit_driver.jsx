@@ -115,6 +115,7 @@ const EditDriver = ({
               data-testid='smoke-driver-type'
               onChange={driverTypeChangeHandler}
               disabled={mode === 'edit' || readOnly}
+              invalid={!!ShowError('type', touched, errors)}
               value={values.type}
             >
               <option value=''>

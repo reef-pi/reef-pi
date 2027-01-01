@@ -12,7 +12,7 @@ export const ErrorFor = ({ name, errors, touched }) => {
   const err = getErrors()
   if (err) {
     return (
-      <div className='invalid-feedback'>{err}</div>
+      <div className='invalid-feedback reefpi-field-error' role='alert'>{err}</div>
     )
   }
   return ''
