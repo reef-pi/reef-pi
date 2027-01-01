@@ -1639,7 +1639,9 @@ func (s *ReefPiServer) GetCurrentTemperature(_ context.Context, request gen.GetC
 	if err != nil {
 		return gen.GetCurrentTemperature500JSONResponse{Message: err.Error()}, nil
 	}
-	return gen.GetCurrentTemperature200JSONResponse{Value: &v}, nil
+	// reef-pi 6.0 answered {"temperature": v}, which clients such as the Home
+	// Assistant integration read; value is the field 7.0-rc1 answered.
+	return gen.GetCurrentTemperature200JSONResponse{Temperature: v, Value: v}, nil
 }
 
 func (s *ReefPiServer) ReadTemperatureSensor(_ context.Context, request gen.ReadTemperatureSensorRequestObject) (gen.ReadTemperatureSensorResponseObject, error) {

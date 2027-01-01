@@ -3381,12 +3381,19 @@ paths:
             type: string
       responses:
         '200':
-          description: Current reading
+          description: >-
+            Current reading. `temperature` is the field reef-pi 6.0 returned
+            and clients such as the Home Assistant integration read; `value`
+            carries the same reading.
           content:
             application/json:
               schema:
                 type: object
+                required: [temperature, value]
                 properties:
+                  temperature:
+                    type: number
+                    format: double
                   value:
                     type: number
                     format: double
