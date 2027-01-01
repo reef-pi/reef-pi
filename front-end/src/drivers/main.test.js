@@ -109,6 +109,18 @@ describe('Drivers Main', () => {
     expect(unsortedDrivers.map(driver => driver.name)).toEqual(['RPI B', 'PCA A'])
   })
 
+  it('groups drivers under readable type names, sorted by name', () => {
+    const main = new RawDriversMain(makeProps({
+      drivers: [
+        { id: '3', name: 'Plug', type: 'tasmota-http', config: {} },
+        { id: '1', name: 'RPI', type: 'rpi', config: {} },
+        { id: '4', name: 'Custom', type: 'custom-board', config: {} }
+      ]
+    }))
+    const headings = findNodes(main.render(), node => node.type === 'h2').map(node => node.props.children)
+    expect(headings).toEqual(['custom-board', 'Raspberry Pi', 'Tasmota (HTTP)'])
+  })
+
   it('passes driver actions and options through sorted driver rows', () => {
     const remove = jest.fn()
     const update = jest.fn()

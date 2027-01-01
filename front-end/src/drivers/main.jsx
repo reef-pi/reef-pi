@@ -11,6 +11,7 @@ import { validateDriver } from './api'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
+import { driverTypeLabel } from './type_label'
 
 const connectorDependencies = (props, driverId) => {
   const sources = [
@@ -87,10 +88,10 @@ export class RawDriversMain extends React.Component {
             {i18n.t('configuration:drivers:intro', { defaultValue: 'Each driver supplies the pins for its connectors. Edit a driver to set its bus address and options.' })}
           </p>
         </New>
-        {Object.keys(groups).sort().map(type => (
+        {Object.keys(groups).sort((a, b) => driverTypeLabel(a).localeCompare(driverTypeLabel(b))).map(type => (
           <section className='reefpi-integration-section' key={type}>
             <div className='reefpi-integration-section__header'>
-              <h2>{type}</h2>
+              <h2>{driverTypeLabel(type)}</h2>
             </div>
             <List density='compact'>
               {groups[type].map(driver => (
