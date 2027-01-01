@@ -16,7 +16,7 @@
     "autoprefixer": "10.5.0",
     "babel-jest": "30.3.0",
     "classnames": "2.5.1",
-    "cross-env": "7.0.2",
+    "cross-env": "10.1.0",
     "csv-parse": "^7.0.3",
     "csv-stringify": "6.5.2",
     "eslint": "9.39.5",
