@@ -304,7 +304,8 @@ class main extends React.Component {
         </Field>
         <Field id='jack' label={i18n.t('jack')} error={this.state.jackError} required>
           {[
-            <span key='jack' data-testid='smoke-light-jack' style={{ display: 'inline-flex' }}>
+            // justifySelf keeps the trigger its own width inside Field's grid, so a click on it lands on the button.
+            <span key='jack' data-testid='smoke-light-jack' style={{ display: 'inline-flex', justifySelf: 'start' }}>
               <Menu buttonLabel={jack || i18n.t('select')}>
                 {this.jacksList()}
               </Menu>
