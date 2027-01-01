@@ -374,6 +374,7 @@ func TestHttpDriver_FactoryValidateParameters(t *testing.T) {
 
 	params := map[string]interface{}{
 		"Address": "192.168.1.46",
+		"Output":  "1",
 	}
 
 	_, err := f.NewDriver(params, nil)
@@ -737,42 +738,41 @@ func TestValidation_InvalidAddressType(t *testing.T) {
 	}
 }
 
-func TestValidation_MissingOutput(t *testing.T) {
-	f := HttpDriverFactory()
-
-	params := map[string]interface{}{
-		"Address": "192.168.1.1",
-	}
-
-	// Should not error - Output should default to "1"
-	d, err := f.NewDriver(params, nil)
-	if err != nil {
-		t.Errorf("Expected no error with default output, got: %v", err)
-	}
-
-	dout, ok := d.(hal.DigitalOutputDriver)
-	if !ok {
-		t.Fatal("Failed to type to DigitalOutputDriver")
-	}
-
-	if len(dout.DigitalOutputPins()) != 1 {
-		t.Errorf("Expected 1 pin with default output, got %d", len(dout.DigitalOutputPins()))
-	}
-}
-
-// Drivers saved by reef-pi 6 hold only an address. ValidateParameters runs
-// when such a driver is edited, so it must accept a missing Output the same
-// way NewDriver does.
-func TestValidation_MissingOutputIsValid(t *testing.T) {
+// Output is required. Drivers saved by reef-pi 6 and older hold only an
+// address; storage migration 5 writes the Output "1" they ran with, so a
+// missing one is never stored any more.
+func TestValidation_MissingOutputIsRejected(t *testing.T) {
 	f := HttpDriverFactory()
 	for _, params := range []map[string]interface{}{
 		{"Address": "192.168.1.1"},
 		{"Address": "192.168.1.1", "Output": nil},
 		{"Address": "192.168.1.1", "Domain Or Address": "192.168.1.2"},
 	} {
-		if valid, failures := f.ValidateParameters(params); !valid {
-			t.Errorf("ValidateParameters(%v): unexpected failures %v", params, failures)
+		valid, failures := f.ValidateParameters(params)
+		if valid || len(failures[output]) == 0 {
+			t.Errorf("ValidateParameters(%v): expected an Output failure, got %v", params, failures)
 		}
+		if _, err := f.NewDriver(params, nil); err == nil {
+			t.Errorf("NewDriver(%v): expected an error without Output", params)
+		}
+	}
+}
+
+// An integer Output is still accepted, as API clients of reef-pi 6 send it.
+func TestValidation_NumericOutput(t *testing.T) {
+	f := HttpDriverFactory()
+	for _, v := range []interface{}{2, float64(2)} {
+		d, err := f.NewDriver(map[string]interface{}{"Address": "192.168.1.1", "Output": v}, nil)
+		if err != nil {
+			t.Fatalf("Output %T(%v): %v", v, v, err)
+		}
+		pins := d.(hal.DigitalOutputDriver).DigitalOutputPins()
+		if len(pins) != 1 || pins[0].(*pinDriver).number != 2 {
+			t.Errorf("Output %T(%v): expected Power2, got %v", v, v, pins)
+		}
+	}
+	if _, err := f.NewDriver(map[string]interface{}{"Address": "192.168.1.1", "Output": 1.5}, nil); err == nil {
+		t.Error("expected a fractional Output to be rejected")
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -754,4 +755,70 @@ func mustJSON(t *testing.T, v any) string {
 		t.Fatal(err)
 	}
 	return string(b)
+}
+
+func TestMigrationWritesTasmotaOutput(t *testing.T) {
+	stored := map[string]string{
+		// As reef-pi 6.0 saved them (real data from an install).
+		"10": `{"id":"10","name":"co2","type":"tasmota-http","config":{"address":"192.168.1.103"},"parameters":{"Address":"192.168.1.103"}}`,
+		"3":  `{"id":"3","name":"heater","type":"tasmota-http","config":{"domain or address":"192.168.1.47","address":"192.168.69.125"},"parameters":null}`,
+		"6":  `{"id":"6","name":"fan","type":"tasmota-http","config":{"address":"192.168.1.218"},"parameters":null}`,
+		// Through the API: a numeric Output, a null one.
+		"20": `{"id":"20","name":"pump","type":"tasmota-http","config":{"address":"10.0.0.3","output":2},"parameters":{"Address":"10.0.0.3","Output":2}}`,
+		"21": `{"id":"21","name":"null","type":"tasmota-http","config":{"Address":"10.0.0.4","Output":null},"parameters":{"Address":"10.0.0.4","Output":null}}`,
+		// Left alone: already a string, a fraction, other types, unreadable.
+		"30": `{"id":"30","name":"strip","type":"tasmota-http","config":{"address":"10.0.0.5","output":"1-3"},"parameters":{"Address":"10.0.0.5","Output":"1-3"}}`,
+		"31": `{"id":"31","name":"fraction","type":"tasmota-http","config":{"address":"10.0.0.6","output":1.5},"parameters":null}`,
+		"32": `{"id":"32","name":"other","type":"hs103","config":{"address":"10.0.0.7"},"parameters":{"Address":"10.0.0.7"}}`,
+		"33": `{"id":"33","name":"broken","type":"tasmota-http","config":{"address":`,
+		"34": `{"id":"34","name":"no params","type":"tasmota-http","config":null,"parameters":null}`,
+	}
+	path := legacyDB(t)
+	s, err := NewStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket(DriverBucket); err != nil {
+		t.Fatal(err)
+	}
+	for id, v := range stored {
+		if err := s.RawUpdate(DriverBucket, id, []byte(v)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+
+	s, err = Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for id, want := range map[string]string{
+		"10": `{"id":"10","name":"co2","type":"tasmota-http","config":{"address":"192.168.1.103","output":"1"},"parameters":{"Address":"192.168.1.103","Output":"1"}}`,
+		"3":  `{"id":"3","name":"heater","type":"tasmota-http","config":{"domain or address":"192.168.1.47","address":"192.168.69.125","output":"1"},"parameters":null}`,
+		"6":  `{"id":"6","name":"fan","type":"tasmota-http","config":{"address":"192.168.1.218","output":"1"},"parameters":null}`,
+		"20": `{"id":"20","name":"pump","type":"tasmota-http","config":{"address":"10.0.0.3","output":"2"},"parameters":{"Address":"10.0.0.3","Output":"2"}}`,
+		"21": `{"id":"21","name":"null","type":"tasmota-http","config":{"Address":"10.0.0.4","Output":"1"},"parameters":{"Address":"10.0.0.4","Output":"1"}}`,
+	} {
+		raw, err := s.RawGet(DriverBucket, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got, w any
+		if err := json.Unmarshal(raw, &got); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal([]byte(want), &w); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, w) {
+			t.Errorf("driver %s:\n got  %s\n want %s", id, raw, want)
+		}
+	}
+	for _, id := range []string{"30", "31", "32", "33", "34"} {
+		raw, err := s.RawGet(DriverBucket, id)
+		if err != nil || string(raw) != stored[id] {
+			t.Errorf("driver %s: expected it left as %s, got %s (%v)", id, stored[id], raw, err)
+		}
+	}
 }

@@ -7,6 +7,7 @@ import (
 	"log"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
@@ -54,6 +55,11 @@ var migrations = []Migration{
 		Version: 4,
 		Name:    "telemetry history limits below 1",
 		Up:      fixTelemetryHistoryLimits,
+	},
+	{
+		Version: 5,
+		Name:    "tasmota-http Output",
+		Up:      writeTasmotaOutput,
 	},
 }
 
@@ -422,4 +428,84 @@ func fixTelemetryHistoryLimits(tx *bolt.Tx) error {
 		return err
 	}
 	return b.Put([]byte("telemetry"), updated)
+}
+
+// writeTasmotaOutput gives each tasmota-http driver saved without an Output
+// the Output "1" it has always run with. reef-pi 6 and older saved these
+// drivers with only an address; reef-pi used "1" when Output was missing
+// until 7.0 made it required, so such a driver would no longer load.
+// A numeric Output (saved through the API) is stored as its string, the form
+// the UI writes. The driver keeps its settings in "config" and in
+// "parameters", both fixed, each keeping the key case it already uses (the
+// UI writes lower-case config keys, reef-pi Title-case parameters). Entries
+// it cannot read are left alone. The default is written out here, not taken
+// from the driver, so this migration keeps doing what it does when that code
+// changes.
+func writeTasmotaOutput(tx *bolt.Tx) error {
+	b := tx.Bucket([]byte("drivers"))
+	if b == nil {
+		return nil
+	}
+	updates := map[string][]byte{}
+	if err := b.ForEach(func(k, v []byte) error {
+		if v == nil {
+			return nil
+		}
+		var d map[string]any
+		if err := json.Unmarshal(v, &d); err != nil || d == nil {
+			return nil
+		}
+		if d["type"] != "tasmota-http" {
+			return nil
+		}
+		changed := false
+		for field, key := range map[string]string{"config": "output", "parameters": "Output"} {
+			if params, ok := d[field].(map[string]any); ok && fixOutputParam(params, key) {
+				changed = true
+			}
+		}
+		if !changed {
+			return nil
+		}
+		updated, err := json.Marshal(d)
+		if err != nil {
+			return err
+		}
+		log.Printf("tasmota-http driver %q: Output written as reef-pi ran it", d["name"])
+		updates[string(k)] = updated
+		return nil
+	}); err != nil {
+		return err
+	}
+	for k, v := range updates {
+		if err := b.Put([]byte(k), v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fixOutputParam writes the Output "1" under key when params has no output
+// key in any case, or a null one, and turns a whole number Output into its
+// string. It reports whether it changed params.
+func fixOutputParam(params map[string]any, key string) bool {
+	for k, v := range params {
+		if strings.EqualFold(k, "output") {
+			key = k
+			if v != nil {
+				break
+			}
+		}
+	}
+	switch v := params[key].(type) {
+	case nil:
+		params[key] = "1"
+		return true
+	case float64:
+		if v == math.Trunc(v) && !math.IsInf(v, 0) {
+			params[key] = strconv.FormatInt(int64(v), 10)
+			return true
+		}
+	}
+	return false
 }
