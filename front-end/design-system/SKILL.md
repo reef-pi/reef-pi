@@ -1,6 +1,6 @@
 # reef-pi design system
 
-A small, disciplined aquarium controller system. Single green brand. Manrope on a Bootstrap 4.6 base. Touch-friendly. No emoji, no gradients outside the navbar, no decorative color.
+A small, disciplined aquarium controller system. Single green brand. Manrope on plain CSS with `--reefpi-*` tokens (Bootstrap has been removed). Touch-friendly. No emoji, no gradients outside the navbar, no decorative color.
 
 ## Quick orientation
 
@@ -11,12 +11,12 @@ A small, disciplined aquarium controller system. Single green brand. Manrope on 
 
 ## Hard rules
 
-1. **One brand green.** Buttons, toggles, active nav states, chart-positive, brand text: `#27A822`. Never invent a second accent.
+1. **One brand green.** Buttons, toggles, active nav states, chart-positive, brand text: `var(--reefpi-color-brand)`. Never invent a second accent.
 2. **Navbar is the only gradient.** Everywhere else uses flat fills.
-3. **Borders over shadows.** Dashboard grid cells use `1px solid #000` + `10px` radius. Only the navbar uses a shadow.
+3. **Borders over shadows.** Dashboard grid cells use `1px solid var(--reefpi-color-border-strong)` + `var(--reefpi-radius-md)`. Only the navbar uses a shadow.
 4. **44px minimum tap target** on every interactive element — reef-pi runs on a phone beside a wet tank.
 5. **Manrope + JetBrains Mono** only. No Inter, no Roboto, no raw component-level font stacks.
-6. **Bootstrap 4.6 class names are preserved.** When recreating pages, use `btn btn-success`, `list-group`, `alert alert-danger`, `form-control` — do not rename.
+6. **No Bootstrap classes.** Bootstrap is gone. Build with the shared primitives in `ui_kits/reef-pi-app/primitives/` (`Button`, `Form` `Field`/`Input`/`Select`, `List`, `Interaction` `Menu`) and plain CSS using `var(--reefpi-*)`. CI's `npm run lint:no-bootstrap` (`front-end/scripts/bootstrap-class-check.mjs`) fails any diff that adds `btn`, `form-control`, `form-group`, `list-group`, `alert`, `custom-select` and the grid/spacing utilities.
 7. **Copy is impersonal and object-first.** `Heater Threshold`, `Delete Skimmer ?`, `Oops! Invalid Credentials`. No "we", rarely "you".
 8. **No emoji in UI.** Font Awesome 6 for icons, matching the marketing site.
 
@@ -58,10 +58,10 @@ A small, disciplined aquarium controller system. Single green brand. Manrope on 
 ## When designing new pages
 
 - Start from the live app kit; clone a page file in `ui_kits/reef-pi-app/` and modify.
-- Build lists with `<ul class="list-group list-group-flush">`, not tables.
+- Build lists with the `List` primitive (`primitives/List.jsx`), not tables.
 - For a data panel, use `.grid-cell` (black border, 10px radius) — don't reinvent card chrome.
 - Destructive actions always confirm with the `Confirm` component; the title is `Delete {Thing} ?` and the body is `This action will delete {kind} {Thing}.`
-- Alerts use the Bootstrap `.alert .alert-*` variants; errors open with the literal word **Oops!**.
+- Field errors go under the field through `Field`'s `error` prop. Page-level errors and notices go to the alert center through `front-end/src/utils/alert.js` (`showError`, `showInfo`, `showWarning`, `showSuccess`). Errors open with the literal word **Oops!**.
 
 ## File map
 
@@ -71,12 +71,15 @@ assets/                        wordmark + mark + white wordmark
 preview/                       one card per token/component (design-system tab)
 ui_kits/reef-pi-app/
   index.html                   entry — sign-in then app
-  styles.css                   BS4.6-compatible kit styles
-  App.jsx                      auth + routing + equipment state
-  Navbar.jsx, SignIn.jsx
-  Dashboard.jsx                tile grid
-  Equipment.jsx                list-group, confirm-to-delete
-  Pages.jsx                    Lighting, Temperature, ATO, pH, Timers, Dosers, Configuration
-  Primitives.jsx               ToggleSwitch, Confirm, Sparkline, BarChart
-  Summary.jsx                  fixed footer
+  primitives/                  shared components used by the app (Button, Form, List,
+                               Interaction, Sparkline, ThresholdGauge, RangeSelector,
+                               DetailChart, ToggleSwitch)
+  shell/                       Sidebar, BottomNav, BrandMark, EmptyState
+  hooks/                       useTimeSeries, useAckMutation, useAlertsStore,
+                               useEquipmentToggle, useTheme
+  dashboard/                   dashboard tiles
+  styles.css                   static kit styles
+  App.jsx, Navbar.jsx, SignIn.jsx, Dashboard.jsx, Equipment.jsx, Pages.jsx,
+  Primitives.jsx, Summary.jsx  the original static kit (index.html); the live
+                               app uses primitives/, shell/ and hooks/ instead
 ```
