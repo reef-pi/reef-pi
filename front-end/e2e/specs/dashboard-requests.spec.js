@@ -73,3 +73,25 @@ test('the system chart legend lists each series apart, with the chart date forma
   await expect(latest.getByRole('listitem')).toHaveCount(3)
   await expect(latest.getByRole('listitem').first()).toHaveText(/^Load \(5 min\)\s*\S+$/)
 })
+
+test('a chart whose usage is not recorded yet says so instead of drawing empty axes (#3593)', async ({ page }) => {
+  const fixtures = {
+    capabilities: { dashboard: true, lighting: true, doser: true, journal: true },
+    dashboard: { row: 1, column: 3, width: 300, height: 200, grid_details: [[{ type: 'lights', id: '1' }, { type: 'doser', id: '2' }, { type: 'journal', id: '3' }]] },
+    lights: [{ id: '1', name: 'Kessil', enable: true, jack: '1', channels: { 0: { name: 'Blue', color: '#0000ff', pin: 0, min: 0, max: 100, profile: { type: 'fixed', config: { value: 0 } } } } }],
+    'doser/pumps': [{ id: '2', name: 'Kalk' }],
+    journal: [{ id: '3', name: 'Nitrate', unit: 'ppm' }]
+  }
+  for (const [path, json] of Object.entries(fixtures)) {
+    await page.route('**/api/' + path, route => route.fulfill({ json }))
+  }
+  for (const path of ['lights/1/usage', 'doser/pumps/2/usage', 'journal/3/usage']) {
+    await page.route('**/api/' + path, route => route.fulfill({ status: 404, body: 'not found' }))
+  }
+  await page.goto('/')
+  const empty = page.getByTestId('smoke-dashboard-v2').getByTestId('chart-empty')
+  await expect(empty).toHaveCount(3)
+  await expect(empty.locator('.h6')).toHaveText(['Kessil', /^Kalk/, 'Nitrate'])
+  await expect(empty.getByRole('status')).toHaveText(['No data yet', 'No data yet', 'No data yet'])
+  await expect(page.getByTestId('smoke-dashboard-v2').locator('.recharts-wrapper')).toHaveCount(0)
+})

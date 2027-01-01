@@ -5,6 +5,7 @@ import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line, ReferenceL
 import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
+import ChartEmpty from 'ui_components/chart_empty'
 
 class chart extends React.Component {
   componentDidMount () {
@@ -50,12 +51,7 @@ class chart extends React.Component {
       .filter(row => Number.isFinite(row.ts) && Math.abs(row.ts) <= 8640000000000000 && row.ts >= cutoff)
       .sort((a, b) => a.ts - b.ts)
     if (!metrics.length) {
-      return (
-        <div className='reefpi-view'>
-          <span className='h6'>{config.name}</span>
-          <p className='reefpi-dashboard-cell__empty' role='status'>{historyStatus(config, readings, historyError)}</p>
-        </div>
-      )
+      return <ChartEmpty title={config.name}>{historyStatus(config, readings, historyError)}</ChartEmpty>
     }
     const latest = metrics[metrics.length - 1]
     const current = TwoDecimalParse(latest.value)

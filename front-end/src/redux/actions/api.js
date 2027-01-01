@@ -16,6 +16,10 @@ export const apiPath = (...parts) => {
   return '/api/' + path
 }
 
+// The usage of something that has not run yet: the controller answers 404
+// until it records the first sample.
+export const NO_USAGE = Object.freeze({ current: [], historical: [] })
+
 export const getAction = (parts, success, options = {}) => {
   return reduxGet({
     ...options,

@@ -325,6 +325,7 @@ cron:second,Sekunde
 cron:week,Wochentag (0=So - 6=Sa)
 dashboard:back_to_dashboard,zurück zur Übersicht
 dashboard:blank_panel,-leer-
+dashboard:no_data,Noch keine Daten
 dashboard:setup_ato,ATO einrichten
 dashboard:setup_ato_description,Füge einen automatischen Nachfüllcontroller hinzu.
 dashboard:setup_equipment,Geräte hinzufügen

@@ -325,6 +325,7 @@ cron:second,
 cron:week,
 dashboard:back_to_dashboard,
 dashboard:blank_panel,
+dashboard:no_data,هنوز داده‌ای وجود ندارد
 dashboard:setup_ato,راه‌اندازی ATO
 dashboard:setup_ato_description,یک کنترلر پر کردن خودکار اضافه کنید.
 dashboard:setup_equipment,افزودن تجهیزات

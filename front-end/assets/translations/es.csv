@@ -325,6 +325,7 @@ cron:second,Segundo
 cron:week,Semana
 dashboard:back_to_dashboard,Volver al dashboard
 dashboard:blank_panel,Sin Asignar (En Blanco)
+dashboard:no_data,Aún no hay datos
 dashboard:setup_ato,Configurar ATO
 dashboard:setup_ato_description,Añade un controlador de relleno automático.
 dashboard:setup_equipment,Añadir equipo

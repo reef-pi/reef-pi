@@ -29,7 +29,7 @@ describe('Doser Chart', () => {
     const renderedData = barChart.props.data
     const [bar, yAxis, xAxis, tooltip] = barChart.props.children
 
-    expect(rendered.props.children[0].props.children).toEqual(['Kalk Doser', ' - ', 'doser_usage'])
+    expect(rendered.props.children[0].props.children).toBe('Kalk Doser - doser_usage')
     expect(responsiveContainer.props).toMatchObject({ height: 200, width: '100%' })
     expect(barChart.props.barSize).toBe(8)
     expect(renderedData.map(item => item.pump)).toEqual([3, 5, 4])

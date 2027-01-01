@@ -1,4 +1,5 @@
 import Chart, { RawPhChart } from './chart'
+import ChartEmpty from 'ui_components/chart_empty'
 import { Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts'
 import 'isomorphic-fetch'
 
@@ -38,7 +39,7 @@ describe('pH Chart', () => {
       readings: undefined,
       type: 'historical',
       fetchProbeReadings: jest.fn()
-    }).render().type).toBe('div')
+    }).render().type).toBe(ChartEmpty)
     expect(Chart).toBeDefined()
   })
 

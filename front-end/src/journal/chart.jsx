@@ -3,6 +3,7 @@ import { ParseTimestamp, chartTickFormatter, formatChartEvent } from 'utils/time
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line } from 'recharts'
 import { fetchJournalUsage } from 'redux/actions/journal'
 import { connect } from 'react-redux'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawJournalChart extends React.Component {
   componentDidMount () {
@@ -41,10 +42,8 @@ export class RawJournalChart extends React.Component {
     const metrics = this.props.readings.historical
       .map(m => ({ ...m, ts: ParseTimestamp(m.timestamp).getTime() }))
       .sort((a, b) => a.ts - b.ts)
-    let current = ''
-    if (metrics.length >= 1) {
-      current = metrics[metrics.length - 1].value
-    }
+    if (metrics.length === 0) return <ChartEmpty title={this.props.config.name} />
+    const current = metrics[metrics.length - 1].value
     return (
       <div className='reefpi-view'>
         <span className='h6'>{this.props.config.name}({current})</span>

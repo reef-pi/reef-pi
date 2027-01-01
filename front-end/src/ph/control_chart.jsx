@@ -5,6 +5,7 @@ import { fetchProbeReadings } from 'redux/actions/phprobes'
 import { connect } from 'react-redux'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import humanizeDuration from 'humanize-duration'
+import ChartEmpty from 'ui_components/chart_empty'
 
 export class RawControlChart extends React.Component {
   componentDidMount () {
@@ -43,12 +44,10 @@ export class RawControlChart extends React.Component {
     const metrics = this.props.readings.historical
       .map(m => ({ ...m, ts: ParseTimestamp(m.time).getTime() }))
       .sort((a, b) => a.ts - b.ts)
-    let current = ''
-    if (metrics.length >= 1) {
-      current = metrics[metrics.length - 1].value
-      if (current !== '') {
-        current = TwoDecimalParse(current)
-      }
+    if (metrics.length === 0) return <ChartEmpty title={this.props.config.name} />
+    let current = metrics[metrics.length - 1].value
+    if (current !== '') {
+      current = TwoDecimalParse(current)
     }
     const c = this.props.config.chart
     return (

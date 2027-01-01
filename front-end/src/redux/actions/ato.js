@@ -1,4 +1,4 @@
-import { deleteAction, getAction, postAction, putAction } from './api'
+import { NO_USAGE, deleteAction, getAction, postAction, putAction } from './api'
 
 export const atoUpdated = () => {
   return ({
@@ -38,7 +38,7 @@ export const atoUsageLoaded = (id) => {
 }
 
 export const fetchATOUsage = (id) => {
-  return getAction(['atos', id, 'usage'], atoUsageLoaded(id), { silent404: true })
+  return getAction(['atos', id, 'usage'], atoUsageLoaded(id), { silent404: true, notFound: NO_USAGE })
 }
 
 export const createATO = (a) => {

@@ -325,6 +325,7 @@ cron:second,Second
 cron:week,Day of the week (0=Sun - 6=Sat)
 dashboard:back_to_dashboard,Back to dashboard
 dashboard:blank_panel,Unassigned (Blank)
+dashboard:no_data,No data yet
 dashboard:setup_ato,Set up ATO
 dashboard:setup_ato_description,Add an automatic top-off controller.
 dashboard:setup_equipment,Add equipment

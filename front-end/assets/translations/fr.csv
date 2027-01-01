@@ -325,6 +325,7 @@ cron:second,
 cron:week,
 dashboard:back_to_dashboard,Retour au Tableau de bord
 dashboard:blank_panel,
+dashboard:no_data,Pas encore de données
 dashboard:setup_ato,Configurer l'ATO
 dashboard:setup_ato_description,Ajouter un contrôleur de remplissage automatique.
 dashboard:setup_equipment,Ajouter un équipement

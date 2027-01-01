@@ -1,4 +1,4 @@
-import { deleteAction, getAction, postAction, putAction } from './api'
+import { NO_USAGE, deleteAction, getAction, postAction, putAction } from './api'
 
 export const journalUpdated = () => {
   return ({
@@ -38,7 +38,7 @@ export const journalUsageLoaded = (id) => {
 }
 
 export const fetchJournalUsage = (id) => {
-  return getAction(['journal', id, 'usage'], journalUsageLoaded(id), { silent404: true })
+  return getAction(['journal', id, 'usage'], journalUsageLoaded(id), { silent404: true, notFound: NO_USAGE })
 }
 
 export const createJournal = (a) => {

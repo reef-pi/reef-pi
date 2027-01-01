@@ -69,8 +69,8 @@ describe('translation audit', () => {
   test('tracks the exact redesign key boundary', () => {
     const englishKeys = new Set(readRecords('en.csv').map(record => record.Key))
 
-    expect(redesignKeys).toHaveLength(303)
-    expect(new Set(redesignKeys).size).toBe(303)
+    expect(redesignKeys).toHaveLength(304)
+    expect(new Set(redesignKeys).size).toBe(304)
     expect(redesignKeys).toEqual([...redesignKeys].sort())
     expect(redesignKeys.every(key => englishKeys.has(key))).toBe(true)
   })

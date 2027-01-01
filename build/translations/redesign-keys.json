@@ -116,6 +116,7 @@
   "cron:daily_at",
   "cron:daily_fields",
   "cron:schedule_fields",
+  "dashboard:no_data",
   "dashboard:setup_ato",
   "dashboard:setup_ato_description",
   "dashboard:setup_equipment",

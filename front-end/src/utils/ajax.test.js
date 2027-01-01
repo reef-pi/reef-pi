@@ -162,6 +162,16 @@ describe('Ajax', () => {
     })
   })
 
+  it('dispatches the notFound value for a 404 that means nothing recorded yet (#3593)', () => {
+    const empty = { current: [], historical: [] }
+    global.fetch.mockResolvedValue(response({ ok: false, status: 404, text: 'not found' }))
+
+    return reduxGet({ url: '/foo', success, silent404: true, notFound: empty })(dispatch).then(() => {
+      expect(showError).not.toHaveBeenCalled()
+      expect(dispatch).toHaveBeenCalledWith({ type: 'API_SUCCESS', payload: empty })
+    })
+  })
+
   it('still toasts for non-404 errors when silent404 is set', () => {
     global.fetch.mockResolvedValue(response({ ok: false, status: 500, text: 'server error' }))
 

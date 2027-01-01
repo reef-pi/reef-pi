@@ -55,6 +55,9 @@ function handleErrorResponse (response, params) {
       return handledError
     }
     if (response.status === 404 && params.silent404) {
+      // A 404 that means "nothing recorded yet" stores the given empty value,
+      // so the page can say so instead of waiting forever (#3593).
+      if ('notFound' in params) return params.notFound
       console.warn(err)
       return handledError
     }
