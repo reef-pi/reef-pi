@@ -22,6 +22,16 @@ const cloneTelemetryConfig = config => ({
   mqtt: config.mqtt ? { ...config.mqtt } : config.mqtt
 })
 
+// parseLimit returns a history limit typed in the form as a number, or
+// undefined when it is not a whole number of at least 1.
+const parseLimit = (value) => {
+  const n = Number(String(value).trim())
+  if (String(value).trim() === '' || !Number.isInteger(n) || n < 1) {
+    return undefined
+  }
+  return n
+}
+
 class telemetry extends React.Component {
   constructor (props) {
     super(props)
@@ -56,7 +66,9 @@ class telemetry extends React.Component {
         ...this.state.config,
         [k]: e.target.value
       }
-      this.setState({ config: conf })
+      // updated keeps getDerivedStateFromProps from putting the stored
+      // value back on the next render.
+      this.setState({ config: conf, updated: true })
     }
   }
 
@@ -126,8 +138,21 @@ class telemetry extends React.Component {
       c.mailer.port = parseInt(c.mailer.port)
       c.throttle = parseInt(c.throttle)
     }
-    c.current_limit = parseInt(c.current_limit)
-    c.historical_limit = parseInt(c.historical_limit)
+    // A history limit below 1 cannot hold readings and the API rejects it.
+    // An empty field would parse to 0, so check before saving.
+    const currentLimit = parseLimit(c.current_limit)
+    const historicalLimit = parseLimit(c.historical_limit)
+    if (currentLimit === undefined) {
+      showError(i18n.t('telemetry:main:current-limit-invalid', { defaultValue: 'Current limit must be a whole number of at least 1' }))
+    }
+    if (historicalLimit === undefined) {
+      showError(i18n.t('telemetry:main:historical-limit-invalid', { defaultValue: 'Historical limit must be a whole number of at least 1' }))
+    }
+    if (currentLimit === undefined || historicalLimit === undefined) {
+      return
+    }
+    c.current_limit = currentLimit
+    c.historical_limit = historicalLimit
     this.setState({ saveStatus: 'pending' })
     Promise.resolve(this.props.update(c))
       .then(() => this.setState({ saveStatus: 'success' }))
