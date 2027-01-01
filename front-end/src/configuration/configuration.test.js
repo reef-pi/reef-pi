@@ -463,10 +463,23 @@ describe('Configuration ui', () => {
 
     expect(sections[1].querySelector('h2').textContent).toBe('Controller status')
     expect(Array.from(sections[1].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
-      'Current time', 'Uptime', 'IP address', 'Raspberry Pi'
+      'Current time', 'Uptime', 'IP address', 'Hardware'
     ])
     expect(sections[1].textContent).toContain('192.168.1.25')
     expect(sections[1].textContent).toContain('Raspberry Pi 5')
+
+    view.unmount()
+    setInterval.mockRestore()
+  })
+
+  it('<About /> explains an unknown IP address and shows a non-Pi host as hardware (#3555)', () => {
+    const setInterval = jest.spyOn(window, 'setInterval').mockReturnValue(126)
+    const view = render(<RawAbout fetchInfo={jest.fn()} info={{ ip: 'unknown', model: 'ubuntu, 26.04(x86_64)' }} />)
+    const rows = Object.fromEntries(Array.from(view.container.querySelectorAll('dt')).map(dt => [dt.textContent, dt.nextElementSibling.textContent]))
+
+    expect(rows['IP address']).toBe('Not found. Check the network interface in Settings.')
+    expect(rows.Hardware).toBe('ubuntu, 26.04(x86_64)')
+    expect(view.container.textContent).not.toContain('Raspberry Pi')
 
     view.unmount()
     setInterval.mockRestore()
