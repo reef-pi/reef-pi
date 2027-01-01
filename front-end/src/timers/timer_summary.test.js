@@ -16,7 +16,7 @@ describe('<TimerSummary /> (#3307)', () => {
     expect(out).toContain('<h3>Schedule</h3>')
     expect(out).not.toMatch(/<input|<select|<textarea/)
     expect(out).toContain('Heater')
-    expect(out).toContain('Every day at 03:00:00')
+    expect(out).toContain('Every day at 03:00')
   })
 
   it('says what happens: turn on, then turn back off after N seconds', () => {

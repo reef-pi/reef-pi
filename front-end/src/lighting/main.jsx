@@ -12,7 +12,7 @@ import Collapsible from '../ui_components/collapsible'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import { IoMdSwitch } from 'react-icons/io'
 import ManualLight from './manual_light'
-import LightSummary from './light_summary'
+import LightSummary, { lightLevels } from './light_summary'
 import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
@@ -49,6 +49,28 @@ class main extends React.Component {
     this.handleDeleteLight = this.handleDeleteLight.bind(this)
     this.handleUpdateLight = this.handleUpdateLight.bind(this)
     this.handleChangeMode = this.handleChangeMode.bind(this)
+  }
+
+  componentDidMount () {
+    this.fetchRowLevels()
+  }
+
+  componentDidUpdate (previous) {
+    if (previous.lights !== this.props.lights) this.fetchRowLevels()
+  }
+
+  // A collapsed row shows each channel's level (#3612), which for a
+  // scheduled light comes from its usage: read it once per light. An
+  // expanded row keeps polling it.
+  fetchRowLevels () {
+    if (!this.props.fetchLightUsage) return
+    this.levelsFetched = this.levelsFetched || new Set()
+    ;(this.props.lights || []).forEach(light => {
+      if (!isEnabled(light.enable) || this.levelsFetched.has(light.id)) return
+      if (!Object.values(light.channels || {}).some(channel => channel?.manual === false)) return
+      this.levelsFetched.add(light.id)
+      this.props.fetchLightUsage(light.id)
+    })
   }
 
   setJack (i) {
@@ -190,6 +212,9 @@ class main extends React.Component {
                 <span className='reefpi-controller-title'>
                   <span>{light.name}</span>
                   <span className='reefpi-controller-title__state'>{enabledLabel(light.enable)}</span>
+                  {lightLevels(light, this.props.usage?.[light.id]) && (
+                    <span className='reefpi-controller-title__summary'>{lightLevels(light, this.props.usage?.[light.id])}</span>
+                  )}
                 </span>
               )}
               onDelete={this.handleDeleteLight}

@@ -12,6 +12,7 @@ import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import { configuredRange } from 'utils/configured_range'
 import { probeSamples } from 'utils/probe_samples'
+import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
 import ThresholdGauge from '../../design-system/ui_kits/reef-pi-app/primitives/ThresholdGauge'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
@@ -45,6 +46,14 @@ function useStaleReading (time, period) {
     return () => clearTimeout(timer)
   }, [expires, tick])
   return Date.now() >= expires
+}
+
+// The last reading, after the name of a collapsed row (#3612). It's read
+// when the page opens, and only shown when it's a number.
+export function rowReading (probe, live, currentReading) {
+  const value = live && Number.isFinite(live.value) ? live.value : currentReading
+  if (!probe.enable || !Number.isFinite(value)) return null
+  return <span className='reefpi-controller-title__summary'>{TwoDecimalParse(value)} {probe.fahrenheit ? '°F' : '°C'}</span>
 }
 
 function TemperaturePrimitives ({ probe, usage, currentReading, live }) {
@@ -300,6 +309,7 @@ export class RawTemperatureMain extends React.Component {
               <span className='reefpi-controller-title'>
                 <span>{probe.name}</span>
                 <span className='reefpi-controller-title__state'>{enabledLabel(probe.enable)}</span>
+                {rowReading(probe, this.state.live?.[probe.id], (this.props.currentReading || {})[probe.id])}
               </span>
             )}
             onDelete={this.handleDelete}

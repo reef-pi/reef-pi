@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RawControlChart } from './control_chart'
-import { RawTemperatureMain, TemperatureSummary, temperaturePoints } from './main'
+import { RawTemperatureMain, TemperatureSummary, temperaturePoints, rowReading } from './main'
 import { RawReadingsChart } from './readings_chart'
 import 'isomorphic-fetch'
 import TemperatureForm, { mapTemperaturePropsToValues } from './temperature_form'
@@ -756,4 +756,16 @@ describe('Temperature controller ui', () => {
     expect(html).toContain('name="control"')
   })
 
+})
+
+describe('rowReading (#3612)', () => {
+  it('shows the last reading with its unit after a collapsed probe\'s name', () => {
+    expect(renderToStaticMarkup(rowReading({ enable: true }, { value: 23.754 }, 20))).toContain('23.75 °C')
+    expect(renderToStaticMarkup(rowReading({ enable: true, fahrenheit: true }, { pending: true }, 74.5))).toContain('74.50 °F')
+  })
+
+  it('shows nothing for a disabled probe or without a number', () => {
+    expect(rowReading({ enable: false }, { value: 23 })).toBeNull()
+    expect(rowReading({ enable: true }, { failed: true }, undefined)).toBeNull()
+  })
 })

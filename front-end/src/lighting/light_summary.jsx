@@ -33,6 +33,25 @@ const compareChannels = (left, right) => {
   return String(channelPin(left)).localeCompare(String(channelPin(right)))
 }
 
+// Each channel's current level, rounded, for a collapsed row (#3612):
+// "55 %" for one channel, "Blue 55 % · White 20 %" for several. A
+// scheduled channel's level comes from its usage; a manual one's is its
+// setting. Nothing while the light is disabled or no level is known yet.
+export function lightLevels (light, usage) {
+  if (!isEnabledLight(light)) return ''
+  const latest = usage?.current?.at(-1)?.channels
+  const channels = Object.entries(light.channels || {}).sort(compareChannels)
+  const levels = channels.map(([key, channel = {}]) => {
+    const current = channel.manual === false ? latest?.[channel.name] : channel.value
+    if (!present(current) || !Number.isFinite(Number(current))) return null
+    return { name: channel.name || key, level: `${Math.round(Number(current))} %` }
+  }).filter(Boolean)
+  if (levels.length === 1 && channels.length === 1) return levels[0].level
+  return levels.map(({ name, level }) => `${name} ${level}`).join(' · ')
+}
+
+const isEnabledLight = light => light.enable === true || light.enable === 'true'
+
 export default function LightSummary ({ light, jacks, mode, children, usage, fetchUsage }) {
   useEffect(() => {
     if (!light.enable || mode === 'manual' || !fetchUsage) return
