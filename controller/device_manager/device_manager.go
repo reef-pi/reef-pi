@@ -364,7 +364,7 @@ func (dm *DeviceManager) LoadAPI(r chi.Router) {
 }
 
 func (dm *DeviceManager) provisionHandler(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := utils.URLParam(r, "id")
 	if err := dm.Provision(id); err != nil {
 		utils.ErrorResponse(http.StatusInternalServerError, "Failed to provision. Error: "+err.Error(), w)
 		return

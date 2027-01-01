@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/gorilla/sessions"
 	"golang.org/x/crypto/bcrypt"
 
@@ -234,7 +233,7 @@ func (a *auth) CreateToken(w http.ResponseWriter, req *http.Request) {
 }
 
 func (a *auth) DeleteToken(w http.ResponseWriter, req *http.Request) {
-	id := chi.URLParam(req, "id")
+	id := URLParam(req, "id")
 	err := a.tokens.Delete(id)
 	if isNotFound(err) {
 		ErrorResponse(http.StatusNotFound, err.Error(), w)
