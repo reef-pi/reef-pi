@@ -16,7 +16,7 @@ require (
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
-	go.etcd.io/bbolt v1.5.0
+	go.etcd.io/bbolt v1.5.1
 	golang.org/x/crypto v0.59.0
 )
 
