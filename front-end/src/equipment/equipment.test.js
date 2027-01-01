@@ -379,13 +379,8 @@ describe('Equipment ui', () => {
     component.componentDidMount()
 
     expect(fetchEquipment).toHaveBeenCalled()
-    const rendered = component.render()
-    expect(rendered.props.style).toBeTruthy()
-    const chart = rendered.props.children[1].props.children
-    expect(chart.props.data).toEqual([
-      { id: '1', outlet: '1', name: 'Foo', on: true, onstate: 1, offstate: undefined },
-      { id: '2', outlet: '2', name: 'Bar', on: false, onstate: undefined, offstate: 1 }
-    ])
+    const list = component.render().props.children[1]
+    expect(list.props.children.map(item => item.props.children[0].props.children)).toEqual(['Foo', 'Bar'])
     expect(equipment).toEqual(originalEquipment)
     component.componentWillUnmount()
     jest.useRealTimers()

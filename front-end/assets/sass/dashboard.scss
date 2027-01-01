@@ -70,6 +70,50 @@
   }
 }
 
+// The equipment cell (#3616): each equipment's name and an On / Off chip.
+.reefpi-equipment-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--reefpi-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reefpi-equipment-states__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--reefpi-space-xs);
+  min-inline-size: 0;
+  padding: var(--reefpi-space-xs) var(--reefpi-space-sm);
+  border: 1px solid var(--reefpi-color-border);
+  border-radius: var(--reefpi-radius-sm);
+}
+
+.reefpi-equipment-states__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--reefpi-color-text);
+}
+
+.reefpi-equipment-states__chip {
+  flex-shrink: 0;
+  padding: 0 var(--reefpi-space-xs);
+  border: 1px solid var(--reefpi-color-border-strong);
+  border-radius: var(--reefpi-radius-sm);
+  font-size: var(--reefpi-font-size-label);
+  font-weight: var(--reefpi-font-weight-semibold);
+  color: var(--reefpi-color-text-muted);
+}
+
+.reefpi-equipment-states__chip--on {
+  border-color: var(--reefpi-color-brand);
+  background: var(--reefpi-color-brand);
+  color: var(--reefpi-color-on-brand);
+}
+
 .reefpi-dashboard-cell__empty {
   margin: 0;
   font-size: var(--reefpi-font-size-label);
