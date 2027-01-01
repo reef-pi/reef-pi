@@ -18,6 +18,7 @@ import LunarProfile from './lunar_profile'
 import CircadianProfile from './circadian_profile'
 import CyclicProfile from './cyclic_profile'
 import Profile from './profile'
+import i18n from 'utils/i18n'
 import { DEFAULT_CHANNEL_COLOR } from './main'
 import Percent from '../ui_components/percent'
 import * as Alert from 'utils/alert'
@@ -509,6 +510,21 @@ describe('Lighting ui', () => {
 
     expect(Alert.showError).toHaveBeenCalled()
     expect(fnCreateLight).not.toHaveBeenCalled()
+  })
+
+  it('<Main /> shows missing name and jack under their fields (#3540)', () => {
+    const fnCreateLight = jest.fn()
+    const m = createMain({ createLight: fnCreateLight })
+    m.setState = update => { m.state = { ...m.state, ...update } }
+
+    m.handleAddLight()
+
+    expect(m.state.nameError).toBe(i18n.t('validation:name_required'))
+    expect(m.state.jackError).toBe(i18n.t('validation:selection_required'))
+    expect(fnCreateLight).not.toHaveBeenCalled()
+
+    m.setJack(0)()
+    expect(m.state.jackError).toBeUndefined()
   })
 
   it('<Main /> should create a light with default channels and reset the add form', () => {

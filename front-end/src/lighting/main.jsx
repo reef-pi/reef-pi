@@ -17,6 +17,7 @@ import { SortByName } from 'utils/sort_by_name'
 import i18n from 'utils/i18n'
 import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { Menu } from '../../design-system/ui_kits/reef-pi-app/primitives/Interaction'
+import { Field, Input } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import AddBar from '../ui_components/add_bar'
 import FormActions from '../ui_components/form_actions'
 
@@ -35,7 +36,9 @@ class main extends React.Component {
       enabled: false,
       addLight: false,
       selectedJack: undefined,
-      lightName: ''
+      lightName: '',
+      nameError: undefined,
+      jackError: undefined
     }
     this.lightsList = this.lightsList.bind(this)
     this.jacksList = this.jacksList.bind(this)
@@ -51,7 +54,8 @@ class main extends React.Component {
   setJack (i) {
     return () => {
       this.setState({
-        selectedJack: i
+        selectedJack: i,
+        jackError: undefined
       })
     }
   }
@@ -109,15 +113,18 @@ class main extends React.Component {
   }
 
   handleAddLight () {
-    // Check in screen order and take focus to the field that needs attention (#3544).
-    if (this.state.lightName === '') {
-      showError(i18n.t('validation:name_required'))
-      revealAndFocus(document.getElementById('lightName'))
-      return
-    }
-    if (this.state.selectedJack === undefined) {
-      showError(i18n.t('validation:selection_required'))
-      revealAndFocus(document.querySelector('[data-testid="smoke-light-jack"] button'))
+    // Mark every missing field under itself, as the other Add forms do (#3540),
+    // and take focus to the first one in screen order (#3544).
+    const nameError = this.state.lightName === '' ? i18n.t('validation:name_required') : undefined
+    const jackError = this.state.selectedJack === undefined ? i18n.t('validation:selection_required') : undefined
+    if (nameError || jackError) {
+      this.setState({ nameError, jackError })
+      showError(i18n.t('validation:error'))
+      if (nameError) {
+        revealAndFocus(document.getElementById('lightName'))
+      } else {
+        revealAndFocus(document.querySelector('[data-testid="smoke-light-jack"] button'))
+      }
       return
     }
     const jack = this.props.jacks[this.state.selectedJack]
@@ -288,18 +295,24 @@ class main extends React.Component {
     }
     return (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--reefpi-space-md)', alignItems: 'end' }}>
-        <div>
-          <label htmlFor='lightName'>{i18n.t('name')}</label>
-          <input type='text' id='lightName' data-testid='smoke-light-name' style={{ display: 'block', width: '100%', padding: 'var(--reefpi-space-xs)', border: '1px solid var(--reefpi-color-border)', borderRadius: 'var(--reefpi-radius-sm)', fontFamily: 'var(--reefpi-font-app)' }} value={this.state.lightName} onChange={e => this.setState({ lightName: e.target.value })} required />
-        </div>
-        <div>
-          <label htmlFor='jack'>{i18n.t('jack')}</label>
-          <span data-testid='smoke-light-jack' style={{ display: 'inline-flex' }}>
-            <Menu buttonLabel={jack || i18n.t('select')}>
-              {this.jacksList()}
-            </Menu>
-          </span>
-        </div>
+        <Field label={i18n.t('name')} error={this.state.nameError} required>
+          <Input
+            id='lightName'
+            data-testid='smoke-light-name'
+            value={this.state.lightName}
+            onChange={e => this.setState({ lightName: e.target.value, nameError: undefined })}
+          />
+        </Field>
+        <Field id='jack' label={i18n.t('jack')} error={this.state.jackError} required>
+          {[
+            // justifySelf keeps the trigger its own width inside Field's grid, so a click on it lands on the button.
+            <span key='jack' data-testid='smoke-light-jack' style={{ display: 'inline-flex', justifySelf: 'start' }}>
+              <Menu buttonLabel={jack || i18n.t('select')}>
+                {this.jacksList()}
+              </Menu>
+            </span>
+          ]}
+        </Field>
         <div style={{ gridColumn: '1 / -1' }}>
           <FormActions submitId='createLight' submitTestId='smoke-light-submit' onSubmit={this.handleAddLight} onCancel={this.handleToggleAddLightDiv} cancelTestId='light-cancel' />
         </div>
