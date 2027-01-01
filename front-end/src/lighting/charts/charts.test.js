@@ -262,9 +262,9 @@ describe('GenericLightChart', () => {
     expect(tree.props.className).toBe('reefpi-view')
     const chart = collectElements(tree, child => child.type === LineChart)[0]
     expect(chart.props.data).toEqual([
-      { time: 'Jul-01-10:00, 2024', channels: { 1: 50 }, 1: 50 },
-      { time: 'Jul-01-10:00, 2024', channels: { 1: 55 }, 1: 55 },
-      { time: 'Jul-01-10:10, 2024', channels: { 1: 75 }, 1: 75 }
+      { time: 'Jul-01-10:00, 2024', channels: { 1: 50 }, 1: 50, ts: new Date(2024, 6, 1, 10, 0).getTime() },
+      { time: 'Jul-01-10:00, 2024', channels: { 1: 55 }, 1: 55, ts: new Date(2024, 6, 1, 10, 0).getTime() },
+      { time: 'Jul-01-10:10, 2024', channels: { 1: 75 }, 1: 75, ts: new Date(2024, 6, 1, 10, 10).getTime() }
     ])
     expect(usage.current).toEqual(originalCurrent)
   })

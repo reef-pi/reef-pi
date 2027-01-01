@@ -1,5 +1,5 @@
 import React from 'react'
-import { timestampToEpoch, chartTickFormatter } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { ResponsiveContainer, Line, Tooltip, YAxis, XAxis, LineChart } from 'recharts'
 import { fetchHealth } from './redux/actions/health'
 import { connect } from 'react-redux'
@@ -64,7 +64,7 @@ export class RawHealthChart extends React.Component {
             <YAxis hide={this.state.compact} yAxisId='temp' orientation='right' stroke='var(--reefpi-color-error)' />
             {/* Space samples evenly so downtime cannot squeeze recent readings into one pixel. */}
             <XAxis dataKey='ts' type='category' tickFormatter={chartTickFormatter(healthStats)} minTickGap={16} />
-            <Tooltip labelFormatter={ts => new Date(Number(ts)).toLocaleString()} />
+            <Tooltip labelFormatter={formatChartEvent} />
             {series.map(({ key, name, unit, color, dash, axis }) => (
               <Line
                 key={key} dataKey={key} name={name} unit={unit} yAxisId={axis}
@@ -76,16 +76,21 @@ export class RawHealthChart extends React.Component {
           </LineChart>
         </ResponsiveContainer>
         {latest && (
+          // The latest sample: its time on one line, then one item per series,
+          // each with its line's colour and dash, so the legend reads apart (#3594).
           <div className='health-chart-latest'>
-            <time dateTime={new Date(latest.ts).toISOString()}>{new Date(latest.ts).toLocaleString()}</time>
-            {series.map(({ key, name, unit, dash }) => (
-              <span key={key}>
-                <svg width='24' height='10' aria-hidden='true'>
-                  <path d='M0 5h22' stroke='currentColor' strokeWidth='2' strokeDasharray={dash} />
-                </svg>
-                {name} {Number.isFinite(latest[key]) ? String(latest[key]) + unit : '—'}
-              </span>
-            ))}
+            <time className='health-chart-latest__time' dateTime={new Date(latest.ts).toISOString()}>{formatChartEvent(latest.ts)}</time>
+            <ul className='health-chart-legend'>
+              {series.map(({ key, name, unit, dash, color }) => (
+                <li key={key}>
+                  <svg width='24' height='10' aria-hidden='true'>
+                    <path d='M0 5h22' stroke={'var(--reefpi-color-' + color + ')'} strokeWidth='2' strokeDasharray={dash} />
+                  </svg>
+                  <span>{name}</span>
+                  <strong>{Number.isFinite(latest[key]) ? String(latest[key]) + unit : '—'}</strong>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

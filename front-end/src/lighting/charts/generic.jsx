@@ -4,7 +4,7 @@ import { fetchLightUsage } from 'redux/actions/lights'
 import { connect } from 'react-redux'
 import i18next from 'i18next'
 import { TwoDecimalParse } from 'utils/two_decimal_parse'
-import { timestampToEpoch } from 'utils/timestamp'
+import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 
 export class RawGenericLightChart extends React.Component {
   componentDidMount () {
@@ -46,7 +46,7 @@ export class RawGenericLightChart extends React.Component {
     const cutoff = samples[samples.length - 1]?.ts - 86400000
     const usage = samples
       .filter(sample => sample.ts > cutoff)
-      .map(({ row }) => ({ ...row, ...row.channels }))
+      .map(({ row, ts }) => ({ ...row, ...row.channels, ts }))
 
     const lines = []
     Object.entries(l.channels).forEach(([k, ch]) => {
@@ -67,8 +67,8 @@ export class RawGenericLightChart extends React.Component {
         <ResponsiveContainer height={this.props.height} width='100%'>
           <LineChart data={usage}>
             <YAxis />
-            <XAxis dataKey='time' />
-            <Tooltip formatter={(value, name) => [TwoDecimalParse(value)]} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(usage)} minTickGap={16} />
+            <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value)]} />
             {lines}
           </LineChart>
         </ResponsiveContainer>

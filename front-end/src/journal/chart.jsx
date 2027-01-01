@@ -1,5 +1,5 @@
 import React from 'react'
-import { ParseTimestamp } from 'utils/timestamp'
+import { ParseTimestamp, chartTickFormatter, formatChartEvent } from 'utils/timestamp'
 import { ResponsiveContainer, Tooltip, YAxis, XAxis, LineChart, Line } from 'recharts'
 import { fetchJournalUsage } from 'redux/actions/journal'
 import { connect } from 'react-redux'
@@ -38,9 +38,9 @@ export class RawJournalChart extends React.Component {
     if (this.props.readings === undefined) {
       return (<div />)
     }
-    const metrics = [...this.props.readings.historical].sort((a, b) => {
-      return ParseTimestamp(a.timestamp).getTime() - ParseTimestamp(b.timestamp).getTime()
-    })
+    const metrics = this.props.readings.historical
+      .map(m => ({ ...m, ts: ParseTimestamp(m.timestamp).getTime() }))
+      .sort((a, b) => a.ts - b.ts)
     let current = ''
     if (metrics.length >= 1) {
       current = metrics[metrics.length - 1].value
@@ -51,8 +51,8 @@ export class RawJournalChart extends React.Component {
         <ResponsiveContainer height={this.props.height}>
           <LineChart data={metrics}>
             <Line dataKey='value' isAnimationActive={false} dot={false} />
-            <XAxis dataKey='timestamp' />
-            <Tooltip formatter={(value, name) => [value, this.props.config.unit]} />
+            <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(metrics)} minTickGap={16} />
+            <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [value, this.props.config.unit]} />
             <YAxis dataKey='value' />
           </LineChart>
         </ResponsiveContainer>

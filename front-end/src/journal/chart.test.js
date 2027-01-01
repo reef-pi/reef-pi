@@ -83,7 +83,7 @@ describe('<Chart />', () => {
     expect(line.type).toBe(Line)
     expect(line.props).toMatchObject({ dataKey: 'value', isAnimationActive: false, dot: false })
     expect(xAxis.type).toBe(XAxis)
-    expect(xAxis.props.dataKey).toBe('timestamp')
+    expect(xAxis.props).toMatchObject({ dataKey: 'ts', type: 'number', scale: 'time' })
     expect(tooltip.type).toBe(Tooltip)
     expect(tooltip.props.formatter(7.4)).toEqual([7.4, 'pH'])
     expect(yAxis.type).toBe(YAxis)
