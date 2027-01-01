@@ -45,8 +45,14 @@ export class RawGenericLightChart extends React.Component {
       .filter(sample => Number.isFinite(sample.ts))
       .sort((a, b) => a.ts - b.ts)
     const cutoff = samples[samples.length - 1]?.ts - 86400000
+    // The controller records light usage twice a minute, but its timestamps
+    // only have minutes, so most arrive in pairs with the same time. With
+    // repeated times Recharts drew one tick per sample, which on a phone
+    // piled up into a grey bar under the chart (#3611). Keep the last sample
+    // of each time.
     const usage = samples
       .filter(sample => sample.ts > cutoff)
+      .filter((sample, i, all) => all[i + 1]?.ts !== sample.ts)
       .map(({ row, ts }) => ({ ...row, ...row.channels, ts }))
 
     if (usage.length === 0) return <ChartEmpty title={l.name} />
