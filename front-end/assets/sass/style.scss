@@ -831,3 +831,21 @@ textarea:focus,
     padding-bottom: 0;
   }
 }
+
+// Field errors rendered by ErrorFor (utils/validation_helper.js) match the
+// shared Form primitive's error text, and a raw input or select marked
+// is-invalid gets the same red border as an invalid Input (#3543).
+.reefpi-field-error {
+  display: block;
+  margin-top: var(--reefpi-space-xxs);
+  color: var(--reefpi-color-error);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: var(--reefpi-color-error);
+}
