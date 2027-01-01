@@ -98,6 +98,11 @@ func (c *Controller) Create(p Pump) error {
 	if err := p.IsValid(); err != nil {
 		return err
 	}
+	// A new pump has no ID yet, so no stored pump is mistaken for it.
+	p.ID = ""
+	if err := c.validateOutlet(p); err != nil {
+		return err
+	}
 	var err error
 	p, err = c.repo.Create(p)
 	if err != nil {
@@ -198,6 +203,9 @@ func (c *Controller) Update(id string, p Pump) error {
 		return err
 	}
 	p.ID = id
+	if err := c.validateOutlet(p); err != nil {
+		return err
+	}
 	if err := c.repo.Update(id, p); err != nil {
 		return err
 	}
