@@ -346,6 +346,7 @@ doser:calibration:duration_help,مدت زمان کارکرد پمپ، به ثا�
 doser:calibration:intro,خروجی پمپ را در یک استوانه مدرج قرار دهید، پمپ را اجرا کنید و سپس حجم دوز شده را وارد کنید. reef-pi از آن برای محاسبه تعداد mL دوز شده در ثانیه استفاده می‌کند.
 doser:calibration:intro_stepper,خروجی پمپ را در یک استوانه مدرج قرار دهید و حجم مشخصی را دوز کنید. اگر استوانه حجم متفاوتی نشان داد، حجم پمپ در هر دور را تنظیم کنید.
 doser:calibration:measured_help,دوز شده در {{duration}} ثانیه با سرعت {{speed}} %
+doser:calibration:measured_help_relay,دوز شده در {{duration}} ثانیه
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,حجم اندازه‌گیری شده
 doser:calibration:not_calibrated,هنوز کالیبره نشده است
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,پمپ شروع به کار نکرد. پمپ را بررسی کرده و دوباره تلاش کنید.
 doser:calibration:run_hint,با سرعت {{speed}} % به مدت {{duration}} ثانیه اجرا می‌شود
+doser:calibration:run_hint_relay,به مدت {{duration}} ثانیه اجرا می‌شود
 doser:calibration:run_hint_stepper,{{volume}} mL دوز می‌کند
 doser:calibration:running,در حال راه‌اندازی پمپ…
 doser:calibration:save_failed,ذخیره نشد. حجم را بررسی کرده و دوباره تلاش کنید.
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,موتور DC
+doser:type_relay,رله
 doser:type_stepper,استپر
 doser:volume,
 doser:volume_ml,

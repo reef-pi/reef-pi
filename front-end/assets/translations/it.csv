@@ -346,6 +346,7 @@ doser:calibration:duration_help,"Durata di funzionamento della pompa, in secondi
 doser:calibration:intro,"Posiziona l'uscita della pompa in un cilindro di misura, avvia la pompa e inserisci il volume erogato. reef-pi lo utilizza per calcolare quanti mL la pompa dosa al secondo."
 doser:calibration:intro_stepper,"Posiziona l'uscita della pompa in un cilindro di misura ed eroga un volume noto. Se il cilindro mostra un volume diverso, regola il volume per rotazione della pompa."
 doser:calibration:measured_help,Erogato in {{duration}} s al {{speed}} %
+doser:calibration:measured_help_relay,Erogato in {{duration}} s
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,Volume misurato
 doser:calibration:not_calibrated,Non ancora calibrato
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,La pompa non si è avviata. Controlla la pompa e riprova.
 doser:calibration:run_hint,Funziona al {{speed}} % per {{duration}} s
+doser:calibration:run_hint_relay,Funziona per {{duration}} s
 doser:calibration:run_hint_stepper,Eroga {{volume}} mL
 doser:calibration:running,Avvio della pompa…
 doser:calibration:save_failed,Non salvato. Controlla il volume e riprova.
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,Motore DC
+doser:type_relay,Relè
 doser:type_stepper,Stepper
 doser:volume,
 doser:volume_ml,

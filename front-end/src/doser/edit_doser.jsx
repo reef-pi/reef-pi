@@ -7,6 +7,7 @@ import { showError, showUpdateSuccessful } from 'utils/alert'
 import Cron from '../ui_components/cron'
 import EditStepper from './edit_stepper'
 import EditDcPump from './edit_dcpump'
+import EditRelayPump from './edit_relay_pump'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import FormActions from '../ui_components/form_actions'
 
@@ -43,7 +44,30 @@ const EditDoser = ({
     }
   }
 
+  // A relay pump can not run continuously: clear the DC motor's checkbox, or the
+  // schedule stays hidden behind a setting the relay form does not show.
+  const typeChanged = e => {
+    if (e.target.value === 'relay') {
+      setFieldValue('continuous', false, false)
+      setFieldValue('soft_start', 0, false)
+    }
+    handleChange(e)
+  }
+
   const driverUI = () => {
+    if (values.type === 'relay') {
+      return (
+        <EditRelayPump
+          values={values}
+          readOnly={readOnly}
+          errors={errors}
+          touched={touched}
+          outlets={outlets}
+          onBlur={handleBlur}
+          handleChange={handleChange}
+        />
+      )
+    }
     if (values.type === 'stepper') {
       return (
         <EditStepper
@@ -111,13 +135,14 @@ const EditDoser = ({
             name='type'
             data-testid='smoke-doser-type'
             disabled={readOnly}
-            onChange={handleChange}
+            onChange={typeChanged}
             onBlur={handleBlur}
             value={values.type}
             invalid={ShowError('type', touched, errors)}
           >
             <option value='dcpump' key='dcpump'> DC motor </option>
             <option value='stepper' key='stepper'> Stepper</option>
+            <option value='relay' key='relay'>{i18next.t('doser:type_relay', { defaultValue: 'Relay' })}</option>
           </Select>
         </FormField>
       </div>

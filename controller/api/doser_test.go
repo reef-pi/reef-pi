@@ -170,3 +170,43 @@ func TestDoserUsageIsEmptyUntilTheFirstDose(t *testing.T) {
 		t.Fatalf("unknown pump: %T %v", v, err)
 	}
 }
+
+func TestRelayDoserPumpKeepsItsOutlet(t *testing.T) {
+	s, d, _ := newDoserTestServer(t)
+	ctx := context.Background()
+	name, kind, outlet := "ferts", doserModule.RelayType, "7"
+	regiment := map[string]interface{}{
+		"duration": 10,
+		"schedule": map[string]interface{}{"hour": "11", "minute": "0", "second": "0", "day": "*", "month": "*", "week": "*"},
+	}
+	resp, err := s.CreateDoserPump(ctx, gen.CreateDoserPumpRequestObject{
+		Body: &gen.CreateDoserPumpJSONRequestBody{Name: name, Type: &kind, Outlet: &outlet, Regiment: &regiment},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := resp.(gen.CreateDoserPump200JSONResponse); !ok {
+		t.Fatalf("create: got %#v", resp)
+	}
+	pumps, err := d.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var id string
+	for _, p := range pumps {
+		if p.Name == name {
+			id = p.ID
+			if p.Type != doserModule.RelayType || p.Outlet != outlet {
+				t.Fatalf("stored %+v", p)
+			}
+		}
+	}
+	got, err := s.GetDoserPump(ctx, gen.GetDoserPumpRequestObject{Id: id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := got.(gen.GetDoserPump200JSONResponse)
+	if !ok || body.Outlet == nil || *body.Outlet != outlet {
+		t.Fatalf("get: got %#v", got)
+	}
+}

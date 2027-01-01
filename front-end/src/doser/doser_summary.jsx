@@ -15,13 +15,16 @@ const withUnit = (value, unit) => (value === undefined || value === null || valu
 export default function DoserSummary ({ doser, jacks, outlets, children }) {
   const regiment = doser.regiment || {}
   const stepper = doser.type === 'stepper'
+  const relay = doser.type === 'relay'
   const rate = regiment.volume_per_second
   const calibrated = typeof rate === 'number' && rate > 0
 
   const pumpItems = [
     {
       label: i18n.t('doser:type'),
-      value: stepper ? i18n.t('doser:type_stepper', { defaultValue: 'Stepper' }) : i18n.t('doser:type_dcpump', { defaultValue: 'DC motor' })
+      value: stepper
+        ? i18n.t('doser:type_stepper', { defaultValue: 'Stepper' })
+        : relay ? i18n.t('doser:type_relay', { defaultValue: 'Relay' }) : i18n.t('doser:type_dcpump', { defaultValue: 'DC motor' })
     }
   ]
   if (stepper) {
@@ -33,7 +36,9 @@ export default function DoserSummary ({ doser, jacks, outlets, children }) {
     )
   } else {
     pumpItems.push(
-      { label: i18n.t('doser:connection', { defaultValue: 'Connection' }), value: `${nameOf(doser.jack, jacks)} · ${i18n.t('pin')} ${doser.pin}` },
+      relay
+        ? { label: i18n.t('outlet'), value: nameOf(doser.outlet, outlets) }
+        : { label: i18n.t('doser:connection', { defaultValue: 'Connection' }), value: `${nameOf(doser.jack, jacks)} · ${i18n.t('pin')} ${doser.pin}` },
       {
         label: i18n.t('doser:calibration:current_rate'),
         value: calibrated ? `${rate.toFixed(3)} mL/s` : i18n.t('doser:calibration:not_calibrated', { defaultValue: 'Not calibrated yet' })
@@ -51,7 +56,8 @@ export default function DoserSummary ({ doser, jacks, outlets, children }) {
       ? { label: i18n.t('doser:volume'), value: withUnit(regiment.volume, 'mL') }
       : { label: i18n.t('doser:duration'), value: withUnit(regiment.duration, 's') })
   }
-  if (!stepper) {
+  // A relay pump runs at its one speed, with no ramp.
+  if (!stepper && !relay) {
     dosingItems.push(
       { label: i18n.t('doser:speed'), value: withUnit(regiment.speed, '%') },
       { label: i18n.t('doser:soft_start'), value: regiment.soft_start > 0 ? withUnit(regiment.soft_start, 's') : i18n.t('disabled') }

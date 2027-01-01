@@ -326,7 +326,10 @@ components:
           type: integer
         type:
           type: string
-          description: Pump type (pwm or stepper)
+          description: Pump type (dcpump, stepper or relay)
+        outlet:
+          type: string
+          description: Outlet whose relay switches the pump on for a dose (if type is relay)
         regiment:
           type: object
           description: Dosing regiment configuration

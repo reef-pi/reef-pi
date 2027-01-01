@@ -346,6 +346,7 @@ doser:calibration:duration_help,"Hoe lang de pomp draait, in seconden"
 doser:calibration:intro,"Plaats de pompuitlaat in een maatcilinder, start de pomp en voer het gedoseerde volume in. reef-pi gebruikt dit om te berekenen hoeveel mL de pomp per seconde doseert."
 doser:calibration:intro_stepper,"Plaats de pompuitlaat in een maatcilinder en doseer een bekend volume. Als de cilinder een ander volume toont, pas dan het volume per omwenteling van de pomp aan."
 doser:calibration:measured_help,Gedoseerd in {{duration}} s bij {{speed}} %
+doser:calibration:measured_help_relay,Gedoseerd in {{duration}} s
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,Gemeten volume
 doser:calibration:not_calibrated,Nog niet gekalibreerd
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,De pomp is niet gestart. Controleer de pomp en probeer het opnieuw.
 doser:calibration:run_hint,Draait {{duration}} s bij {{speed}} %
+doser:calibration:run_hint_relay,Draait {{duration}} s
 doser:calibration:run_hint_stepper,Doseert {{volume}} mL
 doser:calibration:running,Pomp wordt gestart…
 doser:calibration:save_failed,Niet opgeslagen. Controleer het volume en probeer het opnieuw.
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,DC-motor
+doser:type_relay,Relais
 doser:type_stepper,Steppermotor
 doser:volume,
 doser:volume_ml,

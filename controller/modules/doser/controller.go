@@ -207,6 +207,9 @@ func (c *Controller) On(id string, b bool) error {
 		return errors.New("enabled doser cannot be On/Off -ed")
 	}
 	log.Println("doser-subsystem: Switching doser :", p.Name, "to", b)
+	if p.Type == RelayType {
+		return c.c.DM().Outlets().Configure(p.Outlet, b)
+	}
 	v := make(map[int]float64)
 	v[p.Pin] = 0
 	if b {
@@ -230,12 +233,19 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 		}
 		return deps, nil
 	case storage.OutletBucket:
-		// A stepper pump drives its DRV8825 through outlets.
+		// A relay pump switches an outlet; a stepper pump drives its DRV8825
+		// through outlets.
 		ds, err := c.List()
 		if err != nil {
 			return deps, err
 		}
 		for _, d := range ds {
+			if d.Type == RelayType {
+				if d.Outlet != "" && d.Outlet == id {
+					deps = append(deps, d.Name)
+				}
+				continue
+			}
 			if d.Type != "stepper" || d.Stepper == nil {
 				continue
 			}

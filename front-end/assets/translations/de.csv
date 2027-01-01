@@ -346,6 +346,7 @@ doser:calibration:duration_help,"Wie lange die Pumpe läuft, in Sekunden"
 doser:calibration:intro,"Lege den Pumpenauslass in einen Messzylinder, starte die Pumpe und gib das dosierte Volumen ein. reef-pi berechnet daraus, wie viele mL die Pumpe pro Sekunde dosiert."
 doser:calibration:intro_stepper,"Lege den Pumpenauslass in einen Messzylinder und dosiere ein bekanntes Volumen. Zeigt der Zylinder ein anderes Volumen an, passe das Volumen pro Umdrehung der Pumpe an."
 doser:calibration:measured_help,In {{duration}} s bei {{speed}} % dosiert
+doser:calibration:measured_help_relay,In {{duration}} s dosiert
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,Gemessenes Volumen
 doser:calibration:not_calibrated,Noch nicht kalibriert
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,Start
 doser:calibration:run_failed,Die Pumpe ist nicht gestartet. Prüfe die Pumpe und versuche es erneut.
 doser:calibration:run_hint,Läuft {{duration}} s bei {{speed}} %
+doser:calibration:run_hint_relay,Läuft {{duration}} s
 doser:calibration:run_hint_stepper,Dosiert {{volume}} mL
 doser:calibration:running,Pumpe wird gestartet…
 doser:calibration:save_failed,Nicht gespeichert. Prüfe das Volumen und versuche es erneut.
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,{{name}} löschen?
 doser:type,
 doser:type_dcpump,Gleichstrommotor
+doser:type_relay,Relais
 doser:type_stepper,Schrittmotor
 doser:volume,
 doser:volume_ml,

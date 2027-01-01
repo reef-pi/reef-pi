@@ -31,7 +31,14 @@ type Pump struct {
 	Regiment DosingRegiment `json:"regiment"`
 	Stepper  *DRV8825       `json:"stepper"`
 	Type     string         `json:"type"`
+	// Outlet is the relay a pump of type relay switches on for the length of
+	// a dose. Other pump types leave it empty.
+	Outlet string `json:"outlet"`
 }
+
+// RelayType is the pump type for a dosing pump that only runs at one speed,
+// switched on and off by a relay (an outlet) rather than driven by a jack.
+const RelayType = "relay"
 
 func (p *Pump) IsValid() error {
 	if p.Name == "" {
@@ -50,6 +57,21 @@ func (p *Pump) IsValid() error {
 		}
 		if err := p.Stepper.IsValid(); err != nil {
 			return err
+		}
+	case RelayType:
+		if p.Outlet == "" {
+			return fmt.Errorf("outlet is not defined")
+		}
+		// A relay only switches the pump on or off: it has no speed to ramp,
+		// and a pump left on with no end would empty the container into the tank.
+		if p.Regiment.Continuous {
+			return fmt.Errorf("a relay pump can not run continuously")
+		}
+		if p.Regiment.SoftStart > 0 {
+			return fmt.Errorf("a relay pump can not soft start")
+		}
+		if p.Regiment.Duration < 0 {
+			return fmt.Errorf("Invalid Duration")
 		}
 	default:
 		if p.Jack == "" {
@@ -138,11 +160,16 @@ func (c *Controller) Calibrate(id string, cal CalibrationDetails) error {
 		// time and spoil the measured volume.
 		return fmt.Errorf("disable doser %s before calibrating it", p.Name)
 	}
-	if p.Type == "stepper" && p.Stepper != nil {
+	switch {
+	case p.Type == "stepper" && p.Stepper != nil:
 		if cal.Volume <= 0 {
 			return fmt.Errorf("calibration volume must be positive")
 		}
-	} else {
+	case p.Type == RelayType:
+		if cal.Duration <= 0 || cal.Duration > maxCalibrationSeconds {
+			return fmt.Errorf("calibration duration must be between 0 and %d seconds, got %v", maxCalibrationSeconds, cal.Duration)
+		}
+	default:
 		if cal.Speed <= 0 || cal.Speed > 100 {
 			return fmt.Errorf("calibration speed must be between 0 and 100, got %v", cal.Speed)
 		}
@@ -155,9 +182,12 @@ func (c *Controller) Calibrate(id string, cal CalibrationDetails) error {
 		dm:   c.c.DM(),
 	}
 	log.Println("doser subsystem: calibration run for:", p.Name)
-	if p.Type == "stepper" && p.Stepper != nil {
+	switch {
+	case p.Type == "stepper" && p.Stepper != nil:
 		go p.Stepper.Dose(c.c.DM().Outlets(), cal.Volume)
-	} else {
+	case p.Type == RelayType:
+		go r.RelayDose(cal.Duration)
+	default:
 		go r.PWMDose(cal.Speed, cal.Duration)
 	}
 	return nil

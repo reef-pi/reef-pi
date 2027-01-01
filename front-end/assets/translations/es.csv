@@ -346,6 +346,7 @@ doser:calibration:duration_help,"Duración de funcionamiento de la bomba, en seg
 doser:calibration:intro,"Coloca la salida de la bomba en un cilindro de medición, haz funcionar la bomba e introduce el volumen dosificado. reef-pi lo usa para calcular cuántos mL dosifica la bomba por segundo."
 doser:calibration:intro_stepper,"Coloca la salida de la bomba en un cilindro de medición y dosifica un volumen conocido. Si el cilindro muestra un volumen diferente, ajusta el volumen por rotación de la bomba."
 doser:calibration:measured_help,Dosificado en {{duration}} s al {{speed}} %
+doser:calibration:measured_help_relay,Dosificado en {{duration}} s
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,Volumen medido
 doser:calibration:not_calibrated,Sin calibrar aún
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,La bomba no ha arrancado. Comprueba la bomba e inténtalo de nuevo.
 doser:calibration:run_hint,Funciona al {{speed}} % durante {{duration}} s
+doser:calibration:run_hint_relay,Funciona durante {{duration}} s
 doser:calibration:run_hint_stepper,Dosifica {{volume}} mL
 doser:calibration:running,Iniciando la bomba…
 doser:calibration:save_failed,No se ha guardado. Comprueba el volumen e inténtalo de nuevo.
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,Motor CC
+doser:type_relay,Relé
 doser:type_stepper,Paso a paso
 doser:volume,
 doser:volume_ml,

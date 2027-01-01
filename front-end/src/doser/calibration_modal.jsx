@@ -63,6 +63,8 @@ function Status ({ status, texts, id, values }) {
 
 export default function CalibrationModal ({ doser, calibrateDoser, saveCalibration, onClose }) {
   const stepper = doser.type === 'stepper'
+  // A relay pump has one speed, so its calibration run only needs a duration.
+  const relay = doser.type === 'relay'
   const regiment = doser.regiment || {}
   const [speed, setSpeed] = useState(initial(regiment.speed))
   const [duration, setDuration] = useState(initial(regiment.duration))
@@ -75,10 +77,10 @@ export default function CalibrationModal ({ doser, calibrateDoser, saveCalibrati
 
   const payload = stepper
     ? { volume: toNumber(volume) }
-    : { speed: toNumber(speed), duration: toNumber(duration) }
+    : relay ? { duration: toNumber(duration) } : { speed: toNumber(speed), duration: toNumber(duration) }
   const valid = stepper
     ? payload.volume > 0
-    : Number.isInteger(payload.speed) && payload.speed >= 1 && payload.speed <= 100 && payload.duration > 0
+    : relay ? payload.duration > 0 : Number.isInteger(payload.speed) && payload.speed >= 1 && payload.speed <= 100 && payload.duration > 0
   const running = runStatus === 'running'
 
   const handleRun = event => {
@@ -156,9 +158,11 @@ export default function CalibrationModal ({ doser, calibrateDoser, saveCalibrati
                     )
                   : (
                     <>
-                      <FormField id='doser-calibration-speed' label={i18n.t('doser:speed')} helpText={t('speed_help', 'Percent of full speed, 1–100')}>
-                        <UnitInput id='doser-calibration-speed' name='speed' unit='%' value={speed} onChange={setSpeed} disabled={running} min='1' max='100' />
-                      </FormField>
+                      {!relay && (
+                        <FormField id='doser-calibration-speed' label={i18n.t('doser:speed')} helpText={t('speed_help', 'Percent of full speed, 1–100')}>
+                          <UnitInput id='doser-calibration-speed' name='speed' unit='%' value={speed} onChange={setSpeed} disabled={running} min='1' max='100' />
+                        </FormField>
+                      )}
                       <FormField id='doser-calibration-duration' label={i18n.t('doser:duration')} helpText={t('duration_help', 'How long the pump runs, in seconds')}>
                         <UnitInput id='doser-calibration-duration' name='duration' unit='s' value={duration} onChange={setDuration} disabled={running} min='0' />
                       </FormField>
@@ -178,7 +182,9 @@ export default function CalibrationModal ({ doser, calibrateDoser, saveCalibrati
                 <span className='doser-calibration__action-hint'>
                   {stepper
                     ? t('run_hint_stepper', 'Dispenses {{volume}} mL', { volume: valid ? payload.volume : '–' })
-                    : t('run_hint', 'Runs at {{speed}} % for {{duration}} s', { speed: valid ? payload.speed : '–', duration: valid ? payload.duration : '–' })}
+                    : relay
+                      ? t('run_hint_relay', 'Runs for {{duration}} s', { duration: valid ? payload.duration : '–' })
+                      : t('run_hint', 'Runs at {{speed}} % for {{duration}} s', { speed: valid ? payload.speed : '–', duration: valid ? payload.duration : '–' })}
                 </span>
               </div>
               <Status id={runStatusId} status={runStatus} texts={stepper ? STEPPER_STATUS : RUN_STATUS} values={lastRun || undefined} />
@@ -193,7 +199,9 @@ export default function CalibrationModal ({ doser, calibrateDoser, saveCalibrati
                 <div className='doser-calibration__fields'>
                   <FormField
                     label={t('measured_volume_label', 'Measured volume')}
-                    helpText={t('measured_help', 'Dispensed in {{duration}} s at {{speed}} %', { duration: lastRun.duration, speed: lastRun.speed })}
+                    helpText={relay
+                      ? t('measured_help_relay', 'Dispensed in {{duration}} s', { duration: lastRun.duration })
+                      : t('measured_help', 'Dispensed in {{duration}} s at {{speed}} %', { duration: lastRun.duration, speed: lastRun.speed })}
                   >
                     <UnitInput name='measured_volume' unit='mL' value={measured} onChange={value => { setMeasured(value); if (saveStatus !== 'saving') setSaveStatus('ready') }} disabled={saveStatus === 'saving'} min='0' />
                   </FormField>

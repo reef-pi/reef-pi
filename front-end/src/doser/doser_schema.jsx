@@ -20,6 +20,11 @@ const DoserSchema = Yup.object().shape({
   type: Yup.string()
     .required(i18n.t('validation:selection_required')),
   jack: Yup.string(),
+  outlet: Yup.string()
+    .when('type', {
+      is: 'relay',
+      then: schema => schema.required(i18n.t('validation:selection_required'))
+    }),
   pin: Yup.string(),
   stepper: Stepperchema,
   enable: Yup.bool()
@@ -43,7 +48,8 @@ const DoserSchema = Yup.object().shape({
   speed: Yup.number()
     .typeError(i18n.t('validation:number_required'))
     .when('type', {
-      is: type => type !== 'stepper',
+      // A relay pump runs at its one speed: the field is not shown for it.
+      is: type => type !== 'stepper' && type !== 'relay',
       then: schema => schema.integer(i18n.t('validation:speed_percent_required')).min(1, i18n.t('validation:speed_percent_required')).max(100, i18n.t('validation:speed_percent_required'))
     }),
   month: Yup.string()

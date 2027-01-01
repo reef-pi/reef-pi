@@ -346,6 +346,7 @@ doser:calibration:duration_help,"पंप कितनी देर चले�
 doser:calibration:intro,"पंप आउटलेट को मापने वाले सिलिंडर में रखें, पंप चलाएँ, फिर डोज़ किया गया आयतन दर्ज करें। reef-pi इसका उपयोग यह निर्धारित करने के लिए करता है कि पंप प्रति सेकंड कितने mL डोज़ करता है।"
 doser:calibration:intro_stepper,"पंप आउटलेट को मापने वाले सिलिंडर में रखें और एक ज्ञात आयतन डोज़ करें। यदि सिलिंडर में आयतन अलग दिखाई देता है, तो पंप के प्रति घूर्णन आयतन को समायोजित करें।"
 doser:calibration:measured_help,{{duration}} s में {{speed}} % पर डोज़ किया गया
+doser:calibration:measured_help_relay,{{duration}} s में डोज़ किया गया
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,मापा गया आयतन
 doser:calibration:not_calibrated,अभी तक कैलिब्रेट नहीं किया गया
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,पंप शुरू नहीं हुआ। पंप की जाँच करें और पुनः प्रयास करें।
 doser:calibration:run_hint,{{speed}} % पर {{duration}} s के लिए चलेगा
+doser:calibration:run_hint_relay,{{duration}} s के लिए चलेगा
 doser:calibration:run_hint_stepper,{{volume}} mL डोज़ करेगा
 doser:calibration:running,पंप शुरू हो रहा है…
 doser:calibration:save_failed,सहेजा नहीं गया। आयतन की जाँच करें और पुनः प्रयास करें।
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,DC मोटर
+doser:type_relay,रिले
 doser:type_stepper,स्टेपर
 doser:volume,
 doser:volume_ml,
