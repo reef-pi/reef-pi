@@ -1377,7 +1377,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Usage stats
+          description: Usage stats. Empty current and historical until the first sample is recorded.
           content:
             application/json:
               schema:
@@ -1389,7 +1389,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Not found
+          description: No item with this id
           content:
             application/json:
               schema:
@@ -1915,7 +1915,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Usage stats
+          description: Usage stats. Empty current and historical until the first sample is recorded.
           content:
             application/json:
               schema:
@@ -1927,7 +1927,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Not found
+          description: No item with this id
           content:
             application/json:
               schema:
@@ -2154,7 +2154,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Usage stats
+          description: Usage stats. Empty current and historical until the first sample is recorded.
           content:
             application/json:
               schema:
@@ -2166,7 +2166,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Not found
+          description: No item with this id
           content:
             application/json:
               schema:
@@ -2580,7 +2580,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Usage stats
+          description: Usage stats. Empty current and historical until the first sample is recorded.
           content:
             application/json:
               schema:
@@ -2592,7 +2592,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Not found
+          description: No item with this id
           content:
             application/json:
               schema:
@@ -3468,7 +3468,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Usage stats
+          description: Usage stats. Empty current and historical until the first sample is recorded.
           content:
             application/json:
               schema:
@@ -3480,7 +3480,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Not found
+          description: No item with this id
           content:
             application/json:
               schema:

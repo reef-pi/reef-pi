@@ -78,7 +78,6 @@ F12 (Empty states)   ──▶ after F1; standalone per module
 | `Sidebar` | `front-end/design-system/ui_kits/reef-pi-app/shell/Sidebar.jsx` |
 | `BottomNav` | `front-end/design-system/ui_kits/reef-pi-app/shell/BottomNav.jsx` |
 | `ThemePicker` + `useTheme` | `shell/ThemePicker.jsx`, `hooks/useTheme.js` |
-| `SignInConfidenceCard` | `shell/SignInConfidenceCard.jsx` |
 | `EmptyState` | `shell/EmptyState.jsx` |
 | `AlertCenter` | `dashboard/AlertCenter.jsx` |
 | `useAlertsStore` | `hooks/useAlertsStore.js` |

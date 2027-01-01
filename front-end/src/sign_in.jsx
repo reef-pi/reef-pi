@@ -1,7 +1,6 @@
 import React from 'react'
 import i18n from 'utils/i18n'
 import { isSignedIn, signIn, signOut } from './session_api'
-import SignInConfidenceCard from '../design-system/ui_kits/reef-pi-app/shell/SignInConfidenceCard'
 import Button from '../design-system/ui_kits/reef-pi-app/primitives/Button'
 import BrandMark from '../design-system/ui_kits/reef-pi-app/shell/BrandMark'
 import { Field, Input } from '../design-system/ui_kits/reef-pi-app/primitives/Form'
@@ -138,7 +137,6 @@ export default class SignIn extends React.Component {
               {i18n.t('signin:signin')}
             </Button>
           </form>
-          <SignInConfidenceCard />
         </div>
       </main>
     )

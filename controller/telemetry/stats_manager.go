@@ -3,6 +3,7 @@ package telemetry
 import (
 	"container/ring"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"sync"
@@ -55,6 +56,16 @@ func (m *mgr) IsLoaded(id string) bool {
 	defer m.Unlock()
 	_, ok := m.inMemory[id]
 	return ok
+}
+
+// NoSamplesYet turns the "not found" of an item that has no samples yet into
+// empty usage (#3625). Call it only once the item itself is known to exist, so
+// an unknown id is still not found.
+func NoSamplesYet(resp StatsResponse, err error) (StatsResponse, error) {
+	if errors.Is(err, storage.ErrDoesNotExist) {
+		return StatsResponse{Current: []Metric{}, Historical: []Metric{}}, nil
+	}
+	return resp, err
 }
 
 func (m *mgr) Get(id string) (StatsResponse, error) {

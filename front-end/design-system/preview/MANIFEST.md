@@ -119,7 +119,6 @@ All stories live under `preview/shell/`. Flag: `new_shell` (Sidebar, BottomNav).
 | `ThemePicker` + `useTheme` | interactive picker / swatches / no-flash script | [shell/theme-picker.html](shell/theme-picker.html) |
 | `AcitnicSchedule` | token swatches / schedule toggle / timeline / transition checklist | [shell/actinic.html](shell/actinic.html) |
 | Dark theme pass | surface audit / component samples / checklist | [shell/dark-pass.html](shell/dark-pass.html) |
-| `SignInConfidenceCard` | with data / minimal / hidden-on-error | [shell/signin-confidence.html](shell/signin-confidence.html) |
 | `EmptyState` | Equipment / Timers / Lighting / Doser / no-CTA variant | [shell/empty-states.html](shell/empty-states.html) |
 
 ## CI scripts

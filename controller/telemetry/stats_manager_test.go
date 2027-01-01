@@ -2,6 +2,8 @@ package telemetry
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -229,5 +231,16 @@ func TestStatsManagerSaveMissingStats(t *testing.T) {
 	m := newTestMgr(store)
 	if err := m.Save("missing"); err == nil {
 		t.Fatal("expected saving missing stats to fail")
+	}
+}
+
+func TestNoSamplesYet(t *testing.T) {
+	resp, err := NoSamplesYet(StatsResponse{}, fmt.Errorf("stats for id: '1' not found: %w", storage.ErrDoesNotExist))
+	if err != nil || resp.Current == nil || resp.Historical == nil || len(resp.Current)+len(resp.Historical) != 0 {
+		t.Fatalf("not found should be empty usage, got %#v, %v", resp, err)
+	}
+	other := errors.New("disk")
+	if _, err := NoSamplesYet(StatsResponse{}, other); err != other {
+		t.Fatalf("other errors should pass through, got %v", err)
 	}
 }

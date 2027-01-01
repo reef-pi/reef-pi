@@ -76,11 +76,15 @@ func (s *Subsystem) AddEntry(id string, e Entry) error {
 	return s.statsMgr.Save(id)
 }
 
+// Usage is empty, not "not found", until the first entry (#3625).
 func (s *Subsystem) Usage(id string) (telemetry.StatsResponse, error) {
+	if _, err := s.Get(id); err != nil {
+		return telemetry.StatsResponse{}, err
+	}
 	if !s.statsMgr.IsLoaded(id) {
 		if err := s.statsMgr.Load(id, s.entryDecoder); err != nil {
 			log.Println("ERROR:[journal-subsystem] Failed to load usage value. ", err)
 		}
 	}
-	return s.statsMgr.Get(id)
+	return telemetry.NoSamplesYet(s.statsMgr.Get(id))
 }

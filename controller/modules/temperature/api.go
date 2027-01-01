@@ -1,10 +1,12 @@
 package temperature
 
 import (
+	"fmt"
 	"path/filepath"
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/reef-pi/reef-pi/controller/storage"
 	"github.com/reef-pi/reef-pi/controller/telemetry"
 )
 
@@ -38,8 +40,12 @@ func (t *Controller) Sensors() ([]string, error) {
 	return sensors, nil
 }
 
+// Usage is empty, not "not found", until the first sample (#3625).
 func (t *Controller) Usage(id string) (telemetry.StatsResponse, error) {
-	return t.statsMgr.Get(id)
+	if _, err := t.Get(id); err != nil {
+		return telemetry.StatsResponse{}, fmt.Errorf("%w: %w", storage.ErrDoesNotExist, err)
+	}
+	return telemetry.NoSamplesYet(t.statsMgr.Get(id))
 }
 
 func (t *Controller) CurrentReading(id string) (float64, error) {
