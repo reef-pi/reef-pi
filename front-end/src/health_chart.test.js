@@ -90,7 +90,14 @@ describe('Health', () => {
     expect(summary.props.children[0].props.children).toBe('Jul 1, 2024 10:10')
     chart.state.compact = true
     const compact = chart.render().props.children[1].props.children
-    expect(compact.props.children.slice(0, 3).every(axis => axis.props.hide)).toBe(true)
+    // A phone keeps one axis, memory, on the left, with its unit (#3611).
+    const [load, memory, temperature] = compact.props.children.slice(0, 3)
+    expect([load.props.hide, memory.props.hide, temperature.props.hide]).toEqual([true, false, true])
+    expect(memory.props).toMatchObject({ orientation: 'left', unit: '%' })
+    const wide = rendered.props.children[1].props.children.props.children.slice(0, 3)
+    expect(wide.map(axis => [axis.props.orientation, axis.props.unit, axis.props.hide])).toEqual([
+      ['left', undefined, false], ['right', '%', false], ['right', '°C', false]
+    ])
   })
 
   it('keeps recent minute samples visible across downtime and ignores legacy startup placeholders', () => {

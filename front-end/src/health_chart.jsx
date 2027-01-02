@@ -59,9 +59,10 @@ export class RawHealthChart extends React.Component {
           }}
         >
           <LineChart data={healthStats}>
+            {/* Each axis says its unit. A phone has room for one: memory, on the left (#3611). */}
             <YAxis hide={this.state.compact} yAxisId='left' orientation='left' stroke='var(--reefpi-color-success)' />
-            <YAxis hide={this.state.compact} yAxisId='right' orientation='right' stroke='var(--reefpi-color-warn)' />
-            <YAxis hide={this.state.compact} yAxisId='temp' orientation='right' stroke='var(--reefpi-color-error)' />
+            <YAxis yAxisId='right' orientation={this.state.compact ? 'left' : 'right'} unit='%' width={this.state.compact ? 44 : 60} stroke='var(--reefpi-color-warn)' />
+            <YAxis hide={this.state.compact} yAxisId='temp' orientation='right' unit='°C' stroke='var(--reefpi-color-error)' />
             {/* Space samples evenly so downtime cannot squeeze recent readings into one pixel. */}
             <XAxis dataKey='ts' type='category' tickFormatter={chartTickFormatter(healthStats)} minTickGap={16} />
             <Tooltip labelFormatter={formatChartEvent} />
