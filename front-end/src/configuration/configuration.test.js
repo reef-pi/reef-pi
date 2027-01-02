@@ -463,7 +463,7 @@ describe('Configuration ui', () => {
 
     expect(sections[1].querySelector('h2').textContent).toBe('Controller status')
     expect(Array.from(sections[1].querySelectorAll('dt')).map(node => node.textContent)).toEqual([
-      'Current time', 'Uptime', 'IP address', 'Hardware'
+      'Current time', 'Started', 'IP address', 'Hardware'
     ])
     expect(sections[1].textContent).toContain('192.168.1.25')
     expect(sections[1].textContent).toContain('Raspberry Pi 5')

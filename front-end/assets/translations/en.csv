@@ -156,7 +156,7 @@ configuration:about:ip_unknown,Not found. Check the network interface in Setting
 configuration:about:modifications,Modifications by
 configuration:about:product,Product
 configuration:about:status,Status
-configuration:about:uptime,Uptime
+configuration:about:uptime,Started
 configuration:about:version,Version
 configuration:about:website,Website
 configuration:admin:account_description,End the current reef-pi session on this device.

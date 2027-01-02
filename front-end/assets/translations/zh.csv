@@ -156,7 +156,7 @@ configuration:about:ip_unknown,未找到。请在设置中检查网络接口。
 configuration:about:modifications,
 configuration:about:product,产品
 configuration:about:status,状态
-configuration:about:uptime,运行时间
+configuration:about:uptime,启动于
 configuration:about:version,版本
 configuration:about:website,网站
 configuration:admin:account_description,结束此设备上的当前 reef-pi 会话。
