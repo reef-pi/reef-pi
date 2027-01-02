@@ -361,7 +361,7 @@ describe('Connectors', () => {
       // A Tasmota channel is both a digital output and a PWM channel.
       const tasmota = { id: '1', name: 'CO2', pinmap: { 'digital-output': [0], pwm: [0] } }
       const outlet = { id: 'o', kind: 'outlet', pins: [0], used_by: ['co2'] }
-      expect(groupCounts({ driver: tasmota, channels: [outlet] })).toEqual({ assigned: 1, total: 1, inUse: 1 })
+      expect(groupCounts({ driver: tasmota, channels: [outlet] })).toEqual({ assigned: 1, total: 1, inUse: 1, connectors: 1 })
     })
 
     it('counts assigned pins rather than connectors, and only connectors in use as in use', () => {
@@ -371,13 +371,13 @@ describe('Connectors', () => {
         { id: 'o1', kind: 'outlet', pins: [2], used_by: [] },
         { id: 'o2', kind: 'outlet', pins: [2] }
       ]
-      expect(groupCounts({ driver: pca, channels })).toEqual({ assigned: 3, total: 4, inUse: 1 })
+      expect(groupCounts({ driver: pca, channels })).toEqual({ assigned: 3, total: 4, inUse: 1, connectors: 3 })
     })
 
     it('counts pins outside the pinmap that connectors use', () => {
       const driver = { id: 'x', name: 'X', pinmap: { 'digital-output': [0] } }
-      expect(groupCounts({ driver, channels: [{ id: 'o', kind: 'outlet', pins: [5] }] })).toEqual({ assigned: 1, total: 2, inUse: 0 })
-      expect(groupCounts({ driver: undefined, channels: [] })).toEqual({ assigned: 0, total: 0, inUse: 0 })
+      expect(groupCounts({ driver, channels: [{ id: 'o', kind: 'outlet', pins: [5] }] })).toEqual({ assigned: 1, total: 2, inUse: 0, connectors: 1 })
+      expect(groupCounts({ driver: undefined, channels: [] })).toEqual({ assigned: 0, total: 0, inUse: 0, connectors: 0 })
     })
 
     it('shows assigned pins and connectors in use in the group header', () => {
@@ -396,7 +396,29 @@ describe('Connectors', () => {
       render(<RawConnectors {...props} />)
       const header = screen.getByRole('button', { name: /CO2/, expanded: true })
       expect(header.textContent).toContain('1 / 1 pins assigned')
-      expect(header.textContent).toContain('1 in use')
+      // Its only connector is in use, and its row says so: the header doesn't repeat it (#3618).
+      expect(header.textContent).not.toContain('in use')
+    })
+
+    it('counts connectors in use in the header when some are not (#3618)', () => {
+      const props = {
+        drivers: [{ id: '1', name: 'Rpi', pinmap: { 'digital-output': [0, 1], pwm: [] } }],
+        outlets: [
+          { id: 'a', name: 'Heater', pin: 0, driver: '1', used_by: ['heater'] },
+          { id: 'b', name: 'Spare', pin: 1, driver: '1', used_by: [] }
+        ],
+        inlets: [],
+        jacks: [],
+        analog_inputs: [],
+        fetchDrivers: jest.fn(),
+        fetchOutlets: jest.fn(),
+        fetchInlets: jest.fn(),
+        fetchJacks: jest.fn(),
+        fetchAnalogInputs: jest.fn()
+      }
+      render(<RawConnectors {...props} />)
+      const header = screen.getByRole('button', { name: /Rpi/, expanded: true })
+      expect(header.textContent).toContain('1 of 2 connectors in use')
     })
   })
 
