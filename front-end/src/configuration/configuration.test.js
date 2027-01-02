@@ -349,6 +349,8 @@ describe('Configuration ui', () => {
 
     expect(screen.getByText('No errors recorded')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
+    // The empty state already says there are none: no "0 errors recorded" line.
+    expect(screen.queryByText(/^\d+ errors recorded$/)).toBeNull()
   })
 
   it('announces a confirmed clear request and its success while preventing duplicates', async () => {
