@@ -6,6 +6,7 @@ import configureMockStore from 'redux-mock-store'
 import { thunk } from 'redux-thunk'
 import MainPanel, { RawMainPanel } from './main_panel'
 import {
+  CapabilityGate,
   currentRouteForPath,
   mainPanelRoutes,
   navigationRoutes,
@@ -13,6 +14,8 @@ import {
   routeNavigationPath
 } from './main_panel_routes'
 import 'isomorphic-fetch'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -189,6 +192,26 @@ describe('MainPanel', () => {
     expect(main?.getAttribute('tabindex')).toBe('-1')
 
     unmount()
+  })
+
+  it('says a turned-off capability is off instead of mounting its page (#3609)', () => {
+    const Page = jest.fn(() => <p>page</p>)
+    const gate = capabilities => renderToStaticMarkup(
+      <Provider store={configureMockStore()({ capabilities })}>
+        <MemoryRouter>
+          <CapabilityGate capability='ph' label='pH &amp; probes'><Page /></CapabilityGate>
+        </MemoryRouter>
+      </Provider>
+    )
+
+    const off = gate({ ph: false })
+    expect(off).toContain('pH &amp; probes is turned off')
+    expect(off).toContain('href="/configuration"')
+    expect(Page).not.toHaveBeenCalled()
+
+    expect(gate({ ph: true })).toContain('<p>page</p>')
+    // Until capabilities load, the page opens as before.
+    expect(gate({ dev_mode: false })).toContain('<p>page</p>')
   })
 
   it('keeps route metadata order and paths stable', () => {
