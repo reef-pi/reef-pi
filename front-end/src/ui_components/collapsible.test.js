@@ -135,6 +135,16 @@ describe('Collapsible', () => {
     expect(onToggle).toHaveBeenCalledWith('test')
   })
 
+  it('opens from a real button that reports its state and the region it controls (#3613)', () => {
+    const closed = renderToStaticMarkup(makeCollapsible({ expanded: false }).render())
+    expect(closed).toMatch(/<button type="button" class="collapsible-title" aria-expanded="false"/)
+    expect(closed).not.toContain('aria-controls')
+
+    const open = renderToStaticMarkup(makeCollapsible({ expanded: true }).render())
+    expect(open).toContain('aria-expanded="true" aria-controls="collapsible-body-test"')
+    expect(open).toContain('id="collapsible-body-test"')
+  })
+
   it('fires submit function and forwards values to the child submit handler', () => {
     const onSubmit = jest.fn()
     const childSubmit = jest.fn()
