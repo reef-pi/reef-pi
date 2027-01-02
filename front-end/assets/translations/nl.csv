@@ -127,7 +127,7 @@ capabilities:ato,ATO
 capabilities:camera,Camera
 capabilities:configuration,Configuratie
 capabilities:dashboard,Dashboard
-capabilities:dev_mode,Dev Mode
+capabilities:dev_mode,Ontwikkelaarsmodus
 capabilities:doser,Doseerpomp
 capabilities:dosing_pumps,Doseerpompen
 capabilities:equipment,Apparatuur
@@ -285,7 +285,7 @@ configuration:settings:address,Adres
 configuration:settings:alert_health_check,Alarm bij health check
 configuration:settings:brightness,
 configuration:settings:capabilities,Opties
-configuration:settings:cors,cors inschakelen
+configuration:settings:cors,Cross-origin-verzoeken toestaan (CORS)
 configuration:settings:display,Display
 configuration:settings:i2c_bus,
 configuration:settings:interface,Interface
@@ -303,7 +303,7 @@ configuration:settings:prometheus,Prometheus inschakelen
 configuration:settings:report_enable,Enable periodic status reports
 configuration:settings:report_schedule,Report schedule (cron)
 configuration:settings:report_schedule_help,"Standard 5-field cron expression, e.g. ""0 8 * * *"" for daily at 8am"
-configuration:settings:rpi_pwm_freq,Rpi Pwm Frequencie
+configuration:settings:rpi_pwm_freq,PWM-frequentie Raspberry Pi (Hz)
 configuration:settings:use_https,Gebruik HTTPS
 configuration:tab:about,Over
 configuration:tab:admin,Admin

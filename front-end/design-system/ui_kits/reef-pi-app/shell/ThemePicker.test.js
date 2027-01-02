@@ -45,6 +45,16 @@ describe('design-system ThemePicker', () => {
     act(() => root.unmount())
   })
 
+  it('keeps the legend for screen readers only under a section title (#3621)', () => {
+    const container = document.createElement('div')
+    const root = createRoot(container)
+    act(() => { root.render(<ThemePicker underTitle />) })
+    const legend = container.querySelector('legend')
+    expect(legend.textContent).toBe('Appearance')
+    expect(legend.className).toBe('reefpi-visually-hidden')
+    act(() => root.unmount())
+  })
+
   it('updates theme and reports session overrides', () => {
     const onSessionOverride = jest.fn()
     const container = document.createElement('div')

@@ -351,7 +351,7 @@ export class RawSettings extends React.Component {
 
         <section className='reefpi-section-card' aria-labelledby='settings-appearance-title'>
           <h2 id='settings-appearance-title' className='reefpi-section-title'>{i18n.t('configuration:section_appearance', { defaultValue: 'Appearance' })}</h2>
-          <ThemePicker />
+          <ThemePicker underTitle />
         </section>
 
         <section className='reefpi-section-card' aria-labelledby='settings-capabilities-title'>

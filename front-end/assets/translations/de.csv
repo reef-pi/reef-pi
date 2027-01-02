@@ -127,7 +127,7 @@ capabilities:ato,ATO/Pegel
 capabilities:camera,Kamera
 capabilities:configuration,Konfiguration
 capabilities:dashboard,Übersicht
-capabilities:dev_mode,Entwickler-Modus
+capabilities:dev_mode,Entwicklermodus
 capabilities:doser,Dosierpumpe
 capabilities:dosing_pumps,Dosierer
 capabilities:equipment,Geräte
@@ -285,7 +285,7 @@ configuration:settings:address,Protokoll / IP-Adresse und Port
 configuration:settings:alert_health_check,Überlastwarnung
 configuration:settings:brightness,Brightness
 configuration:settings:capabilities,Funktionen
-configuration:settings:cors,cors
+configuration:settings:cors,Cross-Origin-Anfragen erlauben (CORS)
 configuration:settings:display,Display
 configuration:settings:i2c_bus,
 configuration:settings:interface,Netzwerkinterface
@@ -303,7 +303,7 @@ configuration:settings:prometheus,Prometheus
 configuration:settings:report_enable,Enable periodic status reports
 configuration:settings:report_schedule,Report schedule (cron)
 configuration:settings:report_schedule_help,"Standard 5-field cron expression, e.g. ""0 8 * * *"" for daily at 8am"
-configuration:settings:rpi_pwm_freq,PWM Fequenz (RPi)
+configuration:settings:rpi_pwm_freq,Raspberry-Pi-PWM-Frequenz (Hz)
 configuration:settings:use_https,Verwende HTTPS
 configuration:tab:about,Über ...
 configuration:tab:admin,Administration

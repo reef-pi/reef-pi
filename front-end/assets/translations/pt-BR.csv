@@ -127,7 +127,7 @@ capabilities:ato,ATO
 capabilities:camera,Câmera
 capabilities:configuration,Configuração
 capabilities:dashboard,Painel
-capabilities:dev_mode,Modo Dev
+capabilities:dev_mode,Modo desenvolvedor
 capabilities:doser,Dosador
 capabilities:dosing_pumps,Bombas Dosadoras
 capabilities:equipment,Equipamento
@@ -285,7 +285,7 @@ configuration:settings:address,Endereço
 configuration:settings:alert_health_check,Alertas de Saúde Geral
 configuration:settings:brightness,Brilho
 configuration:settings:capabilities,Capacidades
-configuration:settings:cors,Ativar cors
+configuration:settings:cors,Permitir requisições de outras origens (CORS)
 configuration:settings:display,Tela
 configuration:settings:i2c_bus,
 configuration:settings:interface,Interface
@@ -303,7 +303,7 @@ configuration:settings:prometheus,Ativar prometheus
 configuration:settings:report_enable,Ativar relatórios de status periódicos
 configuration:settings:report_schedule,Agendamento de relatório (cron)
 configuration:settings:report_schedule_help,"Expressão cron padrão de 5 campos, ex: ""0 8 * * *"" para diariamente às 8h"
-configuration:settings:rpi_pwm_freq,Frequência PWM do Rpi
+configuration:settings:rpi_pwm_freq,Frequência PWM do Raspberry Pi (Hz)
 configuration:settings:use_https,Usar HTTPS
 configuration:tab:about,Sobre
 configuration:tab:admin,Admin

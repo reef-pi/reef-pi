@@ -186,6 +186,20 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+// Fade the edge that has more tabs past it (#3621). The attributes come
+// from markOverflow in configuration/main.jsx.
+.conf-nav[data-more-end] {
+  mask-image: linear-gradient(to right, var(--reefpi-color-text) calc(100% - 2.5rem), transparent);
+}
+
+.conf-nav[data-more-start] {
+  mask-image: linear-gradient(to left, var(--reefpi-color-text) calc(100% - 2.5rem), transparent);
+}
+
+.conf-nav[data-more-start][data-more-end] {
+  mask-image: linear-gradient(to right, transparent, var(--reefpi-color-text) 2.5rem, var(--reefpi-color-text) calc(100% - 2.5rem), transparent);
+}
+
 .conf-nav li {
   flex: 0 0 auto;
 }
