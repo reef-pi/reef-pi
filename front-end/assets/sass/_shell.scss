@@ -556,8 +556,16 @@
     color: var(--reefpi-color-brand);
   }
 
+  // The global a:focus / button:focus ring sits 2px outside the box, which on a tab that fills
+  // the bar pokes above the bar's top edge. Keep the keyboard ring inside the tab, and drop it
+  // for a tap: the tab's colour already says which page is open.
+  &:focus,
   &:focus-visible {
     outline-offset: -3px;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
   }
 }
 
