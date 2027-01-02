@@ -1,6 +1,6 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import LightSummary from './light_summary'
+import LightSummary, { lightLevels } from './light_summary'
 
 const jacks = [{ id: 'jack-1', name: 'Main PWM' }]
 
@@ -88,4 +88,23 @@ it('uses the latest automatic intensity and keeps configured and manual values s
   expect(html).toContain('Current 15%')
   expect(renderSummary(light)).not.toContain('Current 0%')
   expect(renderSummary({ ...light, enable: false })).not.toContain('Current 15%')
+})
+
+describe('lightLevels (#3612)', () => {
+  const scheduled = (name, pin) => ({ name, pin, manual: false, profile: { type: 'interval' } })
+
+  it('rounds a one-channel light to "55 %", from its usage when scheduled', () => {
+    const light = { enable: true, channels: { 0: scheduled('Channel-1', 0) } }
+    expect(lightLevels(light, { current: [{ channels: { 'Channel-1': 55.49 } }] })).toBe('55 %')
+    expect(lightLevels(light, undefined)).toBe('')
+  })
+
+  it('names each channel of a light with several, and uses a manual setting as is', () => {
+    const light = { enable: true, channels: { 1: { name: 'White', pin: 1, manual: true, value: 20.2 }, 0: scheduled('Blue', 0) } }
+    expect(lightLevels(light, { current: [{ channels: { Blue: 54.6 } }] })).toBe('Blue 55 % · White 20 %')
+  })
+
+  it('says nothing for a disabled light', () => {
+    expect(lightLevels({ enable: false, channels: { 0: { name: 'A', manual: true, value: 50 } } })).toBe('')
+  })
 })

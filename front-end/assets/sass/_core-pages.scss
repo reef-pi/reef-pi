@@ -614,6 +614,15 @@
   font-weight: 500;
 }
 
+// What a collapsed row is about at a glance (#3612): a probe's last reading,
+// a timer's schedule.
+.reefpi-controller-title__summary {
+  color: var(--reefpi-color-text);
+  font-size: var(--reefpi-font-size-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
 .reefpi-lighting-form,
 .reefpi-lighting-form__channels {
   display: grid;

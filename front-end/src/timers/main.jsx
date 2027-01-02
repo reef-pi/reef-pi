@@ -11,6 +11,7 @@ import i18n from 'utils/i18n'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import AddBar from '../ui_components/add_bar'
 import TimerSummary from './timer_summary'
+import { describeSchedule } from 'utils/schedule_text'
 
 export class RawTimersMain extends React.Component {
   constructor (props) {
@@ -47,6 +48,7 @@ export class RawTimersMain extends React.Component {
               <span className='reefpi-controller-title'>
                 <span>{timer.name}</span>
                 <span className='reefpi-controller-title__state'>{i18n.t(timer.enable ? 'enabled' : 'disabled')}</span>
+                <span className='reefpi-controller-title__summary'>{describeSchedule(timer)}</span>
               </span>
             )}
             onDelete={this.handleRemoveTimer}
