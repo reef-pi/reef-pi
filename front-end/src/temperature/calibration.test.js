@@ -39,7 +39,7 @@ describe('Temperature Calibration', () => {
         probe,
         currentReading
       })
-    ).toEqual({ value: currentReading[probe.id] })
+    ).toEqual({ value: '' })
   })
 
   it('submits parsed calibration values', () => {

@@ -10,7 +10,7 @@ import { withFormik, Field as FormikField } from 'formik'
 export class CalibrationForm extends React.Component {
   constructor (props) {
     super(props)
-    this.state = { observed: null }
+    this.state = { observed: null, attempted: false }
 
     this.handleCancel = this.handleCancel.bind(this)
   }
@@ -22,13 +22,26 @@ export class CalibrationForm extends React.Component {
       this.pending = true
       try {
         const action = await this.props.readProbe(this.props.probe.id)
-        if (this.timer != null && generation === this.generation) this.setState({ observed: action?.payload?.reading })
+        if (this.timer != null && generation === this.generation) {
+          const reading = action?.payload?.reading
+          this.setState({ observed: reading, attempted: true })
+          this.fillEmptyValue(reading)
+        }
       } catch {
-        if (this.timer != null) this.setState({ observed: null })
+        if (this.timer != null) this.setState({ observed: null, attempted: true })
       } finally {
         this.pending = false
       }
     }, 500)
+  }
+
+  // The field starts empty rather than with the list's older reading
+  // (#3622). The first fresh reading fills it, unless the user typed first.
+  fillEmptyValue (reading) {
+    if (this.filled || !Number.isFinite(reading)) return
+    this.filled = true
+    const { values, touched, setFieldValue } = this.props
+    if (setFieldValue && (values?.value === '' || values?.value == null) && !touched?.value) setFieldValue('value', reading)
   }
 
   componentDidUpdate (previous) {
@@ -44,13 +57,21 @@ export class CalibrationForm extends React.Component {
     this.timer = null
   }
 
+  // "Reading…" until the first fresh reading arrives, which takes a
+  // couple of seconds on a Pi Zero (#3622).
+  readingText (ready, observed, attempted, unit) {
+    if (ready) return `${observed} ${unit}`
+    if (!attempted || this.props.isSubmitting || Number.isFinite(observed)) return i18n.t('temperature:calibration:reading', { defaultValue: 'Reading…' })
+    return i18n.t('temperature:calibration:no_reading', { defaultValue: 'No reading. Check the sensor.' })
+  }
+
   handleCancel () {
     if (!this.props.isSubmitting) this.props.cancel()
   }
 
   render () {
     const unit = this.props.probe.fahrenheit ? '°F' : '°C'
-    const { observed } = this.state
+    const { observed, attempted } = this.state
     const ready = !this.props.isSubmitting && Number.isFinite(observed) && observed === this.props.currentReading[this.props.probe.id]
     const submit = event => {
       if (ready) return this.props.handleSubmit(event)
@@ -106,7 +127,7 @@ export class CalibrationForm extends React.Component {
               <div style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: 'var(--reefpi-space-xxs)' }}>
                 {i18n.t('temperature:current_reading')}
               </div>
-              <div>{ready ? `${observed} ${unit}` : '—'}</div>
+              <div role='status'>{this.readingText(ready, observed, attempted, unit)}</div>
             </div>
           </div>
           {this.props.status === 'failed' && (
@@ -125,7 +146,7 @@ const CalibrateSchema = Yup.object().shape({
 
 export const mapCalibrationPropsToValues = props => {
   return {
-    value: props.defaultValue === '' || props.defaultValue == null ? (props.currentReading[props.probe.id] ?? '') : props.defaultValue
+    value: props.defaultValue === '' || props.defaultValue == null ? '' : props.defaultValue
   }
 }
 

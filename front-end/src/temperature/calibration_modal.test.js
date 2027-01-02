@@ -82,9 +82,45 @@ describe('Temperature CalibrationModal', () => {
     expect(values.value).toBe(26.0)
   })
 
-  it('mapCalibrationPropsToValues falls back to currentReading', () => {
+  it('mapCalibrationPropsToValues starts empty instead of with the list\'s older reading (#3622)', () => {
     const values = mapCalibrationPropsToValues({ probe: { id: '1' }, currentReading: { 1: 25.5 } })
-    expect(values.value).toBe(25.5)
+    expect(values.value).toBe('')
+  })
+
+  it('says "Reading…" until the first fresh reading, then fills an untouched empty field with it (#3622)', async () => {
+    let complete
+    const setFieldValue = jest.fn()
+    const readProbe = jest.fn().mockReturnValueOnce(new Promise(resolve => { complete = resolve }))
+    const form = new CalibrationForm(makeProps({ readProbe, setFieldValue, values: { value: '' }, currentReading: { 1: 25.75 } }))
+    form.setState = update => { form.state = { ...form.state, ...update } }
+    const reading = () => form.render().props.children.props.children[0].props.children[1].props.children[1].props.children
+    form.componentDidMount()
+    expect(reading()).toBe('Reading…')
+    jest.advanceTimersByTime(500)
+    complete({ payload: { reading: 25.75 } })
+    await Promise.resolve()
+    expect(reading()).toBe('25.75 °C')
+    expect(setFieldValue).toHaveBeenCalledWith('value', 25.75)
+    form.componentWillUnmount()
+  })
+
+  it('keeps what the user typed, and says when the sensor gave no reading (#3622)', async () => {
+    const setFieldValue = jest.fn()
+    const readProbe = jest.fn()
+      .mockResolvedValueOnce({ payload: {} })
+      .mockResolvedValueOnce({ payload: { reading: 25.5 } })
+    const form = new CalibrationForm(makeProps({ readProbe, setFieldValue, values: { value: '26' }, touched: { value: true } }))
+    form.setState = update => { form.state = { ...form.state, ...update } }
+    const reading = () => form.render().props.children.props.children[0].props.children[1].props.children[1].props.children
+    form.componentDidMount()
+    jest.advanceTimersByTime(500)
+    await Promise.resolve(); await Promise.resolve()
+    expect(reading()).toBe('No reading. Check the sensor.')
+    jest.advanceTimersByTime(500)
+    await Promise.resolve(); await Promise.resolve()
+    expect(reading()).toBe('25.5 °C')
+    expect(setFieldValue).not.toHaveBeenCalled()
+    form.componentWillUnmount()
   })
 
   it('submitCalibrationForm calls onSubmit with parsed float', () => {
