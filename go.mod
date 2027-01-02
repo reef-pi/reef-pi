@@ -23,7 +23,7 @@ require (
 require (
 	github.com/casbin/govaluate v1.11.0
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/go-chi/chi/v5 v5.4.0
+	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/oapi-codegen/runtime v1.9.1
 	go.yaml.in/yaml/v3 v3.0.6
