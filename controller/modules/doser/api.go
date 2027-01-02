@@ -6,8 +6,12 @@ import (
 	"github.com/reef-pi/reef-pi/controller/telemetry"
 )
 
+// Usage is empty, not "not found", until the first sample (#3625).
 func (c *Controller) Usage(id string) (telemetry.StatsResponse, error) {
-	return c.statsMgr.Get(id)
+	if _, err := c.Get(id); err != nil {
+		return telemetry.StatsResponse{}, err
+	}
+	return telemetry.NoSamplesYet(c.statsMgr.Get(id))
 }
 
 // LoadAPI is a no-op: doser routes are owned by the generated OA3 handler in controller/api.

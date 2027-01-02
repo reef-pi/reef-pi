@@ -151,3 +151,22 @@ func TestSaveDoserPumpCalibrationReportsErrors(t *testing.T) {
 		t.Fatalf("expected 4 ml/s from a fractional duration, got %v", p.Regiment.VolumePerSecond)
 	}
 }
+
+// A pump that hasn't dosed yet has empty usage, not "not found"; an unknown
+// pump is still not found (#3625).
+func TestDoserUsageIsEmptyUntilTheFirstDose(t *testing.T) {
+	s, _, id := newDoserTestServer(t)
+	ctx := context.Background()
+	v, err := s.GetDoserPumpUsage(ctx, gen.GetDoserPumpUsageRequestObject{Id: id})
+	usage, ok := v.(gen.GetDoserPumpUsage200JSONResponse)
+	if !ok || err != nil {
+		t.Fatalf("usage before the first dose: %T %v", v, err)
+	}
+	if usage.Current == nil || usage.Historical == nil || len(*usage.Current) != 0 || len(*usage.Historical) != 0 {
+		t.Fatalf("expected empty current and historical, got %#v", usage)
+	}
+	v, err = s.GetDoserPumpUsage(ctx, gen.GetDoserPumpUsageRequestObject{Id: "999"})
+	if _, ok := v.(gen.GetDoserPumpUsage404JSONResponse); !ok || err != nil {
+		t.Fatalf("unknown pump: %T %v", v, err)
+	}
+}
