@@ -228,6 +228,23 @@ describe('GenericLightChart', () => {
     expect(tree.type).toBe('span')
   })
 
+  it('keeps one sample per time, the last, so ticks do not pile up (#3611)', () => {
+    // The controller records light usage twice a minute with minute timestamps.
+    const current = [
+      { time: 'Jan-01-09:56, 2027', channels: { 1: 10 } },
+      { time: 'Jan-01-09:56, 2027', channels: { 1: 11 } },
+      { time: 'Jan-01-09:57, 2027', channels: { 1: 12 } },
+      { time: 'Jan-01-09:57, 2027', channels: { 1: 13 } },
+      { time: 'Jan-01-09:58, 2027', channels: { 1: 14 } }
+    ]
+    const tree = new RawGenericLightChart({ light: lightConfig, usage: { current } }).render()
+    const chart = collectElements(tree, child => child.type === LineChart)[0]
+    expect(chart.props.data.map(r => [r.time, r[1]])).toEqual([
+      ['Jan-01-09:56, 2027', 11], ['Jan-01-09:57, 2027', 13], ['Jan-01-09:58, 2027', 14]
+    ])
+    expect(new Set(chart.props.data.map(r => r.ts)).size).toBe(chart.props.data.length)
+  })
+
   it('does not connect years of downtime to a single new sample', () => {
     const current = [
       { time: 'Dec-15-18:02, 2026', channels: { 1: 60 } },
@@ -261,8 +278,8 @@ describe('GenericLightChart', () => {
     }).render()
     expect(tree.props.className).toBe('reefpi-view')
     const chart = collectElements(tree, child => child.type === LineChart)[0]
+    // The two samples at 10:00 share a time: the chart keeps the last (#3611).
     expect(chart.props.data).toEqual([
-      { time: 'Jul-01-10:00, 2024', channels: { 1: 50 }, 1: 50, ts: new Date(2024, 6, 1, 10, 0).getTime() },
       { time: 'Jul-01-10:00, 2024', channels: { 1: 55 }, 1: 55, ts: new Date(2024, 6, 1, 10, 0).getTime() },
       { time: 'Jul-01-10:10, 2024', channels: { 1: 75 }, 1: 75, ts: new Date(2024, 6, 1, 10, 10).getTime() }
     ])
