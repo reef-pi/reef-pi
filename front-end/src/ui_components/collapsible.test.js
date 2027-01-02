@@ -230,6 +230,22 @@ describe('Collapsible', () => {
       expect(markup).not.toContain('id="edit-test"')
     })
 
+    it('lists extra menu actions between Edit and Delete', () => {
+      const onReset = jest.fn()
+      const rendered = makeCollapsible({
+        separateEdit: true,
+        overflowActions: true,
+        menuItems: [{ label: 'Reset usage', onSelect: onReset }],
+        children: [<View key='view' />, <Content key='form' onSubmit={jest.fn()} />]
+      }).render()
+      // The menu is in the row's trailing slot, not its children.
+      const menu = visitElements(rendered.props.trailing, element => Array.isArray(element.props?.items))[0]
+      expect(menu.props.items).toHaveLength(3)
+      expect(menu.props.items[1].label).toBe('Reset usage')
+      menu.props.items[1].onSelect()
+      expect(onReset).toHaveBeenCalled()
+    })
+
     it('renders only the form in separate edit mode and forwards cancel', () => {
       const onCancel = jest.fn()
       const children = [<View key='view' />, <Content key='form' onSubmit={jest.fn()} />]

@@ -13,7 +13,6 @@ import { confirm } from 'utils/confirm'
 import { SortByName } from 'utils/sort_by_name'
 import { timestampToEpoch } from 'utils/timestamp'
 import DetailChart from '../../design-system/ui_kits/reef-pi-app/primitives/DetailChart'
-import Button from '../../design-system/ui_kits/reef-pi-app/primitives/Button'
 import { List } from '../../design-system/ui_kits/reef-pi-app/primitives/List'
 import ControllerSummary from '../ui_components/controller_summary'
 
@@ -176,17 +175,6 @@ export class RawATOMain extends React.Component {
           probe.enable = !probe.enable
           this.props.update(probe.id, probe)
         }
-        const resetButton = (
-          <Button
-            type='button'
-            name={'reset-ato-' + probe.id}
-            variant='secondary'
-            style={{ marginLeft: 'auto' }}
-            onClick={() => { this.handleReset(probe) }}
-          >
-            {i18n.t('ato:reset_usage')}
-          </Button>
-        )
         const enhancedView = (
           <AtoSummary
             ato={probe}
@@ -210,7 +198,7 @@ export class RawATOMain extends React.Component {
             onDelete={this.handleDelete}
             onToggleState={handleToggleState}
             enabled={probe.enable}
-            buttons={resetButton}
+            menuItems={[{ label: i18n.t('ato:reset_usage'), onSelect: () => this.handleReset(probe) }]}
             separateEdit
             overflowActions
             switchLabel={probe.name}
