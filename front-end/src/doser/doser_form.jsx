@@ -16,6 +16,7 @@ export const mapDoserPropsToValues = props => {
     id: data.id || '',
     name: data.name || '',
     jack: data.jack || '',
+    outlet: data.outlet || '',
     pin: data.pin === undefined ? '' : data.pin,
     enable: data.regiment.enable === undefined ? true : data.regiment.enable,
     continuous: data.regiment.continuous || false,

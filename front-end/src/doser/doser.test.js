@@ -52,6 +52,7 @@ describe('Doser ui', () => {
       name: 'name',
       jack: '1',
       pin: 2,
+      outlet: '',
       stepper: { step: 10 },
       type: 'stepper',
       regiment: {
@@ -79,6 +80,7 @@ describe('Doser ui', () => {
       id: '',
       name: '',
       jack: '',
+      outlet: '',
       pin: '',
       enable: true,
       continuous: false,
@@ -157,6 +159,7 @@ describe('Doser ui', () => {
       id: '2',
       name: 'alk doser',
       jack: 'jack-1',
+      outlet: '',
       pin: 0,
       enable: false,
       continuous: true,

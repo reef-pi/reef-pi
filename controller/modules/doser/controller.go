@@ -207,6 +207,9 @@ func (c *Controller) On(id string, b bool) error {
 		return errors.New("enabled doser cannot be On/Off -ed")
 	}
 	log.Println("doser-subsystem: Switching doser :", p.Name, "to", b)
+	if p.Type == RelayType {
+		return c.c.DM().Outlets().Configure(p.Outlet, b)
+	}
 	v := make(map[int]float64)
 	v[p.Pin] = 0
 	if b {
@@ -230,25 +233,69 @@ func (c *Controller) InUse(depType, id string) ([]string, error) {
 		}
 		return deps, nil
 	case storage.OutletBucket:
-		// A stepper pump drives its DRV8825 through outlets.
 		ds, err := c.List()
 		if err != nil {
 			return deps, err
 		}
 		for _, d := range ds {
-			if d.Type != "stepper" || d.Stepper == nil {
-				continue
-			}
-			st := d.Stepper
-			for _, pin := range []string{st.StepPin, st.DirectionPin, st.MSPinA, st.MSPinB, st.MSPinC} {
-				if pin != "" && pin == id {
-					deps = append(deps, d.Name)
-					break
-				}
+			if d.usesOutlet(id) {
+				deps = append(deps, d.Name)
 			}
 		}
 		return deps, nil
 	default:
 		return deps, fmt.Errorf("unknown deptype:%s", depType)
 	}
+}
+
+// usesOutlet tells whether the pump writes to outlet: a relay pump switches
+// its outlet, a stepper pump drives its DRV8825 through outlets.
+func (p Pump) usesOutlet(outlet string) bool {
+	if outlet == "" {
+		return false
+	}
+	switch {
+	case p.Type == RelayType:
+		return p.Outlet == outlet
+	case p.Type == "stepper" && p.Stepper != nil:
+		st := p.Stepper
+		for _, pin := range []string{st.StepPin, st.DirectionPin, st.MSPinA, st.MSPinB, st.MSPinC} {
+			if pin == outlet {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// validateOutlet rejects a relay pump whose outlet equipment or another doser
+// already uses. A dose ends by switching the outlet off, so a shared outlet
+// would switch that equipment (a return pump, say) off too, behind the
+// equipment controller's back.
+func (c *Controller) validateOutlet(p Pump) error {
+	if p.Type != RelayType {
+		return nil
+	}
+	pumps, err := c.List()
+	if err != nil {
+		return err
+	}
+	for _, other := range pumps {
+		if other.ID != p.ID && other.usesOutlet(p.Outlet) {
+			return fmt.Errorf("outlet '%s' is already in use by doser '%s'", p.Outlet, other.Name)
+		}
+	}
+	eqs, err := c.c.Subsystem(storage.EquipmentBucket)
+	if err != nil {
+		// Equipment is not loaded, so nothing else drives the outlet.
+		return nil
+	}
+	users, err := eqs.InUse(storage.OutletBucket, p.Outlet)
+	if err != nil {
+		return err
+	}
+	if len(users) > 0 {
+		return fmt.Errorf("outlet '%s' is already in use by equipment '%s'", p.Outlet, users[0])
+	}
+	return nil
 }

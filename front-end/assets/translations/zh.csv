@@ -346,6 +346,7 @@ doser:calibration:duration_help,泵运行时长（秒）
 doser:calibration:intro,将泵出口放入量筒，运行泵，然后输入排出的体积。reef-pi 将据此计算泵每秒的注药量（mL）。
 doser:calibration:intro_stepper,将泵出口放入量筒并排出已知体积。如果量筒显示的体积不同，请调整泵的每转体积。
 doser:calibration:measured_help,在 {{duration}} 秒内以 {{speed}} % 速度排出
+doser:calibration:measured_help_relay,在 {{duration}} 秒内排出
 doser:calibration:measured_volume,
 doser:calibration:measured_volume_label,测量体积
 doser:calibration:not_calibrated,尚未校准
@@ -353,6 +354,7 @@ doser:calibration:rate,
 doser:calibration:run,
 doser:calibration:run_failed,泵未启动。请检查泵并重试。
 doser:calibration:run_hint,以 {{speed}} % 速度运行 {{duration}} 秒
+doser:calibration:run_hint_relay,运行 {{duration}} 秒
 doser:calibration:run_hint_stepper,排出 {{volume}} mL
 doser:calibration:running,正在启动泵…
 doser:calibration:save_failed,未保存。请检查体积并重试。
@@ -395,6 +397,7 @@ doser:step_pin,
 doser:title_delete,
 doser:type,
 doser:type_dcpump,直流电机
+doser:type_relay,继电器
 doser:type_stepper,步进电机
 doser:volume,
 doser:volume_ml,

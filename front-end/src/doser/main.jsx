@@ -154,6 +154,7 @@ export class RawDoser extends React.Component {
       name: values.name,
       jack: values.jack,
       pin: parseInt(values.pin),
+      outlet: values.type === 'relay' ? values.outlet : '',
       stepper: values.stepper,
       type: values.type,
       regiment: {

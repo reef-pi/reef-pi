@@ -27,9 +27,9 @@ func (c *Controller) List() ([]Equipment, error) {
 	return c.repo.List()
 }
 
-// validateOutlet rejects an outlet that other equipment already uses. An
-// update that keeps the outlet passes: reef-pi 6 let equipment share one,
-// and such equipment must stay editable until it is moved.
+// validateOutlet rejects an outlet that other equipment or a doser already
+// uses. An update that keeps the outlet passes: reef-pi 6 let equipment share
+// one, and such equipment must stay editable until it is moved.
 func (c *Controller) validateOutlet(eq Equipment, previous *Equipment) error {
 	if previous != nil && previous.Outlet == eq.Outlet {
 		return nil
@@ -42,6 +42,23 @@ func (c *Controller) validateOutlet(eq Equipment, previous *Equipment) error {
 		if e.ID != eq.ID && e.Outlet == eq.Outlet {
 			return fmt.Errorf("outlet '%s' is already in use by equipment '%s'", eq.Outlet, e.Name)
 		}
+	}
+	// A doser switches its outlet off at the end of each dose, which would
+	// switch this equipment off too.
+	if c.subsystem == nil {
+		return nil
+	}
+	doser, err := c.subsystem(storage.DoserBucket)
+	if err != nil {
+		// The doser is not loaded, so it drives no outlet.
+		return nil
+	}
+	users, err := doser.InUse(storage.OutletBucket, eq.Outlet)
+	if err != nil {
+		return err
+	}
+	if len(users) > 0 {
+		return fmt.Errorf("outlet '%s' is already in use by doser '%s'", eq.Outlet, users[0])
 	}
 	return nil
 }

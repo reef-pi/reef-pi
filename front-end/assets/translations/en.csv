@@ -346,6 +346,7 @@ doser:calibration:duration_help,"How long the pump runs, in seconds"
 doser:calibration:intro,"Place the pump outlet in a measuring cylinder, run the pump, then enter the volume it dispensed. reef-pi uses it to work out how many mL the pump doses per second."
 doser:calibration:intro_stepper,"Place the pump outlet in a measuring cylinder and dispense a known volume. If the cylinder shows a different volume, adjust the pump's volume per rotation."
 doser:calibration:measured_help,Dispensed in {{duration}} s at {{speed}} %
+doser:calibration:measured_help_relay,Dispensed in {{duration}} s
 doser:calibration:measured_volume,Measured volume (mL)
 doser:calibration:measured_volume_label,Measured volume
 doser:calibration:not_calibrated,Not calibrated yet
@@ -353,6 +354,7 @@ doser:calibration:rate,Dosing rate
 doser:calibration:run,Run
 doser:calibration:run_failed,The pump did not start. Check the pump and try again.
 doser:calibration:run_hint,Runs at {{speed}} % for {{duration}} s
+doser:calibration:run_hint_relay,Runs for {{duration}} s
 doser:calibration:run_hint_stepper,Dispenses {{volume}} mL
 doser:calibration:running,Starting the pump…
 doser:calibration:save_failed,Not saved. Check the volume and try again.
@@ -395,6 +397,7 @@ doser:step_pin,Step Pin
 doser:title_delete,Delete {{name}} ?
 doser:type,Type
 doser:type_dcpump,DC motor
+doser:type_relay,Relay
 doser:type_stepper,Stepper
 doser:volume,Volume
 doser:volume_ml,Volume (mL per dose)

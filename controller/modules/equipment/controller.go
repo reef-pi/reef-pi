@@ -37,6 +37,9 @@ type Controller struct {
 	// time, so a device that stays offline is logged once, not every minute.
 	unreadable map[string]bool
 	logError   func(id, msg string) error
+	// subsystem looks up the other modules, to ask the doser whether it
+	// already drives an outlet.
+	subsystem func(string) (controller.Subsystem, error)
 
 	// outletLocks holds a *sync.Mutex per outlet id. A write and a read of
 	// a driver's in-memory state never overlap: most drivers keep the state
@@ -71,6 +74,7 @@ func New(c controller.Controller) *Controller {
 		stateInterval: reportedStateInterval,
 		unreadable:    make(map[string]bool),
 		logError:      c.LogError,
+		subsystem:     c.Subsystem,
 		reported:      make(map[string]ReportedState),
 		disagrees:     make(map[string]bool),
 		generation:    make(map[string]uint64),

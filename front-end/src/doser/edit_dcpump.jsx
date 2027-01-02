@@ -4,6 +4,7 @@ import { Field } from 'formik'
 import i18n from 'utils/i18n'
 import BooleanSelect from '../ui_components/boolean_select'
 import Percent from '../ui_components/percent'
+import DoseAmountField from './dose_amount_field'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 
 const formGridStyle = {
@@ -107,44 +108,8 @@ const EditDcPump = ({
         />
       </FormField>
 
-      {!values.continuous && (values.volume_per_second > 0
-        ? (
-          <FormField label={i18n.t('doser:volume_ml')} error={ShowError('volume', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='volume' /> : undefined}>
-            <div style={{ display: 'inline-flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
-              <Input
-                name='volume'
-                readOnly={readOnly}
-                type='number'
-                onChange={handleChange}
-                onBlur={onBlur}
-                value={values.volume}
-                invalid={ShowError('volume', touched, errors)}
-              />
-              <span>mL</span>
-            </div>
-            <small style={{ color: 'var(--reefpi-color-text-muted)', fontSize: '0.75rem' }}>
-              {i18n.t('doser:calibration:rate')}: {parseFloat(values.volume_per_second).toFixed(3)} mL/s
-            </small>
-          </FormField>
-          )
-        : (
-          <FormField id='doser-duration' label={i18n.t('doser:duration')} error={ShowError('duration', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='duration' /> : undefined}>
-            <div style={{ display: 'inline-flex', gap: 'var(--reefpi-space-xs)', alignItems: 'center' }}>
-              <Input
-                id='doser-duration'
-                name='duration'
-                data-testid='smoke-doser-duration'
-                readOnly={readOnly}
-                type='number'
-                onChange={handleChange}
-                onBlur={onBlur}
-                value={values.duration}
-                invalid={ShowError('duration', touched, errors)}
-              />
-              <span>{i18n.t('second_s')}</span>
-            </div>
-          </FormField>
-          )
+      {!values.continuous && (
+        <DoseAmountField values={values} errors={errors} touched={touched} onBlur={onBlur} handleChange={handleChange} readOnly={readOnly} />
       )}
 
       <FormField id='doser-speed' label={i18n.t('doser:speed')} error={ShowError('speed', touched, errors) ? <ErrorFor errors={errors} touched={touched} name='speed' /> : undefined}>
