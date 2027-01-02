@@ -58,7 +58,7 @@ describe('Redux Reducer', () => {
     result = rootReducer(getState(), { type: 'TIMERS_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), timers: getPayload() })
     result = rootReducer(getState(), { type: 'ATOS_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), atos: getPayload() })
+    expect(result).toEqual({ ...getState(), atos: getPayload(), loaded: { atos: true } })
     result = rootReducer(getState(), { type: 'ATO_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), config: getPayload() })
     result = rootReducer(getState(), { type: 'ATO_USAGE_LOADED', payload: getPayload() })
@@ -68,17 +68,17 @@ describe('Redux Reducer', () => {
     result = rootReducer(getState(), { type: 'MACRO_USAGE_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), macro_usage: { 1: 'foobar:data' } })
     result = rootReducer(getState(), { type: 'TCS_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), tcs: getPayload() })
+    expect(result).toEqual({ ...getState(), tcs: getPayload(), loaded: { tcs: true } })
     result = rootReducer(getState(), { type: 'TC_SENSORS_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), tc_sensors: getPayload() })
     result = rootReducer(getState(), { type: 'TC_USAGE_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), tc_usage: { 1: 'foobar:usage' } })
     result = rootReducer(getState(), { type: 'LIGHTS_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), lights: getPayload() })
+    expect(result).toEqual({ ...getState(), lights: getPayload(), loaded: { lights: true } })
     result = rootReducer(getState(), { type: 'DASHBOARD_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), dashboard: getPayload() })
     result = rootReducer(getState(), { type: 'PH_PROBES_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), phprobes: getPayload() })
+    expect(result).toEqual({ ...getState(), phprobes: getPayload(), loaded: { phprobes: true } })
     result = rootReducer(getState(), { type: 'PH_PROBE_READINGS_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), ph_readings: { 1: 'foobar:readings' }, ph_history_errors: { 1: null } })
     result = rootReducer(result, { type: 'PH_HISTORY_FAILED', payload: { id: '1', error: 'unavailable' } })
@@ -109,7 +109,7 @@ describe('Redux Reducer', () => {
     result = rootReducer(getState(), { type: 'CAMERA_CONFIG_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), camera: { config: getPayload() } })
     result = rootReducer(getState(), { type: 'DOSING_PUMPS_LOADED', payload: getPayload() })
-    expect(result).toEqual({ ...getState(), dosers: getPayload() })
+    expect(result).toEqual({ ...getState(), dosers: getPayload(), loaded: { dosers: true } })
     result = rootReducer(getState(), { type: 'ERRORS_LOADED', payload: getPayload() })
     expect(result).toEqual({ ...getState(), errors: getPayload() })
     result = rootReducer(getState(), { type: 'CREDS_UPDATED' })
@@ -267,6 +267,14 @@ describe('Redux Reducer', () => {
     expect(state.alerts).toEqual(alerts)
   })
 
+  it('remembers which item lists have loaded, keeping earlier ones (#3615)', () => {
+    let state = rootReducer(undefined, { type: 'DOSING_PUMPS_LOADED', payload: [] })
+    expect(state.loaded).toEqual({ dosers: true })
+    state = rootReducer(state, { type: 'TCS_LOADED', payload: [] })
+    expect(state.loaded).toEqual({ dosers: true, tcs: true })
+    expect(rootReducer(state, { type: 'TCS_LOADED', payload: [] }).loaded).toBe(state.loaded)
+  })
+
   it('handles reducer action cases that load usage, readings, and connector state', () => {
     const cases = [
       {
@@ -307,7 +315,7 @@ describe('Redux Reducer', () => {
       {
         type: 'JOURNALS_LOADED',
         payload: [{ id: 'journal-1' }],
-        expected: { journals: [{ id: 'journal-1' }] }
+        expected: { journals: [{ id: 'journal-1' }], loaded: { journals: true } }
       },
       {
         type: 'JOURNAL_USAGE_LOADED',

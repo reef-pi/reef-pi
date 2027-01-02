@@ -10,7 +10,25 @@ const updateCamera = (camera = {}, updates) => ({
   ...updates
 })
 
+// Lists the dashboard cells point at. `loaded` says which have arrived, so
+// a cell can tell a deleted item from one still loading (#3615).
+const listLoaded = {
+  ATOS_LOADED: 'atos',
+  TCS_LOADED: 'tcs',
+  LIGHTS_LOADED: 'lights',
+  PH_PROBES_LOADED: 'phprobes',
+  DOSING_PUMPS_LOADED: 'dosers',
+  JOURNALS_LOADED: 'journals'
+}
+
 export const rootReducer = (state = createInitialState(), action) => {
+  const next = reduce(state, action)
+  const list = listLoaded[action.type]
+  if (list === undefined || next.loaded?.[list]) return next
+  return { ...next, loaded: { ...next.loaded, [list]: true } }
+}
+
+const reduce = (state, action) => {
   if (action.type.startsWith('@@redux/INIT')) {
     return state
   }

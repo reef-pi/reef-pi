@@ -14,6 +14,7 @@ export const createInitialState = () => ({
   phprobes: [],
   macros: [],
   dosers: [],
+  loaded: {},
   configuration: {},
   capabilities: {
     dev_mode: false

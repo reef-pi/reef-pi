@@ -6,6 +6,8 @@ import PhChart from 'ph/chart'
 import AtoChart from 'ato/chart'
 import EquipmentPanel from 'equipment/ctrl_panel'
 import controllerName from 'utils/controllerName'
+import DoserChart from 'doser/chart'
+import ChartEmpty from 'ui_components/chart_empty'
 
 describe('saved dashboard charts', () => {
   it('preserves configured probes, equipment and row order', () => {
@@ -21,6 +23,23 @@ describe('saved dashboard charts', () => {
     expect(charts[0][0].props.sensor_id).toBe('4')
     expect(charts[0][1].props.probe_id).toBe('5')
     expect(charts[1][0].props.ato_id).toBe('6')
+  })
+
+  it('says a cell\'s item no longer exists once its list has loaded (#3615)', () => {
+    const config = { row: 1, column: 2, grid_details: [[{ type: 'doser', id: '999' }, { type: 'temp_current', id: '4' }]] }
+    const chartsWith = inventory => SavedCharts({ config, inventory })[0].props.children
+      .map(cell => cell.props.children.props.children.props.children)
+
+    // While the lists load, the cells keep their charts.
+    let [doser, temperature] = chartsWith({ loaded: {}, dosers: [], tcs: [] })
+    expect(doser.type).toBe(DoserChart)
+    expect(temperature.type).toBe(TemperatureChart)
+
+    ;[doser, temperature] = chartsWith({ loaded: { dosers: true, tcs: true }, dosers: [{ id: '1' }], tcs: [{ id: '4' }] })
+    expect(doser.type).toBe(ChartEmpty)
+    expect(doser.props.title).toBe('Doser')
+    expect(doser.props.children).toMatch(/no longer exists/)
+    expect(temperature.type).toBe(TemperatureChart)
   })
 
   it('renders the saved health and lighting row at the configured size', () => {

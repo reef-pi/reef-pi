@@ -12,8 +12,40 @@ import EquipmentChart from 'equipment/chart'
 import EquipmentPanel from 'equipment/ctrl_panel'
 import ErrorBoundary from '../ui_components/error_boundary'
 import StatPanel from './stat_panel'
+import ChartEmpty from 'ui_components/chart_empty'
+import i18next from 'i18next'
 
-function chartFor (cell, size, stats) {
+// Cell types that point at one item, the list it lives in, and what to
+// call it when it's gone (#3615).
+const itemCells = {
+  lights: { list: 'lights', kind: () => i18next.t('dashboard:missing_light', { defaultValue: 'Light' }) },
+  temp_current: { list: 'tcs', kind: () => i18next.t('dashboard:missing_temperature', { defaultValue: 'Temperature' }) },
+  temp_historical: { list: 'tcs', kind: () => i18next.t('dashboard:missing_temperature', { defaultValue: 'Temperature' }) },
+  ph_current: { list: 'phprobes', kind: () => i18next.t('dashboard:missing_ph', { defaultValue: 'pH probe' }) },
+  ph_historical: { list: 'phprobes', kind: () => i18next.t('dashboard:missing_ph', { defaultValue: 'pH probe' }) },
+  ph_usage: { list: 'phprobes', kind: () => i18next.t('dashboard:missing_ph', { defaultValue: 'pH probe' }) },
+  ato: { list: 'atos', kind: () => i18next.t('dashboard:missing_ato', { defaultValue: 'ATO' }) },
+  doser: { list: 'dosers', kind: () => i18next.t('dashboard:missing_doser', { defaultValue: 'Doser' }) },
+  journal: { list: 'journals', kind: () => i18next.t('dashboard:missing_journal', { defaultValue: 'Journal' }) }
+}
+
+// Once its list has loaded, a cell whose item was deleted says so, instead
+// of drawing an empty frame.
+function missingItem (cell, inventory) {
+  const spec = itemCells[cell?.type]
+  if (!spec || !inventory?.loaded?.[spec.list]) return null
+  const items = inventory[spec.list] || []
+  if (items.some(item => String(item.id) === String(cell.id))) return null
+  return (
+    <ChartEmpty title={spec.kind()}>
+      {i18next.t('dashboard:missing_item', { defaultValue: 'This item no longer exists. Edit the dashboard to pick another one.' })}
+    </ChartEmpty>
+  )
+}
+
+function chartFor (cell, size, stats, inventory) {
+  const missing = missingItem(cell, inventory)
+  if (missing) return missing
   const id = cell?.id
   switch (cell?.type) {
     case 'stat':
@@ -53,12 +85,12 @@ function Frame ({ type, children }) {
   return <section className='reefpi-dashboard-cell' data-testid='dashboard-cell'>{children}</section>
 }
 
-export default function SavedCharts ({ config, stats = { snapshots: {}, now: 0 } }) {
+export default function SavedCharts ({ config, stats = { snapshots: {}, now: 0 }, inventory }) {
   if (!Array.isArray(config?.grid_details)) return null
   const size = { width: config.width || 500, height: config.height || 300 }
   return config.grid_details.slice(0, config.row).map((row, i) => {
     if (!Array.isArray(row)) return null
-    const charts = row.slice(0, config.column).map(cell => chartFor(cell, size, stats))
+    const charts = row.slice(0, config.column).map(cell => chartFor(cell, size, stats, inventory))
     if (!charts.some(Boolean)) return null
     return (
       <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--reefpi-space-md)' }}>
