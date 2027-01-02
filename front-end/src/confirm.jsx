@@ -31,14 +31,17 @@ export default class Confirm extends React.Component {
   }
 
   render () {
-    const { confirmLabel, abortLabel, message, description } = this.props
+    const { confirmLabel, abortLabel, message, description, destructive } = this.props
+    // A destructive confirmation names its action ("Delete" by default) and
+    // uses the danger button, so it doesn't look like saving a form (#3614).
+    const defaultLabel = destructive ? i18next.t('delete', { defaultValue: 'Delete' }) : i18next.t('ok', { defaultValue: 'Ok' })
     const actions = (
       <>
         <Button data-action='abort' type='button' variant='secondary' onClick={this.handleAbort}>
           {abortLabel === undefined ? i18next.t('cancel') : abortLabel}
         </Button>
-        <Button data-action='confirm' type='button' variant='primary' ref={this.confirmRef} onClick={this.handleConfirm}>
-          {confirmLabel === undefined ? i18next.t('ok') : confirmLabel}
+        <Button data-action='confirm' type='button' variant={destructive ? 'danger' : 'primary'} ref={this.confirmRef} onClick={this.handleConfirm}>
+          {confirmLabel === undefined ? defaultLabel : confirmLabel}
         </Button>
       </>
     )

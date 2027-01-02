@@ -34,7 +34,7 @@ export class RawJournalMain extends React.Component {
         </p>
       </div>
     )
-    confirm(i18next.t('journal:title_delete', { name: j.name }), { description: message }).then(
+    confirm(i18next.t('journal:title_delete', { name: j.name }), { description: message, destructive: true }).then(
       function () {
         this.props.delete(j.id)
       }.bind(this)

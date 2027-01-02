@@ -143,7 +143,7 @@ export class RawATOMain extends React.Component {
         </p>
       </div>
     )
-    confirm(i18n.t('ato:reset_usage'), { description: message }).then(
+    confirm(i18n.t('ato:reset_usage'), { description: message, destructive: true, confirmLabel: i18n.t('reset') }).then(
       function () {
         this.props.reset(probe.id)
       }.bind(this)
@@ -162,7 +162,7 @@ export class RawATOMain extends React.Component {
         </p>
       </div>
     )
-    confirm(i18n.t('ato:title_delete', { name: probe.name }), { description: message }).then(
+    confirm(i18n.t('ato:title_delete', { name: probe.name }), { description: message, destructive: true }).then(
       function () {
         this.props.delete(probe.id)
       }.bind(this)

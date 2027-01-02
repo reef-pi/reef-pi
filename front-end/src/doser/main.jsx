@@ -194,7 +194,7 @@ export class RawDoser extends React.Component {
         </p>
       </div>
     )
-    confirm(i18n.t('doser:title_delete', { name: doser.name }), { description: message }).then(
+    confirm(i18n.t('doser:title_delete', { name: doser.name }), { description: message, destructive: true }).then(
       function () {
         this.props.delete(doser.id)
       }.bind(this)

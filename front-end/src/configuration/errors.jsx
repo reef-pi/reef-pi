@@ -54,7 +54,8 @@ class errors extends React.Component {
       i18n.t('configuration:errors:clear_title', { defaultValue: 'Clear all errors?' }),
       {
         description: i18n.t('configuration:errors:clear_description', { defaultValue: 'This removes every recorded error from the controller.' }),
-        confirmLabel: i18n.t('configuration:errors:clear_all', { defaultValue: 'Clear all' })
+        confirmLabel: i18n.t('configuration:errors:clear_all', { defaultValue: 'Clear all' }),
+        destructive: true
       }
     ).then(
       () => this.clearAll(),
