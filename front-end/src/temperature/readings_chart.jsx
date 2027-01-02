@@ -7,6 +7,7 @@ import { timestampToEpoch, chartTickFormatter, formatChartEvent } from 'utils/ti
 import { configuredRange } from 'utils/configured_range'
 import { thresholdBands } from 'utils/threshold_bands'
 import ChartEmpty from 'ui_components/chart_empty'
+import { chartDomain } from 'utils/chart_domain'
 
 export class RawReadingsChart extends React.Component {
   componentDidMount () {
@@ -78,7 +79,7 @@ export class RawReadingsChart extends React.Component {
                 ifOverflow='hidden'
               />
             ))}
-            <YAxis dataKey='value' allowDecimals='false' domain={[c.ymin, c.ymax]} />
+            <YAxis dataKey='value' allowDecimals='false' domain={chartDomain(c)} />
             <XAxis dataKey='ts' type='number' scale='time' domain={['auto', 'auto']} tickFormatter={chartTickFormatter(readings)} minTickGap={16} />
             <Tooltip labelFormatter={formatChartEvent} formatter={(value, name) => [TwoDecimalParse(value), unit]} />
             <Area

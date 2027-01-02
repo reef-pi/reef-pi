@@ -83,6 +83,19 @@ describe('Temperature ReadingsChart', () => {
     return view.props.children[1].props.children.props.children[0]
   }
 
+  it('fits the Y axis to the readings when the chart range is unset (#3610)', () => {
+    const chart = new RawReadingsChart({
+      sensor_id: '1',
+      config: { ...config, chart: { color: '#ff0000', ymin: 0, ymax: 0 } },
+      usage: { current: [{ time: todayTimestamp('10:00'), value: 23.7 }] },
+      height: 220,
+      fetch: jest.fn()
+    })
+    const areaChart = chart.render().props.children[1].props.children
+    const yAxis = areaChart.props.children.find(child => child && child.type === YAxis)
+    expect(yAxis.props.domain).toEqual(['auto', 'auto'])
+  })
+
   it('draws no fill and no bands when the probe has no ranges', () => {
     expect(bandsOf({ ...config, control: false })).toEqual([])
   })

@@ -7,6 +7,7 @@ import { TwoDecimalParse } from 'utils/two_decimal_parse'
 import { PercentOf } from 'utils/percent_of'
 import i18next from 'i18next'
 import ChartEmpty from 'ui_components/chart_empty'
+import { chartDomain } from 'utils/chart_domain'
 
 export class RawControlChart extends React.Component {
   componentDidMount () {
@@ -65,7 +66,7 @@ export class RawControlChart extends React.Component {
               type='number'
               yAxisId='left'
               orientation='left'
-              domain={[c.ymin, c.ymax]}
+              domain={chartDomain(c)}
               allowDecimals='false'
             />
             <YAxis yAxisId='right' orientation='right' />
