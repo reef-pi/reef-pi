@@ -1,5 +1,5 @@
 import EquipmentChart, { RawEquipmentChart } from './chart'
-import { Bar, Tooltip, XAxis } from 'recharts'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { EQUIPMENT_POLL_INTERVAL_MS } from './utils'
 import 'isomorphic-fetch'
 
@@ -25,48 +25,17 @@ describe('Equipment Chart', () => {
     expect(EquipmentChart).toBeDefined()
   })
 
-  it('renders equipment state bars without mutating source equipment', () => {
+  it('lists each equipment with an On or Off chip (#3616)', () => {
     const originalEquipment = equipment.map(item => ({ ...item }))
-    const chart = new RawEquipmentChart({
-      equipment,
-      height: 180,
-      fetchEquipment: jest.fn()
-    })
-    const rendered = chart.render()
-    const responsiveContainer = rendered.props.children[1]
-    const barChart = responsiveContainer.props.children
-    const [onBar, offBar, xAxis, tooltip] = barChart.props.children
+    const chart = new RawEquipmentChart({ equipment, height: 180, fetchEquipment: jest.fn() })
+    const markup = renderToStaticMarkup(chart.render())
 
-    expect(rendered.props.children[0].props.children).toBe('equipment')
-    expect(responsiveContainer.props).toMatchObject({ height: 180, width: '100%' })
-    expect(barChart.props.data).toEqual([
-      { id: '1', name: 'Return', on: true, onstate: 1, offstate: undefined },
-      { id: '2', name: 'Skimmer', on: false, onstate: undefined, offstate: 1 }
-    ])
+    expect(markup).toContain('<span class="h6">equipment</span>')
+    const items = [...markup.matchAll(/__name">([^<]+)<\/span><span class="[^"]*--(on|off)">([^<]+)</g)]
+      .map(([, name, state, label]) => [name, state, label])
+    expect(items).toEqual([['Return', 'on', 'On'], ['Skimmer', 'off', 'Off']])
+    expect(markup).not.toMatch(/#[0-9a-f]{6}/i)
     expect(equipment).toEqual(originalEquipment)
-    expect(onBar.type).toBe(Bar)
-    expect(onBar.props).toMatchObject({ dataKey: 'onstate', fill: '#00c851', isAnimationActive: false, stackId: 'a' })
-    expect(offBar.type).toBe(Bar)
-    expect(offBar.props).toMatchObject({ dataKey: 'offstate', fill: '#ff4444', isAnimationActive: false, stackId: 'a' })
-    expect(xAxis.type).toBe(XAxis)
-    expect(xAxis.props.dataKey).toBe('name')
-    expect(tooltip.type).toBe(Tooltip)
-    expect(tooltip.props.content.type.name).toBe('CustomToolTip')
-  })
-
-  it('renders tooltip states for missing, on, and off payloads', () => {
-    const chart = new RawEquipmentChart({
-      equipment,
-      height: 180,
-      fetchEquipment: jest.fn()
-    })
-    const tooltipElement = chart.render().props.children[1].props.children.props.children[3].props.content
-    const TooltipContent = tooltipElement.type
-
-    expect(new TooltipContent({}).render().type).toBe('span')
-    expect(new TooltipContent({ payload: [] }).render().type).toBe('span')
-    expect(new TooltipContent({ payload: [{ dataKey: 'onstate' }] }).render().props.children).toBe('on')
-    expect(new TooltipContent({ payload: [{ dataKey: 'offstate' }] }).render().props.children).toBe('off')
   })
 
   it('polls equipment on mount and clears the timer on unmount', () => {

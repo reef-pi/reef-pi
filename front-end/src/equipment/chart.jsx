@@ -1,41 +1,15 @@
 import React from 'react'
-import { ResponsiveContainer, Tooltip, XAxis, BarChart, Bar } from 'recharts'
 import { fetchEquipment } from '../redux/actions/equipment'
 import { connect } from 'react-redux'
 import i18next from 'i18next'
 import { watchEquipment } from './polling'
 
-const chartContainerStyle = {
-  display: 'grid',
-  gap: 'var(--reefpi-space-xs)',
-  minWidth: 0,
-  width: '100%'
-}
-
-const titleStyle = {
-  color: 'var(--reefpi-color-text)',
-  fontFamily: 'var(--reefpi-font-app)',
-  fontSize: '1rem',
-  fontWeight: 600,
-  lineHeight: 1.35
-}
-
-class CustomToolTip extends React.Component {
-  render () {
-    if (this.props.payload === undefined) {
-      return <span />
-    }
-    const el = this.props.payload[0]
-    if (el === undefined) {
-      return <span />
-    }
-    if (el.dataKey === 'onstate') {
-      return (<span>{i18next.t('on')}</span>)
-    }
-    return (<span>{i18next.t('off')}</span>)
-  }
-}
-
+// The "Equipment (Bar Chart)" dashboard cell. It drew one full-height bar
+// per equipment, green when on and red when off, so the bar carried no value
+// and state was told only by colour (#3616). It now lists each equipment
+// with an "On" / "Off" chip: the word is always there, and the chip is
+// filled brand green when on and outlined when off. The cell type and its
+// saved config are unchanged.
 export class RawEquipmentChart extends React.Component {
   componentDidMount () {
     this.props.fetchEquipment()
@@ -50,22 +24,20 @@ export class RawEquipmentChart extends React.Component {
     if (this.props.equipment === undefined) {
       return <div />
     }
-    const equipment = this.props.equipment.map(eq => ({
-      ...eq,
-      onstate: eq.on ? 1 : undefined,
-      offstate: eq.on ? undefined : 1
-    }))
+    const title = i18next.t('capabilities:equipment')
     return (
-      <div style={chartContainerStyle}>
-        <span style={titleStyle}>{i18next.t('capabilities:equipment')}</span>
-        <ResponsiveContainer height={this.props.height} width='100%'>
-          <BarChart data={equipment}>
-            <Bar dataKey='onstate' fill='#00c851' isAnimationActive={false} stackId='a' />
-            <Bar dataKey='offstate' fill='#ff4444' isAnimationActive={false} stackId='a' />
-            <XAxis dataKey='name' />
-            <Tooltip content={<CustomToolTip />} />
-          </BarChart>
-        </ResponsiveContainer>
+      <div className='reefpi-view'>
+        <span className='h6'>{title}</span>
+        <ul className='reefpi-equipment-states' aria-label={title}>
+          {this.props.equipment.map(eq => (
+            <li key={eq.id} className='reefpi-equipment-states__item'>
+              <span className='reefpi-equipment-states__name'>{eq.name}</span>
+              <span className={'reefpi-equipment-states__chip reefpi-equipment-states__chip--' + (eq.on ? 'on' : 'off')}>
+                {eq.on ? i18next.t('on', { defaultValue: 'On' }) : i18next.t('off', { defaultValue: 'Off' })}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     )
   }
