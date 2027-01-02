@@ -6,6 +6,7 @@ import { showError, showUpdateSuccessful } from 'utils/alert'
 import { Field as FormField, Input, Select } from '../../design-system/ui_kits/reef-pi-app/primitives/Form'
 import i18n from 'utils/i18n'
 import FormActions from '../ui_components/form_actions'
+import { driverTypeLabel } from './type_label'
 
 const EditDriver = ({
   values,
@@ -86,7 +87,7 @@ const EditDriver = ({
     return Object.keys(driverOptions).map(item => {
       return (
         <option key={item} value={item}>
-          {item}
+          {driverTypeLabel(item)}
         </option>
       )
     })
